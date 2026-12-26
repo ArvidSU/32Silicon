@@ -12,7 +12,16 @@ In 2019, macOS stopped running 32-bit programs, and a large part of Mac gaming h
 
 ## Install
 
-You need a Mac with Apple silicon (provisional Intel support), macOS 14 or later and about 1 GB of free space. So far 32Silicon has been built and tested on macOS 27 only; reports from older versions are welcome.
+You need a Mac with Apple silicon (provisional Intel support) and macOS 14 or later. So far 32Silicon has been built and tested on macOS 27 only; reports from older versions are welcome.
+
+### Download the app
+
+1. Download [32Silicon.app.zip](https://github.com/JacksonDam/32Silicon/releases/latest/download/32Silicon.app.zip) from the [latest release](https://github.com/JacksonDam/32Silicon/releases/latest), unzip it and move 32Silicon to your Applications folder.
+2. The app is not yet notarized, so you will need to allow it to run the first time: open it once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+### Or build it yourself
+
+An app that you build on your own Mac opens without that step. You need about 1 GB of free space.
 
 ```
 git clone https://github.com/JacksonDam/32Silicon.git
@@ -22,7 +31,9 @@ cd 32Silicon
 
 `install.sh` checks your Mac, installs Apple's Command Line Tools if they are missing, downloads the open-source libraries it needs, builds 32Silicon and puts it in your Applications folder. The first build takes about 5 minutes on an M4. `./install.sh --check` only tells you what is missing. [SECURITY.md](SECURITY.md) lists everything it changes on your Mac.
 
-Then open 32Silicon:
+### Use it
+
+Open 32Silicon:
 
 - **Steam Games** lists the 32-bit Mac games in your Steam library. Choose some and press **Patch**. Steam must be running when you play.
 - **Apps** takes any 32-bit app, or a `.zip` or `.dmg` that contains one, tells you whether it uses functions that 32Silicon does not have, and makes a copy that opens like any other app.

@@ -27,8 +27,8 @@ A 32-bit program doing harm with your own rights does not count.
 
 ## What it changes on your Mac
 
-- **Installing.** `install.sh` builds the app on your Mac from this source and copies it to your Applications folder. It never asks for an administrator password. It downloads the projects listed in [THIRD-PARTY.md](THIRD-PARTY.md) from GitHub, at fixed versions.
-- **Signing.** The app and everything it exports are signed ad hoc, on your Mac. They are not notarized by Apple.
+- **Installing.** The app from the releases page changes nothing until you patch, export or install something with it. `install.sh` builds the app on your Mac from this source and copies it to your Applications folder. It never asks for an administrator password. It downloads the projects listed in [THIRD-PARTY.md](THIRD-PARTY.md) from GitHub, at fixed versions.
+- **Signing.** The app and everything it exports are signed ad hoc and are not notarized by Apple, so macOS asks you to allow a downloaded copy the first time. Games that 32Silicon patches or exports are signed on your Mac and open without that step.
 - **Steam games** are changed in place. The original is kept beside each one as `NAME.app.bak`, and **Restore** puts it back. 32Silicon never sees your Steam sign-in: Steam itself starts the game and checks that you own it.
 - **Installers** unpacks old installer packages without running their scripts. It asks for an administrator password, in macOS's own dialog, only when a file has to go where your account cannot write.
 - **Network.** 32Silicon sends nothing anywhere. The programs it runs may use the network as they always did.

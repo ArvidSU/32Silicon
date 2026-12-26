@@ -12,6 +12,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, 'build')
 TARGETS = {'arm64': 'arm64-apple-macos11.0', 'x86_64': 'x86_64-apple-macos10.15'}
+LICENCES = {
+    'LICENSE.md': '32Silicon.md',
+    'THIRD-PARTY.md': 'Other software.md',
+    'vendor/glslang/LICENSE.txt': 'glslang.txt',
+    'vendor/SPIRV-Cross/LICENSE': 'SPIRV-Cross.txt',
+    'vendor/FFmpeg/COPYING.LGPLv2.1': 'FFmpeg.txt',
+    'vendor/FFmpeg/COPYING.GPLv2': 'libstdcxx and libcppabi.txt',
+}
 
 
 def run(*command, **kwargs):
@@ -57,6 +65,9 @@ def main():
     shutil.copytree(os.path.join(BUILD, 'runtime', 'i386'), os.path.join(resources, 'Runtime', 'i386'))
     if 'arm64' in archs:
         shutil.copy2(os.path.join(BUILD, 'arm64', 'libs32host.dylib'), os.path.join(resources, 'Runtime', 'i386'))
+    os.makedirs(os.path.join(resources, 'Licences'))
+    for source, name in LICENCES.items():
+        shutil.copy2(source, os.path.join(resources, 'Licences', name))
     run('codesign', '--force', '--sign', '-', os.path.join(resources, 'Runtime', '32silicon'))
     run('codesign', '--force', '--deep', '--sign', '-', bundle)
     print(bundle)

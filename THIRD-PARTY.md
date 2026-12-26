@@ -13,4 +13,6 @@ The [MIT License](LICENSE.md) covers everything in this repository except the tw
 
 `src/oldcodecs/*.patch` change FFmpeg and are under FFmpeg's licence, LGPL 2.1 or later. FFmpeg's decoders are built into a library of their own, `liboldcodecs.dylib`, with FFmpeg's licence beside it, so that you can replace it with your own build.
 
+The app on the releases page has these licences in `Contents/Resources/Licences`. The source code of FFmpeg, libstdcxx, libcppabi and libunwind that it was built from is attached to the same release.
+
 32Silicon is not made or endorsed by Apple, Valve or the makers of any program it runs. Their names and trademarks belong to them.
