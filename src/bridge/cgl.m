@@ -694,7 +694,11 @@ static void metal_measure(struct cgl_ctx *ctx)
     int whole = surface->placed || surface->fill;
     pthread_mutex_unlock(&lock);
     if (whole) points = [view bounds].size;
-    NSSize pixels = [view convertSizeToBacking:points];
+    /* asked of the window: an OpenGL view drawn at one pixel a point answers with its points, and until the surface's
+       own view is placed the view here is the program's */
+    NSWindow *window = [view window];
+    NSSize pixels = window ? [window convertRectToBacking:[view convertRect:(NSRect){NSZeroPoint, points} toView:nil]].size
+                           : [view convertSizeToBacking:points];
     [view release];
     pthread_mutex_lock(&lock);
     ctx->pixel_size[0] = (int)lround(pixels.width);
