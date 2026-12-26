@@ -286,6 +286,51 @@ int otype_pair_differs(const char *htype, const char *gtype)
     return differ;
 }
 
+/* "CGPoint" and "_NSPoint" are one structure */
+static const char *struct_name(const char *type, size_t *length)
+{
+    const char *name = otype_skip_qualifiers(type);
+    if (*name == '{') ++name;
+    if (!strncmp(name, "_NS", 3)) name += 3;
+    else if (!strncmp(name, "CG", 2)) name += 2;
+    *length = strcspn(name, "=}");
+    return name;
+}
+
+static int leaf_class(char code)
+{
+    switch (code) {
+    case 'c': case 'C': case 'B': return 'c';
+    case 's': case 'S': return 's';
+    case 'i': case 'l': return 'i';
+    case 'I': case 'L': return 'I';
+    default: return code;
+    }
+}
+
+/* whether a 64-bit method's structure is the one a program's method has: either the same members a 64-bit compiler would
+   give it, or a structure of the same name whose members only got wider, as CGFloat and NSInteger did */
+int otype_structs_match(const char *host, const char *guest)
+{
+    char wide[1024];
+    otype_host_from_guest(guest, wide, sizeof(wide));
+    size_t hlength, glength;
+    const char *hname = struct_name(host, &hlength), *gname = struct_name(wide, &glength);
+    int named = hlength == glength && !memcmp(hname, gname, hlength) && *hname != '?';
+    struct layout *hl = malloc(sizeof(*hl)), *wl = malloc(sizeof(*wl));
+    compute(host, 0, hl);
+    compute(wide, 0, wl);
+    int match = hl->count == wl->count && !hl->overflow && !wl->overflow;
+    for (unsigned k = 0; match && k < hl->count; ++k) {
+        int h = leaf_class(hl->leaves[k].code), w = leaf_class(wl->leaves[k].code);
+        match = (h == w && hl->leaves[k].offset == wl->leaves[k].offset) ||
+                (named && ((h == 'd' && w == 'f') || (h == 'q' && w == 'i') || (h == 'Q' && w == 'I')));
+    }
+    free(hl);
+    free(wl);
+    return match;
+}
+
 static int is_int_code(char c)
 {
     switch (c) {

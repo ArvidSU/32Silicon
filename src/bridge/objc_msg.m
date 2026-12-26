@@ -1,4 +1,5 @@
 #include <execinfo.h>
+#include <ffi/ffi.h>
 #include <ptrauth.h>
 
 #include "window_surface.h"
@@ -732,6 +733,16 @@ static void find_array_count(struct parg *a, const char *selector, int arg)
     }
 }
 
+/* the program's own types for a method of its own: synthesizing them from the host's guesses which doubles and long longs
+   are CGFloats and NSIntegers, and inside a structure it cannot tell */
+static void own_type(const char *const *parts, int n, int index, const char *htype, char **gtype)
+{
+    const char *h = otype_skip_qualifiers(htype);
+    if (index >= n || !*h || (!otype_is_struct(h) && !strchr("dqQ", *h))) return;
+    free(*gtype);
+    *gtype = dup_type(parts[index]);
+}
+
 static struct plan *build_plan(Class cls, SEL sel, const char *types)
 {
     const char *parts[48];
@@ -751,6 +762,11 @@ static struct plan *build_plan(Class cls, SEL sel, const char *types)
     const char *widths = recorded_widths(cls, name);
     if (widths && strlen(widths) != (size_t)p->nargs + 1) widths = NULL;
     int count_index = keyword_index(name, "count");
+    struct gclass *g = gclass_for_host_class(cls);
+    struct gmethod *own = g ? gclass_find(g, sel_guest(sel)) : NULL;
+    const char *own_parts[48];
+    int own_count = own && own->types ? otype_method_args(g2h(own->types), own_parts, 48) : 0;
+    if (own_count != n) own_count = 0;
     uint32_t offset = 0;
     int fast = p->nargs <= 6;
     for (int i = 0; i < p->nargs; ++i) {
@@ -759,6 +775,7 @@ static struct plan *build_plan(Class cls, SEL sel, const char *types)
         a->gtype = widths ? synth_type(a->htype, widths[i + 1] == 'w' ? OTYPE_EXACT : 0, 0)
                           : synth_type(a->htype, keyword_matches(name, i, wide_words),
                                        time_class || keyword_matches(name, i, double_words));
+        own_type(own_parts, own_count, 3 + i, a->htype, &a->gtype);
         a->hsize = otype_size(a->htype, 0, NULL);
         a->gsize = otype_size(a->gtype, 1, NULL);
         a->goff = offset;
@@ -800,6 +817,7 @@ static struct plan *build_plan(Class cls, SEL sel, const char *types)
     p->ret.gtype = widths ? synth_type(p->ret.htype, widths[0] == 'w' ? OTYPE_EXACT : 0, 0)
                           : synth_type(p->ret.htype, keyword_matches(name, 0, wide_words),
                                        time_class || keyword_matches(name, 0, double_words));
+    own_type(own_parts, own_count, 0, p->ret.htype, &p->ret.gtype);
     p->ret.hsize = otype_size(p->ret.htype, 0, NULL);
     p->ret.gsize = otype_size(p->ret.gtype, 1, NULL);
     p->ret_kind = return_kind(p->ret.gtype, p->ret.gsize);
@@ -2568,11 +2586,11 @@ static int kvo_routes_to_host(uint32_t block, struct gclass *g, uint32_t gsel)
 {
     id host = twin_host(block);
     Class cls = host ? object_getClass(host) : Nil;
-    if (!cls || cls == g->shadow) return 0;
+    if (!cls || !g->shadow || class_getSuperclass(cls) != g->shadow) return 0;
     SEL sel = sel_host(gsel);
     if (sel == @selector(class) || sel == @selector(dealloc)) return 0;
-    IMP imp = own_imp(cls, sel);
-    return imp && !our_imp(imp);
+    /* not own_imp: the observing class gains setters as keys are observed, and it forwards a structure's */
+    return class_getMethodImplementation(cls, sel) != class_getMethodImplementation(g->shadow, sel);
 }
 
 static void shadow_set_observation_info(id self, SEL _cmd, void *info)
@@ -2685,9 +2703,14 @@ static void shadow_forward_invocation(id self, SEL _cmd, NSInvocation *invocatio
     NSMethodSignature *signature = [invocation methodSignature];
     if (objc_trace) fprintf(stderr, "32silicon: objc: host invokes guest -[%s %s]\n", object_getClassName(self), sel_getName(sel));
     void *args[48];
-    uint8_t *storage = calloc((size_t)p->nargs + 1, 64);
+    size_t offsets[48], room = 0;
     for (int i = 0; i < p->nargs && i < 48; ++i) {
-        args[i] = storage + 64 * i;
+        offsets[i] = room;
+        room += (otype_size(p->htypes[i], 0, NULL) + 79) & ~(size_t)63;
+    }
+    uint8_t *storage = calloc(1, room + 64);
+    for (int i = 0; i < p->nargs && i < 48; ++i) {
+        args[i] = storage + offsets[i];
         if ((NSUInteger)(i + 2) < [signature numberOfArguments]) [invocation getArgument:args[i] atIndex:(NSInteger)i + 2];
     }
     NSUInteger length = [signature methodReturnLength];
@@ -2946,6 +2969,122 @@ static IMP forwarding_imp(const char *types)
     return _objc_msgForward;
 }
 
+/* key-value observing wraps a setter and expects an imp that runs it: one that forwards is seen by the observing class's
+   own forwardInvocation:, which tells the observers a second time or loses the method. libffi makes an imp for any types */
+static struct smap setter_imps;
+static struct umap setter_imp_set;
+
+/* NULL for a union, which libffi cannot describe; an array inside a structure is laid out and passed as its elements are */
+static ffi_type *ffi_for(const char **types)
+{
+    const char *t = otype_skip_qualifiers(*types);
+    *types = otype_next(t);
+    unsigned long repeat = 1;
+    switch (*t) {
+    case 'v': return &ffi_type_void;
+    case 'c': return &ffi_type_sint8;
+    case 'C': case 'B': return &ffi_type_uint8;
+    case 's': return &ffi_type_sint16;
+    case 'S': return &ffi_type_uint16;
+    case 'i': case 'l': return &ffi_type_sint32;
+    case 'I': case 'L': return &ffi_type_uint32;
+    case 'q': return &ffi_type_sint64;
+    case 'Q': return &ffi_type_uint64;
+    case 'f': return &ffi_type_float;
+    case 'd': return &ffi_type_double;
+    case 'D': return &ffi_type_longdouble;
+    case '@': case '#': case ':': case '*': case '^': case '?': return &ffi_type_pointer;
+    case '[':
+        repeat = strtoul(t + 1, (char **)&t, 10);
+        break;
+    case '{':
+        t += strcspn(t, "=}");
+        if (*t == '=') ++t;
+        break;
+    default: return NULL;
+    }
+    ffi_type *members[64];
+    unsigned count = 0;
+    while (*t && *t != '}' && *t != ']' && count < 64) {
+        if (*t == '"') {
+            t += 1 + strcspn(t + 1, "\"");
+            if (*t) ++t;
+        } else if (!(members[count++] = ffi_for(&t))) {
+            return NULL;
+        }
+    }
+    if (!count || !repeat || count * repeat > 4096 || (*t != '}' && *t != ']')) return NULL;
+    ffi_type *made = calloc(1, sizeof(*made));
+    made->type = FFI_TYPE_STRUCT;
+    made->elements = calloc(count * repeat + 1, sizeof(*made->elements));
+    for (unsigned k = 0; k < count * repeat; ++k) made->elements[k] = members[k % count];
+    return made;
+}
+
+static void setter_call(ffi_cif *cif, void *ret, void **args, void *data)
+{
+    static const char prefix[] = "_original_";
+    id self = *(id *)args[0];
+    SEL sel = *(SEL *)args[1];
+    const char *name = sel_getName(sel);
+    /* key-value observing runs a setter it has no code of its own for, such as one taking a structure of the program's,
+       under its name with this prefix, whether or not the program has a method of that name too */
+    if (!strncmp(name, prefix, sizeof(prefix) - 1)) sel = sel_registerName(name + sizeof(prefix) - 1);
+    uint32_t gself = 0;
+    struct gmethod *m = guest_method_for(self, sel, &gself);
+    if (!m) {
+        IMP imp = objc_native_imp(self, sel);
+        if (imp) ffi_call(cif, FFI_FN(imp), ret, args);
+        return;
+    }
+    if (objc_trace) fprintf(stderr, "32silicon: objc: host calls guest -[%s %s]\n", object_getClassName(self), sel_getName(sel));
+    call_guest_method(hplan_for(m), m, gself, args + 2, NULL);
+}
+
+/* an imp for a method such as observing wraps (void, one argument, named set... or _set...), or NULL to forward it */
+static IMP setter_imp(SEL sel, const char *types)
+{
+    const char *name = sel_getName(sel), *colon = strchr(name, ':'), *parts[4];
+    if (strncmp(name + (*name == '_'), "set", 3) || !colon || colon[1] || otype_method_args(types, parts, 4) != 4 ||
+        *otype_skip_qualifiers(parts[0]) != 'v')
+        return NULL;
+    char argument[1024];
+    otype_copy(parts[3], argument, sizeof(argument));
+    pack_bit_fields(argument);
+    s32_rlock_lock(&objc_lock);
+    void *code = smap_get(&setter_imps, argument);
+    if (!code) {
+        ffi_cif *cif = calloc(1, sizeof(*cif));
+        ffi_type **list = calloc(3, sizeof(*list));
+        const char *t = argument;
+        list[0] = list[1] = &ffi_type_pointer;
+        /* an array parameter is a pointer */
+        list[2] = *otype_skip_qualifiers(t) == '[' ? &ffi_type_pointer : ffi_for(&t);
+        ffi_closure *closure = NULL;
+        if (list[2] && ffi_prep_cif(cif, FFI_DEFAULT_ABI, 3, &ffi_type_void, list) == FFI_OK)
+            closure = ffi_closure_alloc(sizeof(*closure), &code);
+        if (closure && ffi_prep_closure_loc(closure, cif, setter_call, NULL, code) == FFI_OK) {
+            smap_put(&setter_imps, argument, code);
+            umap_put(&setter_imp_set, (uintptr_t)code, 1);
+        } else {
+            if (closure) ffi_closure_free(closure);
+            free(list);
+            free(cif);
+            code = NULL;
+        }
+    }
+    s32_rlock_unlock(&objc_lock);
+    return (IMP)code;
+}
+
+static int is_setter_imp(IMP imp)
+{
+    s32_rlock_lock(&objc_lock);
+    int found = umap_get(&setter_imp_set, (uintptr_t)imp, NULL);
+    s32_rlock_unlock(&objc_lock);
+    return found;
+}
+
 static Protocol *__unsafe_unretained *host_protocols;
 static unsigned host_protocol_count;
 
@@ -2979,13 +3118,29 @@ static int types_compatible(const char *host, const char *guest)
     return 1;
 }
 
+/* today's protocols use many names a program may have given methods of its own, with other structures */
+static int structs_match(const char *host, const char *guest)
+{
+    const char *h[48], *g[48];
+    int n = otype_method_args(host, h, 48);
+    otype_method_args(guest, g, 48);
+    for (int k = 0; k < n; ++k) {
+        char htype[1024], gtype[1024];
+        if (type_category(h[k]) != 6) continue;
+        otype_copy(h[k], htype, sizeof(htype));
+        otype_copy(g[k], gtype, sizeof(gtype));
+        if (!otype_structs_match(htype, gtype)) return 0;
+    }
+    return 1;
+}
+
 static const char *protocol_types(SEL sel, BOOL instance, const char *guest)
 {
     if (!host_protocols) host_protocols = objc_copyProtocolList(&host_protocol_count);
     for (unsigned k = 0; k < host_protocol_count; ++k) {
         for (int required = 1; required >= 0; --required) {
             struct objc_method_description d = protocol_getMethodDescription(host_protocols[k], sel, required, instance);
-            if (d.name && d.types && types_compatible(d.types, guest)) return d.types;
+            if (d.name && d.types && types_compatible(d.types, guest) && structs_match(d.types, guest)) return d.types;
         }
     }
     return NULL;
@@ -3062,6 +3217,11 @@ void objc_install_method(Class target, struct gmethod *m, Class parent, int repl
         imp = (IMP)shadow_enumerate;
         simple = 1;
     }
+    IMP setter = simple ? NULL : setter_imp(sel, types);
+    if (setter) {
+        imp = setter;
+        simple = 1;
+    }
     if (!shadow) {
         IMP own = own_imp(target, sel);
         if (own && !our_imp(own)) remember_original(target, sel, own);
@@ -3084,7 +3244,7 @@ static int our_imp(IMP imp)
     return imp == (IMP)shadow_int_imp || imp == (IMP)shadow_enumerate || imp == (IMP)shadow_forward_invocation || imp == (IMP)shadow_dealloc ||
            imp == (IMP)shadow_set_observation_info ||
            imp == (IMP)shadow_set_undefined || imp == (IMP)shadow_get_undefined || imp == (IMP)shadow_initialize ||
-           imp == (IMP)shadow_outlet_setter || imp == (IMP)represented_url_imp || imp == forwarding_imp("v") ||
+           imp == (IMP)shadow_outlet_setter || is_setter_imp(imp) || imp == (IMP)represented_url_imp || imp == forwarding_imp("v") ||
 #if defined(__x86_64__)
            imp == (IMP)_objc_msgForward_stret ||
 #endif

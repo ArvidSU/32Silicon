@@ -1,0 +1,131 @@
+position 1 2
+first observed position 1 2
+sample 1 1.000001 5000000001
+quiet 1 1.000001 5000000001
+matrix 1 2
+length 1.000001
+now 1 1.000001 5000000001 2 1.000001
+position 2 2
+first observed position 2 2
+sample 2 2.000001 5000000002
+second observed sample
+first observed sample
+quiet 2 2.000001 5000000002
+matrix 2 3
+first observed matrix
+length 2.000001
+first observed length
+now 2 2.000001 5000000002 3 2.000001
+position 3 4
+first observed position 3 4
+position 3 2
+first observed position 3 2
+sample 3 3.000001 5000000003
+second observed sample
+quiet 3 3.000001 5000000003
+matrix 3 4
+first observed matrix
+length 3.000001
+first observed length
+now 3 3.000001 5000000003 4 3.000001
+raised Negative
+raised Negative
+position 8 9
+first observed position 8 9
+position 4 2
+sample 4 4.000001 5000000004
+quiet 4 4.000001 5000000004
+matrix 4 5
+length 4.000001
+now 4 4.000001 5000000004 5 4.000001
+position 1 2
+first observed position 1 2
+child
+sample 1 1.000001 5000000001
+quiet 1 1.000001 5000000001
+matrix 1 2
+length 1.000001
+now 1 1.000001 5000000001 2 1.000001
+position 2 2
+first observed position 2 2
+child
+sample 2 2.000001 5000000002
+second observed sample
+first observed sample
+quiet 2 2.000001 5000000002
+matrix 2 3
+first observed matrix
+length 2.000001
+first observed length
+now 2 2.000001 5000000002 3 2.000001
+position 3 4
+first observed position 3 4
+position 3 2
+first observed position 3 2
+child
+sample 3 3.000001 5000000003
+second observed sample
+quiet 3 3.000001 5000000003
+matrix 3 4
+first observed matrix
+length 3.000001
+first observed length
+now 3 3.000001 5000000003 4 3.000001
+raised Negative
+raised Negative
+position 8 9
+first observed position 8 9
+position 4 2
+child
+sample 4 4.000001 5000000004
+quiet 4 4.000001 5000000004
+matrix 4 5
+length 4.000001
+now 4 4.000001 5000000004 5 4.000001
+size 3 4
+plain observed size
+anchor 7 8
+plain observed anchor
+frame 2 4
+plain observed frame
+range 5 6
+plain observed range
+named 3 three
+plain observed named
+ratio 0.25
+plain observed ratio
+count -7
+plain observed count
+total -5000000000
+plain observed total
+on 1
+plain observed on
+text words
+action description
+ratio 0.5
+plain observed ratio
+own original three
+forwarded _original_bump:
+under 3 three
+grid 2 4
+under 3 three
+changer observed under
+grid 6 8
+changer observed grid
+under 3 three
+changer observed under
+spot 3 three
+changer observed spot
+spot 3 three
+changer observed spot
+lng 2.5
+changer observed lng
+grid 2 4
+changer observed grid
+forwarded _original_bump:
+spot 3 three
+changer observed spot
+grid 2 4
+under 3 three
+own original three
+sum 10
