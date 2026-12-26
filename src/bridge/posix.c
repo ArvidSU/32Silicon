@@ -49,8 +49,8 @@ struct gmapping {
     int64_t offset;
 };
 
-static struct gmapping mappings[512];
-static int mapping_count;
+static struct gmapping *mappings;
+static int mapping_count, mapping_room;
 static pthread_mutex_t mappings_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 
 static int fail(struct gcall *c, int result)
@@ -86,8 +86,19 @@ static void host_blank(uint64_t start, uint64_t size)
 
 static void add_mapping(struct gmapping m)
 {
-    if (mapping_count < (int)(sizeof(mappings) / sizeof(mappings[0]))) mappings[mapping_count++] = m;
-    else s32_warn("mmap: too many file mappings, %u bytes at 0x%08x untracked", m.size, m.start);
+    if (mapping_count == mapping_room) {
+        mapping_room = mapping_room ? 2 * mapping_room : 64;
+        mappings = realloc(mappings, (size_t)mapping_room * sizeof(*mappings));
+        if (!mappings) s32_fatal("out of host memory for a file mapping");
+    }
+    mappings[mapping_count++] = m;
+}
+
+static int in_use(uint64_t start, uint64_t end)
+{
+    for (; start < end; start += GMEM_PAGE)
+        if (gmem_page_prot((uint32_t)start) >= 0) return 1;
+    return 0;
 }
 
 static void write_back(const struct gmapping *m, uint64_t start, uint64_t end)
@@ -122,8 +133,14 @@ static void release_range(uint32_t start, uint32_t size)
             host_blank(ms, m.size);
             gmem_forget(m.start, m.size);
         } else if (m.kind == MAP_KIND_HOST) {
-            os = os == ms ? ms : round_up(os, hp);
-            oe = oe == me ? me : round_down(oe, hp);
+            /* a host page goes back once the program has let go of all of it */
+            if (gmem_code_hook) gmem_code_hook((uint32_t)os, (uint32_t)(oe - os), 0);
+            gmem_spare((uint32_t)os, (uint32_t)(oe - os));
+            uint64_t first = round_down(os, hp), last = round_up(oe, hp);
+            if (in_use(first, os)) first += hp;
+            if (last > first && in_use(oe, last)) last -= hp;
+            os = first;
+            oe = last;
             if (os >= oe) {
                 ++k;
                 continue;
@@ -219,6 +236,8 @@ static uint32_t guest_mmap(uint32_t address, uint32_t length, int prot, int flag
             if (mapped == target) {
                 pthread_mutex_lock(&mappings_lock);
                 add_mapping((struct gmapping){result, (uint32_t)span, MAP_KIND_HOST, -1, 0, offset});
+                uint32_t used = (uint32_t)round_up(length, GMEM_PAGE);
+                if (span > used) gmem_spare(result + used, (uint32_t)span - used);
                 pthread_mutex_unlock(&mappings_lock);
                 return result;
             }
