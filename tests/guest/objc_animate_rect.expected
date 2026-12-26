@@ -1,4 +1,4 @@
-viewport 5 10 320 200
-spot 4 3
-extent 16 32
+viewport 10 20 640 400
+spot 8 6
+extent 32 64
 types 1 1
