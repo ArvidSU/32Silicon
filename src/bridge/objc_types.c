@@ -392,8 +392,17 @@ static void leaf_h2g(char hc, const uint8_t *h, char gc, uint8_t *g, uint32_t gs
     memcpy(&raw, h, 8);
     uint32_t v = 0;
     switch (hc) {
-    case '@': v = objc_to_guest((id)(uintptr_t)raw); break;
-    case '#': v = objc_class_guest((Class)(uintptr_t)raw); break;
+    case '@':
+        /* a contextInfo went out as a plain pointer and comes back to a method that declares it as the block or object it is */
+        if (h_in_guest((const void *)(uintptr_t)raw) && objc_guest_owns(h2g((const void *)(uintptr_t)raw)))
+            v = h2g((const void *)(uintptr_t)raw);
+        else v = objc_to_guest((id)(uintptr_t)raw);
+        break;
+    case '#':
+        if (h_in_guest((const void *)(uintptr_t)raw) && objc_class_host(h2g((const void *)(uintptr_t)raw)))
+            v = h2g((const void *)(uintptr_t)raw);
+        else v = objc_class_guest((Class)(uintptr_t)raw);
+        break;
     case ':': v = sel_guest((SEL)(uintptr_t)raw); break;
     case '*':
         if (!raw) v = 0;

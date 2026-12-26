@@ -1088,6 +1088,14 @@ static int guest_block(uint32_t value)
     return isa && (isa == block_symbols[0] || isa == block_symbols[1] || isa == block_symbols[2]);
 }
 
+/* a block, an instance of one of the program's classes, a class or a constant string, as opposed to a host object in guest
+   memory */
+int objc_guest_owns(uint32_t value)
+{
+    if (!value || handle_is(value) || !gmem_is_mapped(value, 4)) return 0;
+    return guest_block(value) || gclass_at(gr32(value)) || objc_class_host(value) || objc_const_string(value);
+}
+
 @interface S32GuestBlock : NSObject {
 @public
     uint32_t block;
