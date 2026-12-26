@@ -10,7 +10,7 @@ In 2019, macOS stopped running 32-bit programs, and a large part of Mac gaming h
 
 ## Install
 
-You need a Mac with Apple Silicon with provisional Intel support, macOS 14 or later and about 1 GB of free space. So far 32Silicon has been built and tested on macOS 27 only; reports from older versions are welcome.
+You need a Mac with Apple silicon (provisional Intel support), macOS 14 or later and about 1 GB of free space. So far 32Silicon has been built and tested on macOS 27 only; reports from older versions are welcome.
 
 ```
 git clone https://github.com/JacksonDam/32Silicon.git
