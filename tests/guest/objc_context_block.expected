@@ -4,4 +4,7 @@ controller 1 all 1
 no block
 object closer same 1
 object text same 0
+object NSString same 0
+class Closer same 1
+class NSString same 1
 pointer 42

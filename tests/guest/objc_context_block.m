@@ -25,6 +25,10 @@ typedef void (^Closed)(BOOL all);
 {
     printf("object %s same %d\n", [[object description] UTF8String], object == self);
 }
+- (void)controller:(NSDocumentController *)controller didCloseAll:(BOOL)all kind:(Class)kind
+{
+    printf("class %s same %d\n", [NSStringFromClass(kind) UTF8String], kind == [Closer class] || kind == [NSString class]);
+}
 - (void)controller:(NSDocumentController *)controller didCloseAll:(BOOL)all pointer:(void *)pointer
 {
     printf("pointer %d\n", *(int *)pointer);
@@ -46,6 +50,9 @@ int main(void)
     [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:block:) contextInfo:NULL];
     [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:object:) contextInfo:closer];
     [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:object:) contextInfo:@"text"];
+    [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:object:) contextInfo:[NSString class]];
+    [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:kind:) contextInfo:[Closer class]];
+    [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:kind:) contextInfo:[NSString class]];
     [documents closeAllDocumentsWithDelegate:closer didCloseAllSelector:@selector(controller:didCloseAll:pointer:) contextInfo:&number];
     Block_release(block);
     [closer release];
