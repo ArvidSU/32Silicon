@@ -137,6 +137,7 @@ uint32_t twin_guest(id object);
 id twin_host(uint32_t guest);
 void twin_release_block(id object);
 int twin_is_block(uint32_t guest);
+int objc_guest_owns(uint32_t value);
 
 uint32_t objc_to_guest(id object);
 id objc_from_guest(uint32_t value);
