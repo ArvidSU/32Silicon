@@ -103,6 +103,17 @@ Guest i386 libraries are looked up in `Contents/SharedSupport/32Silicon/Runtime`
 
 Movies with Sorenson Video 1 and 3 pictures and QDesign Music 1 and 2 sound are decoded by FFmpeg (LGPL 2.1 or later). `tools/build_oldcodecs.py`, which `make runtime` runs, fetches FFmpeg n9.1, applies `src/oldcodecs/*.patch` and builds only those decoders as `liboldcodecs.dylib`, beside the guest libraries and with FFmpeg's licence next to it. It is a separate file so that anyone can replace it with their own build; `src/oldcodecs/oldcodecs.h` describes its functions. Without it, programs are told the video codecs are missing and QDesign sound is silent.
 
+## Python 2.3
+
+Mac OS X 10.4 to 10.6 had Python 2.3 as `Python.framework/Versions/2.3`, and some games run their scripts with it. `tools/build_runtime.py` builds Python 2.3.5 from python.org's source for i386 as `Python2.3`, beside the guest libraries, with the standard library as `python23.zip`. The configuration is in `runtime/python`. The loader gives it to programs that ask for version 2.3 of the framework or `/usr/lib/libpython2.3.dylib`, and to no others. It exports everything that the 10.6 SDK lists for this library.
+
+What is different from a Mac:
+
+- The modules that a Mac keeps in `lib-dynload` are built in. Left out are `_ssl`, `readline`, `_curses`, `dbm`, `nis`, `_tkinter`, `timing`, `icglue`, `autoGIL`, `ColorPicker`, `Nav`, `OSATerminology`, `_CF` and the `Carbon` modules. The `PyMac_` functions that need one of the `Carbon` modules raise an ImportError.
+- Left out of the standard library are the tests, IDLE, Tk, `bsddb`, `curses`, `profile` and `pstats`, the Windows installer of `distutils`, and what the `plat-` folders hold except `IN` and `plistlib`.
+- The standard library is an archive, so its modules can be imported, but `imp.find_module` does not find them and their `__file__` cannot be opened.
+- `sys.prefix` names the framework's folder as on a Mac, although nothing is there.
+
 ## Helper programs
 
 Apps can start 32-bit helpers with `posix_spawn`, `posix_spawnp` and the `exec` family. The same runtime runs each i386 helper, including helpers inside an exported app. The caller can set the helper's arguments, pass a custom environment and connect its input or output to a pipe. Native programs and scripts run through macOS. See [Processes and timers](bridges/libsystem.md#processes-and-timers-srcbridgeprocessc) for architecture selection and which settings reach a helper.

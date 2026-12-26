@@ -1111,12 +1111,18 @@ static int runtime_may_have(const char *directory, const char *base)
     return 0;
 }
 
+/* Only version 2.3: the later ones differ in what they export and in the library they need. */
+static int is_python_2_3(const char *name)
+{
+    return !strcmp(name, "/System/Library/Frameworks/Python.framework/Versions/2.3/Python") || !strcmp(name, "/usr/lib/libpython2.3.dylib");
+}
+
 static char *guest_library_override(const char *name)
 {
     const char *directory = guest_runtime_directory();
     if (!directory) return NULL;
     const char *base = strrchr(name, '/');
-    base = base ? base + 1 : name;
+    base = is_python_2_3(name) ? "Python2.3" : base ? base + 1 : name;
     if (!runtime_may_have(directory, base)) return NULL;
     return existing_i386(join_path(directory, base));
 }
@@ -1603,6 +1609,7 @@ struct gimage *loader_dlopen(const char *path, struct gimage *requester, int *cr
     *created = 0;
     char *resolved = NULL;
     if (requester && path[0] == '@') resolved = resolve_dependency(requester, path);
+    else if (is_python_2_3(path)) resolved = guest_library_override(path);
     else if (!(resolved = search_library_path("DYLD_LIBRARY_PATH", path)) && !is_system_path(path))
         resolved = existing_i386(strdup(path));
     if (!resolved) return NULL;

@@ -112,13 +112,10 @@ static int in_bundle(void)
     return strstr(executable, "/Contents/MacOS/") || (realpath(executable, resolved) && strstr(resolved, "/Contents/MacOS/"));
 }
 
-static int launcher_mode(int argc, char **argv, struct launch *out)
+static int launcher_mode(struct launch *out)
 {
     int result = in_bundle() ? s32_host_open()->launch(out) : -1;
-    if (result >= 0) return result;
-    if (argc > 1 && argv[1][0] != '-' && access(argv[1], F_OK) == 0) return 0;
-    if (argc > 2 && !strncmp(argv[1], "--cpu=", 6) && access(argv[2], F_OK) == 0) return 0;
-    return launch_bare(out);
+    return result >= 0 ? result : launch_bare(out);
 }
 
 static int is_script(const char *path)
@@ -303,7 +300,7 @@ int main(int argc, char **argv)
     s32_muted();
     const char *cpu = child ? child_cpu : getenv("S32_CPU");
     struct launch launch = {0};
-    int launched = !child && launcher_mode(argc, argv, &launch);
+    int launched = !child && launcher_mode(&launch);
     const char *home = getenv("HOME");
     if (home && home[0]) setenv("CFFIXED_USER_HOME", home, 0);
     int index = child ? 0 : 1, check = 0;

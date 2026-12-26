@@ -615,6 +615,8 @@ BRIDGE(b_RAND_bytes)
     R32(c, 1);
 }
 
+BRIDGE(b_CRYPTO_set_mem_functions) { R32(c, A(c, 0) && A(c, 1) && A(c, 2)); }
+
 static uint32_t guest_locale(locale_t locale)
 {
     if (locale == LC_GLOBAL_LOCALE) return 0xffffffffu;
@@ -775,6 +777,7 @@ static const struct bridge_def defs[] = {
     BFN("_RAND_load_file", b_RAND_load_file),
     BFN("_RAND_bytes", b_RAND_bytes),
     BFN("_RAND_pseudo_bytes", b_RAND_bytes),
+    BFN("_CRYPTO_set_mem_functions", b_CRYPTO_set_mem_functions),
     BFN("_nl_langinfo", b_nl_langinfo),
     BDATA("_optarg", 4, init_optarg),
     BDATA("_optind", 4, init_optind),

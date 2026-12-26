@@ -20,6 +20,7 @@ LICENCES = {
     'vendor/FFmpeg/COPYING.LGPLv2.1': 'FFmpeg.txt',
     'vendor/FFmpeg/COPYING.GPLv2': 'libstdcxx.txt',
     'vendor/llvm/libcxx/LICENSE.TXT': 'libc++ and libc++abi.txt',
+    'build/runtime/i386/Python2.3-licence.txt': 'Python.txt',
 }
 
 
@@ -36,7 +37,8 @@ def main():
     archs = list(TARGETS) if options.universal else [options.arch or ('arm64' if apple else 'x86_64')]
     os.chdir(ROOT)
     run('make', '-j%d' % min(8, os.cpu_count() or 4), *archs)
-    if not all(os.path.exists(os.path.join(BUILD, 'runtime', 'i386', name)) for name in ('libs32.dylib', 'liboldcodecs.dylib')):
+    if not all(os.path.exists(os.path.join(BUILD, 'runtime', 'i386', name)) for name in
+               ('libs32.dylib', 'liboldcodecs.dylib', 'Python2.3', 'python23.zip')):
         run('make', 'runtime')
     work = os.path.join(BUILD, 'app')
     os.makedirs(work, exist_ok=True)

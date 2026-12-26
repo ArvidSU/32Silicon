@@ -182,6 +182,7 @@ BRIDGE(b_fclose)
         return;
     }
     int r = fclose(f);
+    set_errno_if(r != 0);
     if (f != stdin && f != stdout && f != stderr) forget_file(A(c, 0));
     R32(c, (uint32_t)r);
 }
@@ -195,12 +196,16 @@ BRIDGE(b_pclose)
 BRIDGE(b_fread)
 {
     FILE *f = FP(c, 3);
-    R32(c, f && A(c, 1) && A(c, 2) ? (uint32_t)fread(AP(c, 0), A(c, 1), A(c, 2), f) : 0);
+    size_t count = f && A(c, 1) && A(c, 2) ? fread(AP(c, 0), A(c, 1), A(c, 2), f) : 0;
+    set_errno_if(f && A(c, 1) && count < A(c, 2) && ferror(f));
+    R32(c, (uint32_t)count);
 }
 BRIDGE(b_fwrite)
 {
     FILE *f = FP(c, 3);
-    R32(c, f && A(c, 1) && A(c, 2) ? (uint32_t)fwrite(AP(c, 0), A(c, 1), A(c, 2), f) : 0);
+    size_t count = f && A(c, 1) && A(c, 2) ? fwrite(AP(c, 0), A(c, 1), A(c, 2), f) : 0;
+    set_errno_if(f && A(c, 1) && count < A(c, 2));
+    R32(c, (uint32_t)count);
 }
 BRIDGE(b_fgets)
 {
@@ -216,12 +221,10 @@ BRIDGE(b_getchar) { R32(c, (uint32_t)getchar()); }
 BRIDGE(b_puts) { R32(c, (uint32_t)puts(AS(c, 0))); }
 BRIDGE(b_fflush)
 {
-    if (!A(c, 0)) {
-        R32(c, (uint32_t)fflush(NULL));
-        return;
-    }
-    FILE *f = FP(c, 0);
-    R32(c, f ? (uint32_t)fflush(f) : (uint32_t)EOF);
+    FILE *f = A(c, 0) ? FP(c, 0) : NULL;
+    int r = f || !A(c, 0) ? fflush(f) : EOF;
+    set_errno_if(r != 0);
+    R32(c, (uint32_t)r);
 }
 BRIDGE(b_fseek)
 {

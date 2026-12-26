@@ -99,7 +99,8 @@ def sdk_flags(src):
 def link_flags(src):
     with open(src, errors='replace') as f:
         lines = [f.readline() for _ in range(3)]
-    return [flag for line in lines if line.startswith('// link: ') for flag in line[len('// link: '):].split()]
+    return [flag.replace('$SDK', SDK_10_6) for line in lines if line.startswith('// link: ')
+            for flag in line[len('// link: '):].split()]
 
 
 def unbuildable(sources, label):

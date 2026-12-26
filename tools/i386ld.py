@@ -19,8 +19,8 @@ usage: i386ld.py [--format classic|compressed] [--entry thread|main]
                  [-pagezero_name NAME]
                  [-o OUTPUT] INPUT...
 
-INPUTs are i386 (thin or fat) MH_OBJECT files, plus MH_DYLIB files that
-become dependencies. -dylib_file PATH may also be a text file with one
+INPUTs are i386 (thin or fat) MH_OBJECT files, plus MH_DYLIB files (or an SDK's
+stubs of them) that become dependencies. -dylib_file PATH may also be a text file with one
 exported symbol name per line, for libraries this tool did not build.
 Undefined symbols that no dependency claims bind to libSystem (ordinal 1).
 """
@@ -37,6 +37,7 @@ CPU_SUBTYPE_I386_ALL = 3
 MH_OBJECT = 0x1
 MH_EXECUTE = 0x2
 MH_DYLIB = 0x6
+MH_DYLIB_STUB = 0x9
 
 MH_NOUNDEFS = 0x1
 MH_DYLDLINK = 0x4
@@ -463,7 +464,7 @@ def load_dylib(path, install_name=None):
         return Dylib(install_name, exports=names)
     data = i386_slice(data, path)
     filetype, _, commands = parse_header(data, path)
-    if filetype != MH_DYLIB:
+    if filetype not in (MH_DYLIB, MH_DYLIB_STUB):
         fail('%s: not a dylib' % path)
     dylib = Dylib(None, exports=set())
     symtab = dysymtab = None
@@ -788,7 +789,7 @@ class Linker(object):
                 fail('%s: static archives are not supported' % path)
             data = i386_slice(data, path)
             filetype = parse_header(data, path)[0]
-            if filetype == MH_DYLIB:
+            if filetype in (MH_DYLIB, MH_DYLIB_STUB):
                 self.add_dylib(load_dylib(path))
             elif filetype == MH_OBJECT:
                 self.objects.append(ObjectFile(path, data))

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Fetch the open-source projects that make up the guest C++ runtime: Apple's and LLVM's.
+"""Fetch the open-source projects that make up the guest runtime: Apple's and LLVM's C++ libraries, and Python 2.3.
 
 They are built for i386 by tools/build_runtime.py and loaded as guest code in
-place of the system's libstdc++, libc++, libc++abi and libgcc_s/libunwind. The sources
-are not part of this repository (each keeps its own licence); they are cloned
-into vendor/ at fixed tags.
+place of the system's libstdc++, libc++, libc++abi, libgcc_s/libunwind and Python
+framework. The sources are not part of this repository (each keeps its own licence);
+they are cloned into vendor/ at fixed tags, or downloaded and checked against a fixed hash.
 """
+import hashlib
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR = os.path.join(ROOT, 'vendor')
@@ -18,6 +22,28 @@ PROJECTS = [
     ('libunwind', APPLE % 'libunwind', 'libunwind-35.4', None),
     ('llvm', 'https://github.com/llvm/llvm-project.git', 'llvmorg-8.0.1', ['libcxx', 'libcxxabi']),
 ]
+ARCHIVES = [
+    ('Python', 'https://www.python.org/ftp/python/2.3.5/Python-2.3.5.tgz',
+     '7c122deff7700f04fb9daa5b5b3a885b19a73da05c2a264403666817c7631977'),
+]
+
+
+def fetch_archive(name, url, sha256):
+    target = os.path.join(VENDOR, name)
+    if os.path.isdir(target):
+        return
+    print('fetching %s (%s)' % (name, os.path.basename(url)))
+    with tempfile.TemporaryDirectory(dir=VENDOR) as work:
+        path = os.path.join(work, os.path.basename(url))
+        subprocess.run(['curl', '-fsSL', '--retry', '3', '-o', path, url], check=True)
+        with open(path, 'rb') as f:
+            found = hashlib.sha256(f.read()).hexdigest()
+        if found != sha256:
+            sys.exit('%s has the SHA-256 %s, not %s' % (url, found, sha256))
+        unpacked = os.path.join(work, 'unpacked')
+        with tarfile.open(path) as archive:
+            archive.extractall(unpacked, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
+        shutil.move(os.path.join(unpacked, *os.listdir(unpacked)), target)
 
 
 def main():
@@ -32,6 +58,8 @@ def main():
                        ['--branch', tag, url, target], check=True)
         if folders:
             subprocess.run(['git', '-C', target, 'sparse-checkout', 'set'] + folders, check=True)
+    for archive in ARCHIVES:
+        fetch_archive(*archive)
     return 0
 
 

@@ -1,0 +1,39 @@
+append 0 initialized 0
+initialized 1 error 0 version 2.3.5
+version 2.3.5 darwin posix little
+prefix /System/Library/Frameworks/Python.framework/Versions/2.3
+library python23.zip
+arguments ['civ', 'mod=none']
+system 10.6 0x106
+world hello a+b
+['settler', 'tank', 'scout'] ['settler', 'tank', 'scout'] 173
+010000000200000000000000e03f (66051L,) 28
+1.41421356237 1j 3 -4 -2 1267650600228229401496703205376 0.3 1e+100 0.333333333333 255
+[23, 10, 39, 15, 6, 40, 91, 80] 0.067389668694
+2005-03-18 01:58:31 2006-02-02 00:00:00
+65f0a1f5a2e4ed1b1276dd03aa618e74 3e53817f9ef5f4d2c4a3e82072af4cbdfa555627 b889a88c
+True True
+'\xe2\x82\xac\xc3\xa9' u'\u20ac\xe9' LATIN SMALL LETTER E WITH ACUTE 2
+[(u'1', u'Tank'), (u'2', u'\xe9')]
+500
+[['a', 'b,c', 'd']] Set([1, 2, 3]) [5, 6, 7] array('h', [1, -2])
+a%20b%26c ('http', 'a.b', '/c', 'd', 'e', 'f') MzJTaWxpY29u
+from a file ['unit.py', 'unit.pyc']
+[1, 2]
+False
+threads 328350 100
+maximum recursion depth exceeded
+500 ('tank', 15.0) the game
+refused: negative strength
+script 0
+calls from threads 12250
+[(1, True), (2, True), (3, True), (4, True)]
+CALLED FROM C
+7.500
+missing 1
+import: value error 0 import error 1, No module named no_such_module
+value: value error 1 import error 0, invalid literal for int(): x
+500 False
+second interpreter 1: 0
+initialized 0
+again aa 500

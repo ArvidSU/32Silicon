@@ -234,6 +234,8 @@ def check_loose(shop):
     shop.run(TOOL, '--patch', folder / 'game_osx')
     if shop.run(folder / 'game_osx') != 'answer 42\n' or listed() != ['game_osx']:
         raise SystemExit('the loose program does not run')
+    if shop.run(folder / 'game_osx', folder / 'libloose.dylib') != 'answer 42\n':
+        raise SystemExit('the loose program does not run when its argument is a file')
     shutil.move(folder / 'libloose.dylib', folder / '32Silicon/libloose.dylib')
     shutil.copy2(folder / 'game_osx', folder / 'libloose.dylib')
     if listed() != ['game_osx']:
@@ -296,8 +298,30 @@ def check_shell(shop):
         print(f'{name} app with helpers passed')
 
 
+def check_python(shop):
+    program = ROOT / 'build/guest/python_2_3.classic'
+    if not program.exists():
+        print('Python skipped: it needs the 10.6 SDK')
+        return
+    expected = (ROOT / 'tests/guest/python_2_3.expected').read_text()
+    folder = shop.common / 'Loose Python'
+    folder.mkdir()
+    shutil.copy2(program, folder / 'game_osx')
+    shop.run(TOOL, '--patch', folder / 'game_osx')
+    exported = shop.root / 'Exported.app'
+    app = shop.app('Python', program).parent
+    shop.run(TOOL, '--export', app, exported)
+    shop.run(TOOL, '--patch', app)
+    for path in (folder / 'game_osx', exported / 'Contents/MacOS/Exported', app / 'Contents/MacOS/Game'):
+        if shop.run(path) != expected:
+            raise SystemExit(f'{path} does not run its scripts')
+    for bundle in (exported, app):
+        shop.run('codesign', '--verify', '--strict', bundle)
+    print('Python passed')
+
+
 def main():
-    checks = [check_loose, check_shell, check_full_header, check_frameworks]
+    checks = [check_loose, check_shell, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

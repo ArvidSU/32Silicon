@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build the guest C++ runtime: i386 libgcc_s/libunwind, libc++abi, libc++ and libstdc++.
+"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++ and Python 2.3.
 
-The sources are Apple's and LLVM's open-source releases (fetched into vendor/ by
+The sources are Apple's, LLVM's and Python's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
 i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/,
 where the loader picks them up in place of the system libraries of the same
-name.
+name. Python's standard library goes beside them as python23.zip.
 """
 import argparse
 import concurrent.futures
@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR = os.path.join(ROOT, 'vendor')
@@ -29,6 +30,75 @@ COMMON = ['-O2', '-fexceptions', '-femit-dwarf-unwind=always', '-D_FORTIFY_SOURC
 def sdk():
     return subprocess.run(['xcrun', '--show-sdk-path'], capture_output=True, text=True,
                           check=True).stdout.strip()
+
+
+PYTHON = os.path.join(VENDOR, 'Python')
+PYTHON_CORE = {
+    'Parser': 'acceler bitset firstsets grammar grammar1 listnode metagrammar myreadline node parser parsetok pgen '
+              'printgrammar tokenizer',
+    'Objects': 'abstract boolobject bufferobject cellobject classobject cobject complexobject descrobject dictobject '
+               'enumobject fileobject floatobject frameobject funcobject intobject iterobject listobject longobject '
+               'methodobject moduleobject object obmalloc rangeobject sliceobject stringobject structseq tupleobject '
+               'typeobject unicodectype unicodeobject weakrefobject',
+    'Python': 'bltinmodule ceval codecs compile dynload_next errors exceptions frozen frozenmain future getargs '
+              'getcompiler getcopyright getmtime getopt getplatform getversion graminit import importdl marshal '
+              'modsupport mysnprintf mystrtoul pyfpe pystate pythonrun structmember symtable sysmodule thread '
+              'traceback',
+    'Modules': '_codecsmodule _sre errnomodule gcmodule getbuildinfo main posixmodule signalmodule symtablemodule '
+               'threadmodule xxsubtype zipimport',
+}
+PYTHON_MODULES = {
+    'Modules': '_csv _hotshot _localemodule _randommodule _weakref arraymodule audioop binascii bz2module cPickle '
+               'cStringIO cmathmodule cryptmodule datetimemodule dlmodule fcntlmodule grpmodule imageop '
+               'itertoolsmodule mathmodule md5c md5module mmapmodule operator parsermodule pcremodule pwdmodule '
+               'pyexpat pypcre regexmodule regexpr resource rgbimgmodule rotormodule selectmodule shamodule '
+               'socketmodule stropmodule structmodule syslogmodule termios timemodule unicodedata '
+               'xreadlinesmodule zlibmodule',
+    'Modules/expat': 'xmlparse xmlrole xmltok',
+    'Mac/Modules': 'macosmodule',
+}
+PYTHON_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-DPy_BUILD_CORE', '-DPLATFORM="darwin"', '-DXML_NS=1',
+                '-DXML_DTD=1', '-DBYTEORDER=1234', '-DXML_CONTEXT_BYTES=1024', '-DHAVE_MEMMOVE=1',
+                '-I' + os.path.join(ROOT, 'runtime', 'python')]
+
+
+def python_sources(folders):
+    return [os.path.join(PYTHON, folder, name + '.c') for folder, names in folders.items() for name in names.split()]
+
+
+def python_library(folder):
+    """The standard library, without tests, IDLE, Tk, bsddb, curses, the parts for other systems, a Windows installer and
+    the two modules whose licence is not an open one."""
+    top = os.path.join(PYTHON, 'Lib')
+    left_out = re.compile(r'(bsddb|curses|lib-old|lib-tk|idlelib|tests?|site-packages|plat-.*|bdist_wininst\.py|profile\.py|pstats\.py)$')
+    files = [(os.path.join(top, 'plat-darwin', 'IN.py'), 'IN.py'), (os.path.join(top, 'plat-mac', 'plistlib.py'), 'plistlib.py')]
+    for path, folders, names in os.walk(top):
+        folders[:] = [f for f in folders if not left_out.match(f)]
+        files += [(os.path.join(path, name), os.path.relpath(os.path.join(path, name), top))
+                  for name in names if name.endswith('.py') and not left_out.match(name)]
+    with zipfile.ZipFile(os.path.join(folder, 'python23.zip'), 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path, name in sorted(files, key=lambda f: f[1]):
+            info = zipfile.ZipInfo(name, (2005, 2, 8, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(path, 'rb') as f:
+                archive.writestr(info, f.read())
+    print('  python23.zip (%d files)' % len(files))
+
+
+def python_licence(folder):
+    notices = []
+    for source in python_sources(PYTHON_CORE) + python_sources(PYTHON_MODULES):
+        with open(source, encoding='latin-1') as f:
+            comments = re.findall(r'/\*.*?\*/', f.read(), re.S)
+        notices += ['%s:\n\n%s\n' % (os.path.relpath(source, PYTHON), c) for c in comments
+                    if re.search('copyright .*[0-9]{4}|copyright .c. corp|permission is', c, re.I)]
+    texts = []
+    for path in (os.path.join(PYTHON, 'LICENSE'), os.path.join(ROOT, 'runtime', 'python', 'expat-licence.txt')):
+        with open(path, encoding='latin-1') as f:
+            texts.append(f.read())
+    with open(os.path.join(folder, 'Python2.3-licence.txt'), 'w', encoding='utf-8') as f:
+        f.write(('\n' + '-' * 78 + '\n\n').join(texts + notices))
 
 
 def libraries():
@@ -91,6 +161,16 @@ def libraries():
             'cxxflags': ['-nostdinc++', '-std=gnu++98', '-fno-implicit-templates'],
             'links': ['libc++abi.dylib', 'libgcc_s.1.dylib'],
         },
+        {
+            'name': 'Python2.3',
+            'install': '/System/Library/Frameworks/Python.framework/Versions/2.3/Python',
+            'sources': python_sources(PYTHON_CORE) + sorted(glob.glob(os.path.join(ROOT, 'runtime', 'python', '*.c'))),
+            'hidden': python_sources(PYTHON_MODULES),
+            'flags': PYTHON_FLAGS + ['-I' + os.path.join(PYTHON, folder)
+                                     for folder in ('', 'Include', 'Modules', 'Modules/expat', 'Mac/Include')],
+            'cxxflags': [],
+            'links': [],
+        },
     ]
 
 
@@ -113,6 +193,8 @@ def build(library, sysroot, jobs, verbose):
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = [pool.submit(compile_one, s, objects, library['flags'], library['cxxflags'], sysroot)
                    for s in library['sources']]
+        futures += [pool.submit(compile_one, s, objects, library['flags'] + ['-fvisibility=hidden'], [], sysroot)
+                    for s in library.get('hidden', ())]
         for future in futures:
             source, obj, code, errors = future.result()
             if code:
@@ -149,7 +231,7 @@ def main():
     parser.add_argument('-v', '--verbose', action='store_true')
     parser.add_argument('only', nargs='*')
     options = parser.parse_args()
-    if not os.path.isdir(os.path.join(VENDOR, 'libstdcxx')):
+    if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python')):
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fetch_runtime_sources.py')], check=True)
     sysroot = sdk()
     ok = True
@@ -158,6 +240,9 @@ def main():
             continue
         print(library['name'])
         ok = build(library, sysroot, options.jobs, options.verbose) and ok
+        if library['name'] == 'Python2.3':
+            python_library(os.path.join(OUT, 'i386'))
+            python_licence(os.path.join(OUT, 'i386'))
     return 0 if ok else 1
 
 
