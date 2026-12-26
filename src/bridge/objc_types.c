@@ -652,8 +652,15 @@ static const char *widen(const char *t, int geometry, struct out *o)
         char close = c == '{' ? '}' : ')';
         put(o, *t++);
         const char *name = t;
-        while (*t && *t != '=' && *t != close) put(o, *t++);
+        while (*t && *t != '=' && *t != close) ++t;
         int inner = c == '{' && geometry_struct(name, (size_t)(t - name));
+        /* 64-bit macOS knows the geometry structures by their CG names only: Core Animation gives nil between two {_NSRect} */
+        if (inner && (!strncmp(name, "_NSRect", 7) || !strncmp(name, "_NSPoint", 8) || !strncmp(name, "_NSSize", 7))) {
+            put(o, 'C');
+            put(o, 'G');
+            name += 3;
+        }
+        while (name < t) put(o, *name++);
         if (*t == '=') {
             put(o, *t++);
             while (*t && *t != close) {
