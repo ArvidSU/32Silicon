@@ -3,6 +3,7 @@
 
 #include "window_surface.h"
 #include "bridge.h"
+#include "handles.h"
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
@@ -333,8 +334,14 @@ static void note_focus(NSImage *image, int change)
 
 - (CGImageRef)s32_guestCGImageForProposedRect:(NSRect *)rect context:(NSGraphicsContext *)context hints:(NSDictionary *)hints
 {
+    NSRect asked = rect ? *rect : NSZeroRect;
+    CGImageRef image = [self CGImageForProposedRect:rect context:context hints:hints];
+    /* The program's own image comes back as itself: DiRT 3 releases it once too often, which a copy would not survive. */
+    if (image && handle_existing(image)) return image;
     NSBitmapImageRep *rep = [self s32_snapshotRep];
-    return rep ? [rep CGImage] : [self CGImageForProposedRect:rect context:context hints:hints];
+    if (!rep) return image;
+    if (rect) *rect = asked;
+    return [rep CGImage];
 }
 
 - (NSArray *)s32_guestRepresentations
