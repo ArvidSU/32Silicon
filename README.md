@@ -63,7 +63,7 @@ Two Windows versions are missing from the charts. DiRT 3 needed several seconds 
 | **Bossa Studios** | Surgeon Simulator 2013 |
 | **PopCap** | Bejeweled 2, Bejeweled 3, Bookworm Deluxe, Chuzzle Deluxe, Feeding Frenzy, Peggle, Peggle Nights, Plants vs. Zombies, Zuma Deluxe, Zuma's Revenge |
 
-Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
+Left 4 Dead 2 runs too, since version 0.1.1, but its speed has not been measured. Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
 
 Many others should run, because they use the same parts of macOS. 32Silicon has not been tried with most of them.
 
@@ -101,6 +101,7 @@ Each has its strengths:
 - PowerPC programs do not run. Neither do 64-bit Intel programs, which is what Rosetta is for.
 - Programs that need their own kernel extension, such as some copy protection, do not run.
 - Controller support is hit and miss.
+- Online play with anti-cheat has not been tried. 32Silicon replaces the program file of a Steam game, and nobody knows yet how Valve's VAC reacts to that. In Left 4 Dead 2, add `-insecure` to the launch options in Steam to stay off protected servers.
 - 32Silicon also builds on Intel Macs, where it runs the program's code directly on the processor. That version is tested far less.
 - You need your own copy of every program. 32Silicon contains none and does not remove the ownership check of Steam games.
 
