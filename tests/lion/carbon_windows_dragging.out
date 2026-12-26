@@ -1,0 +1,9 @@
+drag by 40 30, no limit: moved 40 30
+drag by 0 -185, no limit: moved 0 -156
+drag by 40 30, a limit elsewhere: moved -439 -150
+drag by 40 30, inside the limit: moved 40 30
+drag by 400 30, past the right: moved 211 30
+drag by -450 -120, past the left and top: moved -388 -78
+drag by 0 -185, the screen: moved 0 -156
+drag by 0 -185, below the menu bar: moved 0 -154
+drag by 40 30, an empty limit: moved 40 30

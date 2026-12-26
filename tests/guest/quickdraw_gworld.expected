@@ -1,0 +1,36 @@
+pixel states 0 lock 1 80 0 purgeable 0 0 32-bit 0
+clipPix ok 1 bounds 0 0 8 8 pixel R
+stretchPix ok 1 red block R R outside .
+newDepth 1 size 16 pixel 7c00
+noNewDevice 0 depth 8 same device 1
+NewPixMap size 8 hRes 00480000 table 1
+CopyPixMap base shared 1 table copied 1 entries 255
+Color2Index white and black differ 1, back ffffffffffff 000000000000
+InvertColor 0000 ffff edcb
+RealColor white 1
+GetSubTable red ffff00000000 white ffffffffffff
+GetCTable 33 1 40 255 8 255 999 null 1
+1-bit gray table white 1 black 1
+CTabChanged new seed 1, GetCTSeed unique 1
+NewPixPat gray 1 map 1
+PixPatChanged patXValid -1
+PenPixPat  0 CMCM
+PenPixPat  1 Y.Y.
+BackPixPat  0 .GRG
+BackPixPat  1 .#B#
+FillCRect  0 .GRG
+FillCRect  1 .#B#
+MakeRGBPat type 2 bounds 0 0 8 8
+MakeRGBPat red on a direct port R R
+PMgrVersion 0203 NewPalette 1
+palette entries 4 entry 1 00000000ffff usage 2 tolerance 1000
+entry 3 111122223333 usage 0
+resized entries 6 new usage 0
+CopyPalette 111122223333
+Palette2CTab entries 6 entry 3 2222
+CTab2Palette entries 2 usage 8
+palette updates c000
+NewGDevice flags 0000 color 0
+SetDeviceAttribute color 1
+GetMaxDevice is the main device 1, main screen 1, next device 1
+DeviceLoop called 1 depth 32

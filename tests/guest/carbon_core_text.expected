@@ -1,0 +1,30 @@
+c2pstrcpy 05 68 65 6c 6c 6f
+p2cstrcpy hello 5
+c2pstrcpy in place 08 69 6e 20 70 6c 61 63 65
+p2cstrcpy in place in place
+long c string kept to 255
+C2PStr same buffer 1 03 61 62 63
+P2CStr same buffer 1 abc
+NewString size 6 05 61 62 63 64 65
+SetString bigger size 11 0a 61 62 63 64 65 66 67 68 69 6a
+SetString smaller size 3 02 78 79
+resource file 1
+added resource state has the resource bit 1
+GetString is the resource handle 1 07 47 72 65 65 74 65 72
+GetString twice same 1, missing NULL
+detached clears the resource bit 1
+UpperString keeping marks 43 41 46 83 20 80 8f 84 af ce d8 a7 87 31
+UpperString stripping marks 43 41 46 45 20 41 45 4e 4f ce 59 a7 41 31
+upperstring 43 41 46 83
+UppercaseText 43 41 46 83 20 e9 85 a7 ae 39
+LowercaseText 63 61 66 8e 20 8f 9a a7 be 39
+StripDiacritics 65 45 6e 4e 6f 61 a7
+UppercaseStripDiacritics 45 45 4e 4e 4f 41 a7
+UppercaseText first 3, system script 43 41 46 8e 20 8f 9a a7 be 39
+words of 'This is it' at 0: 0 4
+words of 'This is it' at 2: 0 4
+words of 'This is it' at 4: 4 5
+words of 'This is it' at 5: 5 7
+words of 'This is it' at 7 trailing: 5 7
+words of 'This is it' at 9: 8 10
+script run 0 variant 0 used 5

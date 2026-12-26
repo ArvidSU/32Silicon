@@ -1,0 +1,15 @@
+document type 1 retained 1 pages 2 version 1.4 encrypted 0 unlocked 1 prints 1 copies 1 unlock 1
+info 2 visited 2 types 906 title 1 id 2 4 bytes 05
+text length 4 last e9 as a date 0 date 286862706
+test 1 visited 10 types 3567
+integer 1 42 as number 1 42.0 real 1 2.5 as integer 0 42 true 1 1 false 1 0 name 1 Something null 1 missing 0 0 stream 1 110 bytes same 1 format 0 length 1 1
+array of 10: 3001100000(1 1.0 9) 4000100000(-1 2.5 9) 2010000000(-1 -1.0 1) 1100000000(-1 -1.0 9) 5000010000(-1 -1.0 9) 6000001000(-1 -1.0 9) 7000000100(-1 -1.0 9) 8000000010(-1 -1.0 9) 9000000001(-1 -1.0 9) 3001100000(99 99.0 9) -1000000000(-1 -1.0 9)
+value of a number 1 1.0 as a name 0
+page 0: 0 ; media inf inf 0 0 crop inf inf 0 0 bleed inf inf 0 0 trim inf inf 0 0 art inf inf 0 0 angle 0
+page 1: 1 type 1 number 1 rotated 90 of 1 retained 1 entries 6 media 0 0 200 300 crop 10 20 100 200 bleed 10 20 100 200 trim 10 20 100 200 art 10 20 100 200 [0.00 -0.50 0.25 0.00 -5.0 55.0] [-0.25 0.00 0.00 -0.25 40.0 55.0] ; media 0 0 200 300 crop 10 20 100 200 bleed 10 20 100 200 trim 10 20 100 200 art 10 20 100 200 angle 90
+page 2: 1 type 1 number 2 rotated 0 of 1 retained 1 entries 5 media 0 0 200 300 crop 0 0 200 300 bleed 6 6 54 54 trim 1 2 2 2 art 5 5 45 45 [0.25 0.00 0.00 0.17 0.0 0.0] [0.00 -0.17 0.17 0.00 0.0 41.7] ; media 0 0 200 300 crop 0 0 200 300 bleed 6 6 54 54 trim 1 2 2 2 art 5 5 45 45 angle 0
+page 3: 0 ; media inf inf 0 0 crop inf inf 0 0 bleed inf inf 0 0 trim inf inf 0 0 art inf inf 0 0 angle 0
+streams 1 retained 1 1 1 scan: Tf integer 1 0 0.0 0 - resource 1 missing 0 Td 1 720 1 type 3 empty 0 0 0 Tj 1 Hello TJ 1 of 3 BDC 1 of 2 1 Span done 1 texts 1
+DrawPDFDocument about 6 DrawPDFPage about 90
+made 1 pages media 0 0 100 80 links 2
+not a pdf 0

@@ -1,0 +1,16 @@
+default output found: yes
+description matches: yes
+instance: 0
+set format: 0
+get format: 0 rate 44100 channels 2 size 40
+set callback: 0
+get callback: -10879 same no
+add notify: 0
+initialize: 0
+start: 0
+stop: 0
+rendered half a second: yes
+render notifies ran: yes
+bad buffer lists: 0
+dispose: 0
+capture: not enabled

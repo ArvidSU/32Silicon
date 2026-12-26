@@ -1,0 +1,91 @@
+simple 0 0 [37] [ 1, -2, 'abcd', "text", 3, 'yes ' ]
+record 0 0 [50] { 'name':"x", 'num ':42, 'nest':{ 'a   ':[  ] } }
+typed record 0 0 [19] 'abcd'{ 'key1':1 }
+desc arg 0 0 [21] [ "inner", "inner" ]
+data arg 0 0 [65] { 'data':"abc", 'num ':1234, 'raw ':'abcd'($78797A$), 'sh  ':7 }
+wide args 0 0 [57] [ 2.5, 0.25, 4886718345, 4294967295, 1, 'abcd', 'efgh' ]
+curly 0 0 [43] [ "curly \"q\"", 'abcd'($0A0B$), "inner" ]
+handle arg 0 0 [7] "hdl!"
+hex 0 0 [19] 'abcd'($01020304$)
+ident 0 0 [27] [ 'cwin', 'cwin', 'abc ' ]
+coerce 0 0 [2] 7
+v desc 0 error 0 at 0  0 [34] [ "inner", "ok", ' ab '($6869$) ]
+bad after args 0 error 0 at 0  0 [26] [ "inner", "ok", '#   ' ]
+bad token 0 error 0 at 0  0 [14] [ 1, '#   ' ]
+bad eof -1740 error 14 at 5  0 [9] 'null'()
+extra -1740 error 3 at 2  0 [9] 'null'()
+bad negative -1740 error 11 at 0  0 [9] 'null'()
+missing quote -1740 error 11 at 5  0 [9] 'null'()
+odd hex -1740 error 7 at 12  0 [9] 'null'()
+uncoerced hex -1740 error 9 at 6  0 [9] 'null'()
+no close string -1740 error 11 at 5  0 [9] 'null'()
+no close paren -1740 error 13 at 6  0 [9] 'null'()
+no key -1740 error 16 at 3  0 [9] 'null'()
+no colon -1740 error 17 at 8  0 [9] 'null'()
+coerced list -1740 error 12 at 6  0 [9] 'null'()
+uncoerced double at -1740 error 19 at 2  0 [9] 'null'()
+empty -1740 error 11 at 0  0 [9] 'null'()
+build event 0 error 0 0 [47] 'test'\'echo'{ '----':"ping", 'num ':"inner" }
+build params 0 0 [58] 'test'\'echo'{ '----':"ping", 'num ':9, 'extr':[ 1, 2 ] }
+vparams 0 error 0 at 0
+vparams -1740 error 14 at 5
+after 0 [9] 'null'()
+build event bad -1740 error 14 at 8 type ok 1
+stream 1
+open list 0
+write desc 0
+open desc 0
+write data 0
+write data 0
+close desc 0
+write aedesc 0
+open record 0
+set type 0
+write key desc 0
+open key desc 0
+write data 0
+close desc 0
+write key 0
+write after key 0
+close list in record -1737
+close record 0
+close list 0
+close 0 0 [78] [ "one", "two", "inner", 'cust'{ 'key1':1234, 'key2':"kv", 'key3':"inner" } ]
+bad close desc -1737
+data without desc -1737
+open list 0
+key in list 0
+close unfinished 0 0 [8] [ "x" ]
+close empty -1737 0 [9] 'null'()
+second top 0
+close two 0 0 [4] "a"
+close null -1737
+create event 1
+write param 0
+optional 0
+optional second 0
+write key 0
+open list 0
+write 0
+close list 0
+close event 0 0 [52] 'test'\'strm'{ '----':"streamed", 'lst ':[ 1234 ] }
+event type ok 1
+open event 1 consumed 1
+append 0
+reclose 0 0 [67] 'test'\'strm'{ '----':"streamed", 'lst ':[ 1234 ], 'apnd':"more" }
+flat size positive 1
+flatten small -1741 actual ok 1
+flatten 0 actual ok 1
+unflatten 0 0 [67] 'test'\'strm'{ '----':"streamed", 'lst ':[ 1234 ], 'apnd':"more" }
+record round trip 0 [60] { 'list':[ 1, "two", 'thr ' ], 'rec ':'abcd'{ 'x   ':15 } }
+flat size null 1
+echo 0 ping refcon 0 reply 1
+send message 0
+reply 0 pong
+echo 0 ping refcon -1708 reply 1
+send unhandled -1708 error -1701 0
+echo 0 ping refcon -1708 reply 1
+send no reply -1708
+echo 0 ping refcon -50 reply 1
+send failing -50 error -1701 0
+send nobody -1708 error -1701 0

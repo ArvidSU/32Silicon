@@ -1,0 +1,14 @@
+CNTL 128 control 1
+CNTL 128 kind appl push
+CNTL 128: bounds 10 10 30 90, value 0 min 0 max 0, visible 1, refcon 01020304
+CNTL 128 title Résumé
+embedded in the root control 1
+CNTL 129 kind appl sbar
+CNTL 129: bounds 20 300 180 316, value 5 min 0 max 10, visible 0, refcon 00000000
+CNTL 130 kind appl cbox
+CNTL 130 variant 9, value 1
+missing CNTL NULL 1
+unregistered CDEF 300 NULL 1
+registered CDEF 300: register 0, control 1, conversions 1
+conversion: value 7 min 2 max 9 procID 4801 refcon 42 title Custom
+variant 0, GetControlVariant 1

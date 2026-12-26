@@ -1,0 +1,9 @@
+create 0
+titled: title bar 1
+no title bar 0, attribute 1
+no title bar: content 400x300, frame top 0 left 0 bottom 0 right 0
+resized: content 800x600, frame top 0 left 0 bottom 0 right 0
+title bar back 0: title bar 1, content 800x600
+plain class 0
+plain: content 800x600, frame top 22 left 0 bottom 0 right 0
+document again 0: title bar 1, content 800x600

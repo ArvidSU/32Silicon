@@ -1,0 +1,35 @@
+3:1 mono by 20000: 0, 120000 frames 240000 bytes a1f1f760, -32640 32639
+3:1 mono by 37: 0, 120000 frames 240000 bytes a1f1f760, -32640 32639
+3:1 stereo by 20000: 0, 120000 frames 480000 bytes 201b88e0, -515 4883
+3:1 stereo by 37: 0, 120000 frames 480000 bytes 201b88e0, -515 4883
+3:1 to 8 bits: 0, 12000 frames 12000 bytes 0e4fc7b3, 27860 -28018
+3:1 mono to stereo: 0, 12000 frames 48000 bytes 49e77440, 1542 4626
+3:1 stereo to mono: 0, 12000 frames 24000 bytes db43ba40, -14393 -3599
+3:1 buffer sizes: 0, 41 packets 164 bytes in, 992 out
+6:1 mono by 20000: 0, 120000 frames 240000 bytes 0c9b6a20, 22873 17990
+6:1 mono by 37: 0, 120000 frames 240000 bytes 0c9b6a20, 22873 17990
+6:1 stereo by 20000: 0, 120000 frames 480000 bytes e78e2be0, -1 10023
+6:1 stereo by 37: 0, 120000 frames 480000 bytes e78e2be0, -1 10023
+6:1 to 8 bits: 0, 12000 frames 12000 bytes 1ddba5ed, 2571 770
+6:1 mono to stereo: 0, 12000 frames 48000 bytes 64d25bc0, 19275 -31869
+6:1 stereo to mono: 0, 12000 frames 24000 bytes 72aa8fe0, -4627 -17220
+6:1 buffer sizes: 0, 41 packets 82 bytes in, 992 out
+byte 1f: 627dea80 -1 -1, c5ca25a0 -1 -1
+byte 3f: f672eb40 0 0, 64075780 0 -1
+byte 5f: e98783c0 257 1028, 02e0dfa0 0 -1
+byte 6b: 37f3a3a0 20046 2827, aa407360 21074 32639
+byte 7f: 62aca340 4369 32639, 7f1dcc20 257 3598
+byte 94: 2a8a46e0 -20047 -2828, c4e35a00 -20818 -32640
+byte 9f: 3ec401a0 -8225 -32640, 6da2b2e0 -772 -32640
+byte bf: c7b76360 -1286 -3085, 72edb280 -1 -32640
+byte df: 9ca7cc80 -515 -515, 9e2538c0 -1 -16963
+byte ff: 2fd23ee0 -258 -258, 6a29d9a0 -1 -10795
+filled from 3 times 40 samples of 3:1: 0, 108 frames 216 bytes 4ec77680, flags 1
+filled from 3 times 6 samples of 3:1: 0, 18 frames 36 bytes 5982fc80, flags 1
+filled from 3 times 100 samples of 3:1: 0, 288 frames 576 bytes 4a88de40, flags 1
+filled from 3 times 40 samples of 6:1: 0, 108 frames 216 bytes 0f64be00, flags 1
+filled from 3 times 6 samples of 6:1: 0, 18 frames 36 bytes 02744e80, flags 1
+filled from 3 times 100 samples of 6:1: 0, 288 frames 576 bytes 63cfb080, flags 1
+filled from 3 times 40 samples of IMA: 0, 0 frames 0 bytes 00000000, flags 1
+filled from 3 times 6 samples of IMA: 0, 0 frames 0 bytes 00000000, flags 1
+filled from 3 times 100 samples of IMA: 0, 192 frames 384 bytes 00000000, flags 1

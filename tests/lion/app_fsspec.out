@@ -1,0 +1,40 @@
+catalog 0 volume -100 dir id ok 1
+dir spec name fsspec-test
+missing -43 parent ok 1
+spec name note.text
+create 0
+existing 0
+finder info 0 type TEXT creator S32c
+set finder info 0
+type now TXT2
+open 0
+write 0 count 5
+read 0 hello eof 5
+fcb 0 parent ok 1 eof 5
+fcb name note.text
+close 0
+folder missing -43
+dir create 0 new id ok 1
+folder by id 0 parent ok 1
+folder name folder
+finder info of folder -43
+index 1 folder directory 1 id ok 1
+index 2 note.text directory 0 length 5
+index 3 err -43
+rename 0
+old name -43
+new name 0
+path ends memo.txt
+volume info 0 refnum -100 named 1
+find folder 0 volume -100 spec 0
+preferences Preferences
+alias 0
+is alias file 0 0 0
+resolve after rename 0 ends moved.txt
+create res file 0
+open res file 1
+add resource 0
+reopened count 1 found 1 size 4 bytes DATA id 128
+resource name name
+delete 0 0 0
+gone -43

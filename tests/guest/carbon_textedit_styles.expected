@@ -1,0 +1,45 @@
+TEStyleNew 1
+the first text takes the port's style of that moment: font 3 face 4 size 12 color 0000 0000 0000
+txSize -1, lineHeight -1, fontAscent -1
+style handle present 1
+new text takes the port's style (decision): font 3 face 0 size 12 color 0000 0000 0000
+TEGetStyle line height is ascent+descent+leading 1, ascent 1
+one run: runs 1 styles 1 starts 0 12
+offset 0 after bold: font 3 face 1 size 12 color 0000 0000 0000
+offset 5 stays plain: font 3 face 0 size 12 color 0000 0000 0000
+two runs: runs 2 styles 2 starts 0 5 12
+TENumStyles 0..11 2, 0..5 2
+continuous face and size over 0..5: 1 mode 6 face 1 size 12
+continuous face and size over 0..11: 0 mode 4 face - size 12
+toggle bold off where all is bold: font 3 face 0 size 12 color 0000 0000 0000
+runs merge again (decision): runs 1 styles 1 starts 0 12
+toggle on a mixed range sets bold at 4: font 3 face 1 size 12 color 0000 0000 0000
+and keeps 0: font 3 face 1 size 12 color 0000 0000 0000
+and leaves 6: font 3 face 0 size 12 color 0000 0000 0000
+addSize 6: font 3 face 0 size 18 color 0000 0000 0000
+a line of 18-point text is taller 1
+doColor red: font 3 face 0 size 12 color ffff 0000 0000
+doFont Courier 1
+an insertion point reads the null scrap: 1 mode 2 face 2 size -
+the typed character takes the null scrap's face: font 3 face 2 size 12 color ffff 0000 0000
+a character typed without a null style takes the preceding one's: font 3 face 0 size 18 color 0000 0000 0000
+TEGetStyleScrapHandle 0..7: 2 styles, first starts 0, second 6
+first element size 18
+monostyled: style scrap NULL 1, TENumStyles 1
+TEStyleInsert "XYplain text"
+inserted text has the scrap's style: font 3 face 4 size 14 color 0000 0000 0000
+the old text keeps the first character's style (decision): font 3 face 0 size 12 color 0000 0000 0000
+TEUseStyleScrap first element at 1: font 3 face 1 size 12 color 0000 0000 0000
+second element at 3: font 3 face 2 size 12 color 0000 0000 0000
+the last element covers the rest at 5: font 3 face 2 size 12 color 0000 0000 0000
+past the range at 7 unchanged: font 3 face 0 size 12 color 0000 0000 0000
+TEReplaceStyle bold to outline at 1: font 3 face 8 size 12 color 0000 0000 0000
+italic at 3 untouched: font 3 face 2 size 12 color 0000 0000 0000
+styled TECopy: private scrap length 5, desk TEXT 0 size 5, styl 0 size 22
+TEStylePaste "Hello worldHello"
+pasted text keeps bold: font 3 face 1 size 12 color 0000 0000 0000
+TEPaste "HellHelloo worldHello"
+TEPaste uses the preceding character's style: font 3 face 1 size 12 color 0000 0000 0000
+styled TECut "Helloo worldHello"
+cut leaves 3 runs counted from 0
+done

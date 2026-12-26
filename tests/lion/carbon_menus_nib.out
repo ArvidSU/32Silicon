@@ -1,0 +1,12 @@
+wrote 1, create nib 0
+set menu bar from nib 0
+root menus 2, titles Test File
+application part: Test items 1, about command abou
+file: items 4, first Open…
+open: key 79 modifiers 0 command open
+separator attribute 1
+save as: Save As… key 83 modifiers 1 command svas
+recent: submenu Recent items 1, clear found 0 same 1 item 1
+quit in the application menu 0, not the first menu 1
+context menu 0: title Context items 1 command INFO
+menu bar from nib 0, handle size 24

@@ -1,0 +1,108 @@
+LNew 1
+rView 20 20 68 120
+port is the window's 1
+cellSize 16 100
+visible 0 0 3 1
+dataBounds 0 0 10 1
+vertical bar 1, horizontal bar 0
+selFlags 0, lActive (decision) 1, listFlags 2
+no click yet: last click negative 1
+refCon 0, userHandle NULL 1
+indent inside the cell 0
+scroll bar just right of the view 1, value 0, maximum before the list is drawn 0
+maximum after LUpdate 7
+cell size (0,0): height is ascent+descent 1, width is view width / columns 1
+LGetCell (0,0) "Apple" length 5
+LGetCell into 3 bytes: "App" length 3
+LAddToCell (0,0) "Apple pie" length 9
+LGetCellDataLocation length 9, the data is at the offset 1
+invalid cell location -1 -1
+LClrCell (0,0) "" length 0
+LAddRow(2, 1) 1
+dataBounds 0 0 12 1
+old row 1 moved to (0,3) "Banana" length 6
+new cells are empty (0,1) "" length 0
+LAddRow(1, 100) adds a last row: 12
+LDelRow(2, 1) (0,1) "Banana" length 6
+LDelRow of an invalid row does nothing: rows 11
+LAddColumn(1, 0) 0
+old column 0 moved to (1,0) "Apple" length 5
+new column empty (0,0) "" length 0
+LDelColumn(1, 0) (0,0) "Apple" length 5
+columns 1
+LGetSelect at (0,2) 1, at (0,1) 0
+LGetSelect next from (0,0) 1 at 0 2
+LGetSelect next from (0,3) 0
+after deselecting: none
+LNextCell down from (0,0) 1 at 0 1
+LNextCell across in a one-column list 0, neither 0
+LNextCell down from the last row 0
+LNextCell in two columns: 1 0, then 0 1
+LRect (0,1) 36 20 52 120
+LRect outside the list 820 20 836 120
+LScroll(0, 2) 2 0 5 1
+scroll bar value follows (decision) 2
+LRect follows the scroll: top 20
+LScroll pinned at the end 8 0 11 1
+LScroll pinned at the start 0 0 3 1
+LAutoScroll to (0,4) 4 0 7 1
+LSize 100 x 64: rView 20 20 84 120
+visible 0 0 4 1
+LCellSize: 32 100
+visible 0 0 2 1
+restored 0 0 3 1
+LSetDrawingMode(false): listFlags 10
+LSetDrawingMode(true): listFlags 2
+LActivate(false): lActive 0, GetListActive 0
+LSearch banana 1 at 0 1
+LSearch from (0,1) for apple 0, for the prefix Ban 0
+custom match 1 at 0 2, first call cell length 5 search length 2
+click on row 1 returns 0
+selected: 1
+LLastClick 0 1
+click on row 2: 2
+shift-click on row 4: 2 3 4
+command-click on row 3: 2 4
+command-click on row 0: 0 2 4
+shift-click on row 3 loses the discontiguity: 0 1 2 3
+shift-click before the first selected cell: 0 1 2 3
+drag from row 0 to row 2: 2
+command-drag from row 1 to row 3 changes the cells the mouse is over: 0 1 3
+command-drag over rows 2 to 3: 0 1 2 3
+shift-drag from row 1 to row 3 with nothing selected: 1 2 3
+lExtendDrag: drag from row 0 to row 2: 0 1 2
+lOnlyOne: shift-click: 3
+lOnlyOne: command-click: 0
+lNoNilHilite: click on an empty cell: none
+double-click returns 1
+click below the thumb scrolls a page less one row: top 5
+GetListClickLoop 1
+click loop called 1
+a click loop returning false ends LClick: 1
+getters: view 1, port 1, size 1, visible 1, bars 1 1, active 1, click time 1, click loc 1, mouse loc 1, data bounds 1, data handle 1, flags 1, selection flags 1
+setters: view 1, indent 1, click time 1, last click 1, refcon 1 1, user handle 1 1, flags 1, selection flags 1
+GetListDefinition NULL (decision) 1
+CreateCustomList 0, init message 1 for this list 1
+LSetCell draws: 1, row 0, length 1, offset matches 1, selected 0
+in the LDEF: list port current 1, clip is the cell 1, rect is LRect's 1
+LSetSelect sends lHiliteMsg (decision) 1, selected 1
+LDraw (0,1): row 1, length 0
+no drawing while the drawing mode is off 1
+LUpdate over row 2 draws row 2 1, not row 0 1
+LDispose sends lCloseMsg 1
+RegisterListDefinition 0, LNew with LDEF 300 1, init 1
+LNew with an unregistered LDEF 301 NULL 0
+standard text list 0 1, standard icon list 0 1
+icon cell data 266 bytes
+suite icon, row 7  ........................................
+suite icon, row 8  ....################################....
+suite icon, row 39 ....################################....
+suite icon, row 40 ........................................
+the cell's icon is PlotIconSuite's 1
+[crashes in LSetCell]
+[crashes in LDraw]
+IconRef registered 0
+IconRef icon (decision), row 8  ........................................
+IconRef icon (decision), row 20 ........................................
+the cell's icon is PlotIconRef's 0
+done

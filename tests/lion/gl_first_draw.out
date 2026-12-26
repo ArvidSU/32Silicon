@@ -1,0 +1,53 @@
+format 1907: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 8051: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 1908: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 1909: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 190a: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 8049: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+format 1906: 1 1 1 error 0
+  with its smaller levels: 1 1 1 error 0
+proxy 2d: 256 128 1 error 0
+proxy 2d, far too large: 256 128 1 error 501
+proxy 2d, level 1: 64 32 1 error 0
+proxy 1d: 64 1 1 error 0
+proxy 3d: 32 16 8 error 0
+proxy 3d, far too large: 32 16 8 error 501
+proxy cube: 64 64 1 error 0
+proxy rectangle: 100 50 1 error 0
+smallest level first, 64, level 5: 0 0 1 error 0
+smallest level first, 64, level 4: 0 1 0 error 0
+smallest level first, 64, level 3: 1 0 0 error 0
+smallest level first, 64, level 2: 0 0 1 error 0
+smallest level first, 64, level 1: 0 1 0 error 0
+smallest level first, 64, level 0: 1 1 1 error 0
+  is still there: 1 1 1 error 0
+  is still there: 0 1 0 error 0
+  is still there: 0 0 1 error 0
+  is still there: 1 0 0 error 0
+  is still there: 0 1 0 error 0
+  is still there: 0 0 1 error 0
+smallest level first, 45, level 5: 0 0 1 error 0
+smallest level first, 45, level 4: 0 1 0 error 0
+smallest level first, 45, level 3: 1 0 0 error 0
+smallest level first, 45, level 2: 0 0 1 error 0
+smallest level first, 45, level 1: 0 1 0 error 0
+smallest level first, 45, level 0: 1 1 1 error 0
+  is still there: 1 1 1 error 0
+  is still there: 0 1 0 error 0
+  is still there: 0 0 1 error 0
+  is still there: 1 0 0 error 0
+  is still there: 0 1 0 error 0
+  is still there: 0 0 1 error 0
+1d with its smaller levels: 1 1 1 error 0
+texture 0 before it has an image: width 0
+untextured: 1 1 1 error 0
+texture 0: 1 0 1 error 0
+bound after pop 1
+texture 0 again, after the bound one was deleted: 1 0 1 error 0
+copied from the screen: 1 0 1 error 0

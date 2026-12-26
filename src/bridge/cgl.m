@@ -1,0 +1,2390 @@
+#define GL_SILENCE_DEPRECATION
+#import <AppKit/AppKit.h>
+#include <dlfcn.h>
+#include <limits.h>
+#include <ImageIO/ImageIO.h>
+#include <OpenGL/OpenGL.h>
+#include <OpenGL/CGLIOSurface.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
+
+#include "bridge.h"
+#include "cgdisplay.h"
+#include "glcontext.h"
+#include "../record.h"
+#include "handles.h"
+#include "window.h"
+#include "../log.h"
+
+#include <pthread.h>
+#include <stdlib.h>
+
+#ifdef S32_MGL
+#import <QuartzCore/CAMetalLayer.h>
+#endif
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+enum {
+    PF_MAGIC = 0x53334c50,
+    CTX_MAGIC = 0x53334c43,
+};
+
+enum drawable_kind {
+    DRAWABLE_NONE,
+    DRAWABLE_VIEW,
+    DRAWABLE_VDF,
+};
+
+struct cgl_pf {
+    uint32_t magic;
+    CGLPixelFormatObj host;
+    GLint screens;
+    int fullscreen;
+    int offscreen;
+    int refs;
+    uint32_t handle;
+};
+
+@interface S32GLView : NSView
+@end
+
+@implementation S32GLView
+- (NSView *)hitTest:(NSPoint)point
+{
+    (void)point;
+    return nil;
+}
+- (BOOL)mouseDownCanMoveWindow
+{
+    return [[self superview] mouseDownCanMoveWindow];
+}
+- (BOOL)isOpaque
+{
+    return YES;
+}
+@end
+
+#ifdef S32_MGL
+@interface S32MetalView : NSView {
+    CAMetalLayer *metal;
+}
+- (id)initWithFrame:(NSRect)frame layer:(CAMetalLayer *)layer;
+@end
+
+@implementation S32MetalView
+- (id)initWithFrame:(NSRect)frame layer:(CAMetalLayer *)layer
+{
+    if ((self = [super initWithFrame:frame])) {
+        metal = [layer retain];
+        if (@available(macOS 14.0, *)) [self setClipsToBounds:NO];
+        [self setWantsLayer:YES];
+    }
+    return self;
+}
+- (void)dealloc
+{
+    [metal release];
+    [super dealloc];
+}
+- (NSView *)hitTest:(NSPoint)point
+{
+    (void)point;
+    return nil;
+}
+- (BOOL)mouseDownCanMoveWindow
+{
+    return [[self superview] mouseDownCanMoveWindow];
+}
+- (BOOL)isOpaque
+{
+    return YES;
+}
+- (BOOL)wantsUpdateLayer
+{
+    return YES;
+}
+- (CALayer *)makeBackingLayer
+{
+    return metal;
+}
+@end
+
+/* What a context shows itself with. Guests attach and detach views on threads the main thread may be
+   waiting for, so only the view itself, made and moved by metal_place, belongs to the main thread. */
+@interface S32MetalSurface : NSObject {
+@public
+    CAMetalLayer *layer;
+    S32MetalView *view;
+    NSView *parent;
+    NSRect frame;
+    int fill, placed;
+}
+@end
+
+@implementation S32MetalSurface
+- (void)dealloc
+{
+    [layer release];
+    [view release];
+    [super dealloc];
+}
+@end
+#endif
+
+@interface S32FullScreenWindow : NSWindow
+@end
+
+@implementation S32FullScreenWindow
+- (BOOL)canBecomeKeyWindow
+{
+    return YES;
+}
+- (BOOL)canBecomeMainWindow
+{
+    return YES;
+}
+@end
+
+struct cgl_ctx {
+    uint32_t guest;
+    CGLContextObj host;
+    struct cgl_pf *pf;
+    int refs;
+    int external;
+    enum drawable_kind kind;
+    int fullscreen;
+    int perspective;
+    int picture_decided;
+    double picture_aspect;
+    int vdf_pending;
+    int sized_once;
+    int scaled, want_backing, backing_off, scale_pending;
+    GLint want_size[2], shown_size[2];
+    int view_size[2];
+    struct s32_vdf vdf;
+    NSOpenGLContext *ns;
+    S32GLView *view;
+    int view_live;
+    NSWindow *window;
+    void *user;
+    void *mgl;
+    int mgl_single;
+    id metal_surface;
+    int metal_best;
+    int surface_size[2], pixel_size[2];
+    int swap_interval;
+    struct cgl_ctx *next;
+};
+
+#ifdef S32_MGL
+extern int s32_mgl_enabled;
+void *s32_mgl_create(void *share, int core);
+void s32_mgl_destroy(void *ctx);
+void s32_mgl_capture(int core);
+void s32_mgl_attach_offscreen(void *ctx, int width, int height, int depth, int stencil, int samples);
+void s32_mgl_present(void *ctx);
+int s32_mgl_read_frame(void *ctx, int width, int height, uint8_t *rgba);
+void s32_mgl_present_layer(void *ctx, void *layer, int width, int height, int sync);
+void s32_mgl_threads(void *ctx);
+void s32_mgl_set_surface(void *ctx, int width, int height, int depth, int stencil, int samples);
+void *s32_mgl_device(void *ctx);
+void s32_mgl_single_buffered(void *ctx);
+void s32_mgl_accumulation(void *ctx, int bits);
+void s32_mgl_copy_state(void *source, void *target, unsigned mask);
+#endif
+
+static pthread_mutex_t lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+static struct cgl_ctx *contexts;
+int s32_gl_vdf_live;
+
+static uint32_t object_size(void)
+{
+    return 4 + 4 * s32_gl_dispatch_slots() + 8;
+}
+
+static uint32_t magic_offset(void) { return object_size(); }
+static uint32_t record_offset(void) { return object_size() + 8; }
+
+static void run_on_main(void (^block)(void))
+{
+    if ([NSThread isMainThread]) block();
+    else dispatch_sync(dispatch_get_main_queue(), block);
+}
+
+static uint16_t *slot_of_stub;
+static uint32_t *slot_thunk;
+static uint32_t *slot_target;
+
+static uint32_t stub_id(uint32_t address)
+{
+    return (address - STUB_BASE) / STUB_SIZE;
+}
+
+static uint32_t resolve_slot(unsigned slot)
+{
+    const char *name = s32_gl_dispatch_name(slot);
+    char fallback[32];
+    if (!name) {
+        snprintf(fallback, sizeof(fallback), "_gli_slot_%u", slot);
+        name = fallback;
+    }
+    uint32_t target = bridge_lookup(name);
+    if (!target) target = bridge_resolve(name, "OpenGL", 0);
+    __atomic_store_n(&slot_target[slot], target, __ATOMIC_RELEASE);
+    return target;
+}
+
+static __thread uint32_t thunk_rend;
+static __thread CGLContextObj thunk_host;
+static __thread unsigned thunk_generation;
+static unsigned generation;
+
+static void gli_thunk(struct gcall *c)
+{
+    unsigned slot = slot_of_stub[c->id];
+    uint32_t target = __atomic_load_n(&slot_target[slot], __ATOMIC_ACQUIRE);
+    if (!target) target = resolve_slot(slot);
+    uint32_t rend = A(c, 0);
+    unsigned now = __atomic_load_n(&generation, __ATOMIC_RELAXED);
+    if (rend != thunk_rend || now != thunk_generation) {
+        thunk_rend = rend;
+        thunk_generation = now;
+        thunk_host = s32_cgl_host_context(rend);
+    }
+    CGLContextObj host = thunk_host;
+    CGLContextObj previous = NULL;
+    int swapped = 0;
+    if (host) {
+        CGLContextObj now = CGLGetCurrentContext();
+        if (now != host) {
+            previous = now;
+            CGLSetCurrentContext(host);
+            swapped = 1;
+        }
+    }
+    struct gcall sub = *c;
+    sub.args = c->args + 1;
+    sub.id = stub_id(target);
+    sub.pop = 0;
+    bridge_dispatch(sub.id, &sub);
+    if (swapped) CGLSetCurrentContext(previous);
+    c->eax = sub.eax;
+    c->edx = sub.edx;
+    c->fp = sub.fp;
+    c->fpv = sub.fpv;
+}
+
+static void make_thunks(void)
+{
+    if (slot_thunk) return;
+    unsigned slots = s32_gl_dispatch_slots();
+    slot_of_stub = calloc(STUB_CAPACITY, sizeof(*slot_of_stub));
+    slot_target = calloc(slots, sizeof(*slot_target));
+    uint32_t *thunks = calloc(slots, sizeof(*thunks));
+    for (unsigned k = 0; k < slots; ++k) {
+        const char *name = s32_gl_dispatch_name(k);
+        char label[96];
+        if (name) snprintf(label, sizeof(label), "_gli%s", name);
+        else snprintf(label, sizeof(label), "_gli_slot_%u", k);
+        thunks[k] = bridge_callback(gli_thunk, strdup(label));
+        slot_of_stub[stub_id(thunks[k])] = (uint16_t)k;
+    }
+    slot_thunk = thunks;
+}
+
+static struct cgl_ctx *record_locked(CGLContextObj host)
+{
+    for (struct cgl_ctx *ctx = contexts; ctx; ctx = ctx->next) {
+        if (ctx->host == host) return ctx;
+    }
+    return NULL;
+}
+
+static struct cgl_ctx *new_record(CGLContextObj host, struct cgl_pf *pf, int external)
+{
+    pthread_mutex_lock(&lock);
+    make_thunks();
+    struct cgl_ctx *ctx = calloc(1, sizeof(*ctx));
+    ctx->host = host;
+    ctx->pf = pf;
+    ctx->refs = 1;
+    ctx->external = external;
+    if (pf) ++pf->refs;
+    unsigned slots = s32_gl_dispatch_slots();
+    uint32_t guest = gcalloc(1, record_offset() + 8);
+    gw32(guest, guest);
+    for (unsigned k = 0; k < slots; ++k) gw32(guest + 4 + 4 * k, slot_thunk[k]);
+    gw32(guest + magic_offset(), CTX_MAGIC);
+    gw64(guest + record_offset(), (uint64_t)(uintptr_t)ctx);
+    ctx->guest = guest;
+    ctx->next = contexts;
+    contexts = ctx;
+    ++generation;
+    pthread_mutex_unlock(&lock);
+    if (getenv("S32_GL_MPENGINE")) CGLEnable(host, kCGLCEMPEngine);
+    return ctx;
+}
+
+static __thread uint32_t guest_seen;
+static __thread unsigned guest_seen_generation;
+static __thread struct cgl_ctx *guest_seen_ctx;
+
+struct cgl_ctx *s32_cgl_from_guest(uint32_t guest)
+{
+    if (guest && guest == guest_seen && guest_seen_generation == __atomic_load_n(&generation, __ATOMIC_RELAXED))
+        return guest_seen_ctx;
+    if (!guest || !gmem_is_mapped(guest, record_offset() + 8) || gr32(guest + magic_offset()) != CTX_MAGIC)
+        return NULL;
+    struct cgl_ctx *found = NULL;
+    pthread_mutex_lock(&lock);
+    for (struct cgl_ctx *ctx = contexts; ctx; ctx = ctx->next) {
+        if (ctx->guest == guest) found = ctx;
+    }
+    guest_seen = guest;
+    guest_seen_ctx = found;
+    guest_seen_generation = generation;
+    pthread_mutex_unlock(&lock);
+    return found;
+}
+
+struct cgl_ctx *s32_cgl_from_host(CGLContextObj host)
+{
+    pthread_mutex_lock(&lock);
+    struct cgl_ctx *ctx = host ? record_locked(host) : NULL;
+    pthread_mutex_unlock(&lock);
+    return ctx;
+}
+
+uint32_t s32_cgl_guest_context(CGLContextObj host)
+{
+    if (!host) return 0;
+    pthread_mutex_lock(&lock);
+    struct cgl_ctx *ctx = record_locked(host);
+    uint32_t guest = ctx ? ctx->guest : 0;
+    pthread_mutex_unlock(&lock);
+    if (guest) return guest;
+    CGLRetainContext(host);
+    pthread_mutex_lock(&lock);
+    ctx = record_locked(host);
+    int late = ctx != NULL;
+    if (!ctx) ctx = new_record(host, NULL, 1);
+    guest = ctx->guest;
+    pthread_mutex_unlock(&lock);
+    if (late) CGLReleaseContext(host);
+    return guest;
+}
+
+unsigned s32_cgl_generation(void)
+{
+    return __atomic_load_n(&generation, __ATOMIC_RELAXED);
+}
+
+void *s32_cgl_mgl_for_host(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    return ctx ? ctx->mgl : NULL;
+}
+
+CGLContextObj s32_cgl_host_context(uint32_t guest)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_guest(guest);
+    return ctx ? ctx->host : NULL;
+}
+
+uint32_t s32_cgl_guest(struct cgl_ctx *ctx) { return ctx ? ctx->guest : 0; }
+CGLContextObj s32_cgl_host(struct cgl_ctx *ctx) { return ctx ? ctx->host : NULL; }
+void *s32_cgl_user(struct cgl_ctx *ctx) { return ctx ? ctx->user : NULL; }
+void s32_cgl_set_user(struct cgl_ctx *ctx, void *user) { ctx->user = user; }
+
+static __thread CGLContextObj tls_host;
+static __thread struct cgl_ctx *tls_ctx;
+static __thread unsigned tls_generation;
+
+static struct cgl_ctx *current_record(void)
+{
+    CGLContextObj host = CGLGetCurrentContext();
+    if (!host) return NULL;
+    unsigned now = __atomic_load_n(&generation, __ATOMIC_RELAXED);
+    if (host != tls_host || now != tls_generation) {
+        tls_host = host;
+        tls_generation = now;
+        tls_ctx = s32_cgl_from_host(host);
+    }
+    return tls_ctx;
+}
+
+static void vdf_build(struct cgl_ctx *ctx)
+{
+    if (ctx->mgl) {
+        ctx->vdf_pending = 0;
+        return;
+    }
+    struct s32_vdf *v = &ctx->vdf;
+    ctx->vdf_pending = 0;
+    GLint old_draw = 0, old_read = 0, old_rb = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING_EXT, &old_draw);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING_EXT, &old_read);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING_EXT, &old_rb);
+    int first = !v->fbo;
+    if (first) {
+        glGenFramebuffersEXT(1, &v->fbo);
+        glGenRenderbuffersEXT(1, &v->color);
+        GLint depth = 24, stencil = 0;
+        CGLPixelFormatObj format = CGLGetPixelFormat(ctx->host);
+        if (format) {
+            CGLDescribePixelFormat(format, 0, kCGLPFADepthSize, &depth);
+            CGLDescribePixelFormat(format, 0, kCGLPFAStencilSize, &stencil);
+            CGLDescribePixelFormat(format, 0, kCGLPFADoubleBuffer, &v->double_buffer);
+        }
+        if (depth || stencil) glGenRenderbuffersEXT(1, &v->depth);
+        v->draw_mode = v->read_mode = v->double_buffer ? GL_BACK : GL_FRONT;
+    }
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, v->color);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_RGBA8, v->width, v->height);
+    if (v->depth) {
+        glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, v->depth);
+        glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH24_STENCIL8_EXT, v->width, v->height);
+    }
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, v->fbo);
+    if (first) {
+        glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_RENDERBUFFER_EXT, v->color);
+        if (v->depth) {
+            glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, v->depth);
+            glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, v->depth);
+        }
+    }
+    GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+    if (status != GL_FRAMEBUFFER_COMPLETE_EXT)
+        s32_warn("gl: offscreen drawable %dx%d is incomplete (0x%04x)", v->width, v->height, status);
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, (GLuint)old_rb);
+    glBindFramebufferEXT(GL_DRAW_FRAMEBUFFER_EXT, old_draw && (GLuint)old_draw != v->fbo ? (GLuint)old_draw : v->fbo);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, old_read && (GLuint)old_read != v->fbo ? (GLuint)old_read : v->fbo);
+    s32_gl_forget_bindings();
+    if (!ctx->sized_once) {
+        ctx->sized_once = 1;
+        glViewport(0, 0, v->width, v->height);
+        glScissor(0, 0, v->width, v->height);
+    }
+    s32_debug("gl: context %08x renders offscreen at %dx%d", ctx->guest, v->width, v->height);
+}
+
+struct s32_vdf *s32_gl_vdf_current(void)
+{
+    struct cgl_ctx *ctx = current_record();
+    if (!ctx || (ctx->kind != DRAWABLE_VDF && !ctx->scaled)) return NULL;
+    if (ctx->mgl) return &ctx->vdf;
+    if (ctx->vdf_pending) vdf_build(ctx);
+    return &ctx->vdf;
+}
+
+static void with_current(struct cgl_ctx *ctx, void (^block)(void))
+{
+    CGLContextObj previous = CGLGetCurrentContext();
+    if (previous != ctx->host) CGLSetCurrentContext(ctx->host);
+    block();
+    if (previous != ctx->host) CGLSetCurrentContext(previous);
+}
+
+static void vdf_release(struct cgl_ctx *ctx)
+{
+    if (ctx->kind != DRAWABLE_VDF && !ctx->scaled) return;
+    __atomic_sub_fetch(&s32_gl_vdf_live, 1, __ATOMIC_RELAXED);
+    if (ctx->kind == DRAWABLE_VDF) ctx->kind = DRAWABLE_NONE;
+    ctx->scaled = 0;
+    ctx->vdf_pending = 0;
+    struct s32_vdf *v = &ctx->vdf;
+    if (v->fbo) {
+        with_current(ctx, ^{
+            GLint draw = 0, read = 0;
+            glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING_EXT, &draw);
+            glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING_EXT, &read);
+            glDeleteFramebuffersEXT(1, &v->fbo);
+            glDeleteRenderbuffersEXT(1, &v->color);
+            if (v->depth) glDeleteRenderbuffersEXT(1, &v->depth);
+            if ((GLuint)draw != v->fbo) glBindFramebufferEXT(GL_DRAW_FRAMEBUFFER_EXT, (GLuint)draw);
+            if ((GLuint)read != v->fbo) glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, (GLuint)read);
+        });
+        s32_gl_forget_bindings();
+    }
+    memset(v, 0, sizeof(*v));
+}
+
+static int scaled_present_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char *text = getenv("S32_GL_SCALED_PRESENT");
+        enabled = !text || atoi(text) != 0;
+    }
+    return enabled;
+}
+
+static int multisampled(struct cgl_ctx *ctx)
+{
+    GLint buffers = 0;
+    CGLPixelFormatObj format = CGLGetPixelFormat(ctx->host);
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFASampleBuffers, &buffers);
+    return buffers > 0;
+}
+
+static void update_scaled(struct cgl_ctx *ctx)
+{
+    ctx->scale_pending = 0;
+    if (ctx->kind == DRAWABLE_VDF || s32_headless() || ctx->mgl) return;
+    int want = scaled_present_enabled() && ctx->want_backing && ctx->view_size[0] > 0 && ctx->view_size[1] > 0 &&
+               (int64_t)ctx->want_size[0] * ctx->want_size[1] > (int64_t)ctx->view_size[0] * ctx->view_size[1] &&
+               !multisampled(ctx);
+    if (want) {
+        if (!ctx->scaled) {
+            ctx->scaled = 1;
+            ctx->sized_once = 1;
+            __atomic_add_fetch(&s32_gl_vdf_live, 1, __ATOMIC_RELAXED);
+            s32_debug("gl: context %08x draws %dx%d offscreen and presents it at %dx%d", ctx->guest, ctx->want_size[0],
+                      ctx->want_size[1], ctx->view_size[0], ctx->view_size[1]);
+        }
+        if (!ctx->backing_off || ctx->shown_size[0] != ctx->view_size[0] || ctx->shown_size[1] != ctx->view_size[1]) {
+            ctx->shown_size[0] = ctx->view_size[0];
+            ctx->shown_size[1] = ctx->view_size[1];
+            CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, ctx->shown_size);
+            CGLEnable(ctx->host, kCGLCESurfaceBackingSize);
+            CGLUpdateContext(ctx->host);
+            ctx->backing_off = 1;
+        }
+        if (ctx->vdf.width != ctx->want_size[0] || ctx->vdf.height != ctx->want_size[1]) {
+            ctx->vdf.width = ctx->want_size[0];
+            ctx->vdf.height = ctx->want_size[1];
+            ctx->vdf_pending = 1;
+        }
+        if (ctx->vdf_pending && CGLGetCurrentContext() == ctx->host) vdf_build(ctx);
+        return;
+    }
+    if (ctx->scaled) vdf_release(ctx);
+    if (ctx->backing_off) {
+        ctx->backing_off = 0;
+        if (ctx->want_backing) {
+            CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, ctx->want_size);
+        } else {
+            CGLDisable(ctx->host, kCGLCESurfaceBackingSize);
+        }
+        CGLUpdateContext(ctx->host);
+    }
+}
+
+int s32_gl_presents_scaled(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    return ctx && ctx->scaled;
+}
+
+void s32_gl_view_attached(CGLContextObj host, int width, int height)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (!ctx) return;
+    pthread_mutex_lock(&lock);
+    ctx->view_size[0] = width;
+    ctx->view_size[1] = height;
+    ctx->scale_pending = 1;
+    pthread_mutex_unlock(&lock);
+}
+
+static __thread int clearing_own_view;
+
+#ifdef S32_MGL
+static void release_object(void *object)
+{
+    [(id)object release];
+}
+
+static void metal_place(S32MetalSurface *surface, NSView *parent)
+{
+    pthread_mutex_lock(&lock);
+    int current = surface->parent == parent && !surface->placed, fill = surface->fill;
+    NSRect frame = surface->frame;
+    pthread_mutex_unlock(&lock);
+    if (!current) return;
+    if (parent) {
+        if (fill) frame = [parent bounds];
+        if (!surface->view) surface->view = [[S32MetalView alloc] initWithFrame:frame layer:surface->layer];
+        [surface->view setAutoresizingMask:fill ? NSViewWidthSizable | NSViewHeightSizable : NSViewNotSizable];
+        if ([surface->view superview] != parent) {
+            [surface->view removeFromSuperview];
+            [parent addSubview:surface->view];
+        }
+        [surface->view setFrame:frame];
+    } else {
+        [surface->view removeFromSuperview];
+    }
+    pthread_mutex_lock(&lock);
+    if (surface->parent == parent) surface->placed = 1;
+    pthread_mutex_unlock(&lock);
+}
+
+static void metal_want(S32MetalSurface *surface, NSView *parent, NSRect frame, int fill)
+{
+    pthread_mutex_lock(&lock);
+    surface->parent = parent;
+    surface->frame = frame;
+    surface->fill = fill;
+    surface->placed = 0;
+    pthread_mutex_unlock(&lock);
+    if ([NSThread isMainThread]) metal_place(surface, parent);
+    else dispatch_async(dispatch_get_main_queue(), ^{ metal_place(surface, parent); });
+}
+
+static void metal_release(struct cgl_ctx *ctx)
+{
+    pthread_mutex_lock(&lock);
+    S32MetalSurface *surface = ctx->metal_surface;
+    ctx->metal_surface = nil;
+    pthread_mutex_unlock(&lock);
+    if (!surface) return;
+    metal_want(surface, nil, NSZeroRect, 0);
+    if ([NSThread isMainThread]) [surface release];
+    else dispatch_async_f(dispatch_get_main_queue(), surface, release_object);
+    if (ctx->kind == DRAWABLE_VIEW) ctx->kind = DRAWABLE_NONE;
+}
+
+/* CGL is asked before our lock is taken: a guest that shows its frames with the context locked holds
+   CGL's lock when it comes here for ours. */
+static void metal_surface(struct cgl_ctx *ctx, int *sw, int *sh, int *dw, int *dh, id *layer)
+{
+    GLint enabled = 0, backing[2] = {0, 0};
+    int on = CGLIsEnabled(ctx->host, kCGLCESurfaceBackingSize, &enabled) == kCGLNoError && enabled;
+    if (CGLGetParameter(ctx->host, kCGLCPSurfaceBackingSize, backing) != kCGLNoError) backing[0] = backing[1] = 0;
+    pthread_mutex_lock(&lock);
+    *sw = ctx->want_backing && ctx->want_size[0] > 0 ? ctx->want_size[0] : ctx->surface_size[0];
+    *sh = ctx->want_backing && ctx->want_size[1] > 0 ? ctx->want_size[1] : ctx->surface_size[1];
+    int own = ctx->want_backing && ctx->want_size[0] > 0 && ctx->want_size[1] > 0;
+    if (!own && (ctx->want_backing || on) && backing[0] > 0 && backing[1] > 0) {
+        *sw = backing[0];
+        *sh = backing[1];
+    }
+    *dw = *sw;
+    *dh = *sh;
+    if ((int64_t)*sw * *sh > (int64_t)ctx->pixel_size[0] * ctx->pixel_size[1] && ctx->pixel_size[0] > 0) {
+        *dw = ctx->pixel_size[0];
+        *dh = ctx->pixel_size[1];
+    }
+    if (layer) *layer = ctx->metal_surface ? [((S32MetalSurface *)ctx->metal_surface)->layer retain] : nil;
+    pthread_mutex_unlock(&lock);
+}
+
+static void metal_push_surface(struct cgl_ctx *ctx)
+{
+    int sw, sh, dw, dh;
+    metal_surface(ctx, &sw, &sh, &dw, &dh, NULL);
+    if (sw <= 0 || sh <= 0 || !ctx->mgl) return;
+    GLint depth = 24, stencil = 8, samples = 0;
+    if (ctx->pf) {
+        CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFADepthSize, &depth);
+        CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFAStencilSize, &stencil);
+        CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFASamples, &samples);
+    }
+    s32_mgl_set_surface(ctx->mgl, sw, sh, depth, stencil, samples);
+}
+
+static void metal_measure(struct cgl_ctx *ctx)
+{
+    S32MetalSurface *surface = ctx->metal_surface;
+    if (!surface) return;
+    pthread_mutex_lock(&lock);
+    NSView *view = [(surface->placed ? surface->view : surface->parent) retain];
+    NSSize points = surface->frame.size;
+    int whole = surface->placed || surface->fill;
+    pthread_mutex_unlock(&lock);
+    if (whole) points = [view bounds].size;
+    NSSize pixels = [view convertSizeToBacking:points];
+    [view release];
+    pthread_mutex_lock(&lock);
+    ctx->pixel_size[0] = (int)lround(pixels.width);
+    ctx->pixel_size[1] = (int)lround(pixels.height);
+    ctx->surface_size[0] = ctx->metal_best ? ctx->pixel_size[0] : (int)lround(points.width);
+    ctx->surface_size[1] = ctx->metal_best ? ctx->pixel_size[1] : (int)lround(points.height);
+    pthread_mutex_unlock(&lock);
+    metal_push_surface(ctx);
+}
+
+static void metal_attach(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fill, int best)
+{
+    S32MetalSurface *surface = ctx->metal_surface;
+    if (!surface) {
+        surface = [[S32MetalSurface alloc] init];
+        CAMetalLayer *layer = [[CAMetalLayer alloc] init];
+        layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
+        layer.framebufferOnly = YES;
+        layer.opaque = YES;
+        layer.maximumDrawableCount = 3;
+        layer.contentsGravity = kCAGravityResize;
+        layer.magnificationFilter = kCAFilterLinear;
+        layer.device = s32_mgl_device(ctx->mgl);
+        surface->layer = layer;
+    }
+    NSScreen *screen = [[parent window] screen] ? [[parent window] screen] : [NSScreen mainScreen];
+    CGColorSpaceRef space = [[screen colorSpace] CGColorSpace];
+    if (space) surface->layer.colorspace = space;
+    metal_want(surface, parent, frame, fill);
+    pthread_mutex_lock(&lock);
+    ctx->metal_surface = surface;
+    pthread_mutex_unlock(&lock);
+    ctx->metal_best = best;
+    ctx->kind = DRAWABLE_VIEW;
+    metal_measure(ctx);
+    s32_debug("gl: context %08x presents through Metal at %dx%d (%dx%d pixels)", ctx->guest, ctx->surface_size[0],
+              ctx->surface_size[1], ctx->pixel_size[0], ctx->pixel_size[1]);
+}
+
+void s32_cgl_metal_view(CGLContextObj host, NSView *view, int best)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (!ctx || !ctx->mgl) return;
+    if (!view) {
+        metal_release(ctx);
+        return;
+    }
+    metal_attach(ctx, view, [view bounds], 1, best);
+}
+
+void s32_cgl_metal_update(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx) metal_measure(ctx);
+}
+
+void s32_cgl_set_backing_size(CGLContextObj host, int width, int height)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (!ctx || !ctx->mgl || ctx->kind == DRAWABLE_VDF || width <= 0 || height <= 0) return;
+    pthread_mutex_lock(&lock);
+    ctx->want_size[0] = width;
+    ctx->want_size[1] = height;
+    pthread_mutex_unlock(&lock);
+    if (ctx->metal_surface) metal_push_surface(ctx);
+}
+
+void s32_cgl_set_swap_interval(CGLContextObj host, int interval)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx) ctx->swap_interval = interval;
+}
+
+int s32_cgl_is_metal(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    return ctx && ctx->mgl;
+}
+#endif
+
+static void view_release(struct cgl_ctx *ctx)
+{
+#ifdef S32_MGL
+    metal_release(ctx);
+#endif
+    if (!ctx->ns && !ctx->view && !ctx->window) return;
+    NSOpenGLContext *ns = ctx->ns;
+    S32GLView *view = ctx->view;
+    NSWindow *window = ctx->window;
+    ctx->ns = nil;
+    ctx->view = nil;
+    ctx->view_live = 0;
+    ctx->window = nil;
+    run_on_main(^{
+        clearing_own_view = 1;
+        [ns clearDrawable];
+        clearing_own_view = 0;
+        [ns release];
+        [view removeFromSuperview];
+        [view release];
+        [window orderOut:nil];
+        [window release];
+    });
+    if (ctx->kind == DRAWABLE_VIEW) ctx->kind = DRAWABLE_NONE;
+}
+
+static void attach_vdf(struct cgl_ctx *ctx, int width, int height)
+{
+    GLint enabled = 0, backing[2] = {0, 0};
+    if (CGLIsEnabled(ctx->host, kCGLCESurfaceBackingSize, &enabled) == kCGLNoError && enabled &&
+        CGLGetParameter(ctx->host, kCGLCPSurfaceBackingSize, backing) == kCGLNoError && backing[0] > 0 && backing[1] > 0) {
+        width = backing[0];
+        height = backing[1];
+    }
+    if (width <= 0 || height <= 0) {
+        width = 640;
+        height = 480;
+    }
+    view_release(ctx);
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        GLint depth = 24, stencil = 8, samples = 0;
+        if (ctx->pf) {
+            CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFADepthSize, &depth);
+            CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFAStencilSize, &stencil);
+            CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFASamples, &samples);
+        }
+        ctx->kind = DRAWABLE_VDF;
+        ctx->vdf.width = width;
+        ctx->vdf.height = height;
+        ctx->vdf_pending = 0;
+        s32_mgl_attach_offscreen(ctx->mgl, width, height, depth, stencil, samples);
+        return;
+    }
+#endif
+    if (ctx->kind != DRAWABLE_VDF) {
+        __atomic_add_fetch(&s32_gl_vdf_live, 1, __ATOMIC_RELAXED);
+        ctx->kind = DRAWABLE_VDF;
+        ctx->vdf_pending = 1;
+    }
+    if (ctx->vdf.width != width || ctx->vdf.height != height) {
+        ctx->vdf.width = width;
+        ctx->vdf.height = height;
+        ctx->vdf_pending = 1;
+    }
+    if (ctx->vdf_pending && CGLGetCurrentContext() == ctx->host) vdf_build(ctx);
+}
+
+static void place_view(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fill)
+{
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        ctx->kind = DRAWABLE_VIEW;
+        metal_attach(ctx, parent, frame, fill, 0);
+        return;
+    }
+#endif
+    vdf_release(ctx);
+    ctx->kind = DRAWABLE_VIEW;
+    if (!ctx->ns) ctx->ns = [[NSOpenGLContext alloc] initWithCGLContextObj:ctx->host];
+    if (!ctx->view) {
+        ctx->view = [[S32GLView alloc] initWithFrame:frame];
+        [ctx->view setWantsBestResolutionOpenGLSurface:NO];
+    }
+    [ctx->view setAutoresizingMask:fill ? NSViewWidthSizable | NSViewHeightSizable : NSViewNotSizable];
+    if ([ctx->view superview] != parent) {
+        [ctx->view removeFromSuperview];
+        [parent addSubview:ctx->view];
+    }
+    [ctx->view setFrame:frame];
+    int visible = [[ctx->view window] isVisible];
+    if ([ctx->ns view] != ctx->view || (visible && !ctx->view_live)) {
+        [ctx->ns setView:ctx->view];
+        ctx->view_live = visible;
+    }
+    [ctx->ns update];
+}
+
+static void leave_fullscreen(struct cgl_ctx *ctx)
+{
+    if (ctx->fullscreen && ctx->picture_aspect > 0) s32_display_set_picture_aspect(0);
+    ctx->fullscreen = 0;
+    ctx->picture_decided = 0;
+    ctx->picture_aspect = 0;
+}
+
+void s32_cgl_attach_view(struct cgl_ctx *ctx, NSView *parent, const int *rect)
+{
+    leave_fullscreen(ctx);
+    void (^attach)(void) = ^{
+        NSRect bounds = [parent bounds];
+        NSRect frame = rect ? NSMakeRect(rect[0], rect[1], rect[2], rect[3]) : bounds;
+        place_view(ctx, parent, frame, rect == NULL);
+        GLint size[2] = {(GLint)lround(frame.size.width), (GLint)lround(frame.size.height)};
+        if (size[0] > 0 && size[1] > 0) {
+            CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, size);
+            CGLEnable(ctx->host, kCGLCESurfaceBackingSize);
+            [ctx->ns update];
+#ifdef S32_MGL
+            if (ctx->mgl) metal_push_surface(ctx);
+#endif
+        }
+    };
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        attach();
+        return;
+    }
+#endif
+    run_on_main(attach);
+}
+
+int s32_cgl_is_fullscreen_window(NSWindow *window)
+{
+    return [window isKindOfClass:[S32FullScreenWindow class]];
+}
+
+void s32_cgl_attach_offscreen(struct cgl_ctx *ctx, int width, int height)
+{
+    leave_fullscreen(ctx);
+    ctx->vdf.offscreen_base = 0;
+    attach_vdf(ctx, width, height);
+}
+
+static NSRect letterbox_in(NSRect bounds)
+{
+    double f[4];
+    s32_display_picture_in(bounds.size.width, bounds.size.height, f);
+    return NSMakeRect(floor(f[0]), floor(f[1]), floor(f[2]), floor(f[3]));
+}
+
+static void layout_fullscreen(struct cgl_ctx *ctx)
+{
+    uint32_t w, h;
+    s32_display_mode(&w, &h, NULL);
+    double f[4];
+    s32_display_host_frame(f);
+    s32_debug("gl: context %08x full screen at %ux%u, shown at %.0fx%.0f from %.0f,%.0f", ctx->guest, w, h, f[2], f[3],
+              f[0], f[1]);
+    if (s32_headless()) {
+        attach_vdf(ctx, (int)w, (int)h);
+        return;
+    }
+    run_on_main(^{
+        if (!ctx->window) {
+            NSScreen *screen = [NSScreen mainScreen];
+            NSWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
+                                                                      styleMask:NSWindowStyleMaskBorderless
+                                                                        backing:NSBackingStoreBuffered
+                                                                          defer:NO];
+            [window setBackgroundColor:[NSColor blackColor]];
+            [window setOpaque:YES];
+            [window setLevel:NSMainMenuWindowLevel + 1];
+            [window setHidesOnDeactivate:YES];
+            [window setReleasedWhenClosed:NO];
+            [window setAcceptsMouseMovedEvents:YES];
+            ctx->window = window;
+        }
+        [ctx->window makeKeyAndOrderFront:nil];
+        NSView *content = [ctx->window contentView];
+        GLint size[2] = {(GLint)w, (GLint)h};
+        CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, size);
+        CGLEnable(ctx->host, kCGLCESurfaceBackingSize);
+        place_view(ctx, content, letterbox_in([content bounds]), 0);
+        [ctx->ns update];
+#ifdef S32_MGL
+        if (ctx->mgl) metal_push_surface(ctx);
+#endif
+    });
+}
+
+static void display_changed(void *unused)
+{
+    (void)unused;
+    pthread_mutex_lock(&lock);
+    for (struct cgl_ctx *ctx = contexts; ctx; ctx = ctx->next) {
+        if (!ctx->fullscreen) continue;
+        ctx->picture_decided = 0;
+        ctx->picture_aspect = 0;
+        layout_fullscreen(ctx);
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx)
+{
+    static int observing;
+    if (!observing) {
+        observing = 1;
+        s32_display_add_observer(display_changed, NULL);
+    }
+    leave_fullscreen(ctx);
+    ctx->fullscreen = 1;
+    ctx->vdf.offscreen_base = 0;
+    layout_fullscreen(ctx);
+}
+
+void s32_cgl_attach_buffer(struct cgl_ctx *ctx, int width, int height, int rowbytes, uint32_t base)
+{
+    leave_fullscreen(ctx);
+    attach_vdf(ctx, width, height);
+    ctx->vdf.offscreen_base = base;
+    ctx->vdf.offscreen_rowbytes = rowbytes;
+    GLint color = 32;
+    CGLPixelFormatObj format = CGLGetPixelFormat(ctx->host);
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFAColorSize, &color);
+    ctx->vdf.offscreen_color_size = color <= 16 ? 16 : 32;
+}
+
+void s32_cgl_detach(struct cgl_ctx *ctx)
+{
+    if (ctx->fullscreen) s32_debug("gl: context %08x leaves full screen", ctx->guest);
+    leave_fullscreen(ctx);
+    vdf_release(ctx);
+    view_release(ctx);
+    ctx->kind = DRAWABLE_NONE;
+}
+
+void s32_gl_drawable_cleared(CGLContextObj host)
+{
+    if (clearing_own_view) return;
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx) s32_cgl_detach(ctx);
+}
+
+void s32_gl_note_perspective(void)
+{
+    struct cgl_ctx *ctx = current_record();
+    if (ctx) ctx->perspective = 1;
+}
+
+void s32_cgl_update(struct cgl_ctx *ctx)
+{
+    if (ctx->kind == DRAWABLE_VIEW && ctx->ns) {
+        NSOpenGLContext *ns = ctx->ns;
+        run_on_main(^{ [ns update]; });
+    }
+}
+
+int s32_gl_attach_offscreen(CGLContextObj host, int width, int height)
+{
+    s32_cgl_guest_context(host);
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (!ctx) return -1;
+    s32_cgl_attach_offscreen(ctx, width, height);
+    return 0;
+}
+
+void s32_gl_detach_offscreen(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx) s32_cgl_detach(ctx);
+}
+
+static void copy_out(struct cgl_ctx *ctx)
+{
+    struct s32_vdf *v = &ctx->vdf;
+    if (ctx->kind != DRAWABLE_VDF || !v->offscreen_base || ctx->vdf_pending) return;
+    int bpp = v->offscreen_color_size / 8;
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        uint8_t *rgba = malloc((size_t)v->width * 4 * (size_t)v->height);
+        if (s32_mgl_read_frame(ctx->mgl, v->width, v->height, rgba)) {
+            for (GLsizei y = 0; y < v->height; ++y) {
+                const uint8_t *s = rgba + (size_t)y * (size_t)v->width * 4;
+                uint8_t *o = g2h(v->offscreen_base + (uint32_t)(y * v->offscreen_rowbytes));
+                for (GLsizei x = 0; x < v->width; ++x, s += 4) {
+                    if (bpp == 2) {
+                        uint16_t p = (uint16_t)((s[3] >= 128 ? 0x8000 : 0) | ((s[0] >> 3) << 10) | ((s[1] >> 3) << 5) | (s[2] >> 3));
+                        memcpy(o + 2 * x, &p, 2);
+                    } else {
+                        o[4 * x] = s[2];
+                        o[4 * x + 1] = s[1];
+                        o[4 * x + 2] = s[0];
+                        o[4 * x + 3] = s[3];
+                    }
+                }
+            }
+        }
+        free(rgba);
+        return;
+    }
+#endif
+    GLint read = 0, pack = 0, alignment = 4, row_length = 0, skip_rows = 0, skip_pixels = 0, swap = 0, lsb = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING_EXT, &read);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING_ARB, &pack);
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &row_length);
+    glGetIntegerv(GL_PACK_SKIP_ROWS, &skip_rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS, &skip_pixels);
+    glGetIntegerv(GL_PACK_SWAP_BYTES, &swap);
+    glGetIntegerv(GL_PACK_LSB_FIRST, &lsb);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, v->fbo);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glPixelStorei(GL_PACK_SWAP_BYTES, 0);
+    glPixelStorei(GL_PACK_LSB_FIRST, 0);
+    GLenum type = bpp == 2 ? GL_UNSIGNED_SHORT_1_5_5_5_REV : GL_UNSIGNED_INT_8_8_8_8_REV;
+    size_t row = (size_t)v->width * (size_t)bpp;
+    uint8_t *pixels = malloc(row * (size_t)v->height);
+    glReadPixels(0, 0, v->width, v->height, GL_BGRA, type, pixels);
+    for (GLsizei y = 0; y < v->height; ++y)
+        memcpy(g2h(v->offscreen_base + (uint32_t)(y * v->offscreen_rowbytes)), pixels + row * (size_t)y, row);
+    free(pixels);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glPixelStorei(GL_PACK_ROW_LENGTH, row_length);
+    glPixelStorei(GL_PACK_SKIP_ROWS, skip_rows);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, skip_pixels);
+    glPixelStorei(GL_PACK_SWAP_BYTES, swap);
+    glPixelStorei(GL_PACK_LSB_FIRST, lsb);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, (GLuint)pack);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, (GLuint)read);
+}
+
+static void present(struct cgl_ctx *ctx);
+
+void s32_gl_flushed(void)
+{
+    struct cgl_ctx *ctx = current_record();
+    if (!ctx) return;
+#ifdef S32_MGL
+    if (ctx->mgl && ctx->mgl_single && ctx->kind == DRAWABLE_VIEW) {
+        present(ctx);
+        return;
+    }
+#endif
+    copy_out(ctx);
+}
+
+int s32_mgl_dump_texture(void *opaque, unsigned name, const char *path);
+
+static void dump_textures(struct cgl_ctx *ctx, int metal)
+{
+    const char *list = getenv("S32_DUMP_TEX"), *dir = getenv("S32_DUMP_TEX_DIR");
+    if (!list || !dir) return;
+    char *copy = strdup(list);
+    for (char *save = NULL, *item = strtok_r(copy, ",", &save); item; item = strtok_r(NULL, ",", &save)) {
+        unsigned name = (unsigned)strtoul(item, NULL, 0);
+        char *path = NULL;
+        asprintf(&path, "%s/tex-%u-%s.raw", dir, name, metal ? "metal" : "apple");
+#ifdef S32_MGL
+        if (metal) {
+            s32_mgl_dump_texture(ctx->mgl, name, path);
+            free(path);
+            continue;
+        }
+#endif
+        with_current(ctx, ^{
+            GLint old = 0, w = 0, h = 0, pack = 0, align = 4;
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &old);
+            glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
+            glGetIntegerv(GL_PACK_ALIGNMENT, &align);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+            glPixelStorei(GL_PACK_ALIGNMENT, 4);
+            glBindTexture(GL_TEXTURE_2D, name);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+            if (w > 0 && h > 0) {
+                uint32_t *buffer = malloc((size_t)w * (size_t)h * 4);
+                glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, buffer);
+                FILE *f = fopen(path, "wb");
+                if (f) {
+                    fwrite(buffer, 4, (size_t)w * (size_t)h, f);
+                    fclose(f);
+                }
+                free(buffer);
+                fprintf(stderr, "32silicon: dumped texture %u %dx%d to %s\n", name, w, h, path);
+            }
+            glBindTexture(GL_TEXTURE_2D, (GLuint)old);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack);
+            glPixelStorei(GL_PACK_ALIGNMENT, align);
+        });
+        free(path);
+    }
+    free(copy);
+}
+
+static const char *dump_prefix(void)
+{
+    static const char *prefix;
+    static int checked;
+    if (!checked) {
+        checked = 1;
+        prefix = getenv("S32_GL_DUMP");
+        if (prefix && !*prefix) prefix = NULL;
+    }
+    return prefix;
+}
+
+static void write_png(CGImageRef image, const char *path)
+{
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), false);
+    CGImageDestinationRef destination = url ? CGImageDestinationCreateWithURL(url, CFSTR("public.png"), 1, NULL) : NULL;
+    if (destination && image) {
+        CGImageDestinationAddImage(destination, image, NULL);
+        CGImageDestinationFinalize(destination);
+    }
+    if (destination) CFRelease(destination);
+    if (url) CFRelease(url);
+}
+
+void s32_gl_write_png(const char *path, int w, int h, const uint8_t *rgba_bottom_up)
+{
+    size_t row = (size_t)w * 4;
+    uint8_t *flipped = malloc(row * (size_t)h);
+    for (int y = 0; y < h; ++y) memcpy(flipped + row * (size_t)y, rgba_bottom_up + row * (size_t)(h - 1 - y), row);
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef bitmap = CGBitmapContextCreate(flipped, (size_t)w, (size_t)h, 8, row, space,
+                                                kCGImageAlphaNoneSkipLast | kCGBitmapByteOrder32Big);
+    CGImageRef image = bitmap ? CGBitmapContextCreateImage(bitmap) : NULL;
+    write_png(image, path);
+    if (image) CGImageRelease(image);
+    if (bitmap) CGContextRelease(bitmap);
+    CGColorSpaceRelease(space);
+    free(flipped);
+}
+
+static void dump_frame(struct cgl_ctx *ctx, unsigned frame)
+{
+    GLsizei w, h;
+    if (ctx->kind == DRAWABLE_VDF) {
+        w = ctx->vdf.width;
+        h = ctx->vdf.height;
+    } else if (ctx->scaled) {
+        w = ctx->shown_size[0];
+        h = ctx->shown_size[1];
+    } else {
+        GLint size[2] = {0, 0}, backing = 0;
+        if (CGLIsEnabled(ctx->host, kCGLCESurfaceBackingSize, &backing) == kCGLNoError && backing)
+            CGLGetParameter(ctx->host, kCGLCPSurfaceBackingSize, size);
+        if (!size[0] && ctx->view) {
+            NSSize s = [ctx->view bounds].size;
+            size[0] = (GLint)s.width;
+            size[1] = (GLint)s.height;
+        }
+        w = size[0];
+        h = size[1];
+    }
+    if (w <= 0 || h <= 0) return;
+    GLint read = 0, buffer = 0, pack = 0, alignment = 4, row_length = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING_EXT, &read);
+    glGetIntegerv(GL_READ_BUFFER, &buffer);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING_ARB, &pack);
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &row_length);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, ctx->kind == DRAWABLE_VDF ? ctx->vdf.fbo : 0);
+    if (ctx->kind != DRAWABLE_VDF) glReadBuffer(GL_BACK);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    uint8_t *pixels = malloc((size_t)w * 4 * (size_t)h);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glPixelStorei(GL_PACK_ROW_LENGTH, row_length);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, (GLuint)pack);
+    if (ctx->kind != DRAWABLE_VDF) glReadBuffer((GLenum)buffer);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, (GLuint)read);
+    char path[1024];
+    snprintf(path, sizeof(path), "%s-%06u.png", dump_prefix(), frame);
+    s32_gl_write_png(path, w, h, pixels);
+    s32_debug("gl: wrote frame %u to %s", frame, path);
+    free(pixels);
+}
+
+typedef CGImageRef (*window_image_fn)(CGRect, CGWindowListOption, CGWindowID, CGWindowImageOption);
+
+static void shoot_windows(const char *prefix, unsigned shot)
+{
+    static window_image_fn create;
+    if (!create) create = (window_image_fn)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    if (!create) {
+        s32_warn("window shots: CGWindowListCreateImage is missing");
+        return;
+    }
+    CFArrayRef list = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID);
+    if (!list) return;
+    int me = getpid();
+    for (CFIndex i = 0; i < CFArrayGetCount(list); ++i) {
+        CFDictionaryRef info = CFArrayGetValueAtIndex(list, i);
+        int owner = 0;
+        CGWindowID wid = 0;
+        CGRect bounds = CGRectZero;
+        CFNumberRef number = CFDictionaryGetValue(info, kCGWindowOwnerPID);
+        if (number) CFNumberGetValue(number, kCFNumberIntType, &owner);
+        number = CFDictionaryGetValue(info, kCGWindowNumber);
+        if (number) CFNumberGetValue(number, kCFNumberIntType, &wid);
+        CFDictionaryRef rect = CFDictionaryGetValue(info, kCGWindowBounds);
+        if (rect) CGRectMakeWithDictionaryRepresentation(rect, &bounds);
+        if (owner != me || bounds.size.width < 64 || bounds.size.height < 64) continue;
+        CGImageRef image = create(CGRectNull, kCGWindowListOptionIncludingWindow, wid,
+                                  kCGWindowImageBoundsIgnoreFraming | kCGWindowImageNominalResolution);
+        if (!image) {
+            s32_warn("window shots: no image of window %u", wid);
+            continue;
+        }
+        char path[1024];
+        snprintf(path, sizeof(path), "%s-%03u-%u.png", prefix, shot, wid);
+        write_png(image, path);
+        s32_debug("window shots: wrote window %u (%.0fx%.0f) to %s", wid, bounds.size.width, bounds.size.height, path);
+        CGImageRelease(image);
+    }
+    CFRelease(list);
+}
+
+static void note_window_shot(void)
+{
+    static const char *prefix;
+    static double every = -1, next;
+    static unsigned shots;
+    if (every < 0) {
+        prefix = getenv("S32_WINDOW_SHOT");
+        const char *text = getenv("S32_WINDOW_SHOT_EVERY");
+        every = text && atof(text) > 0 ? atof(text) : 15;
+        next = CFAbsoluteTimeGetCurrent() + every;
+    }
+    if (!prefix || !*prefix) return;
+    double now = CFAbsoluteTimeGetCurrent();
+    if (now < next) return;
+    next = now + every;
+    unsigned shot = ++shots;
+    dispatch_async(dispatch_get_main_queue(), ^{ shoot_windows(prefix, shot); });
+}
+
+static void note_presented(void)
+{
+    static double interval = -1, window_start;
+    static unsigned long frames;
+    if (interval < 0) {
+        const char *text = getenv("S32_PRESENT_STATS");
+        interval = text ? atof(text) : 0;
+        if (text && interval <= 0) interval = 5;
+    }
+    if (interval == 0) return;
+    double now = CFAbsoluteTimeGetCurrent();
+    ++frames;
+    if (!window_start) {
+        window_start = now;
+        return;
+    }
+    if (now - window_start < interval) return;
+    fprintf(stderr, "32silicon: present fps=%.1f frames=%lu over %.1fs\n", (double)frames / (now - window_start), frames,
+            now - window_start);
+    s32_gl_twin_stats();
+    window_start = now;
+    frames = 0;
+}
+
+static int legacy_profile(struct cgl_ctx *ctx)
+{
+    GLint profile = kCGLOGLPVersion_Legacy;
+    CGLPixelFormatObj format = CGLGetPixelFormat(ctx->host);
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFAOpenGLProfile, &profile);
+    return profile == kCGLOGLPVersion_Legacy;
+}
+
+static double canvas_aspect(struct cgl_ctx *ctx)
+{
+    if (ctx->perspective || !s32_display_mode_switched()) return 0;
+    if (!ctx->picture_decided && !legacy_profile(ctx)) {
+        ctx->perspective = 1;
+        return 0;
+    }
+    uint32_t w, h;
+    s32_display_mode(&w, &h, NULL);
+    GLint viewport[4] = {0, 0, 0, 0};
+    GLdouble m[16] = {0};
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetDoublev(GL_PROJECTION_MATRIX, m);
+    if (m[3] || m[7] || m[11] || m[15] != 1) {
+        ctx->perspective = 1;
+        return 0;
+    }
+    if (viewport[0] || viewport[1] || viewport[2] != (GLint)w || viewport[3] != (GLint)h) return -1;
+    if (m[1] || m[2] || m[4] || m[6] || m[8] || m[9] || !m[0] || !m[5]) return -1;
+    double cw = 2 / fabs(m[0]), ch = 2 / fabs(m[5]);
+    if (cw < 160 || ch < 120) return -1;
+    double aspect = cw / ch;
+    return fabs(aspect * h / w - 1) > 0.01 ? aspect : 0;
+}
+
+static void follow_canvas(struct cgl_ctx *ctx)
+{
+    if (ctx->picture_decided && ctx->picture_aspect <= 0) return;
+    double aspect = canvas_aspect(ctx);
+    if (ctx->picture_decided) {
+        if (!ctx->perspective) return;
+        aspect = 0;
+    } else if (aspect < 0) {
+        return;
+    }
+    ctx->picture_decided = 1;
+    if (aspect == ctx->picture_aspect) return;
+    ctx->picture_aspect = aspect;
+    s32_display_set_picture_aspect(aspect);
+    layout_fullscreen(ctx);
+}
+
+#ifdef S32_MGL
+static void present_mgl(struct cgl_ctx *ctx)
+{
+    s32_record_frame();
+    note_window_shot();
+    static unsigned frames;
+    ++frames;
+    note_presented();
+    static int trace_from = -2, trace_count;
+    static double trace_at, trace_started;
+    if (trace_from == -2) {
+        const char *text = getenv("S32_TRACE_FRAME");
+        trace_from = text ? atoi(text) : -1;
+        text = getenv("S32_TRACE_FRAME_COUNT");
+        trace_count = text && atoi(text) > 0 ? atoi(text) : 1;
+        text = getenv("S32_TRACE_AT");
+        trace_at = text ? atof(text) : 0;
+        trace_started = CFAbsoluteTimeGetCurrent();
+        if (trace_at > 0) trace_from = INT_MAX;
+    }
+    if (trace_from == INT_MAX && CFAbsoluteTimeGetCurrent() - trace_started >= trace_at) trace_from = (int)frames;
+    if (trace_from >= 0 && trace_from != INT_MAX) {
+        s32_trace_gate = frames >= (unsigned)trace_from && frames < (unsigned)(trace_from + trace_count);
+        if (s32_trace_gate) fprintf(stderr, "32silicon: frame %u begins\n", frames + 1);
+        if (frames == (unsigned)(trace_from + trace_count)) dump_textures(ctx, 1);
+    }
+    if (dump_prefix() && (ctx->kind == DRAWABLE_VDF || (ctx->kind == DRAWABLE_VIEW && ctx->metal_surface))) {
+        static unsigned every, from, until;
+        if (!every) {
+            const char *text = getenv("S32_GL_DUMP_EVERY");
+            every = text && atoi(text) > 0 ? (unsigned)atoi(text) : 60;
+            text = getenv("S32_GL_DUMP_FROM");
+            from = text ? (unsigned)atoi(text) : 0;
+            text = getenv("S32_GL_DUMP_UNTIL");
+            until = text && atoi(text) > 0 ? (unsigned)atoi(text) : UINT_MAX;
+        }
+        int w = ctx->vdf.width, h = ctx->vdf.height;
+        if (ctx->kind == DRAWABLE_VIEW) {
+            int dw, dh;
+            metal_surface(ctx, &w, &h, &dw, &dh, NULL);
+        }
+        if (frames >= from && frames <= until && frames % every == 0 && w > 0 && h > 0) {
+            uint8_t *pixels = malloc((size_t)w * 4 * (size_t)h);
+            if (s32_mgl_read_frame(ctx->mgl, w, h, pixels)) {
+                char path[1024];
+                snprintf(path, sizeof(path), "%s-%06u.png", dump_prefix(), frames);
+                s32_gl_write_png(path, w, h, pixels);
+            }
+            free(pixels);
+        }
+    }
+    if (ctx->kind == DRAWABLE_VIEW && ctx->metal_surface) {
+        int sw, sh, dw, dh, sync = ctx->swap_interval;
+        id layer = nil;
+        metal_surface(ctx, &sw, &sh, &dw, &dh, &layer);
+        if (!layer) return;
+        s32_mgl_present_layer(ctx->mgl, layer, dw, dh, sync);
+        [layer release];
+        if (sw > 0 && sh > 0) {
+            GLint depth = 24, stencil = 8, samples = 0;
+            if (ctx->pf) {
+                CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFADepthSize, &depth);
+                CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFAStencilSize, &stencil);
+                CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFASamples, &samples);
+            }
+            s32_mgl_set_surface(ctx->mgl, sw, sh, depth, stencil, samples);
+        }
+        return;
+    }
+    s32_mgl_present(ctx->mgl);
+    if (ctx->kind == DRAWABLE_VDF && ctx->vdf.offscreen_base) copy_out(ctx);
+}
+#endif
+
+static void present(struct cgl_ctx *ctx)
+{
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        present_mgl(ctx);
+        return;
+    }
+#endif
+    s32_gl_changed();
+    s32_gl_gpu_frame();
+    if (ctx->fullscreen) with_current(ctx, ^{ follow_canvas(ctx); });
+    if (ctx->scale_pending) {
+        CGLLockContext(ctx->host);
+        pthread_mutex_lock(&lock);
+        with_current(ctx, ^{ update_scaled(ctx); });
+        pthread_mutex_unlock(&lock);
+        CGLUnlockContext(ctx->host);
+    }
+    int scaled = ctx->scaled && ctx->kind != DRAWABLE_VDF;
+    GLint guest_fb[2] = {0, 0}, *guest = guest_fb;
+    if (scaled) {
+        with_current(ctx, ^{
+            if (ctx->vdf_pending) vdf_build(ctx);
+            s32_gl_present_scaled(ctx->vdf.fbo, ctx->vdf.width, ctx->vdf.height, ctx->shown_size[0], ctx->shown_size[1],
+                                  guest);
+        });
+    }
+    s32_record_frame();
+    note_window_shot();
+    static unsigned frames;
+    static unsigned every, from, until;
+    ++frames;
+    note_presented();
+    static int trace_from = -2, trace_count;
+    static double trace_at, trace_started;
+    if (trace_from == -2) {
+        const char *text = getenv("S32_TRACE_FRAME");
+        trace_from = text ? atoi(text) : -1;
+        text = getenv("S32_TRACE_FRAME_COUNT");
+        trace_count = text && atoi(text) > 0 ? atoi(text) : 1;
+        text = getenv("S32_TRACE_AT");
+        trace_at = text ? atof(text) : 0;
+        trace_started = CFAbsoluteTimeGetCurrent();
+        if (trace_at > 0) trace_from = INT_MAX;
+    }
+    if (trace_from == INT_MAX && CFAbsoluteTimeGetCurrent() - trace_started >= trace_at) trace_from = (int)frames;
+    if (trace_from >= 0 && trace_from != INT_MAX) {
+        s32_trace_gate = frames >= (unsigned)trace_from && frames < (unsigned)(trace_from + trace_count);
+        if (s32_trace_gate) {
+            glFinish();
+            s32_gl_pass_mark("present");
+            fprintf(stderr, "32silicon: frame %u begins\n", frames + 1);
+        }
+        if (frames == (unsigned)(trace_from + trace_count)) dump_textures(ctx, 0);
+    }
+    if (dump_prefix()) {
+        if (!every) {
+            const char *text = getenv("S32_GL_DUMP_EVERY");
+            every = text && atoi(text) > 0 ? (unsigned)atoi(text) : 60;
+            text = getenv("S32_GL_DUMP_FROM");
+            from = text ? (unsigned)atoi(text) : 0;
+            text = getenv("S32_GL_DUMP_UNTIL");
+            until = text && atoi(text) > 0 ? (unsigned)atoi(text) : UINT_MAX;
+        }
+        static double at = -1, started;
+        static unsigned count;
+        if (at < 0) {
+            const char *text = getenv("S32_GL_DUMP_AT");
+            at = text ? atof(text) : 0;
+            text = getenv("S32_GL_DUMP_COUNT");
+            count = text && atoi(text) > 0 ? (unsigned)atoi(text) : 120;
+            started = CFAbsoluteTimeGetCurrent();
+            if (at > 0) from = UINT_MAX;
+        }
+        if (from == UINT_MAX && CFAbsoluteTimeGetCurrent() - started >= at) {
+            from = frames;
+            until = frames + count;
+        }
+        if (frames >= from && frames <= until && frames % every == 0) with_current(ctx, ^{ dump_frame(ctx, frames); });
+    }
+    if (ctx->kind == DRAWABLE_VDF) {
+        with_current(ctx, ^{
+            if (ctx->vdf_pending) vdf_build(ctx);
+            glFlush();
+            copy_out(ctx);
+        });
+    } else {
+        CGLFlushDrawable(ctx->host);
+        if (scaled) with_current(ctx, ^{ s32_gl_present_scaled_done(guest); });
+    }
+}
+
+void s32_cgl_flush(struct cgl_ctx *ctx)
+{
+    present(ctx);
+}
+
+void s32_gl_present(CGLContextObj host)
+{
+    s32_cgl_guest_context(host);
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx) present(ctx);
+}
+
+CGLError s32_cgl_make_current(struct cgl_ctx *ctx)
+{
+    s32_gl_forget_thread_bindings();
+    CGLError error = CGLSetCurrentContext(ctx ? ctx->host : NULL);
+    if (!error && ctx && ctx->vdf_pending) vdf_build(ctx);
+    return error;
+}
+
+static void destroy_record(struct cgl_ctx *ctx)
+{
+    pthread_mutex_lock(&lock);
+    for (struct cgl_ctx **link = &contexts; *link; link = &(*link)->next) {
+        if (*link == ctx) {
+            *link = ctx->next;
+            break;
+        }
+    }
+    ++generation;
+    pthread_mutex_unlock(&lock);
+    s32_gl_context_dying(ctx->host, 1);
+    if (CGLGetCurrentContext() == ctx->host) CGLSetCurrentContext(NULL);
+#ifdef S32_MGL
+    if (ctx->mgl) {
+        s32_mgl_destroy(ctx->mgl);
+        ctx->mgl = NULL;
+    }
+#endif
+    leave_fullscreen(ctx);
+    vdf_release(ctx);
+    view_release(ctx);
+    s32_gl_forget_bindings();
+    s32_gl_forget_context(ctx->host);
+    gw32(ctx->guest + magic_offset(), 0);
+    gfree(ctx->guest);
+    CGLReleaseContext(ctx->host);
+    if (ctx->pf) s32_cgl_pf_release(ctx->pf);
+    free(ctx);
+}
+
+void s32_cgl_release(struct cgl_ctx *ctx)
+{
+    if (ctx && --ctx->refs <= 0) destroy_record(ctx);
+}
+
+struct cgl_pf *s32_cgl_pf_from_handle(uint32_t handle)
+{
+    struct cgl_pf *pf = handle_host(handle);
+    return pf && pf->magic == PF_MAGIC ? pf : NULL;
+}
+
+uint32_t s32_cgl_pf_handle(struct cgl_pf *pf) { return pf ? pf->handle : 0; }
+
+struct wrapped_pf {
+    struct cgl_pf *pf;
+    struct wrapped_pf *next;
+};
+
+static struct wrapped_pf *wrapped_pfs;
+
+uint32_t s32_cgl_pf_guest(CGLPixelFormatObj host)
+{
+    if (!host) return 0;
+    pthread_mutex_lock(&lock);
+    for (struct wrapped_pf *w = wrapped_pfs; w; w = w->next) {
+        if (w->pf->host == host) {
+            pthread_mutex_unlock(&lock);
+            return w->pf->handle;
+        }
+    }
+    struct cgl_pf *pf = calloc(1, sizeof(*pf));
+    pf->magic = PF_MAGIC;
+    pf->host = CGLRetainPixelFormat(host);
+    GLint screens = 1;
+    CGLDescribePixelFormat(host, 0, kCGLPFAVirtualScreenCount, &screens);
+    pf->screens = screens;
+    pf->refs = 1;
+    pf->handle = handle_for_opaque(pf);
+    struct wrapped_pf *w = calloc(1, sizeof(*w));
+    w->pf = pf;
+    w->next = wrapped_pfs;
+    wrapped_pfs = w;
+    pthread_mutex_unlock(&lock);
+    return pf->handle;
+}
+CGLPixelFormatObj s32_cgl_pf_host(struct cgl_pf *pf) { return pf ? pf->host : NULL; }
+int s32_cgl_pf_fullscreen(struct cgl_pf *pf) { return pf && pf->fullscreen; }
+
+void s32_cgl_pf_retain(struct cgl_pf *pf)
+{
+    if (pf) ++pf->refs;
+}
+
+void s32_cgl_pf_release(struct cgl_pf *pf)
+{
+    if (!pf || --pf->refs > 0) return;
+    handle_drop(pf->handle);
+    CGLReleasePixelFormat(pf->host);
+    pf->magic = 0;
+    free(pf);
+}
+
+static int takes_value(int32_t attribute)
+{
+    switch (attribute) {
+    case kCGLPFAAuxBuffers: case kCGLPFAColorSize: case kCGLPFAAlphaSize: case kCGLPFADepthSize:
+    case kCGLPFAStencilSize: case kCGLPFAAccumSize: case kCGLPFASampleBuffers: case kCGLPFASamples:
+    case kCGLPFARendererID: case kCGLPFADisplayMask: case kCGLPFAOpenGLProfile: case kCGLPFAVirtualScreenCount:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static int known_flag(int32_t attribute)
+{
+    switch (attribute) {
+    case kCGLPFAAllRenderers: case kCGLPFATripleBuffer: case kCGLPFADoubleBuffer: case kCGLPFAStereo:
+    case kCGLPFAMinimumPolicy: case kCGLPFAMaximumPolicy: case kCGLPFAOffScreen: case kCGLPFAFullScreen:
+    case kCGLPFAAuxDepthStencil: case kCGLPFAColorFloat: case kCGLPFAMultisample: case kCGLPFASupersample:
+    case kCGLPFASampleAlpha: case kCGLPFASingleRenderer: case kCGLPFANoRecovery: case kCGLPFAAccelerated:
+    case kCGLPFAClosestPolicy: case kCGLPFARobust: case kCGLPFABackingStore: case kCGLPFABackingVolatile:
+    case kCGLPFAMPSafe: case kCGLPFAWindow: case kCGLPFAMultiScreen: case kCGLPFACompliant: case kCGLPFAPBuffer:
+    case kCGLPFARemotePBuffer: case kCGLPFAAllowOfflineRenderers: case kCGLPFAAcceleratedCompute:
+    case kCGLPFASupportsAutomaticGraphicsSwitching:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static int relaxable(int32_t attribute)
+{
+    switch (attribute) {
+    case kCGLPFASampleBuffers: case kCGLPFASamples: case kCGLPFAAccumSize: case kCGLPFAAuxBuffers:
+    case kCGLPFAMultisample: case kCGLPFASupersample: case kCGLPFASampleAlpha: case kCGLPFAColorFloat:
+    case kCGLPFARendererID: case kCGLPFAAuxDepthStencil: case kCGLPFABackingStore: case kCGLPFAPBuffer:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+struct cgl_pf *s32_cgl_choose(const int32_t *attributes, int count, int fullscreen, int offscreen, CGLError *error)
+{
+    CGLPixelFormatAttribute list[130];
+    int n = 0;
+    for (int k = 0; k < count && n < 126; ++k) {
+        int32_t a = attributes[k];
+        int32_t value = takes_value(a) && k + 1 < count ? attributes[k + 1] : 0;
+        if (takes_value(a)) ++k;
+        switch (a) {
+        case kCGLPFAFullScreen: fullscreen = 1; continue;
+        case kCGLPFAOffScreen: offscreen = 1; continue;
+        case kCGLPFAStereo: case kCGLPFARemotePBuffer: case kCGLPFARobust: case kCGLPFADisplayMask:
+            continue;
+        case kCGLPFAOpenGLProfile:
+            if (value != kCGLOGLPVersion_Legacy && value != kCGLOGLPVersion_3_2_Core && value != kCGLOGLPVersion_GL4_Core)
+                continue;
+            break;
+        default:
+            break;
+        }
+        list[n++] = (CGLPixelFormatAttribute)a;
+        if (takes_value(a)) list[n++] = (CGLPixelFormatAttribute)value;
+    }
+    list[n] = 0;
+    CGLPixelFormatObj host = NULL;
+    GLint screens = 0;
+    CGLError result = CGLChoosePixelFormat(list, &host, &screens);
+    while ((result || !host) && n > 0) {
+        int m = 0, dropped = 0;
+        for (int k = 0; k < n; ++k) {
+            int valued = takes_value(list[k]);
+            if (!dropped && relaxable(list[k])) {
+                dropped = 1;
+                k += valued;
+                continue;
+            }
+            list[m++] = list[k];
+            if (valued && k + 1 < n) list[m++] = list[++k];
+        }
+        if (!dropped) break;
+        n = m;
+        list[n] = 0;
+        result = CGLChoosePixelFormat(list, &host, &screens);
+    }
+    *error = result;
+    if (result || !host) return NULL;
+    struct cgl_pf *pf = calloc(1, sizeof(*pf));
+    pf->magic = PF_MAGIC;
+    pf->host = host;
+    pf->screens = screens;
+    pf->fullscreen = fullscreen;
+    pf->offscreen = offscreen;
+    pf->refs = 1;
+    pf->handle = handle_for_opaque(pf);
+    return pf;
+}
+
+struct cgl_pf *s32_cgl_choose_list(const int32_t *list, CGLError *error)
+{
+    int32_t attributes[128];
+    int count = 0;
+    *error = kCGLNoError;
+    while (list && count < 127) {
+        int32_t a = list[count];
+        if (!a) break;
+        if (!takes_value(a) && !known_flag(a)) {
+            *error = kCGLBadAttribute;
+            return NULL;
+        }
+        attributes[count] = a;
+        ++count;
+        if (takes_value(a)) {
+            attributes[count] = list[count];
+            ++count;
+        }
+    }
+    return s32_cgl_choose(attributes, count, 0, 0, error);
+}
+
+BRIDGE(b_CGLChoosePixelFormat)
+{
+    CGLError error = kCGLNoError;
+    struct cgl_pf *pf = s32_cgl_choose_list(A(c, 0) ? (const int32_t *)g2h(A(c, 0)) : NULL, &error);
+    if (A(c, 1)) gw32(A(c, 1), pf ? pf->handle : 0);
+    if (A(c, 2)) gw32(A(c, 2), pf ? (uint32_t)pf->screens : 0);
+    R32(c, (uint32_t)error);
+}
+
+BRIDGE(b_CGLDestroyPixelFormat)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(A(c, 0));
+    if (pf) s32_cgl_pf_release(pf);
+    R32(c, pf ? kCGLNoError : kCGLBadPixelFormat);
+}
+
+BRIDGE(b_CGLRetainPixelFormat)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(A(c, 0));
+    s32_cgl_pf_retain(pf);
+    R32(c, A(c, 0));
+}
+
+BRIDGE(b_CGLGetPixelFormatRetainCount)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(A(c, 0));
+    R32(c, pf ? (uint32_t)pf->refs : 0);
+}
+
+GLint s32_cgl_describe(struct cgl_pf *pf, GLint screen, int32_t attribute, CGLError *error)
+{
+    GLint value = 0;
+    *error = kCGLNoError;
+    switch (attribute) {
+    case kCGLPFAFullScreen: return pf->fullscreen;
+    case kCGLPFAOffScreen: return pf->offscreen;
+    case kCGLPFAStereo: case kCGLPFARemotePBuffer: return 0;
+    case kCGLPFAWindow: return 1;
+    default:
+        *error = CGLDescribePixelFormat(pf->host, screen, (CGLPixelFormatAttribute)attribute, &value);
+        return value;
+    }
+}
+
+BRIDGE(b_CGLDescribePixelFormat)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(A(c, 0));
+    if (!pf) {
+        R32(c, kCGLBadPixelFormat);
+        return;
+    }
+    CGLError error;
+    GLint value = s32_cgl_describe(pf, (GLint)A(c, 1), (int32_t)A(c, 2), &error);
+    if (A(c, 3)) gw32(A(c, 3), (uint32_t)value);
+    R32(c, (uint32_t)error);
+}
+
+static void adopt_mgl(struct cgl_ctx *ctx, CGLPixelFormatObj format, struct cgl_ctx *share)
+{
+#ifdef S32_MGL
+    GLint profile = kCGLOGLPVersion_Legacy;
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFAOpenGLProfile, &profile);
+    int core = profile != kCGLOGLPVersion_Legacy;
+    s32_debug("gl: context %08x profile %x share %08x%s", ctx->guest, profile, share ? share->guest : 0,
+              share && !share->mgl ? " (not on Metal)" : "");
+    if (!s32_mgl_enabled || (!core && s32_mgl_enabled < 2) || (share && !share->mgl)) return;
+    with_current(ctx, ^{ s32_mgl_capture(core); });
+    ctx->mgl = s32_mgl_create(share ? share->mgl : NULL, core);
+    GLint doubled = 1, accum = 0;
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFADoubleBuffer, &doubled);
+    if (format) CGLDescribePixelFormat(format, 0, kCGLPFAAccumSize, &accum);
+    s32_mgl_accumulation(ctx->mgl, accum);
+    if (!doubled) {
+        s32_mgl_single_buffered(ctx->mgl);
+        ctx->mgl_single = 1;
+    }
+    pthread_mutex_lock(&lock);
+    ++generation;
+    pthread_mutex_unlock(&lock);
+    s32_debug("gl: context %08x renders through Metal", ctx->guest);
+#else
+    (void)ctx;
+    (void)format;
+    (void)share;
+#endif
+}
+
+struct cgl_ctx *s32_cgl_create(struct cgl_pf *pf, struct cgl_ctx *share, CGLError *error)
+{
+    CGLContextObj host = NULL;
+    *error = CGLCreateContext(pf->host, share ? share->host : NULL, &host);
+    if (host) {
+        s32_gl_forget_context(host);
+        s32_gl_context_dying(host, 0);
+    }
+    if (*error || !host) return NULL;
+    struct cgl_ctx *ctx = new_record(host, pf, 0);
+    adopt_mgl(ctx, pf->host, share);
+    return ctx;
+}
+
+void s32_cgl_adopt_mgl(CGLContextObj host, CGLPixelFormatObj format, CGLContextObj share)
+{
+    if (!host) return;
+    s32_cgl_guest_context(host);
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    if (ctx && !ctx->mgl) adopt_mgl(ctx, format, share ? s32_cgl_from_host(share) : NULL);
+}
+
+BRIDGE(b_CGLCreateContext)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(A(c, 0));
+    struct cgl_ctx *share = A(c, 1) ? s32_cgl_from_guest(A(c, 1)) : NULL;
+    CGLError error = kCGLBadPixelFormat;
+    struct cgl_ctx *ctx = NULL;
+    if (pf && (!A(c, 1) || share)) ctx = s32_cgl_create(pf, share, &error);
+    else if (pf) error = kCGLBadContext;
+    if (A(c, 2)) gw32(A(c, 2), ctx ? ctx->guest : 0);
+    R32(c, (uint32_t)error);
+}
+
+static struct cgl_ctx *context_arg(struct gcall *c, unsigned index)
+{
+    return s32_cgl_from_guest(A(c, index));
+}
+
+#define WITH_CONTEXT(name)                    \
+    struct cgl_ctx *name = context_arg(c, 0); \
+    if (!name) {                              \
+        R32(c, kCGLBadContext);               \
+        return;                               \
+    }
+
+BRIDGE(b_CGLDestroyContext)
+{
+    WITH_CONTEXT(ctx);
+    destroy_record(ctx);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLRetainContext)
+{
+    struct cgl_ctx *ctx = context_arg(c, 0);
+    if (ctx) ++ctx->refs;
+    R32(c, A(c, 0));
+}
+
+BRIDGE(b_CGLReleaseContext)
+{
+    s32_cgl_release(context_arg(c, 0));
+}
+
+BRIDGE(b_CGLGetContextRetainCount)
+{
+    struct cgl_ctx *ctx = context_arg(c, 0);
+    R32(c, ctx ? (uint32_t)ctx->refs : 0);
+}
+
+BRIDGE(b_CGLSetCurrentContext)
+{
+    if (!A(c, 0)) {
+        s32_gl_forget_thread_bindings();
+        R32(c, (uint32_t)CGLSetCurrentContext(NULL));
+        return;
+    }
+    WITH_CONTEXT(ctx);
+    R32(c, (uint32_t)s32_cgl_make_current(ctx));
+}
+
+#ifdef S32_MGL
+int s32_mgl_surface_image(void *ctx, GLenum target, GLenum internal, int width, int height, IOSurfaceRef surface, GLuint plane);
+#endif
+
+BRIDGE(b_CGLTexImageIOSurface2D)
+{
+    s32_gl_iosurface_textures = 1;
+    CGLContextObj host = s32_cgl_host_context(A(c, 0));
+    IOSurfaceRef surface = (IOSurfaceRef)s32_cf_from_guest(A(c, 7));
+    if (!host) {
+        R32(c, (uint32_t)kCGLBadContext);
+        return;
+    }
+    if (!surface) {
+        R32(c, (uint32_t)kCGLBadValue);
+        return;
+    }
+#ifdef S32_MGL
+    void *metal = s32_cgl_mgl_for_host(host);
+    if (metal) {
+        int made = s32_mgl_surface_image(metal, (GLenum)A(c, 1), (GLenum)A(c, 2), (int)A(c, 3), (int)A(c, 4), surface, A(c, 8));
+        R32(c, made ? kCGLNoError : kCGLBadValue);
+        return;
+    }
+#endif
+    R32(c, (uint32_t)CGLTexImageIOSurface2D(host, (GLenum)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4),
+                                            (GLenum)A(c, 5), (GLenum)A(c, 6), surface, (GLuint)A(c, 8)));
+}
+
+BRIDGE(b_CGLGetCurrentContext)
+{
+    R32(c, s32_cgl_guest_context(CGLGetCurrentContext()));
+}
+
+BRIDGE(b_CGLGetPixelFormat)
+{
+    struct cgl_ctx *ctx = context_arg(c, 0);
+    R32(c, !ctx ? 0 : ctx->pf ? ctx->pf->handle : s32_cgl_pf_guest(CGLGetPixelFormat(ctx->host)));
+}
+
+BRIDGE(b_CGLGetShareGroup)
+{
+    struct cgl_ctx *ctx = context_arg(c, 0);
+    R32(c, ctx ? handle_for_opaque(CGLGetShareGroup(ctx->host)) : 0);
+}
+
+BRIDGE(b_CGLFlushDrawable)
+{
+    WITH_CONTEXT(ctx);
+    present(ctx);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLClearDrawable)
+{
+    WITH_CONTEXT(ctx);
+    s32_cgl_detach(ctx);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLUpdateContext)
+{
+    WITH_CONTEXT(ctx);
+    s32_cgl_update(ctx);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLSetFullScreen)
+{
+    WITH_CONTEXT(ctx);
+    s32_cgl_attach_fullscreen(ctx);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLSetOffScreen)
+{
+    WITH_CONTEXT(ctx);
+    int32_t width = (int32_t)A(c, 1), height = (int32_t)A(c, 2), rowbytes = (int32_t)A(c, 3);
+    if (width <= 0 || height <= 0 || !A(c, 4) || rowbytes < width * 2) {
+        R32(c, kCGLBadOffScreen);
+        return;
+    }
+    s32_cgl_attach_buffer(ctx, width, height, rowbytes, A(c, 4));
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLGetOffScreen)
+{
+    WITH_CONTEXT(ctx);
+    int on = ctx->kind == DRAWABLE_VDF && ctx->vdf.offscreen_base;
+    if (A(c, 1)) gw32(A(c, 1), on ? (uint32_t)ctx->vdf.width : 0);
+    if (A(c, 2)) gw32(A(c, 2), on ? (uint32_t)ctx->vdf.height : 0);
+    if (A(c, 3)) gw32(A(c, 3), on ? (uint32_t)ctx->vdf.offscreen_rowbytes : 0);
+    if (A(c, 4)) gw32(A(c, 4), on ? ctx->vdf.offscreen_base : 0);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLSetParameter)
+{
+    WITH_CONTEXT(ctx);
+    uint32_t v = A(c, 2);
+    s32_debug("gl: guest sets context %08x parameter %u to %d %d", A(c, 0), A(c, 1), v ? (int32_t)gr32(v) : 0,
+              v ? (int32_t)gr32(v + 4) : 0);
+    if (A(c, 1) == kCGLCPSurfaceBackingSize && v && ctx->kind != DRAWABLE_VDF) {
+        pthread_mutex_lock(&lock);
+        ctx->want_size[0] = (GLint)gr32(v);
+        ctx->want_size[1] = (GLint)gr32(v + 4);
+        update_scaled(ctx);
+        int scaled = ctx->scaled;
+        pthread_mutex_unlock(&lock);
+        if (scaled) {
+            R32(c, kCGLNoError);
+            return;
+        }
+    }
+    if (A(c, 1) == kCGLCPSwapInterval && v) ctx->swap_interval = (int)gr32(v);
+#ifdef S32_MGL
+    if (A(c, 1) == kCGLCPSurfaceBackingSize && v && ctx->mgl && ctx->kind != DRAWABLE_VDF) {
+        pthread_mutex_lock(&lock);
+        ctx->want_size[0] = (GLint)gr32(v);
+        ctx->want_size[1] = (GLint)gr32(v + 4);
+        pthread_mutex_unlock(&lock);
+        if (ctx->metal_surface) metal_push_surface(ctx);
+    }
+#endif
+    CGLError error = CGLSetParameter(ctx->host, (CGLContextParameter)A(c, 1), AP(c, 2));
+    if (!error && A(c, 1) == kCGLCPSurfaceBackingSize && ctx->kind == DRAWABLE_VDF)
+        attach_vdf(ctx, ctx->vdf.width, ctx->vdf.height);
+    R32(c, (uint32_t)error);
+}
+
+BRIDGE(b_CGLGetParameter)
+{
+    WITH_CONTEXT(ctx);
+    CGLContextParameter pname = (CGLContextParameter)A(c, 1);
+    if (pname == kCGLCPSurfaceBackingSize && (ctx->kind == DRAWABLE_VDF || ctx->scaled) && A(c, 2)) {
+        gw32(A(c, 2), (uint32_t)ctx->vdf.width);
+        gw32(A(c, 2) + 4, (uint32_t)ctx->vdf.height);
+        R32(c, kCGLNoError);
+        return;
+    }
+    if (pname == kCGLCPHasDrawable && ctx->kind == DRAWABLE_VDF && A(c, 2)) {
+        gw32(A(c, 2), 1);
+        R32(c, kCGLNoError);
+        return;
+    }
+    R32(c, (uint32_t)CGLGetParameter(ctx->host, pname, AP(c, 2)));
+}
+
+static int context_flag(struct cgl_ctx *ctx, CGLContextEnable which)
+{
+    GLint value;
+    return CGLIsEnabled(ctx->host, which, &value) != kCGLBadEnumeration;
+}
+
+BRIDGE(b_CGLEnable)
+{
+    WITH_CONTEXT(ctx);
+    CGLContextEnable which = (CGLContextEnable)A(c, 1);
+    if (!context_flag(ctx, which)) {
+        R32(c, kCGLBadEnumeration);
+        return;
+    }
+    if (which == kCGLCESurfaceBackingSize) {
+        pthread_mutex_lock(&lock);
+        ctx->want_backing = 1;
+        update_scaled(ctx);
+        int scaled = ctx->scaled;
+        pthread_mutex_unlock(&lock);
+#ifdef S32_MGL
+        if (ctx->mgl && ctx->metal_surface) metal_push_surface(ctx);
+#endif
+        if (scaled) {
+            R32(c, kCGLNoError);
+            return;
+        }
+    }
+#ifdef S32_MGL
+    if (which == kCGLCEMPEngine && ctx->mgl) s32_mgl_threads(ctx->mgl);
+#endif
+    CGLError error = CGLEnable(ctx->host, which);
+    if (!error && which == kCGLCESurfaceBackingSize && ctx->kind == DRAWABLE_VDF)
+        attach_vdf(ctx, ctx->vdf.width, ctx->vdf.height);
+    R32(c, (uint32_t)error);
+}
+
+BRIDGE(b_CGLDisable)
+{
+    WITH_CONTEXT(ctx);
+    CGLContextEnable which = (CGLContextEnable)A(c, 1);
+    if (!context_flag(ctx, which)) {
+        R32(c, kCGLBadEnumeration);
+        return;
+    }
+    if (which == kCGLCESurfaceBackingSize) {
+        pthread_mutex_lock(&lock);
+        ctx->want_backing = 0;
+        update_scaled(ctx);
+        pthread_mutex_unlock(&lock);
+    }
+    R32(c, (uint32_t)CGLDisable(ctx->host, which));
+}
+
+BRIDGE(b_CGLIsEnabled)
+{
+    WITH_CONTEXT(ctx);
+    if ((CGLContextEnable)A(c, 1) == kCGLCESurfaceBackingSize && ctx->scaled && A(c, 2)) {
+        gw32(A(c, 2), 1);
+        R32(c, kCGLNoError);
+        return;
+    }
+    R32(c, (uint32_t)CGLIsEnabled(ctx->host, (CGLContextEnable)A(c, 1), AP(c, 2)));
+}
+
+BRIDGE(b_CGLSetVirtualScreen)
+{
+    WITH_CONTEXT(ctx);
+    R32(c, (uint32_t)CGLSetVirtualScreen(ctx->host, (GLint)A(c, 1)));
+}
+
+BRIDGE(b_CGLGetVirtualScreen)
+{
+    WITH_CONTEXT(ctx);
+    R32(c, (uint32_t)CGLGetVirtualScreen(ctx->host, AP(c, 1)));
+}
+
+BRIDGE(b_CGLLockContext)
+{
+    WITH_CONTEXT(ctx);
+    R32(c, (uint32_t)CGLLockContext(ctx->host));
+}
+
+BRIDGE(b_CGLUnlockContext)
+{
+    WITH_CONTEXT(ctx);
+    R32(c, (uint32_t)CGLUnlockContext(ctx->host));
+}
+
+CGLError s32_cgl_copy(struct cgl_ctx *src, struct cgl_ctx *dst, GLbitfield mask)
+{
+#ifdef S32_MGL
+    if (src->mgl && dst->mgl) {
+        s32_mgl_copy_state(src->mgl, dst->mgl, mask);
+        return kCGLNoError;
+    }
+#endif
+    return CGLCopyContext(src->host, dst->host, mask);
+}
+
+BRIDGE(b_CGLCopyContext)
+{
+    struct cgl_ctx *src = context_arg(c, 0), *dst = context_arg(c, 1);
+    R32(c, src && dst ? (uint32_t)s32_cgl_copy(src, dst, (GLbitfield)A(c, 2)) : kCGLBadContext);
+}
+
+BRIDGE(b_CGLGetVersion)
+{
+    GLint major = 0, minor = 0;
+    CGLGetVersion(&major, &minor);
+    if (A(c, 0)) gw32(A(c, 0), (uint32_t)major);
+    if (A(c, 1)) gw32(A(c, 1), (uint32_t)minor);
+}
+
+BRIDGE(b_CGLErrorString) { R32(c, s32_gl_guest_string(CGLErrorString((CGLError)A(c, 0)))); }
+
+/* Apple's CGL waits for itself when this cache is made larger. */
+static GLint format_cache = 5;
+
+int s32_cgl_set_option(int option, const GLint *value)
+{
+    if (!value) return kCGLBadAddress;
+    if (option != kCGLGOFormatCacheSize) return CGLSetGlobalOption((CGLGlobalOption)option, value);
+    if (*value <= 0) return kCGLBadValue;
+    format_cache = *value;
+    return kCGLNoError;
+}
+
+int s32_cgl_get_option(int option, GLint *value)
+{
+    if (!value) return kCGLBadAddress;
+    if (option != kCGLGOFormatCacheSize) return CGLGetGlobalOption((CGLGlobalOption)option, value);
+    *value = format_cache;
+    return kCGLNoError;
+}
+
+BRIDGE(b_CGLSetOption)
+{
+    GLint value = (GLint)A(c, 1);
+    R32(c, (uint32_t)s32_cgl_set_option((int)A(c, 0), &value));
+}
+
+BRIDGE(b_CGLSetGlobalOption) { R32(c, (uint32_t)s32_cgl_set_option((int)A(c, 0), AP(c, 1))); }
+BRIDGE(b_CGLGetGlobalOption) { R32(c, (uint32_t)s32_cgl_get_option((int)A(c, 0), AP(c, 1))); }
+
+struct renderer_info {
+    uint32_t magic;
+    CGLRendererInfoObj host;
+};
+
+enum { RI_MAGIC = 0x53334c52 };
+
+uint32_t s32_cgl_query_renderers(uint32_t display_mask, GLint *count)
+{
+    CGLRendererInfoObj info = NULL;
+    *count = 0;
+    if (CGLQueryRendererInfo(display_mask, &info, count) || !info) {
+        if (CGLQueryRendererInfo(0xffffffffu, &info, count) || !info) return 0;
+    }
+    struct renderer_info *r = calloc(1, sizeof(*r));
+    r->magic = RI_MAGIC;
+    r->host = info;
+    return handle_for_opaque(r);
+}
+
+static struct renderer_info *renderer_arg(uint32_t handle)
+{
+    struct renderer_info *r = handle_host(handle);
+    return r && r->magic == RI_MAGIC ? r : NULL;
+}
+
+CGLError s32_cgl_describe_renderer(uint32_t handle, GLint index, int32_t property, GLint *value)
+{
+    struct renderer_info *r = renderer_arg(handle);
+    if (!r) return kCGLBadRendererInfo;
+    *value = 0;
+    switch (property) {
+    case kCGLRPVideoMemory: case kCGLRPTextureMemory:
+        *value = 1 << 30;
+        return kCGLNoError;
+    case kCGLRPOffScreen:
+        *value = 1;
+        return kCGLNoError;
+    default:
+        break;
+    }
+    CGLError error = CGLDescribeRenderer(r->host, index, (CGLRendererProperty)property, value);
+    if (!error && (property == kCGLRPVideoMemoryMegabytes || property == kCGLRPTextureMemoryMegabytes) &&
+        *value > 1024)
+        *value = 1024;
+    return error;
+}
+
+void s32_cgl_destroy_renderers(uint32_t handle)
+{
+    struct renderer_info *r = renderer_arg(handle);
+    if (!r) return;
+    CGLDestroyRendererInfo(r->host);
+    r->magic = 0;
+    handle_drop(handle);
+    free(r);
+}
+
+BRIDGE(b_CGLQueryRendererInfo)
+{
+    GLint count = 0;
+    uint32_t handle = s32_cgl_query_renderers(A(c, 0), &count);
+    if (A(c, 1)) gw32(A(c, 1), handle);
+    if (A(c, 2)) gw32(A(c, 2), (uint32_t)count);
+    R32(c, handle ? kCGLNoError : kCGLBadDisplay);
+}
+
+BRIDGE(b_CGLDescribeRenderer)
+{
+    GLint value = 0;
+    CGLError error = s32_cgl_describe_renderer(A(c, 0), (GLint)A(c, 1), (int32_t)A(c, 2), &value);
+    if (A(c, 3)) gw32(A(c, 3), (uint32_t)value);
+    R32(c, (uint32_t)error);
+}
+
+BRIDGE(b_CGLDestroyRendererInfo)
+{
+    int valid = renderer_arg(A(c, 0)) != NULL;
+    s32_cgl_destroy_renderers(A(c, 0));
+    R32(c, valid ? kCGLNoError : kCGLBadRendererInfo);
+}
+
+static const struct bridge_def cgl_defs[] = {
+    BFN("_CGLChoosePixelFormat", b_CGLChoosePixelFormat),
+    BFN("_CGLDestroyPixelFormat", b_CGLDestroyPixelFormat),
+    BFN("_CGLReleasePixelFormat", b_CGLDestroyPixelFormat),
+    BFN("_CGLRetainPixelFormat", b_CGLRetainPixelFormat),
+    BFN("_CGLGetPixelFormatRetainCount", b_CGLGetPixelFormatRetainCount),
+    BFN("_CGLDescribePixelFormat", b_CGLDescribePixelFormat),
+    BFN("_CGLCreateContext", b_CGLCreateContext),
+    BFN("_CGLDestroyContext", b_CGLDestroyContext),
+    BFN("_CGLRetainContext", b_CGLRetainContext),
+    BFN("_CGLReleaseContext", b_CGLReleaseContext),
+    BFN("_CGLGetContextRetainCount", b_CGLGetContextRetainCount),
+    BFN("_CGLSetCurrentContext", b_CGLSetCurrentContext),
+    BFN("_CGLGetCurrentContext", b_CGLGetCurrentContext),
+    BFN("_CGLTexImageIOSurface2D", b_CGLTexImageIOSurface2D),
+    BFN("_CGLGetPixelFormat", b_CGLGetPixelFormat),
+    BFN("_CGLGetShareGroup", b_CGLGetShareGroup),
+    BFN("_CGLFlushDrawable", b_CGLFlushDrawable),
+    BFN("_CGLClearDrawable", b_CGLClearDrawable),
+    BFN("_CGLUpdateContext", b_CGLUpdateContext),
+    BFN("_CGLSetFullScreen", b_CGLSetFullScreen),
+    BFN("_CGLSetFullScreenOnDisplay", b_CGLSetFullScreen),
+    BFN("_CGLSetOffScreen", b_CGLSetOffScreen),
+    BFN("_CGLGetOffScreen", b_CGLGetOffScreen),
+    BFN("_CGLSetParameter", b_CGLSetParameter),
+    BFN("_CGLGetParameter", b_CGLGetParameter),
+    BFN("_CGLEnable", b_CGLEnable),
+    BFN("_CGLDisable", b_CGLDisable),
+    BFN("_CGLIsEnabled", b_CGLIsEnabled),
+    BFN("_CGLSetVirtualScreen", b_CGLSetVirtualScreen),
+    BFN("_CGLGetVirtualScreen", b_CGLGetVirtualScreen),
+    BFN("_CGLLockContext", b_CGLLockContext),
+    BFN("_CGLUnlockContext", b_CGLUnlockContext),
+    BFN("_CGLCopyContext", b_CGLCopyContext),
+    BFN("_CGLGetVersion", b_CGLGetVersion),
+    BFN("_CGLErrorString", b_CGLErrorString),
+    BFN("_CGLSetGlobalOption", b_CGLSetGlobalOption),
+    BFN("_CGLGetGlobalOption", b_CGLGetGlobalOption),
+    BFN("_CGLSetOption", b_CGLSetOption),
+    BFN("_CGLGetOption", b_CGLGetGlobalOption),
+    BFN("_CGLQueryRendererInfo", b_CGLQueryRendererInfo),
+    BFN("_CGLDescribeRenderer", b_CGLDescribeRenderer),
+    BFN("_CGLDestroyRendererInfo", b_CGLDestroyRendererInfo),
+};
+
+void bridge_cgl_register(void)
+{
+    bridge_register(cgl_defs, sizeof(cgl_defs) / sizeof(cgl_defs[0]));
+}

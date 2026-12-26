@@ -1,0 +1,173 @@
+size 97
+added its node
+kept one
+  replaced one
+now 0
+found three
+  replaced three
+no new data 0 0
+  replaced (null)
+own copy of the key 1
+missing 0
+ 0:a 2:one that is so long that nothing of its beginning can be left in thirty-two bits 19:epsilon 25:z 41:delta 42:beta 46:alpha 48:�t� 59:stop 62:longer than the others 74:gamma
+  a x passed
+  one that is so long that nothing of its beginning can be left in thirty-two bits x passed
+  epsilon x passed
+  z x passed
+  delta x passed
+  beta x passed
+  alpha three passed
+  �t� x passed
+  stop x passed
+
+11 elements in storage.
+11 of 97 (11.34%) buckets are in use
+the maximum number of elements in a bucket is 1 (11 times)
+average per bucket is 1.000000
+optimal would be 1.000000
+bucket  0:  a (1)
+bucket  2:  one that is so long that nothing of its beginning can be left in thirty-two bits (1)
+bucket 19:  epsilon (1)
+bucket 25:  z (1)
+bucket 41:  delta (1)
+bucket 42:  beta (1)
+bucket 46:  alpha (1)
+bucket 48:  �t� (1)
+bucket 59:  stop (1)
+bucket 62:  longer than the others (1)
+bucket 74:  gamma (1)
+
+11 elements in storage.
+11 of 97 (11.34%) buckets are in use
+the maximum number of elements in a bucket is 1 (11 times)
+average per bucket is 1.000000
+optimal would be 1.000000
+  nuked beta x
+  nuked a x
+  nuked one that is so long that nothing of its beginning can be left in thirty-two bits x
+  nuked epsilon x
+  nuked z x
+  nuked delta x
+  nuked alpha three
+  nuked �t� x
+  nuked stop x
+  nuked longer than the others x
+  nuked gamma x
+  stop y chain
+bucket  0:  stop delta gamma beta (4)
+
+4 elements in storage.
+1 of 1 (100.00%) buckets are in use
+the maximum number of elements in a bucket is 4 (1 times)
+average per bucket is 4.000000
+optimal would be 4.000000
+
+0 elements in storage.
+bucket  0:  delta gamma (2)
+bucket  1:  a epsilon (2)
+bucket  2:  z stop beta (3)
+
+7 elements in storage.
+3 of 3 (100.00%) buckets are in use
+the maximum number of elements in a bucket is 3 (1 times)
+average per bucket is 2.333333
+optimal would be 2.333333
+
+130 elements in storage.
+46 of 120 (38.33%) buckets are in use
+the maximum number of elements in a bucket is 6 (1 times)
+average per bucket is 2.826087
+optimal would be 1.083333
+create 0 1
+  keep key one user
+  keep value 1
+set 0
+get 0 1
+release 0
+  idle 1
+release 0
+  wanted 1
+get 0 1
+  keep key one user
+  key gone one
+  keep value uno
+set again 0
+  value gone 1
+release the old one 0
+  keep key two user
+  keep value both
+set 0
+  keep key four user
+the same value 0
+missing 2
+remove missing 2
+  key gone two
+remove 0
+release 0
+  idle both
+release 0
+  key gone one
+  value gone both
+  key gone four
+destroy in use 35
+after 2
+  keep key a user
+  keep value ones
+  keep key b user
+  keep value twos
+  idle ones
+  idle twos
+  keep key a user
+  key gone a
+the same again 0
+  idle ones
+  keep key a user
+  key gone a
+  value gone ones
+another key's value 0
+  idle twos
+  key gone a
+  purged twos
+  value gone twos
+  key gone b
+purged 2
+again 2
+release unknown 2
+remove all 0
+  keep key none user
+  keep value (null)
+null value 0
+get null 0 1
+  key gone none
+destroy 35
+wrong version 0
+  keep key k user
+  idle ones
+  value gone ones
+  key gone k
+version 1 0
+plain 0 remove all 0 destroy 0
+text keys 1 0 1
+integer keys 1 0 1
+bytes 1
+purgeable 1 7
+pool 1 pages 4 of 512 most 2 fd 1
+  in cookie 2 c
+page c
+put 0
+cached X 1
+  in cookie 0 a
+  out cookie 2 X
+  in cookie 1 b
+  in cookie 2 X
+  in cookie 3 d
+held pages 4
+cached pages 4
+new 4 pages 5
+beyond 0 22
+  out cookie 4 n
+  in cookie 4 n
+sync 0
+close 0
+file 2560 aXc n
+pipe 0 29

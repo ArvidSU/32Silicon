@@ -1,0 +1,97 @@
+context 1
+most 64 interleaved, 4 of 4 separate, error 0
+before the link 0
+no buffer: error 502
+not begun: error 502
+bound 1, 1 from 0 size 0: error 0
+binding 99: error 501
+begun twice: error 502
+points: error 0
+triangles as points: error 502
+another program: error 502
+linked again: error 502
+another buffer: error 502
+points: -5 -5 1 2 3 -0.5 5 -5 1 2 3 0.5 5 5 1 2 3 0.5 error 0
+  written 3 generated 3 error 0
+lit 3
+discarded: -5 -5 1 2 3 -0.5 5 -5 1 2 3 0.5 error 0
+  written 2 generated 2 error 0
+lit 0, 1
+range 8 100
+no room for the second: -7 -7 -5 -5 1 2 3 -0.5 5 -5 1 2 3 0.5 5 5 1 2 3 0.5 error 0
+  written 1 generated 2 error 0
+range 0: error 501
+range 1: error 501
+range 2: error 501
+range 3: error 501
+offset of an array: error 500
+offset 6: error 501
+offset 16 240
+elements and glBegin: -7 -7 -7 -7 5 5 1 2 3 0.5 -5 -5 1 2 3 -0.5 5 -5 1 2 3 0.5 7 6 1 2 3 0.7 8 6 1 2 3 0.8 error 0
+lines: 0 1 2 3 4 5 error 0
+  written 3 generated 3 error 0
+line strip: 0 1 1 2 2 3 error 0
+  written 3 generated 3 error 0
+line loop: 0 1 1 2 2 3 3 0 error 0
+  written 4 generated 4 error 0
+triangles: 0 1 2 3 4 5 error 0
+  written 2 generated 2 error 0
+triangle strip: 0 1 2 2 1 3 2 3 4 4 3 5 4 5 6 error 0
+  written 5 generated 5 error 0
+triangle fan: 0 1 2 0 2 3 0 3 4 0 4 5 0 5 6 error 0
+  written 5 generated 5 error 0
+quads: 0 1 3 1 2 3 error 0
+  written 2 generated 2 error 0
+quad strip: 0 1 3 2 0 3 2 3 5 4 2 5 error 0
+  written 4 generated 4 error 0
+polygon: 1 2 0 2 3 0 3 4 0 4 5 0 5 6 0 error 0
+  written 5 generated 5 error 0
+nothing recorded
+  written 0 generated 5 error 0
+separate: linked 1 varyings 2 of at most 2 mode 8c8d
+  a length 1 size 1 type 8b50 error 0
+  b length 1 size 1 type 8b52 error 0
+  - length -9 size -9 type 0 error 501
+  first: -5 -5 error 0
+  second: 1 2 3 -0.5 error 0
+an array: linked 1 varyings 1 of at most 2 mode 8c8c
+  n length 1 size 3 type 1406 error 0
+  - length -9 size -9 type 0 error 501
+  first: 1 2 3 error 0
+elements: linked 1 varyings 2 of at most 5 mode 8c8c
+  n[2] length 4 size 1 type 1406 error 0
+  n[1] length 4 size 1 type 1406 error 0
+  - length -9 size -9 type 0 error 501
+  first: 3 2 error 0
+matrices: linked 1 varyings 2 of at most 2 mode 8c8c
+  m length 1 size 1 type 8b5b error 0
+  k length 1 size 1 type 8b5a error 0
+  - length -9 size -9 type 0 error 501
+  first: 1 2 3 4 5 6 7 8 9 1 2 3 4 error 0
+integers: linked 1 varyings 2 of at most 2 mode 8c8d
+  i length 1 size 1 type 8b53 error 0
+  n length 1 size 3 type 1406 error 0
+  - length -9 size -9 type 0 error 501
+  first: 2 3 error 0
+  second: 1 2 3 error 0
+texture coordinates: linked 1 varyings 1 of at most 12 mode 8c8c
+  gl_TexCoord length 11 size 2 type 8b52 error 0
+  - length -9 size -9 type 0 error 501
+  first: 5 5 5 5 6 6 6 6 error 0
+the usual: linked 1 varyings 5 of at most 16 mode 8c8c
+  gl_Position length 11 size 1 type 8b52 error 0
+  gl_TexCoord[1] length 14 size 1 type 8b52 error 0
+  gl_FogFragCoord length 15 size 1 type 1406 error 0
+  gl_PointSize length 12 size 1 type 1406 error 0
+  gl_BackColor length 12 size 1 type 8b52 error 0
+  - length -9 size -9 type 0 error 501
+  first: -0.5 -0.5 0 1 6 6 6 6 3 2 2 2 2 2 error 0
+a big one: linked 0 error 0
+an unknown one: linked 0 error 0
+one twice: linked 0 error 0
+mode: error 500
+program: error 501
+five: error 501
+without a program: error 502
+quads: error 500
+mask 1 0 1 0: error 0

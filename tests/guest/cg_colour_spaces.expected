@@ -1,0 +1,38 @@
+DeviceGray: made 1 type 1 model 0 components 1 table 0 base -1 profile 0 name kCGColorSpaceDeviceGray list string again 0
+DeviceRGB: made 1 type 1 model 1 components 3 table 0 base -1 profile 0 name kCGColorSpaceDeviceRGB list string again 1
+DeviceCMYK: made 1 type 1 model 2 components 4 table 0 base -1 profile 0 name kCGColorSpaceDeviceCMYK list string again 2
+CalibratedGray: made 1 type 1 model 0 components 1 table 0 base -1 profile 1 name NULL list data again 0
+CalibratedRGB: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name NULL list data again 1
+Lab: made 1 type 1 model 3 components 3 table 0 base -1 profile 1 name NULL list data again 3
+Indexed: made 1 type 1 model 5 components 1 table 4 base 1 profile 0 name NULL list NULL
+table count 4 values 1
+Pattern: made 1 type 1 model 6 components 0 table 0 base -1 profile 0 name kCGColorSpaceColoredPattern list string again 6
+Pattern on RGB: made 1 type 1 model 6 components 3 table 0 base 1 profile 0 name NULL list NULL
+named kCGColorSpaceGenericGray: made 1 type 1 model 0 components 1 table 0 base -1 profile 1 name kCGColorSpaceGenericGray list string again 0
+named kCGColorSpaceGenericRGB: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceGenericRGB list string again 1
+named kCGColorSpaceGenericCMYK: made 1 type 1 model 2 components 4 table 0 base -1 profile 1 name kCGColorSpaceGenericCMYK list string again 2
+named kCGColorSpaceGenericRGBLinear: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceGenericRGBLinear list string again 1
+named kCGColorSpaceAdobeRGB1998: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceAdobeRGB1998 list string again 1
+named kCGColorSpaceSRGB: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceSRGB list string again 1
+named kCGColorSpaceGenericGrayGamma2_2: made 1 type 1 model 0 components 1 table 0 base -1 profile 1 name kCGColorSpaceGenericGrayGamma2_2 list string again 0
+an unknown name 0
+WithICCProfile: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceSRGB list string again 1
+retained 1
+ICCBased: made 1 type 1 model 1 components 3 table 0 base -1 profile 1 name kCGColorSpaceSRGB list string again 1
+a bad profile 0
+colour: 1.000 0.000 0.000 0.500 alpha 0.50 model 1 pattern 0
+copy: 1.000 0.000 0.000 0.500 alpha 0.50 model 1 pattern 0
+another alpha: 1.000 0.000 0.000 0.250 alpha 0.25 model 1 pattern 0
+equal 1 0 1 NULL 0 1
+retained 1 type 1
+generic CMYK: 0.100 0.200 0.300 0.400 0.500 alpha 0.50 model 2 pattern 0
+generic gray: 0.250 1.000 alpha 1.00 model 0 pattern 0
+generic RGB: 0.100 0.200 0.300 1.000 alpha 1.00 model 1 pattern 0
+constant white: 1.000 1.000 alpha 1.00 model 0 pattern 0
+constant black: 0.000 1.000 alpha 1.00 model 0 pattern 0
+constant clear: 0.000 0.000 alpha 0.00 model 0 pattern 0
+pattern type 1 retained 1
+pattern colour: 0.750 alpha 0.75 model 6 pattern 1
+its pattern 1
+drawn 1 released 1
+lab: 50.000 20.000 -30.000 1.000 alpha 1.00 model 3 pattern 0

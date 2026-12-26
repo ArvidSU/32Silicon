@@ -1,0 +1,72 @@
+getattrlist: 0 length 48 name a.txt type 1 size 6 links 1 owner 1 mtime 1
+setattrlist: 0
+modified now: 1000000000
+fgetattrlist: 0 mtime 1000000000 size 6
+fsetattrlist: 0
+modified again: 1100000000
+returned attrs: 0 full length 40 common 80000001
+getdirentriesattr: 1 count 3 names 3
+utimes: 0
+b times: 1200000000 1200000001 0
+lutimes: 0
+link mtime: 1300000000
+futimes: 0
+c mtime: 1400000000
+statfs64: 0 1 1
+fstatfs64: 0 1
+getfsstat64: 1
+getmntinfo64: 1 root 1
+readdir_r: 3
+seekdir returns to the same entry: 1
+scandir: a.txt b.txt c.txt
+scandir_b: c.txt a.txt
+scandir old: a.txt/5 b.txt/5 c.txt/5
+readdir_r old: 3
+getdirentries: 3
+acl_from_text: 1 valid 0
+acl_get_entry: 0
+tag allow: 1
+read 1 write 1 execute 0
+inherit flag: 1
+qualifier: c9
+acl_to_text: execute 1 read 1 write 0 inherit 1 length ok 1
+acl_copy_ext: 1
+round trip: 1
+acl_create_entry: 0
+acl_copy_entry: 0
+entries: 2
+acl_set_file: 0
+acl_get_file: 1
+filesec_set_property mode: 0
+filesec_set_property acl: 0
+mode valid: 16
+filesec_get_property acl: 0 1
+acl allocsize: 0 1
+openx_np: 1
+d mode: 600
+statx_np: 0
+statx mode: 600 size 0
+chmodx_np: 0
+d mode now: 640
+filesec_unset_property: 0
+filesec_dup: 1
+fflagstostr: nodump,hidden
+strtofflags: 1 stopped at bogus on 8001
+getmode: 704
+devname: null
+devname_r: null
+getbsize: 512-blocks 10 512
+kevent add: 0
+kevent: 1 ident 1 data 5 udata 0x1234
+kevent64: 1 data 5 udata 5678
+sendfile: 0 sent 14 got head:charlie..
+mlock: 0
+munlock: 0
+mlockall: -1
+munlockall: -1
+mincore: 0 resident 1
+minherit: 0
+sbrk: 1 1
+brk: -1
+mount: -1 0
+exchangedata: 1

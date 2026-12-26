@@ -1,0 +1,17 @@
+undefined -5551
+new 0, gestalt 0 value 42 calls 1 selector S32t
+duplicate -5552
+replace 0 old is answer_42 1
+refusing function -5551 value 0
+replace undefined -5551 old untouched
+replace built-in 0 old set
+chained adds one 1
+old function answers the built-in value 1
+restored 1, got back chained 1
+new value 0 -> 100
+new value again -5552
+replace value 0 -> 102
+replace missing value -5551
+set value 0 -> 103
+delete 0, then -5551, again -5551
+delete a function selector 0, then -5551 0

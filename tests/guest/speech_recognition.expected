@@ -1,0 +1,34 @@
+bad system -5104
+open 0
+modes 0 0
+rejected word 0 0 3 "???"
+model 0 10 "<commands>"
+phrase words 0 3
+word items -5122
+add word 0 phrase 0 text 0 count 3
+phrase into word -5199 model into phrase -5131 text into word -5199
+indexed 0 refcon 42 type phra
+third 0 9 "open file"
+out of range -5106
+path 0 24 "hello good morning there"
+enabled 0 1 optional set 0 1 level 50 bad level -5106 bad selector -5111 short refcon -5105 spelling -5111
+unknown property -5112 size 0, of the system -5112 size 0
+phrase 0 18 "good morning there"
+too small -5108 needed 0
+change 0 words 2 0 10 "good night"
+text into phrase 0 words 4 0 23 "good night sweet dreams"
+change a model 0 count 1 0 7 "<other>"
+remove 0 again -5123 remove indexed 0 count 1
+set indexed 0 first is hello 1
+put 0 size 1 load 0 count 1 0 10 "<commands>"
+junk -5133
+file put 0 load 0 0 10 "good night"
+recognizer 0 listen without model 0 stop 0 set model 0 listen 0 again -5114 status 1 stop 0 again -5115
+get model 0 same 1 continue 0 cancel 0 idle 0
+volume 0 0 foreground 1
+draw -5110 speak -5110 busy 0 stop -5110 begin -5110 end -5110
+reference 0 same 1 release 0 0 empty 0 count 0
+word respelled 0 7 "goodbye"
+close something else -5104
+close 0
+its objects -5104

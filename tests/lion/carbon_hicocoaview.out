@@ -1,0 +1,4 @@
+window 0, cocoa view 0 1, same view 1
+in a window 1, frame 20 170 200 100, hidden 0
+hidden after HIViewSetVisible false 1
+removed with the window 1

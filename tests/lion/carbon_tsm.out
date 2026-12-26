@@ -1,0 +1,49 @@
+NewTSMDocument 0, document 1
+unicode property 0, text service property -2528, unicode input window property 0
+refcon property 0: size 4 value 1234
+set refcon property: 5678
+custom property set 0, a buffer of 4 bytes gets 0: "abcd" of size 8, one of 0 bytes -50
+get 0 "abcdefg"
+remove 0, then -2528
+no active document at first 1
+FixTSMDocument while inactive -2507
+ActivateTSMDocument 0, active 1
+FixTSMDocument while active 0
+DeactivateTSMDocument 0, none active 1, again 0
+UseInputWindow 0, floating window property 0
+UseInputWindow false removes it -2528
+UseInputWindow(NULL) leaves the property of later documents alone -2528
+unknown interface type -2518, document NULL 1
+TSMTE document 0, TSMTE property 0, TSMTERec made 1, textH NULL 1
+DeleteTSMDocument of the active document 0, none active (decision) 1
+a deleted document is invalid -2505
+SendTextInputEvent without an active document -9874, handled 0
+SendTextInputEvent with one 0, handled 1
+ordinary dialog: IsTSMTEDialog 0, document NULL 1, record NULL 1
+dialog with refCon kTSMTESignature: IsTSMTEDialog 1, document 1, record 1, record's TEHandle is the dialog's 1
+setters change only TSMTE dialogs: document 0, record 0
+TISCopyCurrentKeyboardInputSource 1, its type 1
+input source ID is a string 1
+current keyboard layout 1
+enabled input sources 1
+TISEnableInputSource of an enabled source 0
+GetDefaultInputMethod (decision) -2524
+OpenTextService of an invalid component -3000, instance NULL 1
+CloseTextService with none open -2508
+InitiateTextService on a non-instance (decision) -2147450879
+GetTextServiceLanguage (decision) 0: script 0 language 0
+GetServiceList of unicode documents -2518, of text services 0: 0 services
+GetTextAndEncodingFromCFString "café" 0: encoding 20000, bytes 63 61 66 8e
+GetTextAndEncodingFromCFString "日本" 0: encoding 1, bytes 93 fa 96 7b
+GetTextAndEncodingFromCFString "abcЖ" 0: encoding 30007, bytes 61 62 63 86
+GetTextAndEncodingFromCFString "Жé" 0: encoding 19, bytes a7 a8 a8 a6
+GetTextAndEncodingFromCFString "š" 0: encoding 1d, bytes e4
+GetTextAndEncodingFromCFString "ש" 0: encoding 5, bytes f9
+GetTextAndEncodingFromCFString "한" 0: encoding 3, bytes c7 d1
+GetTextAndEncodingFromCFString "日한" 0: encoding 3, bytes ec ed c7 d1
+GetTextAndEncodingFromCFString "ğ" 0: encoding 20000, bytes 67 f9
+GetTextAndEncodingFromCFString "ế" 0: encoding 20000, bytes 3f
+GetTextAndEncodingFromCFString "é" 0: encoding 20000, bytes 8e
+GetTextAndEncodingFromCFString "" 0: encoding 0, bytes
+a buffer that is too small -8785: 3 bytes
+done

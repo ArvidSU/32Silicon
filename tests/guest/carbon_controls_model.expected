@@ -1,0 +1,73 @@
+window 1
+no root control yet -30586
+push button 0, valid 1, visible 1
+root control made 0
+root kind appl upan
+push kind appl push
+push class com.apple.HIPushButton
+superview is root 1, owner is window 1, root has 1
+create root again -30587
+push value 0 min 0 max 0
+scroll bar kind appl sbar
+scroll bar value 5 min 0 max 10 view 3
+pinned high 10
+pinned low 0
+32-bit value 70000, 16-bit 4464
+maximum lowered: value 50
+value events vvv
+title Cancel
+Mac Roman title length 6, second byte 8e, title events stssts
+refcon 12345678
+control ID 1 5
+find by ID: GetControlByID 1, HIViewFindByID 1
+find a missing ID -30584, NULL 1
+command 1
+checkBoxProc + useWFont kind appl cbox
+variant 9, value 1
+pushButProc kind appl push
+scrollBarProc kind appl sbar
+unknown procID gives NULL 1
+radio behaviour: radio 1, push 0
+check box min 0 max 2
+hilited: hilite 10, is hilited 1
+unhilited: hilite 0, is hilited 0, events 
+hilite 255: active 0, hilite 255
+hilite 0 again: active 1
+hilite 254: enabled 0, hilite 254
+enabled again 1, hilite 0
+embed 0, added event 1
+embedder inactive: inner active 0, latent 1
+embedder active: inner active 1
+deactivated latent control stays inactive 1
+inner activation events aAa
+embedder hidden: inner visible 0, latently 1
+embedder shown: inner visible 1
+hidden latent control stays hidden 1
+embedder disabled: inner enabled 0, latent 1
+hiding invalidates the control 1
+shown without drawing: visible 1, update region empty 1
+moved: 60 50 80 130, attributes 8
+sized: 60 50 90 150, attributes 4
+bounds set: 10 10 30 60, attributes 12, events sbssbsb
+embedded control moved with its embedder 1
+embed into itself -30594
+embed the root -30595
+embed into a push button -30590
+embed into the content view -30598
+first subcontrol is the push button 1
+indexed subcontrol out of range -50
+set property 0
+property size 4, value 77
+short buffer 0, actual 4
+attributes 0 then 1
+remove 0, get after removal -5604, remove again -5604
+kind tag 0 size 8 appl push
+unknown tag get -30581
+unknown tag set -30581
+default tag 1, size 1
+font style flags 4 size 18
+unhandled event from the inner control reaches PWA
+retained then disposed: valid 1, still embedded 1
+disposed: removing event 1, dispose event 1, valid 0, embedder has 0
+killed: push valid 0, root 0
+window disposed: control valid 0

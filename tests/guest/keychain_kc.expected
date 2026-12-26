@@ -1,0 +1,10 @@
+fsref 0
+from fsref 0 1
+status -25295 77
+name 0 scratch.keychain
+c name 0 ends with file 1
+alias 0 1
+from alias 0 same name 1
+release 0 cleared 1
+lock nil -25295 add nil -25304 keychain of nil -25304
+name of nil -25295 release nil -50

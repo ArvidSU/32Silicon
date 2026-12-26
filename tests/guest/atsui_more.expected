@@ -1,0 +1,92 @@
+fond to font 0 back 0 same 1 style 0
+fond missing 1
+compare equal 1
+compare contained by 1
+compare contains 1
+all attributes 0 count 3 first font 0
+cleared one equal 1
+empty 1 full 0
+underwrite equal 1
+underwrite keeps 1
+overwrite replaces 1
+clear all empty 1
+copy equal 1
+unequal 1
+refcon 0 77
+features 0 second 1 1 past end -50
+all features 2
+copy has features 2 refcon 0
+copy compares equal 1
+cleared feature 1 left 1
+variations 0 value 0 1 unset -8801
+cleared variations 0
+clear style empty 1
+font count 1 listed 1 geneva listed 1
+names 1 find 0 Geneva 6
+ind name Geneva code 1 platform 1
+ind past end -8905
+find none -8905
+find no outputs -50
+from name 0 same 1
+from missing -8796 0
+skia 1 axes 1 first 0 ordered 1 named 1
+instances 1 first 0 axes 1 named 1
+variation past end -8801
+skia default value -8801 1
+hoefler 1 types 1 same 1 selectors 1 same 1 exclusive 1 names 1
+feature type missing 0
+bad font -8796
+geneva curves 1
+run style 1 start 5 length 11
+text location 1 handle 0 offset 0 length 16 total 16
+layout refcon 5
+layout controls 2
+copied layout controls 2 refcon 0
+cleared control 1
+copied back 2
+line controls 0 get 0 1 size 4 unset 0 all 2 copied 2 cleared 2 bad start -8792
+tabs 2 second 1 1
+next by character 13 by cluster 14 by word 5 previous cluster 12 previous word 6 rightward 4 leftward 2 at end 16 out of range -8792
+caret round trip 5 leading 1 split 0 vertical 1
+cluster snapped 12
+glyph info size 1 whole line 1 layout 1 chars 0 4 style 1 ascending 1
+glyph bounds 1 left 1 top 1 right 1
+direct records 0 count 1 terminator 1
+direct released 1 line ref -50
+continuous 1 font 1
+continuous one run 1
+break line 0 at 8
+soft breaks 1 first 8
+batch breaks 2 at 8 14
+set break 1 4
+inserted length 21 total 21 break 7
+deleted length 18 total 18 break 4 run 18
+moved 1
+ideal advance 1 screen 1 size 1
+quadratic paths new 1 close 1 drawn 1 result 0
+cubic paths move 1 close 1 drawn 1
+curve paths 1 contours 1
+curve paths small -8903
+flatten size 0 flatten 0
+ustl version 2 size 1
+unflatten counts 2 2
+unflatten 0 runs 5 11 1 styles 1 1
+bad format -8901 bad stream -8902
+fallbacks 0 set 0 get 1 2 1 bad font -8796 dispose 0 again -8900
+highlight 1 unhighlight 1
+ats find 1 name Geneva
+metrics 0 ascent 1 descent 1 leading 1 max 1 x 1 cap 1
+vertical 0
+table 0 head 54
+iterator 0 count same 1 end -980 reset next 0 release 0 null 1
+family 1 qd Geneva name Geneva encoding 131072 generation 1
+qd find 1 missing 0
+families 1 geneva 1
+family filter 1 all 1
+generation 1 font 1
+enabled 1 disabled 0 skipped 1 again 1 bad -982
+apply -1 count 3
+container 0 fonts 1 has 1 deactivate 0
+family resource -192
+auto 0 app 0 set 0 now 1 bad -50
+notify 0 action 0 bad -50 unsubscribe 0 again -50

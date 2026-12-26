@@ -1,0 +1,25 @@
+png is 0 public.png
+png conforms 1 unknown 1 bundle 1 0
+txt has plain text 1 as an image 1 1
+kind of the file 0 1 of a type 0 1 of a mime type 0 1
+info 0 extension 0 txt
+flags 1
+application 0 1 mime 0 unknown mime -10814 several 1
+http 1 nonsense 0 all 1 nonsense 0
+text 1 default 0 nonsense 0 options 0
+accepts 0 1 url 0 1
+hide the extension 0 hidden 1
+registered 1 seed changed 1 type seed changed 1
+refcon 1234 other 0
+open 1 error 0 set -5 then 0 storage 1
+first is ours 0 default 0 first is the other 1
+captured 1 count 1 back 0 count 2
+unregister 0 0
+timer 0 fired 1 remove 0
+task 0 done 0 result 7 processor 0 0
+host 1 type 1 copy 1 names 0 known 0 reach 0 known 0
+service type 1 copy 1 port 0 information 0 1
+message type 1 browser 1 monitor 1 authentication 1
+stream 1 paths 1 device 0 described 1
+start 1 flush 1 latest 1 current 1
+no device 1

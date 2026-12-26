@@ -1,0 +1,17 @@
+the menu before any -1
+menu key o: Ep Np Fp Fn Fs1 Fs2 Fs4 Fs5
+menu key o: result 00800001, the menu 128
+menu keys: O 00800001, W 00800004, escape 00000000, disabled d high 0, shifted C high 0, Z 00810001
+auto disable: A high 0 enabled 0, with handler 00810004 enabled 1
+menu event: shift C 00810003, plain c high 0, f without command 00820001 the menu 129, auto key 00800001
+is menu key: o 1 file 1 item 1 the menu 0, d 0, d with disabled 1 item 2, f in edit only 0, f with submenus 1 find 1 item 1, repeat 0 then 1, mouse 0
+match key: K 00960002, O 00800001, handler calls 2
+update single item: Ep Np Fp Fs4, result 00800004
+idle enabling: (none), context 00000000
+invalid items 0 0 0 0, after update 0 0, bad range -50
+dispatcher handled: key returned 0, command clos context 00040001
+dispatcher unhandled: key returned 1 char o command 1, command seen open, menu key 00800001
+hilite: 129 then 0 then 0
+hidden: visible 0, find 0
+shown: visible 1, find 1
+bar events: hidden 0 shown 0, height 22

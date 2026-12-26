@@ -1,0 +1,4 @@
+drawRect: after 1 lockFocus, context on this view 1, current 1
+after display: 1 lockFocus, plain drawn 1
+drawRect: after 2 lockFocus, context on this view 1, current 1
+after second display: 2 lockFocus

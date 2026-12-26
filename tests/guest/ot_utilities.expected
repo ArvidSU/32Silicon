@@ -1,0 +1,94 @@
+init 0
+string open transport, length 14, equal 1 0 1
+memory xxoopenx, compare 1 0 1
+zero 00 00 00 00 00 00 00 00 00
+atomic bits: set 0 1 0 clear 1 0 test 1 0 -> 81
+map bits: 1 0 0 1 1
+map 7f 1f 00 00
+first clear: 7 13 20 -3201
+map ff 3f 10 00
+add: 1024 4 69999 -> 1024 4 69999
+swap: 1 0 1 0 1 0 -> 7 9 5
+empty lifo 1 1
+dequeue 4
+stolen: 3 2 1
+left 0
+reversed: 1 2 3
+reverse nothing 1
+empty list 0 0 0 0
+list: 1 2 3 4 5
+first 1 last 5 index 0 1 index 4 5 index 5 0
+in list 1 0
+find 3 0
+find and remove 3 0
+remove 1 0
+list: 1 4 5
+remove last 5 first 1
+list: 4
+queue: 3 2 1
+port ref 0c0a0503: device 10 bus 3 slot 5 other 3
+port ref 040d0503: device 13 bus 1 slot 5
+port ref 3fffffff 00010000
+inet 02 00 50 00 02 01 00 0a 00 00 00 00 00 00 00 00
+dns 17 42 example.com:80
+host '127.0.0.1': 0 7f000001
+host '10.1.2.3': 0 0a010203
+host '1.2.3': -3150 00000000
+host '256.1.1.1': -3150 00000000
+host '1.2.3.4.5': -3150 00000000
+host '': -3150 00000000
+host 'a.b.c.d': -3150 00000000
+host '1.2.3.4 ': -3150 00000000
+host '1..2.3': -3150 00000000
+host '1.2.3.': -3150 00000000
+host '010.1.1.1': 0 0a010101
+host '255.255.255.255': 0 ffffffff
+127.0.0.1 192.168.10.20
+ddp 00 01 34 12 05 06 07 ee
+same but for the type 0, the socket 0, no node 0, no network 1 1, the same 1
+nbp 25 0102 'Printer:LaserWriter@Lab'
+ddp and nbp 15 'Me:It@*'
+ddp and nbp 00 01 01 00 02 03 04 00 4d 65
+empty entity '' length 1
+set 1 1 1, too long 0
+entity 07 4d 79 3a 4e 61 6d 65 05 54 79 70 65 40 04 5a 6f 6e 65 00
+default zone ''
+entity 'My:Name' 'Type@' 'Zone'
+as address 20 20 'My\:Name:Type\@@Zone'
+from string 16 'Some:Thing@Where' 6 'Some:T'
+parse 'One:Two@Three': 1 'One' 'Two' 'Three'
+parse 'One:Two': 1 'One' 'Two' ''
+parse 'One': 1 'One' '' ''
+parse 'One@Three': 1 'One@Three' '' ''
+parse ':Two': 1 '' 'Two' ''
+parse 'A\:B:C\@D@E': 1 'A:B' 'C@D' 'E'
+parse '=:=@*': 1 '=' '=' ''
+parse '': 1 '' '' ''
+options 60 bytes
+ttl at 20
+tos at -1
+next: 0 at 0
+next: 0 at 20
+next: 0 at 40
+next: 0 at -1
+with a bad length: 0 at 0
+with a bad length: 0 at 20
+with a bad length: 0 at 24
+length 3: 0 at 0, 0 at 4, find 1
+length f: 0 at 0, 0 at 16, find 1
+length 10: 0 at 0, 0 at 16, find 1
+length 18: 0 at 0, 0 at 24, find 1
+length 28: 0 at 0, 0 at -1, find 1
+length 29: -3160 at -1, -1 at -1, find 0
+no room: -3160 0 -3160 0
+a second: result 1, 1 ms, 1 us, clock 1
+elapsed: 1 1
+buffer size 12
+read 0 5 'Hello'
+read 0 5 ', wor'
+read 1 2 'ld'
+read 1 0 ''
+read all 1 5 'exact' then 1 0
+search upp 1 0
+memory 1
+sync calls 1

@@ -1,0 +1,29 @@
+-- 3:1 mono
+added 0, 22050 Hz 1 channels, 2400 frames 4e7568ca, 16962 1542 2827
+imported 0, 22050 Hz 1 channels, 2389 frames 2410fbd2, 16962 1542 12336
+media 2400 at 22050, 800 bytes; description 52 bytes version 1, 1 channels 16 bits, compression -1 packet 0, rate 56220000, 6 samples 2 bytes a packet, 2 a frame, 2 a sample
+-- 6:1 mono
+added 0, 22050 Hz 1 channels, 2400 frames 360c184f, 514 19275 -28528
+imported 0, 22050 Hz 1 channels, 2389 frames 3150a7b4, 514 19275 -1543
+media 2400 at 22050, 400 bytes; description 52 bytes version 1, 1 channels 16 bits, compression -1 packet 0, rate 56220000, 6 samples 1 bytes a packet, 1 a frame, 2 a sample
+-- 3:1 stereo
+added 0, 22050 Hz 2 channels, 2400 frames ff06a889, -1286 -515 -9510
+imported 0, 22050 Hz 2 channels, 2389 frames 48adb521, -1286 -515 514
+media 2400 at 22050, 1600 bytes; description 52 bytes version 1, 2 channels 16 bits, compression -1 packet 0, rate 56220000, 6 samples 2 bytes a packet, 4 a frame, 2 a sample
+-- 6:1 stereo
+added 0, 22050 Hz 2 channels, 2400 frames 8ba03310, 257 -1 -12594
+imported 0, 22050 Hz 2 channels, 2389 frames f7a19797, 257 -1 20046
+media 2400 at 22050, 800 bytes; description 52 bytes version 1, 2 channels 16 bits, compression -1 packet 0, rate 56220000, 6 samples 1 bytes a packet, 2 a frame, 2 a sample
+-- longer
+added 0, 22050 Hz 1 channels, 36000 frames a28bd9ed, 16962 1542 32639
+22050 Hz 1 channels, from 6000 30000 frames 861f085c, 31611 2313 32639
+22050 Hz 1 channels, from 6003 29997 frames 5684c865, 20817 4626 32639
+22050 Hz 1 channels, from 34999 1001 frames 660d51f6, -3856 1028 32639
+added 0, 22050 Hz 1 channels, 36000 frames 351fc142, 514 19275 -1543
+22050 Hz 1 channels, from 6000 30000 frames 2a5f0561, -14136 -2828 -1543
+22050 Hz 1 channels, from 6003 29997 frames d6ffb4eb, 10537 9252 -1543
+22050 Hz 1 channels, from 34999 1001 frames 2ee8cc76, -18762 32125 -1543
+added 0, 22050 Hz 2 channels, 18000 frames 6f895d95, 257 -1 14906
+22050 Hz 2 channels, from 6000 12000 frames 94c026c4, -12080 24415 14906
+22050 Hz 2 channels, from 6003 11997 frames 555b4d69, 257 25700 14906
+22050 Hz 2 channels, from 16999 1001 frames 4974460e, -19533 771 14906

@@ -1,0 +1,85 @@
+txt: public.plain-text extension txt mime text/plain image 0 text 1 data 1
+TXT: public.plain-text extension txt mime text/plain image 0 text 1 data 1
+jpg: public.jpeg extension jpeg mime image/jpeg image 1 text 0 data 1
+jpeg: public.jpeg extension jpeg mime image/jpeg image 1 text 0 data 1
+png: public.png extension png mime image/png image 1 text 0 data 1
+gif: com.compuserve.gif extension gif mime image/gif image 1 text 0 data 1
+tiff: public.tiff extension tiff mime image/tiff image 1 text 0 data 1
+bmp: com.microsoft.bmp extension bmp mime image/bmp image 1 text 0 data 1
+ico: com.microsoft.ico extension ico mime image/vnd.microsoft.icon image 1 text 0 data 1
+icns: com.apple.icns extension icns mime (null) image 1 text 0 data 1
+pdf: com.adobe.pdf extension pdf mime application/pdf image 0 text 0 data 1
+rtf: public.rtf extension rtf mime text/rtf image 0 text 1 data 1
+html: public.html extension html mime text/html image 0 text 1 data 1
+xml: public.xml extension xml mime application/xml image 0 text 1 data 1
+mp3: public.mp3 extension mp3 mime audio/mpeg image 0 text 0 data 1
+mov: com.apple.quicktime-movie extension mov mime video/quicktime image 0 text 0 data 1
+avi: public.avi extension avi mime video/avi image 0 text 0 data 1
+mp4: public.mpeg-4 extension mp4 mime video/mp4 image 0 text 0 data 1
+app: com.apple.application-bundle extension app mime (null) image 0 text 0 data 0
+bundle: com.apple.generic-bundle extension bundle mime (null) image 0 text 0 data 0
+framework: com.apple.framework extension framework mime (null) image 0 text 0 data 0
+zip: public.zip-archive extension zip mime application/zip image 0 text 0 data 1
+c: public.c-source extension c mime (null) image 0 text 1 data 1
+h: public.c-header extension h mime (null) image 0 text 1 data 1
+m: public.objective-c-source extension m mime (null) image 0 text 1 data 1
+cpp: public.c-plus-plus-source extension cp mime (null) image 0 text 1 data 1
+sh: public.shell-script extension sh mime (null) image 0 text 1 data 1
+plist: com.apple.property-list extension plist mime (null) image 0 text 0 data 1
+dfont: com.apple.truetype-datafork-suitcase-font extension dfont mime (null) image 0 text 0 data 1
+psd: com.adobe.photoshop-image extension psd mime image/vnd.adobe.photoshop image 1 text 0 data 1
+tga: com.truevision.tga-image extension tga mime image/targa image 1 text 0 data 1
+pict: com.apple.pict extension pict mime image/pict image 1 text 0 data 1
+webloc: com.apple.web-internet-location extension webloc mime (null) image 0 text 0 data 1
+: dynamic extension (null) mime (null) image 0 text 0 data 0
+s32none: dynamic extension s32none mime (null) image 0 text 0 data 0
+wav audio 1 image 0
+aif audio 1 image 0
+aiff audio 1 image 0
+m4a audio 1 image 0
+caf audio 1 image 0
+TEXT: com.apple.traditional-mac-plain-text back 1
+JPEG: public.jpeg back 1
+PNGf: public.png back 1
+GIFf: com.compuserve.gif back 1
+TIFF: public.tiff back 1
+PICT: com.apple.pict back 1
+MooV: com.apple.quicktime-movie back 1
+AIFF: public.aiff-audio back 1
+fold: public.folder back 1
+????: dynamic back 1
+mime image/png public.png audio/mpeg public.mp3
+png is image 1 data 1 item 1 text 0
+itself 1 case 1 unknown 0
+equal 1 0 1
+described 1, application, (null)
+numbers  abcd 'ab  ' 1633837824
+plain.txt: 0 'plain.txt' info 0 flags 1 type 0 creator 0 extension txt
+  by reference 0 'plain.txt' type 0 public.plain-text extension hidden 0 0
+none: 0 'none' info 0 flags 1 type 0 creator 0 extension (null)
+  by reference 0 'none' type 0 public.data extension hidden 0 0
+folder: 0 'folder' info 0 flags 8 type 0 creator 0 extension (null)
+  by reference 0 'folder' type 0 public.folder extension hidden 0 0
+folder.with.dots: 0 'folder.with.dots' info 0 flags 8 type 0 creator 0 extension dots
+  by reference 0 'folder.with.dots' type 0 public.folder extension hidden 0 0
+Game.app: 0 'Game' info 0 flags 8e type 0 creator 0 extension app
+  by reference 0 'Game' type 0 com.apple.application-bundle extension hidden 0 1
+thing.bundle: 0 'thing.bundle' info 0 flags a type 0 creator 0 extension bundle
+  by reference 0 'thing.bundle' type 0 com.apple.generic-bundle extension hidden 0 0
+.hidden: 0 '.hidden' info 0 flags 41 type 0 creator 0 extension (null)
+  by reference 0 '.hidden' type 0 public.data extension hidden 0 0
+slash:name.txt: 0 'slash/name.txt' info 0 flags 1 type 0 creator 0 extension txt
+  by reference 0 'slash/name.txt' type 0 public.plain-text extension hidden 0 0
+missing.txt: -43 '(null)' info -43 flags 0 type 0 creator 0 extension (null)
+sheet.xls: 0 'sheet.xls' info 0 flags 1 type 0 creator 0 extension xls
+  by reference 0 'sheet.xls' type 0 com.microsoft.excel.xls extension hidden 0 0
+photo.JPG: 0 'photo.JPG' info 0 flags 1 type 0 creator 0 extension JPG
+  by reference 0 'photo.JPG' type 0 public.jpeg extension hidden 0 0
+extension of a.txt: 0 2
+extension of none: 0 -1
+extension of .hidden: 0 -1
+extension of two.tar.gz: 0 8
+extension of trailing.: 0 -1
+extension of space .txt: 0 7
+extension of a.t xt: 0 -1
+extension of a.: 0 -1

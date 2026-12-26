@@ -1,0 +1,71 @@
+cur res file before 0, err 0
+create 0 again -48 open 1 0 current 1 again same 1 0 read-only same 0 0
+add 0 attrs 2 state 20 write 0 attrs 0 update 0
+missing type 0 -> 0
+missing id 0 -> 0
+1 missing type 0 -> 0
+1 missing id 0 -> 0
+named missing 0 -> -192
+named missing type 0 -> -192
+named case 1 -> 0
+1 named 1 -> 0
+1 named missing 0 -> -192
+ind 0 0 -> -192
+ind 1 1 -> 0
+ind 3 0 -> -192
+1 ind 3 0 -> -192
+ind none 0 -> -192
+ind -1 0 -> -192
+count 2 -> 0
+count none 0 -> 0
+count1 2 types 2 -> 0
+type 1 DOOG -> 0
+type 3 0 -> 0
+type 0 0 -> 0
+release nil -> -192
+release plain -> -192
+detach nil -> -192
+detach plain -> -192
+load nil -> -192
+load plain -> -192
+info plain -1 0 0 -> -192
+info nil -1 -> -192
+attrs plain 0 -> -192
+attrs nil 0 -> -192
+set attrs plain -> -192
+set info plain -> -192
+changed plain -> -192
+changed nil -> -192
+write plain -> -192
+write nil -> -192
+remove plain -> -196
+remove nil -> -196
+home plain -1 -> -192
+home nil -1 -> -192
+home real 1 -> 0
+size plain -1 max -1 -> -192
+size nil -1 -> -192
+size real 10 max 10 -> 0
+add a resource again -> -194
+add nil -> -194
+use bad -> -193
+update bad -> -193
+file attrs bad 0 -> -193
+set file attrs bad -> 0
+close bad -> -193
+unique 1 -> 0
+unique1 1 -> 0
+partial -> 0
+partial past -> 0
+partial plain -> -192
+write partial past -> 0
+set size 10 disk 10 -> 0
+noload 1 empty 0 err 0 added one 1 empty 0
+released 0 reload empty 1 0 size 20 handle size 0 memerr -109 loaded 1 0 state 20
+changed attrs 2 release changed 0 detach changed -198 detach 0 state 0 still there 1 home -1 -192
+protect 0 8 set info -198 changed -198 remove -196 remove 0 there 0 state 0
+grown disk 100 max 100 after release 4 byte 0
+dup 0 0 count 2 get first 1 second 0
+close 0 cur valid 0
+open missing -1 -43 no fork -1 -39 rw -1 -39 junk -1 -39
+read only: open 1 0 got 1 changed -61 write 0 add -61 remove 0 update -61 attrs 60

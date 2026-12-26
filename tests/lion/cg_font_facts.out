@@ -1,0 +1,26 @@
+font 1 type 1 retained 1 glyphs 56 units 1000 ascent 800 descent -200 leading 100 cap 700 stem 0 slant 0 box 50.00 -200.00 800.00 900.00 name 'SmallBoxes' full 'Small Boxes Regular'
+advances 1 500 250 400 900 300 470 250 250
+boxes 1  50.00 0.00 400.00 700.00  0.00 0.00 0.00 0.00  50.00 0.00 300.00 700.00  50.00 0.00 800.00 700.00  50.00 0.00 200.00 500.00  50.00 -200.00 370.00 700.00  50.00 0.00 150.00 100.00  50.00 200.00 150.00 100.00
+names  '.notdef'  'space'  'A'  'Z'  'a'  'r'  'period'  'hyphen' back 2 55 0
+tables 11 head 54 missing 0 axes 0 variations 0 varied 1 subsets 1 0 1
+subset 0 encoding 1
+core text 1 size 12.0 matrix 1.0 0.0 0.0 1.0 ascent 9.60 descent 2.40 leading 1.20 units 1000 glyphs 56 underline -1.20 0.60 slant 0.00 cap 8.40 box 0.60 -2.40 9.60 10.80
+ traits 0 encoding 0 advances 39.84: 6.00,0.00 3.00,0.00 4.80,0.00 10.80,0.00 3.60,0.00 5.64,0.00 3.00,0.00 3.00,0.00 A around 1 path 0.60 0.00 3.60 8.40 of a space 0
+core text 1 size 20.0 matrix 1.0 0.0 0.0 1.0 ascent 16.00 descent 4.00 leading 2.00 units 1000 glyphs 56 underline -2.00 1.00 slant 0.00 cap 14.00 box 1.00 -4.00 16.00 18.00
+ traits 0 encoding 0 advances 66.40: 10.00,0.00 5.00,0.00 8.00,0.00 18.00,0.00 6.00,0.00 9.40,0.00 5.00,0.00 5.00,0.00 A around 1 path 1.00 0.00 6.00 14.00 of a space 0
+core text 1 size 20.0 matrix 1.0 0.0 0.5 1.0 ascent 16.00 descent 4.00 leading 2.00 units 1000 glyphs 56 underline -2.00 1.00 slant 0.00 cap 14.00 box -1.00 -4.00 25.00 18.00
+ traits 0 encoding 0 advances 66.40: 10.00,0.00 5.00,0.00 8.00,0.00 18.00,0.00 6.00,0.00 9.40,0.00 5.00,0.00 5.00,0.00 A around 1 path 1.00 0.00 13.00 14.00 of a space 0
+ PostScript 'SmallBoxes' family 'Small Boxes' full 'Small Boxes Regular' display 'Small Boxes Regular'
+ name 'CTFontCopyrightName'  'NULL' localized 'NULL'
+ name 'CTFontFamilyName'  'Small Boxes' localized 'Small Boxes'
+ name 'CTFontSubFamilyName'  'Regular' localized 'Regular'
+ name 'CTFontSubFamilyName'  'Regular' localized 'Regular'
+ name 'CTFontUniqueName'  'Small Boxes Regular' localized 'Small Boxes Regular'
+ name 'CTFontFullName'  'Small Boxes Regular' localized 'Small Boxes Regular'
+ name 'CTFontVersionName'  'Version 1.0' localized 'Version 1.0'
+ name 'CTFontPostScriptName'  'SmallBoxes' localized 'SmallBoxes'
+ name 'CTFontTrademarkName'  'NULL' localized 'NULL'
+glyphs all 0: 2 53 1 0 55 by name 3 0
+set 1 0 0 width 0.00 slant 0.00 head 54 tables 11 features 0 settings 0 axes 0 variation 0
+ graphics font 'SmallBoxes' bigger 30.0 same size 10.0 bold 0
+descriptor type 1 name 'SmallBoxes' family 'Small Boxes' style 'Regular' size 10.0 attributes 1 1 nothing 'NULL'

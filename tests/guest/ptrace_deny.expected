@@ -1,0 +1,2 @@
+deny attach 0
+trace me 0, eperm 0

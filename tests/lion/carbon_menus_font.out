@@ -1,0 +1,39 @@
+  new menu: 0 none
+  new item: 0 none
+menu font 0 invalidates the size 1 higher 1 wider 1
+  menu: 0 the same font
+  item: 0 none
+  GetMenuFont 0 family 0 size 0
+item font 0 invalidates the size 1
+  menu: 0 the same font
+  item: 0 the same font
+  other item: 0 none
+remove the menu font 0 lower 1
+  menu: 0 none
+  item: 0 the same font
+remove the item font 0 as at first 1 1
+  item: 0 none
+item only 0 higher 1
+duplicate 0
+  its item: 0 the same font
+  its menu: 0 the same font
+submenu: higher with the font of its parent 1
+  submenu: 0 none
+wrong item -50 -50 wrong menu -5623 -5623
+commands
+  first: 0 61626364
+  second: 0 0
+  set 0
+  second: 0 7778797a
+  on the menu -50 past the end -50 without a menu -5623
+  menu: -50 7
+  past the end: -50 7
+  search 1: -5622 menu -1 item 77
+  search 1: 0 menu 140 item 2
+  search 1: 0 menu 140 item 2
+  search 2: -5622 menu -1 item 77
+  count 1 then 2
+  search 2: 0 menu 140 item 2
+  both disabled 1 0
+  only the second enabled 0 1
+  count 1

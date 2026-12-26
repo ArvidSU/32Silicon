@@ -1,0 +1,194 @@
+#include "security.h"
+#include "handles.h"
+
+#include <Security/Authorization.h>
+#include <Security/AuthorizationDB.h>
+#include <stdlib.h>
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+enum { GUEST_ITEM = 16, GUEST_SET = 8, MAX_ITEMS = 4096 };
+
+struct item_set {
+    AuthorizationItemSet set;
+    int present;
+};
+
+static int set_in(uint32_t g, struct item_set *out)
+{
+    memset(out, 0, sizeof(*out));
+    if (!g) return 1;
+    uint32_t count = gr32(g), items = gr32(g + 4);
+    if (count > MAX_ITEMS || (count && !items)) return 0;
+    out->present = 1;
+    out->set.count = count;
+    out->set.items = count ? calloc(count, sizeof(AuthorizationItem)) : NULL;
+    for (uint32_t k = 0; k < count; ++k) {
+        uint32_t a = items + k * GUEST_ITEM;
+        out->set.items[k].name = gp(gr32(a));
+        out->set.items[k].valueLength = gr32(a + 4);
+        out->set.items[k].value = gp(gr32(a + 8));
+        out->set.items[k].flags = gr32(a + 12);
+    }
+    return 1;
+}
+
+static const AuthorizationItemSet *set_ptr(const struct item_set *s) { return s->present ? &s->set : NULL; }
+
+static void set_done(struct item_set *s) { free(s->set.items); }
+
+static uint32_t set_out(const AuthorizationItemSet *host)
+{
+    if (!host) return 0;
+    uint32_t count = host->count > MAX_ITEMS ? MAX_ITEMS : host->count;
+    size_t size = GUEST_SET + (size_t)count * GUEST_ITEM;
+    for (uint32_t k = 0; k < count; ++k) {
+        const AuthorizationItem *it = &host->items[k];
+        if (it->name) size += strlen(it->name) + 1;
+        if (it->value && it->valueLength <= UINT32_MAX) size += it->valueLength;
+    }
+    uint32_t g = gcalloc(1, size);
+    if (!g) return 0;
+    uint32_t items = g + GUEST_SET, bytes = items + count * GUEST_ITEM;
+    gw32(g, count);
+    gw32(g + 4, count ? items : 0);
+    for (uint32_t k = 0; k < count; ++k) {
+        const AuthorizationItem *it = &host->items[k];
+        uint32_t a = items + k * GUEST_ITEM;
+        if (it->name) {
+            size_t n = strlen(it->name) + 1;
+            memcpy(g2h(bytes), it->name, n);
+            gw32(a, bytes);
+            bytes += (uint32_t)n;
+        }
+        if (it->value && it->valueLength <= UINT32_MAX) {
+            memcpy(g2h(bytes), it->value, it->valueLength);
+            gw32(a + 4, (uint32_t)it->valueLength);
+            gw32(a + 8, bytes);
+            bytes += (uint32_t)it->valueLength;
+        }
+        gw32(a + 12, it->flags);
+    }
+    sec_track(g, SEC_AUTH_SET, 0);
+    return g;
+}
+
+static int may_prompt(AuthorizationFlags flags, const AuthorizationItemSet *rights)
+{
+    return (flags & kAuthorizationFlagInteractionAllowed) &&
+           (flags & (kAuthorizationFlagExtendRights | kAuthorizationFlagPreAuthorize)) && rights && rights->count;
+}
+
+static OSStatus unprompted(OSStatus status, int prompt)
+{
+    return prompt && status == errAuthorizationInteractionNotAllowed ? errAuthorizationDenied : status;
+}
+
+BRIDGE(b_AuthorizationCreate)
+{
+    struct item_set rights, environment;
+    if (!set_in(A(c, 0), &rights) || !set_in(A(c, 1), &environment)) {
+        R32(c, (uint32_t)errAuthorizationInvalidSet);
+        return;
+    }
+    AuthorizationFlags flags = A(c, 2);
+    int prompt = may_prompt(flags, set_ptr(&rights));
+    AuthorizationRef ref = NULL;
+    OSStatus status = AuthorizationCreate(set_ptr(&rights), set_ptr(&environment),
+                                          flags & ~kAuthorizationFlagInteractionAllowed, A(c, 3) ? &ref : NULL);
+    status = unprompted(status, prompt);
+    if (status == errAuthorizationSuccess && A(c, 3)) gw32(A(c, 3), handle_for_opaque(ref));
+    else if (ref) AuthorizationFree(ref, kAuthorizationFlagDefaults);
+    set_done(&rights);
+    set_done(&environment);
+    R32(c, (uint32_t)status);
+}
+
+BRIDGE(b_AuthorizationCopyRights)
+{
+    struct item_set rights, environment;
+    if (!set_in(A(c, 1), &rights) || !set_in(A(c, 2), &environment)) {
+        R32(c, (uint32_t)errAuthorizationInvalidSet);
+        return;
+    }
+    AuthorizationFlags flags = A(c, 3);
+    int prompt = may_prompt(flags, set_ptr(&rights));
+    AuthorizationRights *granted = NULL;
+    OSStatus status = AuthorizationCopyRights(handle_host(A(c, 0)), set_ptr(&rights), set_ptr(&environment),
+                                              flags & ~kAuthorizationFlagInteractionAllowed, A(c, 4) ? &granted : NULL);
+    status = unprompted(status, prompt);
+    if (granted) {
+        if (status == errAuthorizationSuccess && A(c, 4)) gw32(A(c, 4), set_out(granted));
+        AuthorizationFreeItemSet(granted);
+    }
+    set_done(&rights);
+    set_done(&environment);
+    R32(c, (uint32_t)status);
+}
+
+BRIDGE(b_AuthorizationCopyInfo)
+{
+    if (!A(c, 2)) {
+        R32(c, (uint32_t)errAuthorizationInvalidPointer);
+        return;
+    }
+    AuthorizationItemSet *info = NULL;
+    OSStatus status = AuthorizationCopyInfo(handle_host(A(c, 0)), AS(c, 1), &info);
+    if (info) {
+        if (status == errAuthorizationSuccess) gw32(A(c, 2), set_out(info));
+        AuthorizationFreeItemSet(info);
+    }
+    R32(c, (uint32_t)status);
+}
+
+BRIDGE(b_AuthorizationFreeItemSet)
+{
+    uint32_t set = A(c, 0);
+    if (!set) {
+        R32(c, errAuthorizationSuccess);
+        return;
+    }
+    if (!sec_untrack(set, SEC_AUTH_SET, NULL)) {
+        R32(c, (uint32_t)errAuthorizationInvalidSet);
+        return;
+    }
+    gfree(set);
+    R32(c, errAuthorizationSuccess);
+}
+
+BRIDGE(b_AuthorizationMakeExternalForm)
+{
+    if (!A(c, 1)) {
+        R32(c, (uint32_t)errAuthorizationInvalidPointer);
+        return;
+    }
+    R32(c, (uint32_t)AuthorizationMakeExternalForm(handle_host(A(c, 0)), g2h(A(c, 1))));
+}
+
+BRIDGE(b_AuthorizationCreateFromExternalForm)
+{
+    if (!A(c, 0) || !A(c, 1)) {
+        R32(c, (uint32_t)errAuthorizationInvalidPointer);
+        return;
+    }
+    AuthorizationRef ref = NULL;
+    OSStatus status = AuthorizationCreateFromExternalForm(g2h(A(c, 0)), &ref);
+    if (status == errAuthorizationSuccess) gw32(A(c, 1), handle_for_opaque(ref));
+    R32(c, (uint32_t)status);
+}
+
+BRIDGE(b_AuthorizationDenied) { R32(c, (uint32_t)errAuthorizationDenied); }
+
+static const struct bridge_def defs[] = {
+    BFN("_AuthorizationCreate", b_AuthorizationCreate),
+    BFN("_AuthorizationCopyRights", b_AuthorizationCopyRights),
+    BFN("_AuthorizationCopyInfo", b_AuthorizationCopyInfo),
+    BFN("_AuthorizationFreeItemSet", b_AuthorizationFreeItemSet),
+    BFN("_AuthorizationMakeExternalForm", b_AuthorizationMakeExternalForm),
+    BFN("_AuthorizationCreateFromExternalForm", b_AuthorizationCreateFromExternalForm),
+    BFN("_AuthorizationExecuteWithPrivileges", b_AuthorizationDenied),
+    BFN("_AuthorizationRightSet", b_AuthorizationDenied),
+    BFN("_AuthorizationRightRemove", b_AuthorizationDenied),
+};
+
+void sec_auth_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }

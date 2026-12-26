@@ -1,0 +1,29 @@
+audio context err 0 context 1 retain same 1
+set 0 get 0 same 1 second movie -50
+register insert 0
+device layout info 0 size ok 1 summary format 0 rate 8000 channels 2
+volume metering 0 on 1 stereo mix -4
+levels err 0 -200 -200
+frequency bands 0 in range 1 count matches 1 frequencies 0 rising 1
+track metering on 1 levels err 0 -200
+without sound: metering -2200 bands -2200
+default connection speed -1
+set preference 0 now 25600 from prefs 0 51200
+access keys register 0 0 0 get 0 count 2 first "abc"
+unregister 0 count 1
+no keys 0 container 1 count 0
+restrictions 0 set 1 supported 0 15 info on none -50
+mime quicktime 0 1 size 1 player 1 mpeg 0 unknown selector -50
+uuid err 0 0 equal self 1 equal other 0 variant 1
+bandwidth request 0 reference 0 release 0
+preflight err 0 size matches 1
+full screen err 0 state 1 window 1 covers 1
+end full screen 0
+user proc movie err 0 movie 1 duration 1800 tracks 1
+paste handle err 0 duration 3600
+scrap movie 1
+specs 0 0 0 convert err 0 res id 99 exists 1
+converted movie 1 duration 1000 ms tracks 1 sound 1
+shortcut err 0 opens 1 duration 1000 ms
+alias err 0 resolve 0 same 1
+done

@@ -1,0 +1,755 @@
+#include "bridge.h"
+#include "cf.h"
+#include "cfm.h"
+#include "cvtextures.h"
+#include "glcontext.h"
+#include "handles.h"
+#include "../log.h"
+
+#include <CoreVideo/CoreVideo.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
+#include <OpenGL/glu.h>
+#include <dlfcn.h>
+#include <ffi/ffi.h>
+#include <pthread.h>
+#include <stdlib.h>
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+#define W(v) ((uint32_t)(uintptr_t)(v))
+
+enum { PBUFFER_MAGIC = 0x53335042u };
+#define S32_GL_INVALID_INDEX 0xFFFFFFFFu
+
+struct s32_pbuffer {
+    uint32_t magic;
+    uint32_t handle;
+    GLsizei width, height;
+    GLenum target, internal;
+    GLint max_level;
+    int refs;
+    struct cgl_ctx *attached;
+};
+
+struct binding {
+    struct cgl_ctx *ctx;
+    struct s32_pbuffer *pb;
+    GLenum face;
+    GLint level, screen;
+    struct binding *next;
+};
+
+static struct binding *bindings;
+static pthread_mutex_t pb_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+
+struct s32_pbuffer *s32_pbuffer_from_handle(uint32_t handle)
+{
+    struct s32_pbuffer *pb = handle && handle_is(handle) ? handle_host(handle) : NULL;
+    return pb && pb->magic == PBUFFER_MAGIC ? pb : NULL;
+}
+
+int s32_pbuffer_create(GLsizei width, GLsizei height, GLenum target, GLenum internal, GLint max_level, uint32_t *out)
+{
+    *out = 0;
+    if (width <= 0 || height <= 0 || max_level < 0) return kCGLBadValue;
+    if (target != GL_TEXTURE_2D && target != GL_TEXTURE_RECTANGLE_EXT && target != GL_TEXTURE_CUBE_MAP)
+        return kCGLBadValue;
+    if (internal != GL_RGB && internal != GL_RGBA) return kCGLBadValue;
+    if (target == GL_TEXTURE_CUBE_MAP && width != height) return kCGLBadValue;
+    if (target == GL_TEXTURE_RECTANGLE_EXT && max_level) return kCGLBadValue;
+    struct s32_pbuffer *pb = calloc(1, sizeof(*pb));
+    *pb = (struct s32_pbuffer){PBUFFER_MAGIC, 0, width, height, target, internal, max_level, 1, NULL};
+    pb->handle = handle_for_opaque(pb);
+    *out = pb->handle;
+    return kCGLNoError;
+}
+
+void s32_pbuffer_retain(struct s32_pbuffer *pb)
+{
+    pthread_mutex_lock(&pb_lock);
+    ++pb->refs;
+    pthread_mutex_unlock(&pb_lock);
+}
+
+void s32_pbuffer_release(struct s32_pbuffer *pb)
+{
+    pthread_mutex_lock(&pb_lock);
+    int gone = --pb->refs <= 0;
+    pthread_mutex_unlock(&pb_lock);
+    if (!gone) return;
+    pb->magic = 0;
+    handle_drop(pb->handle);
+    free(pb);
+}
+
+int s32_pbuffer_refs(struct s32_pbuffer *pb)
+{
+    pthread_mutex_lock(&pb_lock);
+    int refs = pb->refs;
+    for (struct binding *b = bindings; b; b = b->next) refs -= b->pb == pb;
+    pthread_mutex_unlock(&pb_lock);
+    return refs;
+}
+
+void s32_pbuffer_describe(struct s32_pbuffer *pb, GLsizei *width, GLsizei *height, GLenum *target, GLenum *internal,
+                          GLint *max_level)
+{
+    *width = pb->width;
+    *height = pb->height;
+    *target = pb->target;
+    *internal = pb->internal;
+    *max_level = pb->max_level;
+}
+
+static struct binding *binding_of(struct cgl_ctx *ctx, int unlink)
+{
+    struct binding **link = &bindings;
+    while (*link && (*link)->ctx != ctx) link = &(*link)->next;
+    struct binding *b = *link;
+    if (b && unlink) *link = b->next;
+    return b;
+}
+
+int s32_pbuffer_attach(struct cgl_ctx *ctx, struct s32_pbuffer *pb, GLenum face, GLint level, GLint screen)
+{
+    if (level < 0 || level > pb->max_level) return kCGLBadValue;
+    if (pb->target == GL_TEXTURE_CUBE_MAP && (face < GL_TEXTURE_CUBE_MAP_POSITIVE_X || face > GL_TEXTURE_CUBE_MAP_NEGATIVE_Z))
+        return kCGLBadValue;
+    GLsizei w = pb->width >> level, h = pb->height >> level;
+    pthread_mutex_lock(&pb_lock);
+    struct binding *old = binding_of(ctx, 1);
+    if (old) {
+        if (old->pb->attached == ctx) old->pb->attached = NULL;
+        s32_pbuffer_release(old->pb);
+        free(old);
+    }
+    struct binding *b = calloc(1, sizeof(*b));
+    *b = (struct binding){ctx, pb, face, level, screen, bindings};
+    bindings = b;
+    s32_pbuffer_retain(pb);
+    pb->attached = ctx;
+    pthread_mutex_unlock(&pb_lock);
+    s32_cgl_attach_offscreen(ctx, w > 0 ? w : 1, h > 0 ? h : 1);
+    return kCGLNoError;
+}
+
+int s32_pbuffer_get(struct cgl_ctx *ctx, uint32_t *pbuffer, GLenum *face, GLint *level, GLint *screen)
+{
+    pthread_mutex_lock(&pb_lock);
+    struct binding *b = binding_of(ctx, 0);
+    if (b && b->pb->attached != ctx) b = NULL;
+    *pbuffer = b ? b->pb->handle : 0;
+    *face = b ? b->face : 0;
+    *level = b ? b->level : 0;
+    *screen = b ? b->screen : 0;
+    pthread_mutex_unlock(&pb_lock);
+    return b != NULL;
+}
+
+struct pack_state {
+    GLint alignment, row, skip_rows, skip_pixels, buffer;
+};
+
+#ifdef S32_MGL
+void *s32_cgl_mgl_for_host(CGLContextObj host);
+int s32_mgl_read_frame(void *ctx, int width, int height, uint8_t *rgba);
+void s32_mgl_tex_image(void *ctx, GLenum target, GLenum internal, int width, int height, const void *rgba);
+#endif
+
+static void read_pixels(struct cgl_ctx *src, GLsizei w, GLsizei h, GLubyte *pixels)
+{
+    CGLContextObj host = s32_cgl_host(src);
+#ifdef S32_MGL
+    void *metal = s32_cgl_mgl_for_host(host);
+    if (metal) {
+        s32_mgl_read_frame(metal, w, h, pixels);
+        return;
+    }
+#endif
+    CGLSetCurrentContext(host);
+    struct s32_vdf *v = s32_gl_vdf_current();
+    GLint read = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING_EXT, &read);
+    struct pack_state p;
+    glGetIntegerv(GL_PACK_ALIGNMENT, &p.alignment);
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &p.row);
+    glGetIntegerv(GL_PACK_SKIP_ROWS, &p.skip_rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS, &p.skip_pixels);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING_ARB, &p.buffer);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, v ? v->fbo : 0);
+    glBindBufferARB(GL_PIXEL_PACK_BUFFER_ARB, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glFinish();
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glPixelStorei(GL_PACK_ALIGNMENT, p.alignment);
+    glPixelStorei(GL_PACK_ROW_LENGTH, p.row);
+    glPixelStorei(GL_PACK_SKIP_ROWS, p.skip_rows);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, p.skip_pixels);
+    glBindBufferARB(GL_PIXEL_PACK_BUFFER_ARB, (GLuint)p.buffer);
+    glBindFramebufferEXT(GL_READ_FRAMEBUFFER_EXT, (GLuint)read);
+}
+
+int s32_pbuffer_tex_image(struct cgl_ctx *ctx, struct s32_pbuffer *pb, GLenum source)
+{
+    if (source != GL_FRONT && source != GL_BACK && source != GL_FRONT_LEFT && source != GL_BACK_LEFT &&
+        !(source >= GL_AUX0 && source <= GL_AUX3))
+        return kCGLBadValue;
+    pthread_mutex_lock(&pb_lock);
+    struct cgl_ctx *src = pb->attached;
+    GLenum face = 0;
+    struct binding *b = src ? binding_of(src, 0) : NULL;
+    if (b) face = b->face;
+    pthread_mutex_unlock(&pb_lock);
+    GLsizei w = pb->width, h = pb->height;
+    GLubyte *pixels = calloc((size_t)w * (size_t)h, 4);
+    CGLContextObj previous = CGLGetCurrentContext();
+    if (src) read_pixels(src, w, h, pixels);
+#ifdef S32_MGL
+    void *metal = s32_cgl_mgl_for_host(s32_cgl_host(ctx));
+    if (metal) {
+        GLenum target = pb->target == GL_TEXTURE_CUBE_MAP ? (face ? face : GL_TEXTURE_CUBE_MAP_POSITIVE_X) : pb->target;
+        s32_mgl_tex_image(metal, target, pb->internal, w, h, pixels);
+        CGLSetCurrentContext(previous);
+        free(pixels);
+        return kCGLNoError;
+    }
+#endif
+    CGLSetCurrentContext(s32_cgl_host(ctx));
+    GLint unpack = 0, alignment = 4, row = 0;
+    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING_ARB, &unpack);
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+    glGetIntegerv(GL_UNPACK_ROW_LENGTH, &row);
+    glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, 0);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    GLenum target = pb->target == GL_TEXTURE_CUBE_MAP ? (face ? face : GL_TEXTURE_CUBE_MAP_POSITIVE_X) : pb->target;
+    glTexImage2D(target, 0, (GLint)pb->internal, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, row);
+    glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, (GLuint)unpack);
+    CGLSetCurrentContext(previous);
+    free(pixels);
+    return kCGLNoError;
+}
+
+BRIDGE(b_CGLCreatePBuffer)
+{
+    uint32_t handle = 0;
+    CGLError e = A(c, 5) ? s32_pbuffer_create((GLsizei)A(c, 0), (GLsizei)A(c, 1), A(c, 2), A(c, 3), (GLint)A(c, 4), &handle)
+                         : kCGLBadAddress;
+    if (A(c, 5)) gw32(A(c, 5), handle);
+    R32(c, (uint32_t)e);
+}
+
+#define WITH_PBUFFER(name, index, error)                                    \
+    struct s32_pbuffer *name = s32_pbuffer_from_handle(A(c, index));        \
+    if (!name) {                                                            \
+        R32(c, (uint32_t)(error));                                          \
+        return;                                                             \
+    }
+
+BRIDGE(b_CGLDestroyPBuffer)
+{
+    WITH_PBUFFER(pb, 0, kCGLBadAddress);
+    s32_pbuffer_release(pb);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLDescribePBuffer)
+{
+    WITH_PBUFFER(pb, 0, kCGLBadAddress);
+    GLsizei w, h;
+    GLenum target, internal;
+    GLint level;
+    s32_pbuffer_describe(pb, &w, &h, &target, &internal, &level);
+    if (A(c, 1)) gw32(A(c, 1), (uint32_t)w);
+    if (A(c, 2)) gw32(A(c, 2), (uint32_t)h);
+    if (A(c, 3)) gw32(A(c, 3), target);
+    if (A(c, 4)) gw32(A(c, 4), internal);
+    if (A(c, 5)) gw32(A(c, 5), (uint32_t)level);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLRetainPBuffer)
+{
+    struct s32_pbuffer *pb = s32_pbuffer_from_handle(A(c, 0));
+    if (pb) s32_pbuffer_retain(pb);
+    R32(c, pb ? A(c, 0) : 0);
+}
+
+BRIDGE(b_CGLReleasePBuffer)
+{
+    struct s32_pbuffer *pb = s32_pbuffer_from_handle(A(c, 0));
+    if (pb) s32_pbuffer_release(pb);
+}
+
+BRIDGE(b_CGLGetPBufferRetainCount)
+{
+    struct s32_pbuffer *pb = s32_pbuffer_from_handle(A(c, 0));
+    R32(c, pb ? (uint32_t)s32_pbuffer_refs(pb) : 0);
+}
+
+BRIDGE(b_CGLSetPBuffer)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_guest(A(c, 0));
+    if (!ctx) {
+        R32(c, kCGLBadContext);
+        return;
+    }
+    WITH_PBUFFER(pb, 1, kCGLBadAddress);
+    R32(c, (uint32_t)s32_pbuffer_attach(ctx, pb, A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)));
+}
+
+BRIDGE(b_CGLGetPBuffer)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_guest(A(c, 0));
+    if (!ctx) {
+        R32(c, kCGLBadContext);
+        return;
+    }
+    uint32_t pb;
+    GLenum face;
+    GLint level, screen;
+    s32_pbuffer_get(ctx, &pb, &face, &level, &screen);
+    if (A(c, 1)) gw32(A(c, 1), pb);
+    if (A(c, 2)) gw32(A(c, 2), face);
+    if (A(c, 3)) gw32(A(c, 3), (uint32_t)level);
+    if (A(c, 4)) gw32(A(c, 4), (uint32_t)screen);
+    R32(c, kCGLNoError);
+}
+
+BRIDGE(b_CGLTexImagePBuffer)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_guest(A(c, 0));
+    if (!ctx) {
+        R32(c, kCGLBadContext);
+        return;
+    }
+    WITH_PBUFFER(pb, 1, kCGLBadAddress);
+    R32(c, (uint32_t)s32_pbuffer_tex_image(ctx, pb, A(c, 2)));
+}
+
+static void *gl_symbol(const char *name)
+{
+    return dlsym(RTLD_DEFAULT, name);
+}
+
+#define GL_FN(type, name, args)                                \
+    static type(*name##_fn) args;                              \
+    static int name##_ready(void)                              \
+    {                                                          \
+        if (!name##_fn) name##_fn = gl_symbol(#name);          \
+        return name##_fn != NULL;                              \
+    }
+
+GL_FN(void, glGetActiveUniformBlockName, (GLuint, GLuint, GLsizei, GLsizei *, GLchar *))
+GL_FN(void, glGetActiveUniformBlockiv, (GLuint, GLuint, GLenum, GLint *))
+GL_FN(void, glGetActiveUniformName, (GLuint, GLuint, GLsizei, GLsizei *, GLchar *))
+GL_FN(void, glGetActiveUniformsiv, (GLuint, GLsizei, const GLuint *, GLenum, GLint *))
+GL_FN(GLuint, glGetUniformBlockIndex, (GLuint, const GLchar *))
+GL_FN(void, glGetUniformIndices, (GLuint, GLsizei, const GLchar *const *, GLuint *))
+GL_FN(void, glUniformBlockBinding, (GLuint, GLuint, GLuint))
+GL_FN(void, glLockArraysEXT, (GLint, GLsizei))
+GL_FN(void, glUnlockArraysEXT, (void))
+GL_FN(void, glPNTrianglesiATI, (GLenum, GLint))
+GL_FN(void, glPNTrianglesfATI, (GLenum, GLfloat))
+GL_FN(void, glPNTrianglesiATIX, (GLenum, GLint))
+GL_FN(void, glPNTrianglesfATIX, (GLenum, GLfloat))
+GL_FN(void, glSamplePass, (GLenum))
+GL_FN(void, glSamplePassARB, (GLenum))
+
+static void missing(const char *name)
+{
+    static int warned;
+    if (!warned++) s32_warn("opengl: the host has no %s; the call does nothing", name);
+}
+
+#define CALL(name, ...)                         \
+    do {                                        \
+        if (name##_ready()) name##_fn(__VA_ARGS__); \
+        else missing(#name);                    \
+    } while (0)
+
+BRIDGE(b_glGetActiveUniformBlockName) { CALL(glGetActiveUniformBlockName, A(c, 0), A(c, 1), (GLsizei)A(c, 2), AP(c, 3), AP(c, 4)); }
+BRIDGE(b_glGetActiveUniformBlockiv) { CALL(glGetActiveUniformBlockiv, A(c, 0), A(c, 1), A(c, 2), AP(c, 3)); }
+BRIDGE(b_glGetActiveUniformName) { CALL(glGetActiveUniformName, A(c, 0), A(c, 1), (GLsizei)A(c, 2), AP(c, 3), AP(c, 4)); }
+BRIDGE(b_glGetActiveUniformsiv) { CALL(glGetActiveUniformsiv, A(c, 0), (GLsizei)A(c, 1), AP(c, 2), A(c, 3), AP(c, 4)); }
+BRIDGE(b_glUniformBlockBinding) { CALL(glUniformBlockBinding, A(c, 0), A(c, 1), A(c, 2)); }
+BRIDGE(b_glLockArraysEXT) { CALL(glLockArraysEXT, (GLint)A(c, 0), (GLsizei)A(c, 1)); }
+BRIDGE(b_glUnlockArraysEXT) { CALL(glUnlockArraysEXT); }
+BRIDGE(b_glPNTrianglesiATI) { CALL(glPNTrianglesiATI, A(c, 0), (GLint)A(c, 1)); }
+BRIDGE(b_glPNTrianglesfATI) { CALL(glPNTrianglesfATI, A(c, 0), AF(c, 1)); }
+BRIDGE(b_glPNTrianglesiATIX) { CALL(glPNTrianglesiATIX, A(c, 0), (GLint)A(c, 1)); }
+BRIDGE(b_glPNTrianglesfATIX) { CALL(glPNTrianglesfATIX, A(c, 0), AF(c, 1)); }
+BRIDGE(b_glSamplePass) { CALL(glSamplePass, A(c, 0)); }
+BRIDGE(b_glSamplePassARB) { CALL(glSamplePassARB, A(c, 0)); }
+
+BRIDGE(b_glGetUniformBlockIndex)
+{
+    R32(c, glGetUniformBlockIndex_ready() ? glGetUniformBlockIndex_fn(A(c, 0), AS(c, 1)) : S32_GL_INVALID_INDEX);
+}
+
+BRIDGE(b_glGetUniformIndices)
+{
+    GLsizei n = (GLsizei)A(c, 1);
+    if (n <= 0 || !A(c, 2) || !A(c, 3)) {
+        CALL(glGetUniformIndices, A(c, 0), n, NULL, AP(c, 3));
+        return;
+    }
+    const GLchar **names = calloc((size_t)n, sizeof(*names));
+    for (GLsizei k = 0; k < n; ++k) names[k] = gp(gr32(A(c, 2) + 4 * (uint32_t)k));
+    CALL(glGetUniformIndices, A(c, 0), n, names, AP(c, 3));
+    free(names);
+}
+
+enum {
+    CB_ENUM,
+    CB_ENUM_DATA,
+    CB_BOOL,
+    CB_BOOL_DATA,
+    CB_POINTER,
+    CB_POINTER_DATA,
+    CB_VOID,
+    CB_DATA,
+    CB_COMBINE,
+    CB_COMBINE_DATA,
+    CB_FLOATS,
+    CB_FLOATS_DATA,
+    CB_NORMAL,
+    CB_NORMAL_DATA,
+};
+
+struct glu_closure {
+    uint32_t function;
+    int kind;
+    ffi_closure *closure;
+    void *code;
+    ffi_cif cif;
+    ffi_type *types[5];
+    struct glu_closure *next;
+};
+
+static struct glu_closure *glu_closures;
+static pthread_mutex_t glu_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static uint32_t guest_data(void *p)
+{
+    return p && h_in_guest(p) ? h2g(p) : 0;
+}
+
+static uint32_t float_copy(const GLfloat *v, int n)
+{
+    uint32_t g = gcalloc(4, 4);
+    if (v) memcpy(g2h(g), v, 4 * (size_t)n);
+    return g;
+}
+
+static void glu_handler(ffi_cif *cif, void *ret, void **args, void *user)
+{
+    struct glu_closure *k = user;
+    uint32_t a[5] = {0};
+    unsigned n = 0;
+    uint32_t scratch = 0;
+    switch (k->kind) {
+    case CB_ENUM: a[n++] = *(GLenum *)args[0]; break;
+    case CB_ENUM_DATA: a[n++] = *(GLenum *)args[0]; a[n++] = guest_data(*(void **)args[1]); break;
+    case CB_BOOL: a[n++] = *(GLboolean *)args[0]; break;
+    case CB_BOOL_DATA: a[n++] = *(GLboolean *)args[0]; a[n++] = guest_data(*(void **)args[1]); break;
+    case CB_POINTER: a[n++] = guest_data(*(void **)args[0]); break;
+    case CB_POINTER_DATA: a[n++] = guest_data(*(void **)args[0]); a[n++] = guest_data(*(void **)args[1]); break;
+    case CB_VOID: break;
+    case CB_DATA: a[n++] = guest_data(*(void **)args[0]); break;
+    case CB_FLOATS:
+    case CB_FLOATS_DATA:
+    case CB_NORMAL:
+    case CB_NORMAL_DATA:
+        scratch = float_copy(*(GLfloat **)args[0], k->kind == CB_NORMAL || k->kind == CB_NORMAL_DATA ? 3 : 4);
+        a[n++] = scratch;
+        if (k->kind == CB_FLOATS_DATA || k->kind == CB_NORMAL_DATA) a[n++] = guest_data(*(void **)args[1]);
+        break;
+    case CB_COMBINE:
+    case CB_COMBINE_DATA: {
+        GLdouble *coords = *(GLdouble **)args[0];
+        void **vertices = *(void ***)args[1];
+        GLfloat *weights = *(GLfloat **)args[2];
+        void **out = *(void ***)args[3];
+        scratch = gcalloc(1, 24 + 16 + 16 + 4);
+        memcpy(g2h(scratch), coords, 24);
+        for (int i = 0; i < 4; ++i) gw32(scratch + 24 + 4 * (uint32_t)i, vertices ? guest_data(vertices[i]) : 0);
+        if (weights) memcpy(g2h(scratch + 40), weights, 16);
+        a[n++] = scratch;
+        a[n++] = scratch + 24;
+        a[n++] = scratch + 40;
+        a[n++] = scratch + 56;
+        if (k->kind == CB_COMBINE_DATA) a[n++] = guest_data(*(void **)args[4]);
+        cpu_call(k->function, a, n);
+        if (out) *out = gp(gr32(scratch + 56));
+        gfree(scratch);
+        return;
+    }
+    }
+    cpu_call(k->function, a, n);
+    if (scratch) gfree(scratch);
+}
+
+static void *glu_trampoline(uint32_t function, int kind)
+{
+    if (!function) return NULL;
+    pthread_mutex_lock(&glu_lock);
+    struct glu_closure *k = glu_closures;
+    while (k && !(k->function == function && k->kind == kind)) k = k->next;
+    if (k) {
+        pthread_mutex_unlock(&glu_lock);
+        return k->code;
+    }
+    k = calloc(1, sizeof(*k));
+    k->function = function;
+    k->kind = kind;
+    unsigned n = 0;
+    switch (kind) {
+    case CB_ENUM: k->types[n++] = &ffi_type_uint32; break;
+    case CB_ENUM_DATA: k->types[n++] = &ffi_type_uint32; k->types[n++] = &ffi_type_pointer; break;
+    case CB_BOOL: k->types[n++] = &ffi_type_uint8; break;
+    case CB_BOOL_DATA: k->types[n++] = &ffi_type_uint8; k->types[n++] = &ffi_type_pointer; break;
+    case CB_POINTER: case CB_DATA: case CB_FLOATS: case CB_NORMAL: k->types[n++] = &ffi_type_pointer; break;
+    case CB_POINTER_DATA: case CB_FLOATS_DATA: case CB_NORMAL_DATA:
+        k->types[n++] = &ffi_type_pointer;
+        k->types[n++] = &ffi_type_pointer;
+        break;
+    case CB_VOID: break;
+    case CB_COMBINE: case CB_COMBINE_DATA:
+        for (int i = 0; i < 4; ++i) k->types[n++] = &ffi_type_pointer;
+        if (kind == CB_COMBINE_DATA) k->types[n++] = &ffi_type_pointer;
+        break;
+    }
+    k->closure = ffi_closure_alloc(sizeof(ffi_closure), &k->code);
+    if (!k->closure || ffi_prep_cif(&k->cif, FFI_DEFAULT_ABI, n, &ffi_type_void, k->types) != FFI_OK ||
+        ffi_prep_closure_loc(k->closure, &k->cif, glu_handler, k, k->code) != FFI_OK)
+        s32_fatal("could not make a GLU callback trampoline");
+    k->next = glu_closures;
+    glu_closures = k;
+    pthread_mutex_unlock(&glu_lock);
+    return k->code;
+}
+
+static int tess_kind(GLenum which)
+{
+    switch (which) {
+    case GLU_TESS_BEGIN: return CB_ENUM;
+    case GLU_TESS_BEGIN_DATA: return CB_ENUM_DATA;
+    case GLU_TESS_EDGE_FLAG: return CB_BOOL;
+    case GLU_TESS_EDGE_FLAG_DATA: return CB_BOOL_DATA;
+    case GLU_TESS_VERTEX: return CB_POINTER;
+    case GLU_TESS_VERTEX_DATA: return CB_POINTER_DATA;
+    case GLU_TESS_END: return CB_VOID;
+    case GLU_TESS_END_DATA: return CB_DATA;
+    case GLU_TESS_ERROR: return CB_ENUM;
+    case GLU_TESS_ERROR_DATA: return CB_ENUM_DATA;
+    case GLU_TESS_COMBINE: return CB_COMBINE;
+    case GLU_TESS_COMBINE_DATA: return CB_COMBINE_DATA;
+    }
+    return -1;
+}
+
+static int nurbs_kind(GLenum which)
+{
+    switch (which) {
+    case GLU_NURBS_ERROR: return CB_ENUM;
+    case GLU_NURBS_BEGIN: return CB_ENUM;
+    case GLU_NURBS_BEGIN_DATA: return CB_ENUM_DATA;
+    case GLU_NURBS_VERTEX: case GLU_NURBS_COLOR: case GLU_NURBS_TEXTURE_COORD: return CB_FLOATS;
+    case GLU_NURBS_VERTEX_DATA: case GLU_NURBS_COLOR_DATA: case GLU_NURBS_TEXTURE_COORD_DATA: return CB_FLOATS_DATA;
+    case GLU_NURBS_NORMAL: return CB_NORMAL;
+    case GLU_NURBS_NORMAL_DATA: return CB_NORMAL_DATA;
+    case GLU_NURBS_END: return CB_VOID;
+    case GLU_NURBS_END_DATA: return CB_DATA;
+    }
+    return -1;
+}
+
+typedef void (*glu_fn)(void);
+
+BRIDGE(b_gluTessCallback)
+{
+    GLUtesselator *tess = handle_host(A(c, 0));
+    int kind = tess_kind(A(c, 1));
+    if (!tess || kind < 0) return;
+    gluTessCallback(tess, A(c, 1), (glu_fn)glu_trampoline(A(c, 2), kind));
+}
+
+BRIDGE(b_gluQuadricCallback)
+{
+    GLUquadric *quad = handle_host(A(c, 0));
+    if (!quad || A(c, 1) != GLU_ERROR) return;
+    gluQuadricCallback(quad, A(c, 1), (glu_fn)glu_trampoline(A(c, 2), CB_ENUM));
+}
+
+BRIDGE(b_gluNurbsCallback)
+{
+    GLUnurbs *nurb = handle_host(A(c, 0));
+    int kind = nurbs_kind(A(c, 1));
+    if (!nurb || kind < 0) return;
+    gluNurbsCallback(nurb, A(c, 1), (glu_fn)glu_trampoline(A(c, 2), kind));
+}
+
+static CGLContextObj host_context(uint32_t guest)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_guest(guest);
+    return ctx ? s32_cgl_host(ctx) : NULL;
+}
+
+static CGLPixelFormatObj host_format(uint32_t guest)
+{
+    struct cgl_pf *pf = s32_cgl_pf_from_handle(guest);
+    return pf ? s32_cgl_pf_host(pf) : NULL;
+}
+
+BRIDGE(b_CVDisplayLinkSetCurrentCGDisplayFromOpenGLContext)
+{
+    CVDisplayLinkRef link = (CVDisplayLinkRef)s32_cf_from_guest(A(c, 0));
+    CGLContextObj ctx = host_context(A(c, 1));
+    CGLPixelFormatObj pf = host_format(A(c, 2));
+    if (!link || !ctx || !pf) {
+        R32(c, (uint32_t)kCVReturnInvalidArgument);
+        return;
+    }
+    R32(c, (uint32_t)CVDisplayLinkSetCurrentCGDisplayFromOpenGLContext(link, ctx, pf));
+}
+
+BRIDGE(b_CVOpenGLBufferAttach)
+{
+    CVOpenGLBufferRef buffer = (CVOpenGLBufferRef)s32_cf_from_guest(A(c, 0));
+    CGLContextObj ctx = host_context(A(c, 1));
+    if (!buffer || !ctx) {
+        R32(c, (uint32_t)kCVReturnInvalidArgument);
+        return;
+    }
+    R32(c, (uint32_t)CVOpenGLBufferAttach(buffer, ctx, A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)));
+}
+
+/* The texture caches of the program with the context each belongs to. */
+static struct cache_context {
+    CVOpenGLTextureCacheRef cache;
+    CGLContextObj ctx;
+    CFTypeRef names;
+    struct cache_context *next;
+} *caches;
+static pthread_mutex_t caches_lock = PTHREAD_MUTEX_INITIALIZER;
+
+CVReturn s32_cv_cache_create(CFAllocatorRef allocator, CFDictionaryRef attributes, CGLContextObj ctx, CGLPixelFormatObj format,
+                             CFDictionaryRef texture_attributes, CVOpenGLTextureCacheRef *out)
+{
+    CVReturn r = CVOpenGLTextureCacheCreate(allocator, attributes, ctx, format, texture_attributes, out);
+    if (r || !*out) return r;
+    pthread_mutex_lock(&caches_lock);
+    struct cache_context *k = caches;
+    while (k && k->cache != *out) k = k->next;
+    if (!k) {
+        k = calloc(1, sizeof(*k));
+        k->cache = *out;
+        k->next = caches;
+        caches = k;
+    }
+    k->ctx = ctx;
+    CFTypeRef stale = k->names;
+    k->names = NULL;
+    pthread_mutex_unlock(&caches_lock);
+    if (stale) CFRelease(stale);
+    return r;
+}
+
+CVReturn s32_cv_texture_create(CFAllocatorRef allocator, CVOpenGLTextureCacheRef cache, CVImageBufferRef image,
+                               CFDictionaryRef attributes, CVOpenGLTextureRef *out)
+{
+    CVReturn r = CVOpenGLTextureCacheCreateTextureFromImage(allocator, cache, image, attributes, out);
+#ifdef S32_MGL
+    if (r || !*out || CFGetTypeID(image) != CVPixelBufferGetTypeID()) return r;
+    pthread_mutex_lock(&caches_lock);
+    struct cache_context *k = caches;
+    while (k && k->cache != cache) k = k->next;
+    if (k && !k->names) k->names = s32_cv_names_create();
+    CGLContextObj ctx = k ? k->ctx : NULL;
+    CFTypeRef names = k ? CFRetain(k->names) : NULL;
+    pthread_mutex_unlock(&caches_lock);
+    if (ctx) s32_cv_texture_attach(names, ctx, (CVPixelBufferRef)image, *out);
+    if (names) CFRelease(names);
+#endif
+    return r;
+}
+
+BRIDGE(b_CVOpenGLTextureCacheCreateTextureFromImage)
+{
+    CVOpenGLTextureCacheRef cache = (CVOpenGLTextureCacheRef)s32_cf_from_guest(A(c, 1));
+    CVImageBufferRef image = (CVImageBufferRef)s32_cf_from_guest(A(c, 2));
+    CVOpenGLTextureRef texture = NULL;
+    CVReturn r = cache && image && A(c, 4) ? s32_cv_texture_create(cf_allocator_in(A(c, 0)), cache, image, s32_cf_from_guest(A(c, 3)), &texture)
+                                           : kCVReturnInvalidArgument;
+    if (A(c, 4)) gw32(A(c, 4), texture ? s32_cf_to_guest(texture) : 0);
+    R32(c, (uint32_t)r);
+}
+
+BRIDGE(b_CVOpenGLTextureGetName)
+{
+    CVOpenGLTextureRef texture = (CVOpenGLTextureRef)s32_cf_from_guest(A(c, 0));
+    GLuint name = 0;
+#ifdef S32_MGL
+    name = s32_cv_texture_name(texture);
+#endif
+    R32(c, name ? name : texture ? CVOpenGLTextureGetName(texture) : 0);
+}
+
+BRIDGE(b_CVOpenGLTextureCacheCreate)
+{
+    CGLContextObj ctx = host_context(A(c, 2));
+    CGLPixelFormatObj pf = host_format(A(c, 3));
+    CVOpenGLTextureCacheRef cache = NULL;
+    CVReturn r = ctx && pf ? s32_cv_cache_create(cf_allocator_in(A(c, 0)), s32_cf_from_guest(A(c, 1)), ctx, pf,
+                                                        s32_cf_from_guest(A(c, 4)), &cache)
+                           : kCVReturnInvalidArgument;
+    if (A(c, 5)) gw32(A(c, 5), cache ? s32_cf_to_guest(cache) : 0);
+    R32(c, (uint32_t)r);
+}
+
+static const struct bridge_def defs[] = {
+    BFN("_CGLCreatePBuffer", b_CGLCreatePBuffer),
+    BFN("_CGLDestroyPBuffer", b_CGLDestroyPBuffer),
+    BFN("_CGLDescribePBuffer", b_CGLDescribePBuffer),
+    BFN("_CGLRetainPBuffer", b_CGLRetainPBuffer),
+    BFN("_CGLReleasePBuffer", b_CGLReleasePBuffer),
+    BFN("_CGLGetPBufferRetainCount", b_CGLGetPBufferRetainCount),
+    BFN("_CGLSetPBuffer", b_CGLSetPBuffer),
+    BFN("_CGLGetPBuffer", b_CGLGetPBuffer),
+    BFN("_CGLTexImagePBuffer", b_CGLTexImagePBuffer),
+    BFN("_glGetActiveUniformBlockName", b_glGetActiveUniformBlockName),
+    BFN("_glGetActiveUniformBlockiv", b_glGetActiveUniformBlockiv),
+    BFN("_glGetActiveUniformName", b_glGetActiveUniformName),
+    BFN("_glGetActiveUniformsiv", b_glGetActiveUniformsiv),
+    BFN("_glGetUniformBlockIndex", b_glGetUniformBlockIndex),
+    BFN("_glGetUniformIndices", b_glGetUniformIndices),
+    BFN("_glUniformBlockBinding", b_glUniformBlockBinding),
+    BFN("_glLockArraysEXT", b_glLockArraysEXT),
+    BFN("_glUnlockArraysEXT", b_glUnlockArraysEXT),
+    BFN("_glPNTrianglesiATI", b_glPNTrianglesiATI),
+    BFN("_glPNTrianglesfATI", b_glPNTrianglesfATI),
+    BFN("_glPNTrianglesiATIX", b_glPNTrianglesiATIX),
+    BFN("_glPNTrianglesfATIX", b_glPNTrianglesfATIX),
+    BFN("_glSamplePass", b_glSamplePass),
+    BFN("_glSamplePassARB", b_glSamplePassARB),
+    BFN("_gluTessCallback", b_gluTessCallback),
+    BFN("_gluQuadricCallback", b_gluQuadricCallback),
+    BFN("_gluNurbsCallback", b_gluNurbsCallback),
+    BFN("_CVDisplayLinkSetCurrentCGDisplayFromOpenGLContext", b_CVDisplayLinkSetCurrentCGDisplayFromOpenGLContext),
+    BFN("_CVOpenGLBufferAttach", b_CVOpenGLBufferAttach),
+    BFN("_CVOpenGLTextureCacheCreate", b_CVOpenGLTextureCacheCreate),
+    BFN("_CVOpenGLTextureCacheCreateTextureFromImage", b_CVOpenGLTextureCacheCreateTextureFromImage),
+    BFN("_CVOpenGLTextureGetName", b_CVOpenGLTextureGetName),
+};
+
+void gl_more_register(void)
+{
+    bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
+}

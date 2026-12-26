@@ -1,0 +1,27 @@
+dlopen game libbass: yes
+symbols: all
+bass version: 2.4
+BASS_Init: ok (error 0)
+sample create: ok
+sample set data: ok
+sample channel: ok
+play: ok
+sample played to the end: yes
+BASS_Free: ok
+BASS_Init again: ok
+stream create: ok
+stream play: ok
+stream proc fed half a second: yes, bad calls 0
+BASS_Free: ok
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.40: yes
+tap 1: captured frequency near 520 Hz: yes
+tap 1: second channel inverted: yes
+tap 2: buffers reached the device: yes
+tap 2: device output silent: yes
+tap 2: captured a quarter second: yes
+tap 2: captured peak near 0.30: yes
+tap 2: captured frequency near 700 Hz: yes
+tap 2: second channel inverted: yes

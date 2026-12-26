@@ -1,0 +1,17 @@
+wave by reference: duration 1.00 s, tracks 1, first track soun
+wave URL matches 1
+wave plays 1
+movie by contents: duration 2.00 s, tracks 1, first track vide
+missing file gives nil 1
+wrapped movie returned 1, URL nil 1
+copy has the movie 0, a movie of its own 600
+movie outlives the copy 1
+by reference 0: URL 0, unarchived movie 1 URL 0
+by reference 1: URL 1, unarchived movie 1 URL 1
+file types mov 1 mp4 0 mp3 0 wav 0 aiff 0
+pasteboard types CorePasteboardFlavorType 0x6D6F6F76
+pasteboard with a sound file can init 0
+from the pasteboard: duration 1.00 s, tracks 1, first track soun
+pasteboard with a movie file can init 1
+pasteboard with a movie can init 1
+movie from the pasteboard: duration 2.00 s, tracks 1, first track vide

@@ -1,0 +1,10 @@
+mismatch copy unknown interactive: got -60007 want -60005
+mismatch create unknown interactive: got -60007 want -60005
+authd block mismatches 2
+info null ref 1 null out 4
+[crashes in AuthorizationMakeExternalForm]
+external null -6666
+execute -60007 pipe unchanged
+right set -60007
+right remove -60007
+free null 0 foreign 0

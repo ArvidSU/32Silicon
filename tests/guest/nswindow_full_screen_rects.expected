@@ -1,0 +1,18 @@
+style 0
+ content 0,0 800x600
+ frame 0,0 800x600
+style 4000
+ content 0,0 800x600
+ frame 0,0 800x600
+style 4001
+ content 0,0 800x600
+ frame 0,0 800x600
+style 400f
+ content 0,0 800x600
+ frame 0,0 800x600
+style 410f
+ content 0,0 800x600
+ frame 0,0 800x600
+style 500f
+ content 0,0 800x600
+ frame 0,0 800x600

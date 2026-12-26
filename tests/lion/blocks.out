@@ -1,0 +1,7 @@
+a: 10 11 12
+b: 100 101
+copy shares state: 13 14, same block 1
+after one release: 15
+captured by value: 8 9
+nested: 23
+global: 5, copy is same 1

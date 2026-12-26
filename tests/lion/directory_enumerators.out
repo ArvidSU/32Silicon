@@ -1,0 +1,24 @@
+contents: ._dot .hid Alone App.app d dead link skip zed
+subpaths: ._dot .hid Alone App.app App.app/Contents App.app/Contents/x d d/a d/a/One d/a/two d/B d/file dead link skip skip/inside zed
+subpathsOf: ._dot .hid Alone App.app App.app/Contents App.app/Contents/x d d/a d/a/One d/a/two d/B d/file dead link skip skip/inside zed
+enumerator: ._dot .hid Alone App.app App.app/Contents App.app/Contents/x d d/a d/a/One d/a/two d/B d/file dead link skip skip/inside zed
+link: a a/One a/two B file
+link contents: a B file
+missing contents: nil
+error NSCocoaErrorDomain 260
+missing subpaths: nil
+missing subpathsOf: nil
+error NSCocoaErrorDomain 260
+missing enumerator: nil
+file enumerator:
+file contents: nil
+error NSCocoaErrorDomain 256
+walk: ._dot/1/Regular9 .hid/1/Regular7 Alone/1/Regular6 App.app/1/Directory0 App.app/Contents/2/Directory0 App.app/Contents/x/3/Regular8 d/1/Directory0 d/a/2/Directory0 d/a/One/3/Regular2 d/a/two/3/Regular1 d/B/2/Directory0 d/file/2/Regular3 dead/1/SymbolicLink0 link/1/SymbolicLink0 skip/1/Directory0 zed/1/Regular5 dir NSFileTypeDirectory end 1
+urls: .hid Alone App.app d dead link skip zed
+urls no hidden: Alone App.app d dead link skip zed
+url enum: .hid Alone App.app App.app/Contents App.app/Contents/x d d/a d/a/One d/a/two d/B d/file dead link skip skip/inside zed
+url enum shallow: .hid Alone App.app d dead link skip zed
+url enum packages hidden: Alone App.app d d/a d/a/One d/a/two d/B d/file dead link skip skip/inside zed
+url walk: .hid/1 Alone/1 App.app/1 Contents/2 x/3 d/1 dead/1 link/1 skip/1 inside/2 zed/1
+cf recursive: .hid/1 Alone/1 App.app/1 Contents/2 x/3 d/1 a/2 One/3 two/3 B/2 file/2 dead/1 link/1 skip/1 inside/2 zed/1 end 2 changed 0
+cf post: Alone/1 App.app/1 d/1 a/1 One/1 two/1 B/1 file/1 dead/1 link/1 skip/1 inside/1 zed/1 end 2

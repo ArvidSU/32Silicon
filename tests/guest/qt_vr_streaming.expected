@@ -1,0 +1,46 @@
+tracks 2 vr track found 1 second 1 plain 1 null 1
+instance for video track err -30540 instance 1
+instance for vr track err -30540 instance 1
+pan 0.0 tilt 0.0 fov 0.0 frame rate 0.0 column to pan 0.0
+set pan -2202 set fov -2202 go to node -2202 update -2202 nudge -2202
+node type ????
+node 0 visible 0 frame animation 0 mouse over tracking 0 units -1 states 0 column 0 status 0
+vr world err -2202 untouched 1
+hot spot err -2202 id 99
+angles err -2202 pan 5.0 tilt 5.0
+visible hot spots 0
+upp is routine 1
+entering proc node 7 refcon 99
+invoke result 7
+initialize 0
+new ptr 1 size 16
+new handle 1 size 16
+mem ptr 1
+new buffers err 0 0
+buffer empty 1 version 0 next 1 start is rptr 1 room 1
+message length 15
+duplicate err 0 0 shared length 15 new blocks 1 shares data 1
+flattened copy length 15 one block 1 bytes "0123456789abcde" own data 1
+copy length 15 dup length 15 flatten length 15 original unchanged 1
+alloc buffer length 0 room 1
+network name err 0 default prefix 1
+set name err 0 now "MyPlayer/1.0"
+error string known 1 text 1 unknown 0
+stream atom err 0 same 1 id 5 type strm
+insert err 0 0 0
+data size 4 value 42
+name "Bit rate"
+units "bits/s"
+format ui32
+media params err 0 identity 1 mode 40 volumes 256 256 metering 0 gworld 1
+from sdp err -50 presentation 1
+new rtsp err -50 presentation 1
+streams 0 start -50 stop -50 dispose 0 time scale -50 (7) stream 1 owner 1
+active connection -50
+packetizers err 0 list 1 entries 0 reassemblers err 0 list 1 entries 0
+sourcer err -5405 instance 0
+clear cached packets 80008001
+notification err 5 refcon 9
+qts upp is routine 1 invoke 3
+terminate 0
+done

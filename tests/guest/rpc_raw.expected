@@ -1,0 +1,18 @@
+raw 1 1 port 0
+raw null 0 double 0 41 text 0 hELLO freed 1 1
+  3: 7 call: RPC: Authentication error; why = Client credential too weak
+
+  4: 12 call: RPC: Remote system error
+
+  5: 7 call: RPC: Authentication error; why = Invalid client credential
+
+  8: 8 call: RPC: Program unavailable
+
+  9: 9 call: RPC: Program/version mismatch; low version = 5, high version = 7
+
+  10: 11 call: RPC: Server can't decode arguments
+
+  11: 10 call: RPC: Procedure unavailable
+
+  identity 0 0 unix 0 7040
+unregistered 8

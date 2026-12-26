@@ -1,0 +1,76 @@
+sint8 as 64: -5
+sint16 as 32: -300
+sint32 as double: 123456.0
+sint32 to 16 lossless: 1
+sint64: -9876543210
+float: 1.50 float type: 1
+double to int lossless: 0
+double to int: -2
+long: 77 cfindex: 88
+types: 1 2 3 4 5 6
+byte sizes: 1 8 8
+compare: 1 1 0
+is number: 1
+infinity: 1
+booleans: 1 0 type 1
+null type: 1
+data length 8 bytes 1 8 stable 1
+range: 3 4 5
+mutable length 12 first 99 last 4
+edited: 99 16 17 18 4 7 len 6
+increased: 8 zero 0
+equal: 0 1
+nocopy pointer kept: 1
+nocopy null deallocator: 1 6
+find: 4 2
+now is after 2020: 1
+gregorian: 2004-11-29 21:33:09.5
+back: 123456789.5 valid 1
+day of week 1 day of year 334 week 49
+added: 2775630.0
+difference: 0 1 2 3 0 30.0
+gmt offset: 0 dst 0
+new york: -18000 dst 0
+tz name: [America/New_York]
+tz abbreviation: [EST]
+default tz exists: 1
+date: 123456789.5 interval 2775630.0 compare -1
+uuid: [12345678-9ABC-DEF0-0123-456789ABCDEF]
+uuid bytes: 12 f0 ef
+parsed equal: 1
+constant uuid unique: 1 equal 1
+from bytes equal: 1
+random differs: 1
+url string: [file://localhost/Users/someone/Documents/file%20name.txt]
+last: [file name.txt]
+extension: [txt]
+parent: [/Users/someone/Documents]
+parent is directory: 1
+fs rep: 1 /Users/someone/Documents/other
+scheme: [http]
+host: [example.com]
+query: [x=1]
+fragment: [frag]
+path: [/a/b.html]
+port: 8080
+absolute: [http://user@example.com:8080/c.png]
+from fs rep: [file://localhost/tmp/x/]
+escaped: [a%20b%26c]
+unescaped: [a b&c]
+valid xml plist: 1
+xml has header: 1
+round trip equal: 1 error 0
+name: [Peg]
+list count 2
+binary round trip: 1 format 200
+bad plist: 0 error string 1
+deep copy equal: 1
+error domain: [NSPOSIXErrorDomain]
+error code: 2
+error info: [it broke]
+locale id: [en_US]
+locale decimal: [.]
+formatted score: [1,234,567]
+parsed: 1 1500.0
+formatted date: [2004-11-29 21:33]
+parsed date: 1 123456780

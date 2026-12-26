@@ -1,0 +1,32 @@
+named 1 1 type 1
+data 1 error 0
+from data 1
+header 128 space  BGR pcs  ZYX
+md5 same 1 zero 0
+description 1
+tags 1 has desc 1 has none 0
+wtpt 20
+set tag 1 removed 0
+verify 1
+gamma 1.8
+url 1
+mutable 1
+transform 1 type 1
+convert 1 white 1 black 1
+property 1
+installed 1 seed 1
+cmms 1
+register bad 0 register 1
+info 1 name Test Printer factory 3 default 1
+device profile 1 mode Glossy factory 1 default 1 current 1 url 1
+device profile 2 mode Glossy factory 1 default 0 current 1 url 1
+own profiles 2
+custom unknown id 0 custom 1
+custom in info 1
+device profile 1 mode Glossy factory 1 default 1 current 1 url 1
+device profile 2 mode Glossy factory 1 default 0 current 0 url 1
+device profile 2 mode Glossy factory 0 default 0 current 1 url 1
+device profile from custom 1
+unregister 1 again 0
+info after 1
+calibrate 0 good 0

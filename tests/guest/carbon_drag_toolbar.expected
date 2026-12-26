@@ -1,0 +1,64 @@
+new drag 0
+mouse before tracking -1 -1
+add 0, again -25134
+add promise 0, item 7 0
+items 2: 1 7, index 3 -1851, index 0 -1851
+flavors 2: 1 1, promise flags 513
+size 5, partial read 0 3 ell
+missing flavor -1852
+changed HELLO
+send data for S32p, refcon 1, item 1
+promise kept 0 4 kept
+item bounds kept 1
+allowable actions 17
+drop action 16
+pasteboard 0 1
+dispose 0, again -1850, count -1850
+message 1 in W: mouse 150 150, pinned 150 150, modifiers up 0
+received hello in W, action 4
+message 4 in W: mouse 180 200, pinned 180 200, modifiers up 128
+message 5 in W: mouse 180 200, pinned 180 200, modifiers up 128
+track drag 0, messages 12345, inside the application 1, drop at 180 200
+message 1 in W: mouse 150 150, pinned 150 150, modifiers up 0
+received hello in W, action 4
+message 4 in W: mouse 180 200, pinned 180 200, modifiers up 128
+message 5 in W: mouse 180 200, pinned 180 200, modifiers up 128
+refused drop -1857
+message 1 in W: mouse 150 150, pinned 150 150, modifiers up 0
+message 4 in W: mouse 200 600, pinned 160 170, modifiers up 0
+message 4 in X: mouse 200 600, pinned 200 600, modifiers up 128
+message 5 in X: mouse 200 600, pinned 200 600, modifiers up 128
+dropped where nothing receives -1857, messages 12342345
+message 1 in W: mouse 150 150, pinned 150 150, modifiers up 0
+message 4 in W: mouse 500 800, pinned 500 800, modifiers up 0
+message 5 in W: mouse 500 800, pinned 500 800, modifiers up 0
+dropped on the desk -1857
+wait mouse moved 1
+moved before asking 1
+released without moving 0
+toolbar 0
+identifier com.example.s32.toolbar
+attributes configurable 1, mode 1, size 1, its own delegate 1
+set mode 2, size 2
+standard separator 0
+custom without a delegate 0, item 0
+item class com.apple.hitoolbaritem
+label Print
+help short
+long help long
+command 1, enabled 1, toolbar before insertion NULL 1
+enabled 0, items 2, second is the item 1, in the toolbar 1
+after removing the first 1
+custom from the delegate 0
+custom identifier com.example.s32.custom
+no toolbar yet 0
+window toolbar 1, visible 0
+shown 1, content kept 1
+new window modified 1, after clearing 0
+no proxy -5602
+proxy set 0, get 0
+file after a creator and type 0
+dock tile menu 1
+dock tile context 1, size set 1
+collapsed tile of an open window -5615
+restore tile 0

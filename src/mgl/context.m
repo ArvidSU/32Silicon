@@ -1,0 +1,843 @@
+#include "fixed.h"
+
+#import <QuartzCore/CAMetalLayer.h>
+
+#include <OpenGL/OpenGL.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "../log.h"
+#include "encode.h"
+
+__thread struct mgl_ctx *mgl_current;
+
+void mgl_log(const char *format, ...)
+{
+    char text[512];
+    va_list ap;
+    va_start(ap, format);
+    vsnprintf(text, sizeof(text), format, ap);
+    va_end(ap);
+    s32_warn("mgl: %s", text);
+}
+
+static uint32_t slot_for(const struct mgl_names *t, uint32_t name)
+{
+    uint32_t mask = t->capacity - 1;
+    uint32_t k = (name * 2654435761u) & mask;
+    while (t->keys[k] && t->keys[k] != name) k = (k + 1) & mask;
+    return k;
+}
+
+static void grow(struct mgl_names *t)
+{
+    uint32_t old = t->capacity;
+    uint32_t *keys = t->keys;
+    void **values = t->values;
+    t->capacity = old ? old * 2 : 64;
+    t->keys = calloc(t->capacity, sizeof(uint32_t));
+    t->values = calloc(t->capacity, sizeof(void *));
+    for (uint32_t k = 0; k < old; ++k) {
+        if (!keys[k]) continue;
+        uint32_t s = slot_for(t, keys[k]);
+        t->keys[s] = keys[k];
+        t->values[s] = values[k];
+    }
+    free(keys);
+    free(values);
+}
+
+void *mgl_names_get(struct mgl_names *t, uint32_t name)
+{
+    if (!name || !t->capacity) return NULL;
+    uint32_t s = slot_for(t, name);
+    return t->keys[s] == name ? t->values[s] : NULL;
+}
+
+void mgl_names_put(struct mgl_names *t, uint32_t name, void *value)
+{
+    if (!name) return;
+    if ((t->count + 1) * 2 > t->capacity) grow(t);
+    uint32_t s = slot_for(t, name);
+    if (t->keys[s] != name) {
+        t->keys[s] = name;
+        ++t->count;
+    }
+    t->values[s] = value;
+}
+
+void *mgl_names_remove(struct mgl_names *t, uint32_t name)
+{
+    if (!name || !t->capacity) return NULL;
+    uint32_t mask = t->capacity - 1;
+    uint32_t i = slot_for(t, name);
+    if (t->keys[i] != name) return NULL;
+    void *value = t->values[i];
+    for (;;) {
+        t->keys[i] = 0;
+        t->values[i] = NULL;
+        uint32_t j = i;
+        for (;;) {
+            j = (j + 1) & mask;
+            if (!t->keys[j]) goto done;
+            uint32_t home = (t->keys[j] * 2654435761u) & mask;
+            if (i <= j ? (i < home && home <= j) : (i < home || home <= j)) continue;
+            break;
+        }
+        t->keys[i] = t->keys[j];
+        t->values[i] = t->values[j];
+        i = j;
+    }
+done:
+    --t->count;
+    if (name < t->next) t->next = name;
+    return value;
+}
+
+uint32_t mgl_names_gen(struct mgl_names *t)
+{
+    if (!t->next) t->next = 1;
+    for (;;) {
+        uint32_t name = t->next++;
+        if (!t->capacity) grow(t);
+        uint32_t s = slot_for(t, name);
+        if (t->keys[s] == name) continue;
+        mgl_names_put(t, name, NULL);
+        return name;
+    }
+}
+
+static void stencil_defaults(struct mgl_stencil_face *f)
+{
+    f->func = GL_ALWAYS;
+    f->fail = f->zfail = f->zpass = GL_KEEP;
+    f->ref = 0;
+    f->mask = f->writemask = 0xffffffffu;
+}
+
+void mgl_reset_state(struct mgl_ctx *ctx)
+{
+    ctx->depth_range[0] = 0;
+    ctx->depth_range[1] = 1;
+    ctx->clamp_vertex_color = 1;
+    ctx->cull_face = GL_BACK;
+    ctx->front_face = GL_CCW;
+    ctx->polygon_mode = ctx->polygon_mode_back = GL_FILL;
+    ctx->begin_layout = 1;
+    ctx->depth_func = GL_LESS;
+    ctx->depth_mask = GL_TRUE;
+    ctx->provoking = GL_LAST_VERTEX_CONVENTION;
+    ctx->line_width = 1;
+    ctx->point_size = 1;
+    ctx->sample_mask = 0xffffffffu;
+    ctx->multisample = 1;
+    ctx->dither = 1;
+    for (int k = 0; k < MGL_DRAW_BUFFERS; ++k) {
+        struct mgl_blend *b = &ctx->blend[k];
+        b->enabled = 0;
+        b->eq_rgb = b->eq_alpha = GL_FUNC_ADD;
+        b->src_rgb = b->src_alpha = GL_ONE;
+        b->dst_rgb = b->dst_alpha = GL_ZERO;
+        b->mask = 0xf;
+    }
+    stencil_defaults(&ctx->stencil[0]);
+    stencil_defaults(&ctx->stencil[1]);
+    stencil_defaults(&ctx->stencil[2]);
+    ctx->stencil_back = 1;
+    ctx->active_stencil_face = GL_FRONT;
+    ctx->coverage_value = 1;
+    ctx->clear_depth = 1;
+    ctx->pack_alignment = ctx->unpack_alignment = 4;
+    for (int k = 0; k < MGL_ATTRIBS; ++k) ctx->current_attrib[k][3] = 1;
+    ctx->dirty = MGL_DIRTY_ALL;
+}
+
+static void framebuffer_defaults(struct mgl_framebuffer *fb, int is_default)
+{
+    for (int k = 0; k < MGL_DRAW_BUFFERS; ++k) fb->draw_buffers[k] = GL_NONE;
+    fb->draw_buffers[0] = is_default ? GL_BACK : GL_COLOR_ATTACHMENT0;
+    fb->read_buffer = is_default ? GL_BACK : GL_COLOR_ATTACHMENT0;
+}
+
+struct mgl_ctx *mgl_context_create(struct mgl_ctx *share_with, int core)
+{
+    struct mgl_ctx *ctx = calloc(1, sizeof(*ctx));
+    if (share_with) {
+        ctx->share = share_with->share;
+        pthread_mutex_lock(&ctx->share->lock);
+        ++ctx->share->refs;
+        pthread_mutex_unlock(&ctx->share->lock);
+    } else {
+        struct mgl_share *s = calloc(1, sizeof(*s));
+        pthread_mutexattr_t attr;
+        pthread_mutexattr_init(&attr);
+        pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+        pthread_mutex_init(&s->lock, &attr);
+        pthread_mutexattr_destroy(&attr);
+        s->refs = 1;
+        s->device = MTLCreateSystemDefaultDevice();
+        s->queue = [s->device newCommandQueueWithMaxCommandBufferCount:64];
+        ctx->share = s;
+    }
+    ctx->device = ctx->share->device;
+    ctx->core = core;
+    ctx->event = [ctx->device newSharedEvent];
+    const char *threaded = getenv("S32_MGL_THREADED");
+    if (threaded && atoi(threaded) == 1 && !getenv("S32_MGL_PASS_DUMP")) ctx->exec = mgl_exec_create(ctx->share->queue);
+    if (threaded && atoi(threaded) == 2 && !getenv("S32_MGL_PASS_DUMP")) {
+        ctx->worker = mgl_exec_create(ctx->share->queue);
+        ctx->sh_element_known = 1;
+        ctx->sh_nvaos = 1;
+    }
+    ctx->vao = &ctx->default_vao;
+    framebuffer_defaults(&ctx->default_fb, 1);
+    ctx->draw_fb = ctx->read_fb = &ctx->default_fb;
+    ctx->swap_interval = 1;
+    mgl_reset_state(ctx);
+    if (!core) mgl_ffp_create(ctx);
+    return ctx;
+}
+
+void mgl_context_destroy(struct mgl_ctx *ctx)
+{
+    if (!ctx) return;
+    mgl_w_drain(ctx);
+    if (ctx->imm_pending) mgl_imm_flush(ctx);
+    mgl_finish(ctx);
+    mgl_exec_destroy(ctx->exec);
+    mgl_exec_destroy(ctx->worker);
+    ctx->worker = NULL;
+    ctx->exec = NULL;
+    struct mgl_ctx *previous = mgl_current;
+    mgl_current = ctx;
+    mgl_arb_release(ctx);
+    mgl_current = previous == ctx ? NULL : previous;
+    mgl_ffp_destroy(ctx);
+    mgl_stream_release(ctx);
+    mgl_accum_release(ctx);
+    [ctx->accum.kernel release];
+    [ctx->accum.give release];
+    for (int k = 0; k < 4; ++k) [ctx->value_quads[k] release];
+    if (ctx->depth_program) mgl_program_release(ctx, ctx->depth_program);
+    free(ctx->pipeline_memo);
+    [ctx->fb0_color release];
+    [ctx->fb0_depth release];
+    [ctx->present_frame release];
+    mgl_cache_clear(&ctx->pipe_cache);
+    mgl_cache_clear(&ctx->ds_cache);
+    mgl_drop_storage(ctx);
+    for (int k = 0; k < 8; ++k) {
+        if (ctx->unnamed[k]) mgl_texture_retire(ctx, ctx->unnamed[k]);
+        free(ctx->proxies[k]);
+    }
+    [ctx->visibility release];
+    [ctx->event release];
+    for (int k = 0; k < 8; ++k) [ctx->clear_pipelines[k] release];
+    [ctx->transient release];
+    for (int k = 0; k < ctx->nspare; ++k) [ctx->spare[k].buffer release];
+    free(ctx->spare);
+    free(ctx->pending_queries);
+    free(ctx->scratch);
+    free(ctx->targets);
+    struct mgl_share *s = ctx->share;
+    pthread_mutex_lock(&s->lock);
+    int last = --s->refs == 0;
+    pthread_mutex_unlock(&s->lock);
+    if (last) {
+        mgl_share_lists_release(s);
+        [s->queue release];
+        [s->device release];
+    }
+    free(ctx);
+}
+
+id<MTLCommandBuffer> mgl_command_buffer(struct mgl_ctx *ctx)
+{
+    if (!ctx->cmd) {
+        @autoreleasepool {
+            ctx->cmd = ctx->exec ? mgl_exec_command_buffer(ctx->exec, 0) : [[ctx->share->queue commandBuffer] retain];
+        }
+        ++ctx->serial;
+    }
+    return ctx->cmd;
+}
+
+void mgl_end_pass(struct mgl_ctx *ctx)
+{
+    if (ctx->enc) {
+        if (ctx->visibility_on) [ctx->enc setVisibilityResultMode:MTLVisibilityResultModeDisabled offset:0];
+        mgl_pass_finish(ctx);
+        for (unsigned k = 0; ctx->deferred_store >> k; ++k)
+            if (ctx->deferred_store & (1u << k))
+                [ctx->enc setColorStoreAction:(ctx->resolve_now & (1u << k)) ? MTLStoreActionStoreAndMultisampleResolve
+                                                                              : MTLStoreActionStore
+                                      atIndex:k];
+        ctx->deferred_store = ctx->resolve_now = 0;
+        [ctx->enc endEncoding];
+        [ctx->enc release];
+        ctx->enc = nil;
+        mgl_debug_pass(ctx, "render", ctx->dbg_color, MGL_DRAW_BUFFERS, ctx->dbg_depth, ctx->pass_draws);
+        if (mgl_gpu_passes()) {
+            mgl_gpu_note(ctx, "%u draws] ", ctx->pass_draws);
+            ctx->flush_soon = 1;
+        }
+        static int threshold = -1;
+        if (threshold < 0) {
+            const char *text = getenv("S32_MGL_COMMIT_DRAWS");
+            threshold = text ? atoi(text) : 16;
+        }
+        if (threshold > 0 && ctx->cmd_draws >= threshold && mgl_serial_done(ctx, ctx->serial - 1)) ctx->flush_soon = 1;
+    }
+    ctx->pass_open = 0;
+    ctx->bound_pipeline = nil;
+    ctx->bound_ds = nil;
+}
+
+void mgl_end_blit(struct mgl_ctx *ctx)
+{
+    if (ctx->blit) {
+        [ctx->blit endEncoding];
+        [ctx->blit release];
+        ctx->blit = nil;
+    }
+}
+
+id<MTLCommandBuffer> mgl_between_passes(struct mgl_ctx *ctx)
+{
+    if (ctx->enc) mgl_end_pass(ctx);
+    mgl_end_blit(ctx);
+    return mgl_command_buffer(ctx);
+}
+
+void mgl_gpu_frame(struct mgl_ctx *ctx);
+void mgl_gpu_record(unsigned index, char *label, double start, double end);
+
+enum { GPU_SLOTS = 256 };
+static struct {
+    pthread_mutex_t lock;
+    double total[GPU_SLOTS];
+    char *label[GPU_SLOTS];
+    double interval, started;
+    unsigned frames;
+} gpu = {.lock = PTHREAD_MUTEX_INITIALIZER};
+
+int mgl_gpu_passes(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char *text = getenv("S32_MGL_GPU_PASSES");
+        gpu.interval = text ? atof(text) : 0;
+        on = gpu.interval > 0;
+    }
+    return on;
+}
+
+void mgl_gpu_note(struct mgl_ctx *ctx, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    size_t room = sizeof(ctx->gpu_label) - ctx->gpu_label_len;
+    int n = room > 1 ? vsnprintf(ctx->gpu_label + ctx->gpu_label_len, room, format, args) : 0;
+    va_end(args);
+    if (n > 0) ctx->gpu_label_len += (unsigned)n < room ? (unsigned)n : (unsigned)room - 1;
+}
+
+void mgl_gpu_record(unsigned index, char *label, double start, double end)
+{
+    pthread_mutex_lock(&gpu.lock);
+    static double last_end;
+    if (start < last_end) start = last_end;
+    double seconds = end > start ? end - start : 0;
+    if (end > last_end) last_end = end;
+    if (index < GPU_SLOTS) {
+        gpu.total[index] += seconds;
+        if (!gpu.label[index]) {
+            gpu.label[index] = label;
+            label = NULL;
+        }
+    }
+    free(label);
+    pthread_mutex_unlock(&gpu.lock);
+}
+
+void mgl_gpu_frame(struct mgl_ctx *ctx)
+{
+    if (!mgl_gpu_passes()) return;
+    ctx->gpu_index = 0;
+    pthread_mutex_lock(&gpu.lock);
+    double now = CFAbsoluteTimeGetCurrent();
+    if (!gpu.started) gpu.started = now;
+    ++gpu.frames;
+    if (now - gpu.started >= gpu.interval) {
+        double sum = 0;
+        for (int k = 0; k < GPU_SLOTS; ++k) sum += gpu.total[k];
+        mgl_log("gpu %.2f ms a frame over %u frames", sum * 1000 / gpu.frames, gpu.frames);
+        for (int k = 0; k < GPU_SLOTS; ++k)
+            if (gpu.total[k] * 1000 / gpu.frames >= 0.05)
+                mgl_log("gpu %3d %6.3f ms %s", k, gpu.total[k] * 1000 / gpu.frames, gpu.label[k] ? gpu.label[k] : "");
+        for (int k = 0; k < GPU_SLOTS; ++k) {
+            gpu.total[k] = 0;
+            free(gpu.label[k]);
+            gpu.label[k] = NULL;
+        }
+        gpu.frames = 0;
+        gpu.started = now;
+    }
+    pthread_mutex_unlock(&gpu.lock);
+}
+
+id<MTLBlitCommandEncoder> mgl_blit_encoder_from(struct mgl_ctx *ctx, const char *from)
+{
+    if (ctx->enc) mgl_end_pass(ctx);
+    if (!ctx->blit) {
+        if (mgl_gpu_passes()) mgl_gpu_note(ctx, "blit(%s) ", from);
+        @autoreleasepool {
+            ctx->blit = [[mgl_command_buffer(ctx) blitCommandEncoder] retain];
+        }
+    }
+    return ctx->blit;
+}
+
+id<MTLBlitCommandEncoder> mgl_upload_encoder(struct mgl_ctx *ctx)
+{
+    if (!ctx->upload_blit) {
+        @autoreleasepool {
+            if (!ctx->upload_cmd)
+                ctx->upload_cmd = ctx->exec ? mgl_exec_command_buffer(ctx->exec, 1) : [[ctx->share->queue commandBuffer] retain];
+            ctx->upload_blit = [[ctx->upload_cmd blitCommandEncoder] retain];
+        }
+    }
+    return ctx->upload_blit;
+}
+
+int mgl_upload_inline(void)
+{
+    static int value = -1;
+    if (value < 0) {
+        const char *text = getenv("S32_MGL_UPLOAD_INLINE");
+        value = text && atoi(text) > 0;
+    }
+    return value;
+}
+
+static void commit_uploads(struct mgl_ctx *ctx)
+{
+    if (!ctx->upload_cmd) return;
+    if (ctx->upload_blit) {
+        [ctx->upload_blit endEncoding];
+        [ctx->upload_blit release];
+        ctx->upload_blit = nil;
+    }
+    [ctx->upload_cmd commit];
+    [ctx->upload_cmd release];
+    ctx->upload_cmd = nil;
+}
+
+void mgl_flush(struct mgl_ctx *ctx)
+{
+    if (!ctx->cmd) {
+        commit_uploads(ctx);
+        return;
+    }
+    if (ctx->load.pending && !ctx->pass_open) mgl_ensure_pass(ctx);
+    mgl_end_pass(ctx);
+    mgl_end_blit(ctx);
+    [ctx->cmd encodeSignalEvent:ctx->event value:ctx->serial];
+    ctx->cmd_draws = 0;
+    commit_uploads(ctx);
+    if (mgl_gpu_passes() && !ctx->exec) {
+        char *label = strndup(ctx->gpu_label, ctx->gpu_label_len);
+        unsigned index = ctx->gpu_index++;
+        ctx->gpu_label_len = 0;
+        [ctx->cmd addCompletedHandler:^(id<MTLCommandBuffer> done) {
+            mgl_gpu_record(index, label, done.GPUStartTime, done.GPUEndTime);
+        }];
+    }
+    static int gpu_time = -1;
+    if (gpu_time < 0) gpu_time = getenv("S32_MGL_GPU_TIME") != NULL;
+    if (gpu_time && !ctx->exec) {
+        [ctx->cmd addCompletedHandler:^(id<MTLCommandBuffer> done) {
+            static double busy, window_start, last_end;
+            static unsigned buffers;
+            static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+            pthread_mutex_lock(&lock);
+            double start = done.GPUStartTime, end = done.GPUEndTime;
+            if (start < last_end) start = last_end;
+            if (end > start) busy += end - start;
+            if (end > last_end) last_end = end;
+            ++buffers;
+            if (!window_start) window_start = end;
+            if (end - window_start >= 1.0) {
+                mgl_log("gpu busy %.0f ms of %.0f ms over %u command buffers", busy * 1000, (end - window_start) * 1000, buffers);
+                busy = 0;
+                buffers = 0;
+                window_start = end;
+            }
+            pthread_mutex_unlock(&lock);
+        }];
+    }
+    [ctx->cmd commit];
+    [ctx->cmd release];
+    ctx->cmd = nil;
+    ctx->dirty = MGL_DIRTY_ALL;
+}
+
+int mgl_serial_done(struct mgl_ctx *ctx, uint64_t serial)
+{
+    if (serial <= ctx->completed) return 1;
+    uint64_t now = ctx->event.signaledValue;
+    if (now > ctx->completed) ctx->completed = now;
+    return serial <= ctx->completed;
+}
+
+void mgl_wait_serial(struct mgl_ctx *ctx, uint64_t serial)
+{
+    if (mgl_serial_done(ctx, serial)) return;
+    if (ctx->cmd && serial >= ctx->serial) mgl_flush(ctx);
+    while (!mgl_serial_done(ctx, serial)) {
+        dispatch_semaphore_t done = dispatch_semaphore_create(0);
+        static MTLSharedEventListener *listener;
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+          listener = [[MTLSharedEventListener alloc] init];
+        });
+        [ctx->event notifyListener:listener
+                           atValue:serial
+                             block:^(id<MTLSharedEvent> event, uint64_t value) {
+                               (void)event;
+                               (void)value;
+                               dispatch_semaphore_signal(done);
+                             }];
+        dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC));
+        dispatch_release(done);
+    }
+}
+
+void mgl_finish(struct mgl_ctx *ctx)
+{
+    uint64_t serial = ctx->serial;
+    mgl_flush(ctx);
+    mgl_wait_serial(ctx, serial);
+}
+
+/* new memory holds anything, pink for one */
+static void clear_attachments(struct mgl_ctx *ctx)
+{
+    @autoreleasepool {
+        MTLRenderPassDescriptor *p = [MTLRenderPassDescriptor renderPassDescriptor];
+        p.colorAttachments[0].texture = ctx->fb0_color;
+        p.colorAttachments[0].loadAction = MTLLoadActionClear;
+        p.colorAttachments[0].storeAction = MTLStoreActionStore;
+        p.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0);
+        if (ctx->fb0_depth) {
+            p.depthAttachment.texture = ctx->fb0_depth;
+            p.depthAttachment.loadAction = MTLLoadActionClear;
+            p.depthAttachment.storeAction = MTLStoreActionStore;
+            p.depthAttachment.clearDepth = 1;
+            if (ctx->fb0_depth_format == MTLPixelFormatDepth32Float_Stencil8) {
+                p.stencilAttachment.texture = ctx->fb0_depth;
+                p.stencilAttachment.loadAction = MTLLoadActionClear;
+                p.stencilAttachment.storeAction = MTLStoreActionStore;
+            }
+        }
+        id<MTLCommandBuffer> cb = [ctx->share->queue commandBuffer];
+        [[cb renderCommandEncoderWithDescriptor:p] endEncoding];
+        [cb commit];
+    }
+}
+
+void mgl_attach_offscreen(struct mgl_ctx *ctx, int width, int height, int depth_bits, int stencil_bits, int samples)
+{
+    if (width < 1) width = 1;
+    if (height < 1) height = 1;
+    if (ctx->fb0_color && ctx->fb0_width == width && ctx->fb0_height == height) return;
+    if (ctx->pass_open && !ctx->draw_fb->name) mgl_end_pass(ctx);
+    mgl_accum_release(ctx);
+    [ctx->fb0_color release];
+    [ctx->fb0_depth release];
+    MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                                                                 width:(NSUInteger)width
+                                                                                height:(NSUInteger)height
+                                                                             mipmapped:NO];
+    d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    d.storageMode = MTLStorageModePrivate;
+    ctx->fb0_color = [ctx->device newTextureWithDescriptor:d];
+    ctx->fb0_depth = nil;
+    ctx->fb0_has_depth = depth_bits > 0;
+    ctx->fb0_has_stencil = stencil_bits > 0;
+    if (depth_bits || stencil_bits) {
+        ctx->fb0_depth_format = stencil_bits ? MTLPixelFormatDepth32Float_Stencil8 : MTLPixelFormatDepth32Float;
+        d.pixelFormat = ctx->fb0_depth_format;
+        d.usage = MTLTextureUsageRenderTarget;
+        ctx->fb0_depth = [ctx->device newTextureWithDescriptor:d];
+    }
+    clear_attachments(ctx);
+    ctx->fb0_width = width;
+    ctx->fb0_height = height;
+    ctx->fb0_samples = samples;
+    ++ctx->default_fb.generation;
+    ctx->pass_dirty = 1;
+    if (!ctx->viewport[2]) {
+        ctx->viewport[2] = ctx->scissor[2] = width;
+        ctx->viewport[3] = ctx->scissor[3] = height;
+    }
+}
+
+int mgl_read_fb0(struct mgl_ctx *ctx, int x, int y, int w, int h, uint8_t *rgba)
+{
+    if (ctx->imm_pending) mgl_imm_flush(ctx);
+    if (ctx->load.pending && !ctx->pass_open) mgl_ensure_pass(ctx);
+    if (!ctx->fb0_color || w <= 0 || h <= 0 || x + w > ctx->fb0_width || y + h > ctx->fb0_height) return 0;
+    NSUInteger row = (NSUInteger)w * 4;
+    id<MTLBuffer> staging = [ctx->device newBufferWithLength:row * (NSUInteger)h options:MTLResourceStorageModeShared];
+    id<MTLBlitCommandEncoder> b = mgl_blit_encoder(ctx);
+    [b copyFromTexture:ctx->fb0_color
+                     sourceSlice:0
+                     sourceLevel:0
+                    sourceOrigin:MTLOriginMake((NSUInteger)x, (NSUInteger)y, 0)
+                      sourceSize:MTLSizeMake((NSUInteger)w, (NSUInteger)h, 1)
+                        toBuffer:staging
+               destinationOffset:0
+          destinationBytesPerRow:row
+        destinationBytesPerImage:row * (NSUInteger)h];
+    mgl_finish(ctx);
+    memcpy(rgba, staging.contents, row * (NSUInteger)h);
+    [staging release];
+    return 1;
+}
+
+static void frames_ahead(struct mgl_ctx *ctx);
+
+void mgl_present(struct mgl_ctx *ctx)
+{
+    if (ctx->imm_pending) mgl_imm_flush(ctx);
+    mgl_debug_frame_end(ctx);
+    mgl_gpu_frame(ctx);
+    mgl_flush(ctx);
+    ctx->fb0_drawn = 0;
+    frames_ahead(ctx);
+    ++ctx->frames;
+    mgl_queries_frame(ctx);
+}
+
+void mgl_present_texture(struct mgl_ctx *ctx, id<MTLTexture> dst);
+
+static void frames_ahead(struct mgl_ctx *ctx)
+{
+    static int ahead = -1;
+    if (ahead < 0) {
+        const char *text = getenv("S32_MGL_FRAMES_AHEAD");
+        ahead = text ? atoi(text) : 2;
+        if (ahead > 7) ahead = 7;
+    }
+    ctx->frame_serial[ctx->frames & 7] = ctx->serial;
+    if (ahead > 0 && ctx->frames >= (unsigned)ahead) mgl_wait_serial(ctx, ctx->frame_serial[(ctx->frames - (unsigned)ahead) & 7]);
+}
+
+struct mgl_presenter {
+    pthread_mutex_t lock;
+    dispatch_queue_t queue;
+    id<MTLCommandQueue> commands;
+    CAMetalLayer *layer;
+    id<MTLTexture> frame;
+    int pending, busy;
+};
+
+static void presenter_run(void *opaque)
+{
+    struct mgl_presenter *p = opaque;
+    for (;;) {
+        pthread_mutex_lock(&p->lock);
+        if (!p->pending) {
+            p->busy = 0;
+            pthread_mutex_unlock(&p->lock);
+            return;
+        }
+        p->pending = 0;
+        CAMetalLayer *layer = [p->layer retain];
+        id<MTLTexture> frame = [p->frame retain];
+        pthread_mutex_unlock(&p->lock);
+        @autoreleasepool {
+            id<CAMetalDrawable> drawable = [layer nextDrawable];
+            id<MTLTexture> t = drawable.texture;
+            if (t && t.width == frame.width && t.height == frame.height && t.pixelFormat == frame.pixelFormat) {
+                id<MTLCommandBuffer> cb = [p->commands commandBuffer];
+                id<MTLBlitCommandEncoder> blit = [cb blitCommandEncoder];
+                [blit copyFromTexture:frame toTexture:t];
+                [blit endEncoding];
+                [cb presentDrawable:drawable];
+                [cb commit];
+            }
+        }
+        [layer release];
+        [frame release];
+    }
+}
+
+static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height)
+{
+    struct mgl_presenter *p = ctx->presenter;
+    if (!p) {
+        p = ctx->presenter = calloc(1, sizeof(*p));
+        pthread_mutex_init(&p->lock, NULL);
+        p->queue = dispatch_queue_create("mgl.present", DISPATCH_QUEUE_SERIAL);
+        p->commands = [ctx->share->queue retain];
+    }
+    if (layer.framebufferOnly) layer.framebufferOnly = NO;
+    id<MTLTexture> frame = ctx->present_frame;
+    if (!frame || (int)frame.width != width || (int)frame.height != height || frame.pixelFormat != layer.pixelFormat) {
+        MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:layer.pixelFormat width:(NSUInteger)width
+                                                                                    height:(NSUInteger)height mipmapped:NO];
+        d.storageMode = MTLStorageModePrivate;
+        d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+        [ctx->present_frame release];
+        frame = ctx->present_frame = [ctx->device newTextureWithDescriptor:d];
+    }
+    mgl_present_texture(ctx, frame);
+    mgl_flush(ctx);
+    pthread_mutex_lock(&p->lock);
+    [p->frame release];
+    p->frame = [frame retain];
+    [p->layer release];
+    p->layer = [layer retain];
+    p->pending = 1;
+    int start = !p->busy;
+    p->busy = 1;
+    pthread_mutex_unlock(&p->lock);
+    if (start) dispatch_async_f(p->queue, p, presenter_run);
+}
+
+void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync)
+{
+    ctx->showing = 1;
+    if (ctx->imm_pending) mgl_imm_flush(ctx);
+    @autoreleasepool {
+        if (layer.device != ctx->device) layer.device = ctx->device;
+        CGSize size = CGSizeMake(width, height);
+        if (!CGSizeEqualToSize(layer.drawableSize, size)) layer.drawableSize = size;
+        if (layer.displaySyncEnabled != (sync != 0)) layer.displaySyncEnabled = sync != 0;
+        mgl_debug_frame_end(ctx);
+        mgl_gpu_frame(ctx);
+        int show = ctx->fb0_color && width > 0 && height > 0;
+        if (show && !sync) {
+            present_later(ctx, layer, width, height);
+        } else {
+            id<CAMetalDrawable> drawable = show ? [layer nextDrawable] : nil;
+            if (drawable) {
+                mgl_present_texture(ctx, drawable.texture);
+                [mgl_command_buffer(ctx) presentDrawable:drawable];
+            }
+            mgl_flush(ctx);
+        }
+    }
+    ctx->showing = ctx->fb0_drawn = 0;
+    frames_ahead(ctx);
+    ++ctx->frames;
+    mgl_queries_frame(ctx);
+}
+
+id<MTLBuffer> mgl_transient(struct mgl_ctx *ctx, const void *bytes, NSUInteger size, NSUInteger *offset)
+{
+    NSUInteger aligned = (size + 255) & ~(NSUInteger)255;
+    if (!ctx->transient || ctx->transient_used + aligned > ctx->transient.length) {
+        if (ctx->transient) {
+            ctx->spare = realloc(ctx->spare, sizeof(*ctx->spare) * (size_t)(ctx->nspare + 1));
+            ctx->spare[ctx->nspare].buffer = ctx->transient;
+            ctx->spare[ctx->nspare].serial = ctx->serial;
+            ++ctx->nspare;
+            ctx->transient = nil;
+        }
+        for (int k = 0; k < ctx->nspare; ++k) {
+            if (ctx->spare[k].buffer.length < aligned || !mgl_serial_done(ctx, ctx->spare[k].serial)) continue;
+            ctx->transient = ctx->spare[k].buffer;
+            ctx->spare[k] = ctx->spare[--ctx->nspare];
+            break;
+        }
+        if (!ctx->transient) {
+            NSUInteger length = aligned > (4u << 20) ? aligned : (4u << 20);
+            ctx->transient = [ctx->device newBufferWithLength:length options:MTLResourceStorageModeShared];
+        }
+        ctx->transient_used = 0;
+    }
+    *offset = ctx->transient_used;
+    if (bytes) memcpy((uint8_t *)ctx->transient.contents + ctx->transient_used, bytes, size);
+    ctx->transient_used += aligned;
+    return ctx->transient;
+}
+
+struct mgl_cache_entry {
+    uint64_t hash;
+    uint32_t size;
+    void *key;
+    id value;
+};
+
+static uint64_t hash_bytes(const void *key, uint32_t size)
+{
+    const uint64_t *w = key;
+    uint64_t h = 1469598103934665603ull ^ size;
+    uint32_t n = size / 8;
+    for (uint32_t k = 0; k < n; ++k) h = (h ^ w[k]) * 1099511628211ull;
+    const uint8_t *b = (const uint8_t *)key + n * 8;
+    for (uint32_t k = 0; k < size % 8; ++k) h = (h ^ b[k]) * 1099511628211ull;
+    return h ^ (h >> 29);
+}
+
+id mgl_cache_get(struct mgl_cache *c, const void *key, uint32_t size)
+{
+    if (!c->capacity) return nil;
+    uint64_t h = hash_bytes(key, size);
+    uint32_t mask = c->capacity - 1;
+    for (uint32_t k = (uint32_t)h & mask;; k = (k + 1) & mask) {
+        struct mgl_cache_entry *e = &c->slots[k];
+        if (!e->key) return nil;
+        if (e->hash == h && e->size == size && !memcmp(e->key, key, size)) return e->value;
+    }
+}
+
+void mgl_cache_put(struct mgl_cache *c, const void *key, uint32_t size, id value)
+{
+    if ((c->count + 1) * 2 > c->capacity) {
+        struct mgl_cache_entry *old = c->slots;
+        uint32_t old_capacity = c->capacity;
+        c->capacity = old_capacity ? old_capacity * 2 : 256;
+        c->slots = calloc(c->capacity, sizeof(*c->slots));
+        for (uint32_t k = 0; k < old_capacity; ++k) {
+            if (!old[k].key) continue;
+            uint32_t mask = c->capacity - 1, j = (uint32_t)old[k].hash & mask;
+            while (c->slots[j].key) j = (j + 1) & mask;
+            c->slots[j] = old[k];
+        }
+        free(old);
+    }
+    uint64_t h = hash_bytes(key, size);
+    uint32_t mask = c->capacity - 1, k = (uint32_t)h & mask;
+    while (c->slots[k].key) k = (k + 1) & mask;
+    c->slots[k].hash = h;
+    c->slots[k].size = size;
+    c->slots[k].key = malloc(size);
+    memcpy(c->slots[k].key, key, size);
+    c->slots[k].value = [value retain];
+    ++c->count;
+}
+
+void mgl_cache_clear(struct mgl_cache *c)
+{
+    for (uint32_t k = 0; k < c->capacity; ++k) {
+        free(c->slots[k].key);
+        [c->slots[k].value release];
+    }
+    free(c->slots);
+    memset(c, 0, sizeof(*c));
+}
+
+void mgl_apply_surface(struct mgl_ctx *ctx)
+{
+    if (!__atomic_load_n(&ctx->surface_pending, __ATOMIC_ACQUIRE)) return;
+    if (ctx->fb0_color && (ctx->fb0_drawn || ctx->showing)) return;
+    __atomic_store_n(&ctx->surface_pending, 0, __ATOMIC_RELEASE);
+    if (ctx->surface_w > 0 && ctx->surface_h > 0)
+        mgl_attach_offscreen(ctx, ctx->surface_w, ctx->surface_h, ctx->surface_depth, ctx->surface_stencil, ctx->surface_samples);
+}

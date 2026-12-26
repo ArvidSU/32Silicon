@@ -1,0 +1,9 @@
+200 KB: read after free 5a 5a 5a
+200 KB: write after free: 07
+1 MB: read after free 5a 5a 5a
+1 MB: write after free: 07
+8 MB: signal 11
+64 MB: signal 11
+200 MB: signal 11
+20 KB: read after free 5a 5a 5a
+20 KB: write after free: 07

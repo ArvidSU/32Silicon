@@ -1,0 +1,62 @@
+0 RPC: Success
+1 RPC: Can't encode arguments
+2 RPC: Can't decode result
+3 RPC: Unable to send
+4 RPC: Unable to receive
+5 RPC: Timed out
+6 RPC: Incompatible versions of RPC
+7 RPC: Authentication error
+8 RPC: Program unavailable
+9 RPC: Program/version mismatch
+10 RPC: Procedure unavailable
+11 RPC: Server can't decode arguments
+12 RPC: Remote system error
+13 RPC: Unknown host
+14 RPC: Port mapper failure
+15 RPC: Program not registered
+16 RPC: Failed (unspecified error)
+17 RPC: Unknown protocol
+18 RPC: (unknown error code)
+19 RPC: (unknown error code)
+[make: RPC: Success
+]
+[make: RPC: Unknown host
+]
+[make: RPC: Remote system error - Connection refused
+]
+[make: RPC: Port mapper failure - RPC: Timed out
+]
+call 1 48: 00001234 00000000 00000002 00030d40 00000003 00000009 00000001 00000008 61626364 65666768 00000000 00000000
+  back 1 at 48 1234 200000 3 9 1 abcdefgh 0
+long name 0 0:
+header 1 20: 00001234 00000000 00000002 00030d40 00000003
+not a call 0 0:
+success 1 28: 00000005 00000001 00000000 00000000 00000000 00000000 0000004d
+  back 1 at 28 status 0 0 0
+accepted 1 24: 00000005 00000001 00000000 00000000 00000000 00000001
+  back 1 at 24 status 8 0 0
+accepted 1 32: 00000005 00000001 00000000 00000000 00000000 00000002 00000002 00000004
+  back 1 at 32 status 9 2 4
+accepted 1 24: 00000005 00000001 00000000 00000000 00000000 00000003
+  back 1 at 24 status 10 0 0
+accepted 1 24: 00000005 00000001 00000000 00000000 00000000 00000004
+  back 1 at 24 status 11 0 0
+accepted 1 24: 00000005 00000001 00000000 00000000 00000000 00000005
+  back 1 at 24 status 12 0 0
+accepted 1 24: 00000005 00000001 00000000 00000000 00000000 00000006
+  back 1 at 24 status 16 0 6
+mismatch 1 24: 00000005 00000001 00000001 00000000 00000002 00000002
+  back 1 at 24 status 16 1 0
+weak 1 20: 00000005 00000001 00000001 00000001 00000005
+  back 1 at 20 status 7 5 0
+none 0 0 0 0
+none 1 16: 00000000 00000000 00000000 00000000
+valid 1 refresh 0
+unix 1 40 0 0
+unix 1 56: 00000001 00000028 00000000 00000007 6d616368 696e6500 000001f5 00000014 00000003 00000014 00000050 00000051 00000000 00000000
+parts 1 machine 501 20 3: 20 80 81
+parts 1 40: 00000000 00000007 6d616368 696e6500 000001f5 00000014 00000003 00000014 00000050 00000051
+valid 1 refresh 0
+other verifier 1 short 1 then 1 56 refresh 0 again 0
+mine 1 1
+null 0 1 0

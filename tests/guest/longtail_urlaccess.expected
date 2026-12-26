@@ -1,0 +1,55 @@
+version 0 0x02038000
+available 1
+new reference 0 set 1
+bad url -30773
+gopher -30774 ftp -30774
+null reference -30770
+url property 0 same 1
+url property size 0 1
+small buffer -30779
+size not known yet -30777 -1
+unknown property -30778
+set user name 0
+set resource size -30780
+state before 0 0
+download to handle 0 size 18 same 1
+state after 9
+resource size 0 18
+resource name 0 "source.txt"
+mime type 0 "text/plain"
+download again -30781
+dispose 0
+into folder 0 size 18
+into folder again 0 numbered 18
+into folder replacing 0 no source2 1
+existing file -30772 kept 1
+existing file replaced 0 size 18
+new file 0 size 18
+missing source -43 nothing made 1
+buffer before open -30781
+open 0 read 18 same 1 state 9
+events 1 4 5 21 6 9 
+callback info version 0 ref 1
+release a stranger -30781
+open twice -30781
+open to file 0 size 18 events 1 4 5 9 
+buffer of a file transfer -30781
+failed open 0 error -43 events 1 7 8 9 
+file info 0 'TEXT' 'ttxt'
+upload -30774
+open for upload -30774
+upload by reference -30774
+idle 0
+http 0 size 12 same 1
+http resource size 12
+http mime type 0 "text/plain"
+http host 0 "127.0.0.1"
+response header 0 status line 1 length field 1
+http not found -43 size -1
+echo 0 size 37
+echo body GET URL Access 1.0 (Macintosh; PPC)|
+post 0 body POST S32Test/1.0|x=1
+redirect 0 size 12 final url 1
+no auto redirect 0 size 6
+abort 0 read 10 state 9 error -128 events 1 4 5 21 8 9 
+outside loopback -30775 size -1

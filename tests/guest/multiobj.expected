@@ -1,0 +1,6 @@
+add: 15
+total via own pointer: 15
+total via other object's pointer: 15
+names: zero one two
+strong hook wins over weak: 7
+hidden: 403

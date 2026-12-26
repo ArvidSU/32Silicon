@@ -1,0 +1,111 @@
+room 0 flags 0: bounds 0  47,60,103,140 movie 47,60,87,140 region 47,60,103,140 window 47,60,103,140 visible 1 attached 1
+room 0 flags 1: bounds 0  0,0,56,80 movie 0,0,40,80 region 0,0,56,80 window 0,0,56,80 visible 1 attached 1
+room 0 flags 2: bounds 0  0,0,150,200 movie 0,0,134,200 region 0,0,150,200 window 0,0,150,200 visible 1 attached 1
+room 0 flags 3: bounds 0  0,0,166,200 movie 0,0,150,200 region 0,0,166,200 window 0,0,166,200 visible 1 attached 1
+room 0 flags 8: bounds 0  47,60,103,140 movie 47,60,87,140 region 47,60,103,140 window 47,60,87,140 visible 0 attached 1
+room 0 flags 9: bounds 0  0,0,56,80 movie 0,0,40,80 region 0,0,56,80 window 0,0,40,80 visible 0 attached 1
+room 0 flags 10: bounds 0  0,0,150,200 movie 0,0,134,200 region 0,0,150,200 window 0,0,134,200 visible 0 attached 1
+room 0 flags 11: bounds 0  0,0,166,200 movie 0,0,150,200 region 0,0,166,200 window 0,0,150,200 visible 0 attached 1
+room 1 flags 0: bounds 0  21,12,55,48 movie 21,12,39,48 region 21,12,55,48 window 21,12,55,48 visible 1 attached 1
+room 1 flags 1: bounds 0  20,10,54,46 movie 20,10,38,46 region 20,10,54,46 window 20,10,54,46 visible 1 attached 1
+room 1 flags 2: bounds 0  20,10,56,50 movie 20,10,40,50 region 20,10,56,50 window 20,10,56,50 visible 1 attached 1
+room 1 flags 3: bounds 0  20,10,72,50 movie 20,10,56,50 region 20,10,72,50 window 20,10,72,50 visible 1 attached 1
+room 1 flags 8: bounds 0  21,12,55,48 movie 21,12,39,48 region 21,12,55,48 window 21,12,39,48 visible 0 attached 1
+room 1 flags 9: bounds 0  20,10,54,46 movie 20,10,38,46 region 20,10,54,46 window 20,10,38,46 visible 0 attached 1
+room 1 flags 10: bounds 0  20,10,56,50 movie 20,10,40,50 region 20,10,56,50 window 20,10,40,50 visible 0 attached 1
+room 1 flags 11: bounds 0  20,10,72,50 movie 20,10,56,50 region 20,10,72,50 window 20,10,56,50 visible 0 attached 1
+room 2 flags 0: bounds 0  12,105,28,265 movie 12,105,12,105 region 12,105,28,265 window 12,105,28,265 visible 1 attached 1
+room 2 flags 1: bounds 0  10,10,42,42 movie 10,10,26,42 region 10,10,42,42 window 10,10,42,42 visible 1 attached 1
+room 2 flags 2: bounds 0  10,10,30,200 movie 10,10,14,200 region 10,10,30,200 window 10,10,30,200 visible 1 attached 1
+room 2 flags 3: bounds 0  10,10,46,200 movie 10,10,30,200 region 10,10,46,200 window 10,10,46,200 visible 1 attached 1
+room 2 flags 8: bounds 0  12,105,28,265 movie 12,105,12,105 region 12,105,28,265 window 0,0,0,0 visible 0 attached 1
+room 2 flags 9: bounds 0  10,10,42,42 movie 10,10,26,42 region 10,10,42,42 window 10,10,26,42 visible 0 attached 1
+room 2 flags 10: bounds 0  10,10,30,200 movie 10,10,14,200 region 10,10,30,200 window 10,10,14,200 visible 0 attached 1
+room 2 flags 11: bounds 0  10,10,46,200 movie 10,10,30,200 region 10,10,46,200 window 10,10,30,200 visible 0 attached 1
+box set before: bounds 0  42,50,108,150 movie 42,50,92,150 region 42,50,108,150 window 42,50,108,150 visible 1 attached 1
+box set before: bounds 0  0,0,66,100 movie 0,0,50,100 region 0,0,66,100 window 0,0,66,100 visible 1 attached 1
+not visible: bounds 0  0,0,56,80 movie 0,0,40,80 region 0,0,56,80 window 0,0,40,80 visible 0 attached 1
+set visible 0 then: bounds 0  0,0,56,80 movie 0,0,40,80 region 0,0,56,80 window 0,0,56,80 visible 1 attached 1
+port 1 movie 1
+set bounds 0 then: bounds 0  40,30,140,130 movie 40,30,124,130 region 40,30,140,130 window 40,30,140,130 visible 1 attached 1
+position attached 0 then: bounds 0  10,10,76,110 movie 10,10,60,110 region 10,10,76,110 window 10,10,76,110 visible 1 attached 1
+detach 0 then: bounds 0  60,10,76,110 movie 10,10,60,110 region 60,10,76,110 window 10,10,76,110 visible 1 attached 0
+position 0 then: bounds 0  80,5,96,125 movie 10,10,60,110 region 80,5,96,125 window 10,5,96,125 visible 1 attached 0
+set bounds 0 then: bounds 0  200,0,216,120 movie 10,10,60,110 region 200,0,216,120 window 10,0,216,120 visible 1 attached 0
+point in the bar 0 1 in the movie 0 0 between 0 0
+attach 0 then: bounds 0  10,10,76,110 movie 10,10,60,110 region 10,10,76,110 window 10,10,76,110 visible 1 attached 1
+movie changed 0 then: bounds 0  0,0,56,80 movie 0,0,40,80 region 0,0,56,80 window 0,0,56,80 visible 1 attached 1
+clip 0 controller -32000,-32000,32000,32000 movie -32000,-32000,32000,32000 set 0 then 0 controller 0,0,50,50 movie 5,5,20,20 clear 0
+badge 0  19,14,37,29 capabilities 0
+draw 0 invalidate 0 activate 0 adjust cursor 0 idle 0 duration 0 idle manager 0
+as made: info 0 20
+defaults looping 0 0 palindrome 0 0 keys 0 0 selection 0 0 badge 0 0 every frame 0 0 drag 1 1 active 0 1 flags 0 1
+slider 1 inside the bar 1
+play: [8 65536]  0; playing: info 0 60
+stop: [8 0]  0; [12 ref 77] go 0; time 250; [18 ref 77] [8 0] [12 ref 77] step 0; time 300; [18 ref 77] [8 0] [12 ref 77] [12 ref 77] back 0; time 100; [14 ref 77] volume 1; volume 200
+key space: [6 ref 77] 0 rate 0 time 200
+key space again: [6 ref 77] 0 rate 10000
+key right: [6 ref 77] 0 rate 0 time 200
+key left: [6 ref 77] 0 rate 0 time 200
+key option right: [6 ref 77] 0 rate 0 time 200
+key option left: [6 ref 77] 0 rate 0 time 200
+key up: [6 ref 77] 0 rate 0 time 200
+key return: [6 ref 77] 0 rate 0 time 200
+key return again: [6 ref 77] 0 rate 10000
+key a: [6 ref 77] 0 rate 0 time 200
+ [32 ref 77]enable keys 0 [33 ref 77] now 1
+enabled key space: [6 ref 77] [55 ref 77] [8 65536] 1 rate 10000
+enabled key space again: [6 ref 77] [55 ref 77] [8 0] 1 rate 0
+enabled key right: [6 ref 77] [18 ref 77] [8 0] [12 ref 77] 1 rate 0 time 300
+enabled key left: [6 ref 77] [18 ref 77] [8 0] [12 ref 77] 1 rate 0 time 100
+enabled key option right: [6 ref 77] [12 ref 77] 1 rate 0 time 600
+enabled key option left: [6 ref 77] [12 ref 77] 1 rate 0 time 0
+enabled key up: [6 ref 77] [14 ref 77] 1 rate 0 time 200
+enabled key return: [6 ref 77] [55 ref 77] [8 65536] 1 rate 10000
+enabled key return again: [6 ref 77] [55 ref 77] [8 0] 1 rate 0
+enabled key a: [6 ref 77] 0 rate 0 time 200
+null event 0 [6 ref 77] key 0 [6 ref 77] [55 ref 77] [8 65536] space 1 rate 10000
+editing 0 cut 0 err 0 enable 0 then 1
+menu when fresh 'Undo '
+not editing: clear -9995 paste -9995 add -9995 trim -9995 undo -9995 copy 0 duration 600
+selected: duration 600 selection 100+200 time 0 of 600 info 3e
+ [50 ref 77] cut out 200
+cut: duration 400 selection 100+0 time 0 of 600 info 3f
+ [50 ref 77] undo 0
+undone: duration 600 selection 100+200 time 0 of 600 info 3f
+menu when undone 'Redo Cut'
+undo again 0
+redone: duration 400 selection 0+0 time 0 of 600 info 3f
+menu when redone 'Undo Cut'
+copied 150
+copy: duration 600 selection 0+150 time 0 of 600 info 3f
+ [50 ref 77] paste 0
+pasted: duration 750 selection 200+150 time 350 of 600 info 3f
+paste over 0
+pasted over: duration 900 selection 350+150 time 500 of 600 info 3f
+menu when pasted 'Undo Paste'
+clear 0
+cleared: duration 750 selection 350+0 time 350 of 600 info 3f
+menu when cleared 'Undo Clear'
+add 0
+added: duration 750 selection 50+0 time 50 of 600 info 3f
+tracks 4 offset 50 duration 200
+menu when added 'Undo Add'
+undo 0
+undone: duration 750 selection 50+0 time 50 of 600 info 3f
+add scaled 0
+scaled: duration 750 selection 100+50 time 150 of 600 info 3f
+tracks 4 offset 100 duration 150
+menu when scaled 'Undo Add Scaled'
+trim 0
+trimmed: duration 300 selection 0+0 time 300 of 600 info 3f
+menu 1 0 'Undo Trim' 0 'Undo Trim' 0 'Undo Trim' 0 'Undo Trim' 0 'Undo Trim'
+menu 3 0 'Cut' 0 'Cut' 0 'Cut' 0 'Cut' 0 'Cut'
+menu 4 0 'Copy' 0 'Copy' 0 'Copy' 0 'Copy' 0 'Copy'
+menu 5 0 'Paste' 0 'Add' 0 'Replace' 0 'Add Scaled' 0 'Paste'
+menu 6 0 'Clear' 0 'Trim' 0 'Clear' 0 'Trim' 0 'Clear'
+menu 20 -50 '' -50 '' -50 '' -50 '' -50 ''
+edit menu 0: 'Undo Trim' 1 '-' 0 'Cut' 1 'Copy' 1 'Paste' 1 'Clear' 1
+edit menu 0: 'Undo ' 0 '-' 0 'Cut' 0 'Copy' 0 'Paste' 0 'Clear' 0
+remove 0 left 0 new 0 then: bounds 0  7,9,63,89 movie 7,9,47,89 region 7,9,63,89 window 7,9,63,89 visible 1 attached 1
+remove all 0 left 0 set 0 then: bounds 0  20,30,76,110 movie 20,30,60,110 region 20,30,76,110 window 20,30,76,110 visible 1 attached 1

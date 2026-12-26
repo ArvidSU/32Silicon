@@ -1,0 +1,57 @@
+bmp 1 bit bottom up: 4x2 8/8 row 4 info 0 space 5 of 2 bytes 8: 01000100 00010001 drawn 0f0f f00f 0f0f f00f f00f 0f0f f00f 0f0f
+bmp 4 bit bottom up: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 02030001 00010203 drawn 00ff ffff f00f 0f0f f00f 0f0f 00ff ffff
+bmp 8 bit bottom up: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 03020100 00010203 drawn ffff 00ff 0f0f f00f f00f 0f0f 00ff ffff
+bmp 16 bit bottom up: 4x2 8/32 row 16 info 5 space 1 bytes 32: 0000f8ff f8f8f8ff f80000ff 00f800ff f80000ff 00f800ff drawn 00ff ffff f00f 0f0f f00f 0f0f 00ff ffff
+bmp 24 bit bottom up: 4x2 8/32 row 16 info 5 space 1 bytes 32: ebf5ffff cdd7e1ff afb9c3ff 919ba5ff 140a00ff 32281eff drawn eeff cddf abbf 99af 110f 322f 544f 665f
+bmp 32 bit bottom up: 4x2 8/32 row 16 info 5 space 1 bytes 32: ff0000ff 00ff00ff 0000ffff ffffffff ff0000ff 00ff00ff drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+bmp 32 bit without alpha bottom up: 4x2 8/32 row 16 info 5 space 1 bytes 32: ff0000ff 00ff00ff 0000ffff ffffffff ff0000ff 00ff00ff drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+bmp 1 bit top down: 4x2 8/8 row 4 info 0 space 5 of 2 bytes 8: 00010001 01000100 drawn f00f 0f0f f00f 0f0f 0f0f f00f 0f0f f00f
+bmp 4 bit top down: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 02030001 drawn f00f 0f0f 00ff ffff 00ff ffff f00f 0f0f
+bmp 8 bit top down: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 03020100 drawn f00f 0f0f 00ff ffff ffff 00ff 0f0f f00f
+bmp 16 bit top down: 4x2 8/32 row 16 info 5 space 1 bytes 32: f80000ff 00f800ff 0000f8ff f8f8f8ff 0000f8ff f8f8f8ff drawn f00f 0f0f 00ff ffff 00ff ffff f00f 0f0f
+bmp 24 bit top down: 4x2 8/32 row 16 info 5 space 1 bytes 32: 140a00ff 32281eff 50463cff 6e645aff ebf5ffff cdd7e1ff drawn 110f 322f 544f 665f eeff cddf abbf 99af
+bmp 32 bit top down: 4x2 8/32 row 16 info 5 space 1 bytes 32: ff0000ff 00ff00ff 0000ffff ffffffff ff0000ff 00ff00ff drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+bmp 32 bit without alpha top down: 4x2 8/32 row 16 info 5 space 1 bytes 32: ff0000ff 00ff00ff 0000ffff ffffffff ff0000ff 00ff00ff drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+bmp 565: 4x2 8/32 row 16 info 5 space 1 bytes 32: 0000ffff ffffffff ff0000ff 00ff00ff ff0000ff 00ff00ff drawn 00ff ffff f00f 0f0f f00f 0f0f 00ff ffff
+bmp 32 bit with masks: 4x2 8/32 row 16 info 5 space 1 bytes 32: 0000ffff 00ff00ff ff0000ff ffffffff 0000ffff 00ff00ff drawn 00ff 0f0f f00f ffff 00ff 0f0f f00f ffff
+bmp version 4 without alpha: 4x2 8/32 row 16 info 5 space 1 bytes 32: ff0000ff 00ff00ff 0000ffff ffffffff ff0000ff 00ff00ff drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+bmp version 4 with alpha: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000088 00ff00aa 0000ffcc ffffffee ff000000 00ff0022 drawn 8008 0a0a 00cc eeee 0000 0202 0044 6666
+bmp run lengths: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 03030303 01010101 drawn ffff ffff ffff ffff 0f0f 0f0f 0f0f 0f0f
+tga gray bottom up: 4x2 8/8 row 4 info 0 space 0 bytes 8: 7896b4d2 001e3c5a drawn 777f 999f bbbf cccf 000f 222f 444f 555f
+tga colour map bottom up: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 00010203 drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+tga 16 bit bottom up: 4x2 8/24 row 12 info 0 space 1 bytes 24: 0000ffff ffffff00 0000ff00 ff000000 ff000000 ffffffff drawn 00ff ffff f00f 0f0f f00f 0f0f 00ff ffff
+tga 24 bit bottom up: 4x2 8/24 row 12 info 0 space 1 bytes 24: 8c8278aa a096c8be b4e6dcd2 140a0032 281e5046 3c6e645a drawn 887f a99f cbbf edcf 110f 322f 544f 665f
+tga 32 bit bottom up: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000088 00ff00aa 0000ffcc ffffffee ff000000 00ff0022 drawn 8008 0a0a 00cc eeee 0000 0202 0044 6666
+tga 32 bit, no alpha bits bottom up: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000088 00ff00aa 0000ffcc ffffffee ff000000 00ff0022 drawn 8008 0a0a 00cc eeee 0000 0202 0044 6666
+tga run lengths bottom up: 4x2 8/24 row 12 info 0 space 1 bytes 24: 28140064 503ca08c 78dcc8b4 ff0000ff 0000ff00 00ff0000 drawn 210f 654f 987f dcbf f00f f00f f00f f00f
+tga gray top down: 4x2 8/8 row 4 info 0 space 0 bytes 8: 001e3c5a 7896b4d2 drawn 000f 222f 444f 555f 777f 999f bbbf cccf
+tga colour map top down: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 00010203 drawn f00f 0f0f 00ff ffff f00f 0f0f 00ff ffff
+tga 16 bit top down: 4x2 8/24 row 12 info 0 space 1 bytes 24: ff000000 ff000000 ffffffff 0000ffff ffffff00 0000ff00 drawn f00f 0f0f 00ff ffff 00ff ffff f00f 0f0f
+tga 24 bit top down: 4x2 8/24 row 12 info 0 space 1 bytes 24: 140a0032 281e5046 3c6e645a 8c8278aa a096c8be b4e6dcd2 drawn 110f 322f 544f 665f 887f a99f cbbf edcf
+tga 32 bit top down: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000000 00ff0022 0000ff44 ffffff66 ff000088 00ff00aa drawn 0000 0202 0044 6666 8008 0a0a 00cc eeee
+tga 32 bit, no alpha bits top down: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000000 00ff0022 0000ff44 ffffff66 ff000088 00ff00aa drawn 0000 0202 0044 6666 8008 0a0a 00cc eeee
+tga run lengths top down: 4x2 8/24 row 12 info 0 space 1 bytes 24: ff0000ff 0000ff00 00ff0000 28140064 503ca08c 78dcc8b4 drawn f00f f00f f00f f00f 210f 654f 987f dcbf
+png gray 1: 4x2 8/8 row 4 info 0 space 0 bytes 8: 00ff00ff ff00ff00 drawn 000f ffff 000f ffff ffff 000f ffff 000f
+png gray 2: 4x2 8/8 row 4 info 0 space 0 bytes 8: 0055aaff ffaa5500 drawn 000f 555f aaaf ffff ffff aaaf 555f 000f
+png gray 4: 4x2 8/8 row 4 info 0 space 0 bytes 8: 00112233 33221100 drawn 000f 111f 222f 333f 333f 222f 111f 000f
+png gray 8: 4x2 8/8 row 4 info 0 space 0 bytes 8: 003c78ff ff804000 drawn 000f 444f 777f ffff ffff 888f 444f 000f
+png gray 8 with a clear value: 4x2 8/16 row 8 info 3 space 0 bytes 16: 00ff3c00 78ffffff ffff80ff 40ff00ff drawn 000f 0000 777f ffff ffff 888f 444f 000f
+png gray 16: 4x2 16/16 row 8 info 1000 space 0 bytes 16: 3c00ff78 80ff0040 64c81932 ffff8000 drawn 000f 777f ffff 444f cccf 333f ffff 000f
+png gray alpha: 4x2 8/16 row 8 info 3 space 0 bytes 16: 003c78ff ff804000 c8643219 ffff0080 drawn 0004 777f 8888 0000 5556 0001 ffff 0008
+png rgb: 4x2 8/24 row 12 info 0 space 1 bytes 24: 003c78ff ff804000 c8643219 ffff0080 01020304 faf0e6dc drawn 047f ff8f 40cf 631f ff0f 800f 00ff eedf
+png rgb with a clear colour: 4x2 8/32 row 16 info 3 space 1 bytes 32: 003c7800 ffff80ff 4000c8ff 643219ff ffff00ff 800102ff drawn 0000 ff8f 40cf 631f ff0f 800f 00ff eedf
+png rgb 16: 4x2 16/48 row 24 info 1000 space 1 bytes 48: 3c00ff78 80ff0040 64c81932 ffff8000 02010403 f0fadce6 drawn 07ff 4c3f f00f 0fef 540f f13f 579f bdff
+png rgba: 4x2 8/32 row 16 info 3 space 1 bytes 32: 003c78ff ff804000 c8643219 ffff0080 01020304 faf0e6dc drawn 047f 0000 1101 8808 0000 dccd 1114 00ff
+png rgba 16: 4x2 16/64 row 32 info 1003 space 1 bytes 64: 3c00ff78 80ff0040 64c81932 ffff8000 02010403 f0fadce6 drawn 0244 0000 00de 540f 0127 9bdf 0000 0226
+png rgba srgb: 4x2 8/32 row 16 info 3 space 1 bytes 32: 003c78ff ff804000 c8643219 ffff0080 01020304 faf0e6dc drawn 047f 0000 1101 8808 0000 dccd 1114 00ff
+png rgba gamma 2.2: 4x2 8/32 row 16 info 3 space 1 bytes 32: 003c78ff ff804000 c8643219 ffff0080 01020304 faf0e6dc drawn 047f 0000 1101 8808 0000 dccd 1114 00ff
+png rgba gamma 1.8: 4x2 8/32 row 16 info 3 space 1 bytes 32: 003c78ff ff804000 c8643219 ffff0080 01020304 faf0e6dc drawn 047f 0000 1101 8808 0000 dccd 1114 00ff
+png palette 1: 4x2 8/8 row 4 info 0 space 5 of 2 bytes 8: 00010001 01000100 drawn f00f 0f0f f00f 0f0f 0f0f f00f 0f0f f00f
+png palette 2: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 03020100 drawn f00f 0f0f 00ff ffff ffff 00ff 0f0f f00f
+png palette 4: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 03020100 drawn f00f 0f0f 00ff ffff ffff 00ff 0f0f f00f
+png palette 8: 4x2 8/8 row 4 info 0 space 5 of 4 bytes 8: 00010203 03020100 drawn f00f 0f0f 00ff ffff ffff 00ff 0f0f f00f
+png palette 8 with alpha: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff000000 00ff0080 0000ffff ffffffff ffffffff 0000ffff drawn 0000 0808 00ff ffff ffff 00ff 0808 0000
+png cut short: 4x2 8/24 row 12 info 0 space 1 bytes 0: drawn 0000 0000 0000 0000 0000 0000 0000 0000
+gif: 4x2 8/32 row 16 info 3 space 1 bytes 32: ff0000ff 00000000 0000ffff ffffffff 00000000 00000000 drawn f00f 0000 00ff ffff 0000 0000 0000 0000
+nothing: no image, count 0
+text: no image, count 0

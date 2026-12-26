@@ -1,0 +1,9 @@
+defaults controller 1 editable 0 preserves 0 movie 0
+default fill 0 0 0
+bar 16
+movie bounds 0.0 16.0 200.0 100.0
+hidden bar 16
+full bounds 0.0 0.0 200.0 116.0
+keys controller 0 editable 1 preserves 0 movie 1 fill 1
+restored QTMovieView controller 0 editable 1 preserves 0 duration 40/600
+restored fill 255 0 0

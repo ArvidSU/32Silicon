@@ -1,0 +1,176 @@
+identity 1
+== no verification
+states 0 0
+server certificate 0
+no verify 0
+client certificate 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 0 0
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== an unknown root
+states 0 0
+server certificate 0
+client certificate 0
+first step -9803 state 1
+handshake client -9812 server -9803 states 4 1
+client certificate states 0 0
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+== any root
+states 0 0
+server certificate 0
+any root 0
+client certificate 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 0 0
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== own root
+states 0 0
+server certificate 0
+own root 0
+client certificate 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 0 0
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== own root, another name
+states 0 0
+server certificate 0
+own root 0
+client certificate 0
+first step -9803 state 1
+handshake client -9843 server -9803 states 4 1
+client certificate states 0 0
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+== client asked, none
+states 0 0
+server certificate 0
+no verify 0
+ask the client 0 no verify 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 1 1
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== client asked, has one
+states 0 0
+server certificate 0
+no verify 0
+ask the client 0 no verify 0
+client certificate 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 2 2
+server's certificates 0 count 1 the same 1 client's 0 count 1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== client required, has one
+states 0 0
+server certificate 0
+no verify 0
+ask the client 0 no verify 0
+client certificate 0
+first step -9803 state 1
+handshake client 0 server 0 states 2 2
+client certificate states 2 2
+server's certificates 0 count 1 the same 1 client's 0 count 1
+names asked for 0 count -1
+version 0 4
+write 0 12 read 0 12 hello server
+write nothing 0 0
+read with nothing there -9803 0
+read half 0 8 a longer waiting 0 7
+the rest 0 7  answer
+late changes: verify -909 version -909 certificate -909
+close 0 state 3
+server reads -9805 0 state 3
+client reads after closing -9805 0 writes -9805 0
+server closes 0
+== client required, none
+states 0 0
+server certificate 0
+no verify 0
+ask the client 0 no verify 0
+first step -9803 state 1
+handshake client -9803 server -9807 states 1 4
+client certificate states 1 1
+server's certificates 0 count 1 the same 1 client's 0 count -1
+names asked for 0 count -1
+== no server certificate
+states 0 0
+no verify 0
+client certificate 0
+first step -9803 state 1
+handshake client -9803 server -9848 states 1 4
+client certificate states 0 0
+server's certificates 0 count -1 client's 0 count -1
+names asked for 0 count -1
+== settings
+verify 0 1 0
+ssl2 0 0 off 0 0 on 0 1
+ssl3 0 0 off 0 0 on 0 1
+tls1 0 1 off 0 0 on 0 1
+nonsense version -50
+no certificates 0 empty -9808
+null: state -50 peer -50 names -50 client state -50 verify -50 version -50 certificate -50
+done

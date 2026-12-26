@@ -1,0 +1,8 @@
+sheet returned first 1
+ended: sheet 1, code 1, context 1234
+dismissed: code 1, context 1234, visible 0
+ended: sheet 1, code 1, context 5678
+ended: sheet 1, code 1, context 0
+dismissed: code 1, context 0, visible 0
+relative panel 1
+ended 3 dismissed 2

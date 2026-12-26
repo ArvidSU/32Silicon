@@ -1,0 +1,19 @@
+last keyboard 77 2 type changes 1 back 1
+system map -1 boot drive -100 set 5 6 cleared 0 0
+international 0 set 1 back 1
+script of the application 0 system 0
+inserted: error 0 count 0
+ticks 1
+ticks 4
+left over 0
+converter 0 list -50
+one to many 0 list 0 count 2 size 8
+task 0 type 0 throw -4 dispose exception -29298 handler 0 extract -29298 set -29298 debugger -4 -4
+no task: type 0 throw -4 dispose -29299 handler -29299
+remote call 1
+terminate 0
+translation name -50
+native types 0 0
+document kind 0 Document
+debug option -13883 component -13883
+event port 1

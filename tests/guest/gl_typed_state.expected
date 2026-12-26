@@ -1,0 +1,282 @@
+glClearColor 0.25 0.5 1 0
+glClearDepth 0.25
+glClearStencil 5
+glClearIndex 3
+glClearAccum 0.25 -0.5 1 0
+glColorMask 1 0 1 0
+glColorMaskIndexedEXT 1 0 1 0
+glIndexMask 5
+glAlphaFunc 516
+glAlphaFunc 0.5
+glBlendFunc 770
+glBlendFuncSeparate 1
+glBlendFuncSeparateEXT 768
+glBlendEquation 32776
+glBlendEquationEXT 32775
+glBlendEquationSeparate 32776
+glBlendEquationSeparateEXT 32778
+glBlendEquationSeparateATI 32778
+glBlendColor 0.25 0.5 0.75 1
+glBlendColorEXT 0.25 0.5 0.75 1
+glLogicOp 5382
+glShadeModel 7424
+glDrawBuffer 0
+glReadBuffer 0
+glDrawBuffers 0
+glDrawBuffersARB 0
+glDepthFunc 518
+glDepthMask 0
+glDepthRange 0.25 0.75
+glDepthBoundsEXT 0.25 0.75
+glStencilFunc 513
+glStencilFunc 3
+glStencilFunc 15
+glStencilFuncSeparate 3
+glStencilFuncSeparate 513
+glStencilFuncSeparateATI 514
+glStencilOp 7682
+glStencilOp 5386
+glStencilOpSeparate 7683
+glStencilOpSeparateATI 7683
+glStencilMask 7
+glStencilMaskSeparate 9
+glScissor 1 2 3 4
+glViewport 1 2 3 4
+glCullFace 1028
+glFrontFace 2304
+glPolygonMode 6914 6913
+glPolygonMode 6912 6912
+glPolygonOffset 1.5
+glPolygonOffset 2.5
+glLineWidth 2.5
+glLineStipple 43690
+glLineStipple 3
+glLineStipple 200
+glPointSize 4.5
+glPointParameterf 2
+glPointParameterfARB 3
+glPointParameteri 36001
+glPointParameteriNV 3
+glPointParameterfv 1 0.5 0.25
+glPointParameterfvARB 1 0.5 0.75
+glPointParameteriv 1 2 3
+glPointParameterivNV 3 2 1
+glSampleCoverage 0.5 NOT PUSHED
+glSampleCoverageARB 1 NOT PUSHED
+glMapGrid1f 0.25 0.75
+glMapGrid1d 5
+glMapGrid2f 0.25 0.75 2 3
+glMapGrid2d 5 6
+glClipPlane 1 -2 3 0.5
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+glHint 4354
+bc0 glEnable 1
+d80 glEnable 1
+be2 glEnable 1
+3000 glEnable 1
+3005 glEnable 1
+bf2 glEnable 1
+b57 glEnable 1
+8458 glEnable 1
+80d0 glEnable 1
+8010 glEnable 1
+8011 glEnable 1
+b44 glEnable 1
+b71 glEnable 1
+864f glEnable 1
+8890 glEnable 1
+bd0 glDisable 0
+b60 glEnable 1
+8804 glEnable 1
+8024 glEnable 1
+bf1 glEnable 1
+4000 glEnable 1
+4007 glEnable 1
+b50 glEnable 1
+b20 glEnable 1
+b24 glEnable 1
+d90 glEnable 1
+d91 glEnable 1
+d92 glEnable 1
+d93 glEnable 1
+d96 glEnable 1
+d97 glEnable 1
+d98 glEnable 1
+db0 glEnable 1
+db2 glEnable 1
+db5 glEnable 1
+db7 glEnable 1
+db8 glEnable 1
+802e glEnable 1
+809d glDisable 0
+ba1 glEnable 1
+b10 glEnable 1
+8861 glEnable 1
+8037 glEnable 1
+2a02 glEnable 1
+2a01 glEnable 1
+b41 glEnable 1
+b42 glEnable 1
+80d2 glEnable 1
+80d1 glEnable 1
+803a glEnable 1
+809e glEnable 1
+809f glEnable 1
+80a0 glEnable 1
+c11 glEnable 1
+8012 glEnable 1
+b90 glEnable 1
+8910 glEnable 1
+de0 glEnable 1
+de1 glEnable 1
+806f glEnable 1
+8513 glEnable 1
+84f5 glEnable 1
+c60 glEnable 1
+c61 glEnable 1
+c62 glEnable 1
+c63 glEnable 1
+8620 glEnable 1
+8642 glEnable 1
+8643 glEnable 1
+8db9 glEnable 1
+19262 glEnable 1
+glEnableIndexedEXT 1
+glDisableIndexedEXT 0
+glLightfv 0.5 -2 3 1
+glLightiv 1 -1 0.5 0
+glLightiv 1 0 0 1
+glLightiv 1 2 3 0
+glLightiv 1 2 3
+glLighti 7
+glLightf 45.5
+glLightf 0.5
+glLighti 2
+glLightiv 3
+glLightModelfv 1 2 0.5 0
+glLightModeliv 1 0 0.5 0
+glLightModelf 1
+glLightModeli 1
+glLightModeli 33274
+glColorMaterial 5632
+glColorMaterial 1028
+glMaterialfv 0.5 -2 3 1
+glMaterialfv 0.5 -2 3 1
+glMaterialiv 1 0 -1 0
+glMaterialiv 1 0 -1 0
+glMaterialf 12.5
+glMateriali 12
+glMaterialiv 99
+glMaterialfv 3 4 5
+glMaterialiv 3 4 5
+glFogf 0.25
+glFogi 3
+glFogiv 7
+glFogfv 0.5 1 0 1
+glFogiv 1 0 0.5 0
+glFogi 5
+glFogi 9729
+glFogf 2049
+glFogi 33873
+glTexEnvi 8449
+glTexEnvf 7681
+glTexEnviv 34160
+glTexEnvi 34165
+glTexEnvfv 34164
+glTexEnvi 34168
+glTexEnvi 33985
+glTexEnvi 5890
+glTexEnvi 771
+glTexEnvi 771
+glTexEnvi 2
+glTexEnvf 4
+glTexEnvf 0.5
+glTexEnvi 1
+glTexEnvfv 0.5 1 0 0.25
+glTexEnviv 1 0 0.5 0
+glTexGeni 9218
+glTexGenf 9217
+glTexGend 34066
+glTexGenfv 1 2 3 0.5
+glTexGeniv 1 2 3 4
+glTexGendv 1 2 3 0.5
+glTexParameteri 9728
+glTexParameterf 9728
+glTexParameteriv 10496
+glTexParameterfv 33071
+glTexParameteri 33648
+glTexParameterf 0.5
+glTexParameteri 5
+glTexParameteri 1
+glTexParameteri 3
+glTexParameterf 0.5
+glTexParameterf 4
+glTexParameteri 34894
+glTexParameteri 516
+glTexParameteri 6406
+glTexParameteri 1
+glTexParameterf 0.5
+glTexParameterfv 0.25
+glPrioritizeTextures 0.75
+glTexParameterfv 0.5 0.25 0.75 1
+glTexParameteriv 1 0 0.5 0
+glBindTexture 5
+glBindTexture 6
+glActiveTexture 33987
+glActiveTextureARB 33986
+glActiveStencilFaceEXT 1029
+glListBase 12
+glMatrixMode 5890
+glPixelZoom 2
+glPixelZoom -3
+glPixelTransferf 0.5
+glPixelTransferi 2
+glPixelTransferi 1
+glPixelTransferf 3
+glPixelTransferf 0.5
+glPixelTransferf 0.5
+glPixelMapfv 0.25 0.5
+glPixelMapusv 1 0.2
+glPixelMapuiv 1 0
+glPixelMapuiv 5 6
+glPixelMapusv 5 6
+glLoadMatrixf 0.5 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5
+glLoadMatrixd 0.5 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5
+glMultMatrixf 4 10 18 3.5 12 26 42 7.5 20 42 66 11.5 28 58 90 15.5
+glMultMatrixd 4 10 18 3.5 12 26 42 7.5 20 42 66 11.5 28 58 90 15.5
+glLoadTransposeMatrixf 0.5 4.5 8.5 12.5 1.5 5.5 9.5 13.5 2.5 6.5 10.5 14.5 3.5 7.5 11.5 15.5
+glLoadTransposeMatrixd 0.5 4.5 8.5 12.5 1.5 5.5 9.5 13.5 2.5 6.5 10.5 14.5 3.5 7.5 11.5 15.5
+glMultTransposeMatrixf 13 34 63 12.5 15 38 69 13.5 17 42 75 14.5 19 46 81 15.5
+glMultTransposeMatrixd 13 34 63 12.5 15 38 69 13.5 17 42 75 14.5 19 46 81 15.5
+glLoadTransposeMatrixfARB 0.5 4.5 8.5 12.5 1.5 5.5 9.5 13.5 2.5 6.5 10.5 14.5 3.5 7.5 11.5 15.5
+glLoadTransposeMatrixdARB 0.5 4.5 8.5 12.5 1.5 5.5 9.5 13.5 2.5 6.5 10.5 14.5 3.5 7.5 11.5 15.5
+glMultTransposeMatrixfARB 13 34 63 12.5 15 38 69 13.5 17 42 75 14.5 19 46 81 15.5
+glMultTransposeMatrixdARB 13 34 63 12.5 15 38 69 13.5 17 42 75 14.5 19 46 81 15.5
+glTranslatef 1 0 0 0 0 2 0 0 0 0 3 0 2 6 12 1
+glTranslated 1 0 0 0 0 2 0 0 0 0 3 0 2 6 12 1
+glScalef 1 0 0 0 0 4 0 0 0 0 9 0 1 2 3 1
+glScaled 1 0 0 0 0 4 0 0 0 0 9 0 1 2 3 1
+glRotatef 1 0 0 0 0 -2 -2.62268e-07 0 0 1.74846e-07 -3 0 1 2 3 1
+glRotated -1 -1.74846e-07 0 0 8.74228e-08 -2 0 0 0 0 3 0 1 2 3 1
+glOrtho 0.5 0 0 0 0 0.5 0 0 0 0 -0.375 0 1 2 3 1
+glFrustum 1 0 0 0 0 2 0 0 -1 -2 -9 -1 0 0 -9 0
+glProgramLocalParameter4fARB 1 2 3 0.5
+glProgramLocalParameter4dARB 1 2 3 0.5
+glProgramLocalParameter4fvARB 1 2 3 0.5
+glProgramLocalParameter4dvARB 1 2 3 0.5
+glProgramLocalParameters4fvEXT 1 2 3 0.5
+glProgramEnvParameter4fARB 1 2 3 0.5
+glProgramEnvParameter4dARB 1 2 3 0.5
+glProgramEnvParameter4fvARB 1 2 3 0.5
+glProgramEnvParameter4dvARB 1 2 3 0.5
+glProgramEnvParameters4fvEXT 1 2 3 0.5
+glGetProgramEnvParameterdvARB 1 2 3 0.5
+glGetProgramLocalParameterdvARB 5 6 7 8
+glBindProgramARB 2 NOT PUSHED

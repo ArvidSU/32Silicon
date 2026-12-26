@@ -1,0 +1,63 @@
+a sun: 9788 a888 a998 b998
+a lamp: 0000 0000 0000 0000
+attenuated: 0000 0000 0000 0000
+a spot: 0000 0000 0000 0000
+shining: 0000 0000 0000 0000
+a local viewer: 0000 0000 0000 0000
+separate: 5568 8788 8888 7678
+glowing: 7568 9788 a888 8678
+the back: 7568 9788 a888 8678
+the colour is the material: 556c 587c 598c 577c
+scaled normals: 7ffc 7ffc 7ffc 7ffc
+normalized: 799c 7edc 7ffc 7bbc
+rescaled: 679c 799c 7aac 799c
+linear fog: e718 a758 6698 36c8
+exp fog: a758 8778 6698 56a8
+exp2 fog: c738 8778 56a8 46b8
+fog coordinates: c738 8778 56a8 46b8
+a ramp: 3ccf 78cf b4cf f0cf
+object linear: 3ccf 78cf b4cf e13f
+eye linear: 3ccf 78cf b4cf e13f
+sphere map: 4b3f 78cf 873f 5acf
+a texture matrix: 5acf 78cf 96cf b4cf
+projected: 5acf 96cf d2cf f0cf
+reflection map: 308f 6a8f 058f fa8f
+normal map: 0000 0000 0000 0000
+cube face 0: 008f 008f 008f 008f
+cube face 1: 358f 358f 358f 358f
+cube face 2: 6f8f 6f8f 6f8f 6f8f
+cube face 3: 958f 958f 958f 958f
+cube face 4: c58f c58f c58f c58f
+cube face 5: f08f f08f f08f f08f
+a volume: 0f5f 1eaf 2d5f 3ccf
+filter 2600: 0f0f 0f0f 0f0f 0f0f
+filter 2601: 0f0f 0f0f 0f0f 0f0f
+filter 2700: 690f 690f 690f 690f
+filter 2701: 690f 690f 690f 690f
+filter 2702: 690f 690f 690f 690f
+filter 2703: 690f 690f 690f 690f
+a bias of the unit: a50f a50f a50f a50f
+a bias of the texture: 4b0f 4b0f 4b0f 4b0f
+least level 5: b40f b40f b40f b40f
+base level 4: 870f 870f 870f 870f
+greatest level 1: 2d0f 2d0f 2d0f 2d0f
+made levels: 8888 8888 8888 8888
+depth 200: 00ff 00ff 00ff 00ff
+alpha 200: 0000 0000 0000 0000
+depth 201: ff0f ff0f 00ff 00ff
+alpha 201: fff3 fff7 0000 0000
+depth 202: 00ff 00ff 00ff 00ff
+alpha 202: 0000 0000 0000 0000
+depth 203: ff0f ff0f 00ff 00ff
+alpha 203: fff3 fff7 0000 0000
+depth 204: 00ff 00ff ff0f ff0f
+alpha 204: 0000 0000 fffa fffe
+depth 205: ff0f ff0f ff0f ff0f
+alpha 205: fff3 fff7 fffa fffe
+depth 206: 00ff 00ff ff0f ff0f
+alpha 206: 0000 0000 fffa fffe
+depth 207: ff0f ff0f ff0f ff0f
+alpha 207: fff3 fff7 fffa fffe
+polygon offset: ff0f ff0f ff0f ff0f
+depth ranges: 0f0f 0f0f 0f0f 0f0f
+a clip plane: 0000 0000 0f0f 0f0f

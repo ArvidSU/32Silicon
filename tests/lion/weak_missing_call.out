@@ -1,0 +1,9 @@
+missing weak function has no address 1
+[not in Lion: s32_function_nobody_provides]
+calling it anyway reports failure -6666
+text section found 1 with a size 1
+text segment 1 named __TEXT
+cstring section 1
+from the header 1 same as getsectdata 1
+missing section 1 size 0
+missing segment 1

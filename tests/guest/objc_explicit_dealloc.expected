@@ -1,0 +1,10 @@
+quit: Quit
+dealloc 1
+listener heard Quit
+after post: 1 dealloc
+listener heard Quit
+after second post: 1 dealloc
+dealloc 2
+plain: 2 deallocs
+dealloc 3
+released: 3 deallocs

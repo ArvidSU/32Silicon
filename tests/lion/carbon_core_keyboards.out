@@ -1,0 +1,29 @@
+count 0 at least one 1
+refs set 1 distinct 1
+index 0 stable 1
+current 0 is one of the listed layouts 1
+kind 0 uchr kind 1
+uchr 0 set 1
+identifier 0, lookup by it 0 same 1
+layout 0: id 0 group 0 language en_US KCHR 0 set 1
+layout 1: id 1 group 0 language fr KCHR 0 set 1
+layout 2: id 3 group 0 language de KCHR 0 set 1
+layout 3: id 2 group 0 language en_GB KCHR 0 set 1
+layout 4: id 19456 group 7 language ru KCHR 0 set 1
+layout 5: id -18944 group 126 language el KCHR -192 set 0
+layout 6: id 250 group 0 language en_GB KCHR -192 set 0
+U.S. layout 0 set 1
+U.S. name 0 U.S.
+localized name 0 set 1
+by name 0 same 1
+unknown name 0 NULL 1
+unknown identifier -192 NULL 1
+unknown property -192
+set current 0 now U.S. 1
+restored 1
+us 0 English (45 6e 67 6c 69 73 68)
+france 0 Fran?ais (46 72 61 6e 8d 61 69 73)
+germany 0 Deutsch (44 65 75 74 73 63 68)
+japan 0 ???{?? (93 fa 96 7b 8c ea)
+invalid region -192
+NULL name -50

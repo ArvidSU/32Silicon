@@ -1,0 +1,49 @@
+1: malloc 16 calloc 16 realloc 16 valloc 512 memalign 16 good 16
+16: malloc 16 calloc 16 realloc 16 valloc 512 memalign 16 good 16
+17: malloc 32 calloc 32 realloc 32 valloc 512 memalign 32 good 32
+100: malloc 112 calloc 112 realloc 112 valloc 512 memalign 112 good 112
+480: malloc 480 calloc 480 realloc 480 valloc 512 memalign 512 good 480
+481: malloc 496 calloc 496 realloc 496 valloc 512 memalign 512 good 496
+495: malloc 496 calloc 496 realloc 496 valloc 512 memalign 512 good 496
+496: malloc 496 calloc 496 realloc 496 valloc 512 memalign 512 good 496
+497: malloc 512 calloc 512 realloc 512 valloc 512 memalign 512 good 512
+500: malloc 512 calloc 512 realloc 512 valloc 512 memalign 512 good 512
+512: malloc 512 calloc 512 realloc 512 valloc 512 memalign 512 good 512
+513: malloc 1024 calloc 1024 realloc 1024 valloc 1024 memalign 1024 good 1024
+600: malloc 1024 calloc 1024 realloc 1024 valloc 1024 memalign 1024 good 1024
+1000: malloc 1024 calloc 1024 realloc 1024 valloc 1024 memalign 1024 good 1024
+1024: malloc 1024 calloc 1024 realloc 1024 valloc 1024 memalign 1024 good 1024
+1025: malloc 1536 calloc 1536 realloc 1536 valloc 1536 memalign 1536 good 1536
+1500: malloc 1536 calloc 1536 realloc 1536 valloc 1536 memalign 1536 good 1536
+4096: malloc 4096 calloc 4096 realloc 4096 valloc 4096 memalign 4096 good 4096
+5000: malloc 5120 calloc 5120 realloc 5120 valloc 5120 memalign 5120 good 5120
+8191: malloc 8192 calloc 8192 realloc 8192 valloc 8192 memalign 8192 good 8192
+15000: malloc 15360 calloc 15360 realloc 15360 valloc 15360 memalign 15360 good 15360
+15359: malloc 15360 calloc 15360 realloc 15360 valloc 15360 memalign 15360 good 15360
+15360: malloc 15360 calloc 15360 realloc 15360 valloc 15360 memalign 15360 good 15360
+15361: malloc 15872 calloc 15872 realloc 15872 valloc 15872 memalign 15872 good 15872
+15872: malloc 15872 calloc 15872 realloc 15872 valloc 15872 memalign 15872 good 15872
+15873: malloc 16384 calloc 16384 realloc 16384 valloc 16384 memalign 16384 good 16384
+16384: malloc 16384 calloc 16384 realloc 16384 valloc 16384 memalign 16384 good 16384
+20000: malloc 20480 calloc 20480 realloc 20480 valloc 20480 memalign 20480 good 20480
+65536: malloc 65536 calloc 65536 realloc 65536 valloc 65536 memalign 65536 good 65536
+100000: malloc 100352 calloc 100352 realloc 100352 valloc 100352 memalign 100352 good 100352
+126976: malloc 126976 calloc 126976 realloc 126976 valloc 131072 memalign 126976 good 126976
+126977: malloc 127488 calloc 127488 realloc 127488 valloc 131072 memalign 127488 good 127488
+127000: malloc 127488 calloc 127488 realloc 127488 valloc 131072 memalign 127488 good 127488
+131072: malloc 131072 calloc 131072 realloc 131072 valloc 131072 memalign 131072 good 131072
+200000: malloc 200704 calloc 200704 realloc 200704 valloc 200704 memalign 200704 good 200704
+1000000: malloc 1003520 calloc 1003520 realloc 1003520 valloc 1003520 memalign 1003520 good 1003520
+1048576: malloc 1048576 calloc 1048576 realloc 1048576 valloc 1048576 memalign 1048576 good 1048576
+5000000: malloc 5001216 calloc 5001216 realloc 5001216 valloc 5001216 memalign 5001216 good 5001216
+grow in place sizes 32 48 2048 shrunk 32 to zero 1 16
+size of a non-block 0 null 0
+zone 1 default 1 name 'DefaultMallocZone'
+mstats 1 1 1
+statistics 1 1 1
+batch 8
+own zone 1 size 1024 name mine realloc 3072 destroyed
+child killed f
+child ran 0
+from the child
+child exited 300

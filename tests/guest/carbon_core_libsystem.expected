@@ -1,0 +1,25 @@
+zopen for writing ok
+zclose 0
+header 1f 9d 90
+read back 41 same 1
+mode a NULL errno 22
+17 bits NULL errno 22
+12-bit header byte 8c
+statx64_np 0 size 6
+lstatx64_np 0 link 1
+fstatx64_np 0 same inode 1
+statx64_np missing -1 errno 2
+getmntinfo64 count matches getfsstat 1, root listed 1
+same buffer 1
+profil -1 errno 22
+add_profil -1 errno 22
+map_fd 0 mapped 1 same 1
+map_fd unaligned offset 4
+map_fd size 0 0 mapped 0
+map_fd bad descriptor 9
+lock sets 268435459 268435459 268435459 268435459 268435459 268435459
+ledgers 268435459 268435459 268435459 268435459, new ledger 1
+acl_valid_link_np -1 errno 45
+pfctlinput returns
+safe_gets leaves an empty string 1
+longjmperror returns

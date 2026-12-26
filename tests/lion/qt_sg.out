@@ -1,0 +1,5 @@
+grabber 1 initialize 0
+DVFreeThread - CFMachPortCreateWithPort hack = 0x543320, fPowerNotifyPort= 0x53e5e0
+video channel -9405
+sound channel 0
+close 0

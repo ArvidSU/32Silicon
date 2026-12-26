@@ -1,0 +1,17 @@
+[raise 1 thread 1 task 1 what 1 codes 2: 11 22] gives 0
+[raise 1 thread 1 task 1 what 5 codes 1: 11 0] gives 5
+[state 1 what 2 codes 1: 11 flavor 40 words 4: 4 room 224] gives 0 flavor 41 words 3: 70 71 72
+[identity 1 1 1 what 3 codes 2: 11 flavor 41 words 2: 4 room 224] gives 0 flavor 41 words 2: 3 4
+no port 10000003
+too many codes -307
+not complex 1 gives -304 id 2501 size 36
+unknown 0 gives -303 id 2504 size 36
+routines 11100
+sent 0 deleted 0 id 65 size 36 bits 1200 reply 0 0 1 1234
+sent 0 no senders 0 id 70 size 36 bits 1200 reply 0 0 1 9
+sent 0 send once 0 id 71 size 24 bits 1200 reply 0
+sent 0 dead name 0 id 72 size 36 bits 1200 reply 0 0 1 77
+sent 0 destroyed 0 id 69 size 40 bits 80001200 reply 0 1 100000
+no such port 10000003
+table 0 size 65536
+object server 6

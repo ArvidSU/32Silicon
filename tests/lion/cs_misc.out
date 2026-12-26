@@ -1,0 +1,44 @@
+copy 5 'hello'
+cat 11 'hello world'
+ncopy 3 ' wo'
+ncat 5 ' wohe'
+chr 3 rchr 4 none 1
+pbrk 2
+strstr 4 missing 1 empty 1
+cat limit 255
+install 0 get 0 same 1 refcon 0
+flip data 0 2 1 4 3
+missing -1856
+builtin 0 1 flipped 0 1 0 2 0
+reinstalled builtin 0 1 0
+assert 1 a23S x > 0 file.c 42 7 msg 1
+sleep queue done
+ic start 0 seed 0 1
+ic edit -666
+ic launch 0 0 19
+extension 0 6 none 0 -1
+open spec -43 same 0
+launch -10810 psn 99
+speak -50 -50 -50
+phonemes -50
+appleshare -25300 9 0
+kc version 0 1
+kc null item -25304 -25304 release -25304
+kc null search -25305 callback -50
+batching 1 1
+batching set 7 99
+results 0 index -1
+matches 0 found 2 scored 1
+documents urls 1 names 1
+results 1 count 1 same index 1 doc 1
+summary 2 2 0 0 paragraphs 2 1 1
+x80 1.500 back 0040 0080 0000
+[not in Lion: relationl]
+[not in Lion: relationl]
+[not in Lion: relationl]
+[not in Lion: relationl]
+relation -6666 -6666 -6666 -6666
+[not in Lion: dec2numl]
+dec2numl nan
+[not in Lion: num2decl]
+num2decl 0 0 

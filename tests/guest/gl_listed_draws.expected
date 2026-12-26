@@ -1,0 +1,36 @@
+compiling glDrawArrays .... .... .... ....
+the arrays it had then .... .... 11.. 11..
+glDrawElements, moved ..22 ..22 .... ....
+compiled and executed, of doubles ..44 ..44 .... ....
+in the colour of the call ..33 ..33 .... ....
+glMultiDrawArrays ..33 ..33 .... ....
+glArrayElement ..33 ..33 .... ....
+from a buffer that is gone .... .... 33.. 33..
+compiling glTexImage2D: width 0
+calling it: width 4
+the image it had then 2323 .1.1 2323 .1.1
+glTexSubImage2D with skipped pixels 2323 ..41 24.3 .1.1
+glCopyTexSubImage2D 6666 6666 6666 6666
+glCompressedTexImage2D 4444 4444 1111 1111
+glTexImage1D 1247 1247 1247 1247
+a proxy is asked at once: 8
+glCallLists of GL_UNSIGNED_BYTE 124. 124. 124. 124.
+GL_BYTE, GL_SHORT and GL_UNSIGNED_SHORT 12.7 12.7 12.7 12.7
+GL_INT, GL_UNSIGNED_INT and GL_FLOAT 124. 124. 124. 124.
+GL_2_BYTES 1..7 1..7 1..7 1..7
+GL_3_BYTES .2.7 .2.7 .2.7 .2.7
+GL_4_BYTES ..47 ..47 ..47 ..47
+GL_DOUBLE .... .... .... .... error 500
+the base at the time of the call .2.. .2.. .2.. .2..
+a list made after the one that calls it .... .... 5555 5555
+compiled and executed once ..55 ..55 .... 55..
+and called ..22 ..22 .... 55..
+GL_LIST_INDEX 14 GL_LIST_MODE 1300 glIsList 1 error 502 glIsList 1
+glEndList without glNewList 502
+deleted: 0 0
+compiling glUseProgram: 0
+a program and its uniforms 5555 5555 .... ....
+shared context 0
+the other context: glIsList 1
+drawn there 1111 1111 1111 1111
+and here 1111 1111 1111 1111

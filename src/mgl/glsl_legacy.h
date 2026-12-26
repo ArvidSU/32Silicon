@@ -1,0 +1,30 @@
+#ifndef S32_MGL_GLSL_LEGACY_H
+#define S32_MGL_GLSL_LEGACY_H
+
+#include <set>
+#include <string>
+
+namespace mgl_glsl {
+
+enum {
+    VARYING_FRONT_COLOR = 1 << 0,
+    VARYING_BACK_COLOR = 1 << 1,
+    VARYING_FRONT_SECONDARY = 1 << 2,
+    VARYING_BACK_SECONDARY = 1 << 3,
+    VARYING_TEXCOORD = 1 << 4,
+    VARYING_FOG = 1 << 5,
+};
+
+struct stage_info {
+    int version = 0;
+    unsigned reads = 0;
+    unsigned writes = 0;
+};
+
+bool legacy_source(const std::string &source, int *version);
+stage_info scan(int stage, const std::string &source);
+std::string rewrite(int stage, const std::string &source, unsigned extra_outputs, std::set<std::string> *rect = nullptr);
+
+}
+
+#endif

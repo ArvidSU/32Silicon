@@ -1,0 +1,13 @@
+empty: 0 all 0; node 0: 0 0 list 0 0; node 1: 0 0 list 0 0; node 2: 0 0 list 0 0
+connect 0 0 callback 0 0
+joined: 0 all 4 0.0->1.0 1.0->2.0 callback(0.0 proc 1 user 7) callback(0.3 proc 1 user 7); node 0: 0 3 list 0 3 0.0->1.0 callback(0.0 proc 1 user 7) callback(0.3 proc 1 user 7); node 1: 0 2 list 0 2 0.0->1.0 1.0->2.0; node 2: 0 1 list 0 1 1.0->2.0
+past the end -50 unknown node 0 too little room 0 1
+disconnect 0
+apart: 0 all 3 1.0->2.0 callback(0.0 proc 1 user 7) callback(0.3 proc 1 user 7); node 0: 0 2 list 0 2 callback(0.0 proc 1 user 7) callback(0.3 proc 1 user 7); node 1: 0 1 list 0 1 1.0->2.0; node 2: 0 1 list 0 1 1.0->2.0
+remove 0
+removed: 0 all 1 1.0->2.0; node 0: 0 0 list 0 0; node 1: 0 1 list 0 1 1.0->2.0; node 2: 0 1 list 0 1 1.0->2.0
+open 0 info 0 1 unit 1
+component 1 name 0 Apple: AULowpass description 0 1 version 0 1 same as the first found 1 count 1 all 1 none 0 null 1
+listener 0 0 [changed 14 scope 0 element 0 user 5] [changed 14 scope 0 element 0 user 6] one removed 0 [changed 14 scope 0 element 0 user 6] all removed 0 changes 3
+scheduled 0 value 1234
+dispose 0

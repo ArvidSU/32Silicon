@@ -1,0 +1,50 @@
+create 0
+a new file
+  ffmt: 0 40 bytes, get 0 0 40d58880 6c70636d c 2 1 2 1 10 0
+  fclo: 0 12 bytes writable, get 0 0 0 0
+  cfmt: 0 40 bytes writable, get 0 0 0 0 0 0 0 0 0 0 0
+  cclo: 0 12 bytes writable, get 0 0 0 0
+  acnv: 0 4 bytes, get 0 none
+  afil: 0 4 bytes, get 0 given
+  fmps: 0 4 bytes, get 0 2
+  cmps: 0 4 bytes, get 0 2
+  #frm: 0 8 bytes writable, get 0 0 0
+  iobs: 0 4 bytes writable, get 0 10000
+  zzzz: -66561, get -66561
+client format 0, write 1000 0, 500 0 at 1500, none 0, seek -66568 at 1500, dispose 0
+open 0
+to read
+  ffmt: 0 40 bytes, get 0 0 40d58880 6c70636d c 2 1 2 1 10 0
+  fclo: 0 12 bytes writable, get 0 0 0 0
+  cfmt: 0 40 bytes writable, get 0 0 0 0 0 0 0 0 0 0 0
+  cclo: 0 12 bytes writable, get 0 0 0 0
+  acnv: 0 4 bytes, get 0 none
+  afil: 0 4 bytes, get 0 given
+  fmps: 0 4 bytes, get 0 2
+  cmps: 0 4 bytes, get 0 2
+  #frm: 0 8 bytes writable, get 0 5dc 0
+  iobs: 0 4 bytes writable, get 0 10000
+  zzzz: -66561, get -66561
+without a client format: 0 4 frames 4 12, write -66565
+client format 0, back to the start 0
+converting
+  ffmt: 0 40 bytes, get 0 0 40d58880 6c70636d c 2 1 2 1 10 0
+  fclo: 0 12 bytes writable, get 0 0 0 0
+  cfmt: 0 40 bytes writable, get 0 0 40e58880 6c70636d 9 8 1 8 2 20 0
+  cclo: 0 12 bytes writable, get 0 0 0 0
+  acnv: 0 4 bytes, get 0 given
+  afil: 0 4 bytes, get 0 given
+  fmps: 0 4 bytes, get 0 2
+  cmps: 0 4 bytes, get 0 8
+  #frm: 0 8 bytes writable, get 0 5dc 0
+  iobs: 0 4 bytes writable, get 0 10000
+  zzzz: -66561, get -66561
+twice the frames 1, at the end 0 0 frames
+seek past the end 0 at 999999, before the start -66568 at 999999
+set: no format -66563, the file's format -66561, unknown -66561
+create AIFF 0, client format 0, write 0, dispose 0
+open 0, 8000 frames, seek -66568, both channels alike 1, near 8192 0
+open an FSRef 0, the file inside it 0 WAVE, 1500 frames
+text typ?, deleted since -43, no FSRef -43, the URL of no file -43
+create in no folder prm?, over a file -48
+nothing open: info -50, dispose -50

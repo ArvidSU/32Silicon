@@ -1,0 +1,8 @@
+bounds 13 100043 raw 0 bound 7 100037 1 19 end 0
+inflateBack 0 repeat repeat repeat repeat repeat repeat and end 1 end 0
+bound 1013 version mismatch -6 -6
+gz 14 close 0 read 14 repeat rep42-x eof 1 close 0 no file 1
+latin1=ISO-8859-1 utf8=UTF-8 UTF-8=UTF-8 macintosh=MACROMAN ms_kanji=SHIFT_JIS sjis=SHIFT_JIS ucs-2-internal=UCS-2-INTERNAL us=US-ASCII nothing=nothing 
+libiconv -1 errno 92 left 1 006100e9 close 0
+expat: doctype game game.dtd - 1 unparsed pic pic.gif gif doctype ends ns -=urn:a ns b=urn:b <urn:a|game size=3 <urn:b|level [cdata '1 < 2' cdata] >urn:b|level external arg mine more.xml '&' >urn:a|game /ns b /ns -
+result 1 error 0

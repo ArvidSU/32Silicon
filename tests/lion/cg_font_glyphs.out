@@ -1,0 +1,4 @@
+font 1
+glyphs all 4 match coretext 1
+advances 1 1 match coretext 1 rounded 1 positive 1
+W wider than i 1

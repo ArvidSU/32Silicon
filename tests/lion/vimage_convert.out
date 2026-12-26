@@ -1,0 +1,50 @@
+ARGB8888toPlanar8 0: 30235228 middle 89
+Planar8toARGB8888 0: 75890518 middle 99 89 79 69
+ARGB8888toRGB888 0: 8fe9a4a8 middle 79 89 99
+RGB888toARGB8888 0: 99d68024 middle 77 79 89 99
+RGB888toARGB8888 premultiplied 0: 847aca61 middle 145 45 51 56
+RGB888toPlanar8 0: 30235228 middle 89
+Planar8toRGB888 0: f78004a8 middle 99 89 79
+ARGB8888toRGB565 0: 602bd32a middle 204 82
+RGB565toARGB8888 0: 80e63a52 middle 9 82 89 99
+RGB565toPlanar8 0: d15b8be4 middle 89
+Planar8toRGB565 0: 602bd32a middle 204 82
+ARGB8888toARGB1555 0: 496ae9fc middle 108 41
+ARGB1555toARGB8888 0: aa838071 middle 0 82 90 99
+Planar8toPlanarF 0: 212.3 middle 0.569
+PlanarFtoPlanar8 0: c9ab9afa middle 145
+ARGBFFFFtoPlanarF 0: 238.9 middle 0.388
+PlanarFtoARGBFFFF 0: 947.1 middle 0.388 0.349 0.310 0.271
+PlanarFtoRGBFFF 0: 697.2 middle 0.271 0.310 0.349
+FTo16S 0: 8c3df948 middle 157 2
+16SToF 0: 520738.0 middle 1338.500
+PlanarFtoPlanar16F 0: c86d2f44 middle 141 56
+Planar16FtoPlanarF 0: 212.3 middle 0.569
+ChunkyToPlanar8 0: 30235228 middle 89
+PlanarToChunky8 0: 450dc1e8 middle 69 99 89 79
+BufferFill_ARGB8888 0: 373e26a0 middle 40 10 20 30
+BufferFill_ARGBFFFF 0: 481.0 middle 0.100 0.200 0.300 0.400
+OverwriteChannels_ARGB8888 0: ac2963a4 middle 69 145 89 145
+OverwriteChannelsWithScalar_ARGB8888 0: 94929fd4 middle 99 79 89 99
+OverwriteChannelsWithScalar_PlanarF 0: 240.0 middle 0.500
+OverwriteChannelsWithPixel_ARGB8888 0: cbdf34a4 middle 69 79 20 30
+SelectChannels_ARGB8888 0: 47ddbb10 middle 16 79 89 54
+PermuteChannels_ARGB8888 0: 75890518 middle 99 89 79 69
+PermuteChannels_ARGBFFFF 0: 947.1 middle 0.388 0.349 0.310 0.271
+Clip_PlanarF 0: 209.7 middle 0.569
+Flatten_ARGB8888ToRGB888 0: 4fc8d618 middle 28 39 49
+AlphaBlend_ARGB8888 0: 0 wrong
+AlphaBlend_Planar8 0: 9d85f630 middle 255
+AlphaBlend_ARGBFFFF 0: 1028.3 middle 0.468 0.310 0.349 0.388
+PremultipliedAlphaBlend_ARGB8888 0: 6b0f6e23 middle 81 22 25 29
+PremultipliedConstAlphaBlend_ARGB8888 0: 0 wrong
+PremultipliedConstAlphaBlend_PlanarF 0: 255.6 middle 0.691
+NonpremultipliedToPremultiplied_ARGB8888 0: f685e1e4 middle 81 40 33 66
+PremultiplyData_ARGB8888 0: 0e2e2acd middle 69 21 24 27
+UnpremultiplyData_ARGB8888 0: 2b73e04b middle 69 78 89 100
+PremultiplyData_RGBA8888 0: 22d803b7 middle 27 31 35 99
+PremultiplyData_Planar8 0: 22700023 middle 82
+UnpremultiplyData_RGBAFFFF 0
+ClipToAlpha_ARGB8888 0: a004a7e5 middle 69 69 69 69
+ClipToAlpha_PlanarF 0: 140.8 middle 0.271
+larger than the source 1

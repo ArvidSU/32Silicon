@@ -1,0 +1,32 @@
+installed 0: !(test/1) -9874 -9874 -9874
+two more 0: !(test/1) !(test/2) !(test/3) -9874
+the same two again 0: !(test/1) !(test/2) !(test/3) -9874
+without the first 0: -9874 !(test/2) !(test/3) -9874
+removed again 0: -9874 !(test/2) !(test/3) -9874
+second removed once 0: -9874 !(test/2) !(test/3) -9874
+all removed 0: -9874 -9874 !(test/3) -9874
+no types -50 -50, no handler -50 -50
+times 2.5 5, set 9, copied 9
+time zero is now 1
+retained 1 count 2, released 1
+main loop 1, main queue 1, current event 0
+double click 30 ticks, caret 34 ticks
+found 0 in the queue 1, removed 0, in the queue 0, again -9877, no event -50
+taken 0 -9875 0
+focus target is its own 1
+a key: window(keyb/1 code 40 current 1) app(keyb/1 code 40 current 1) window(keyb/3 code 40 current 1) app(keyb/3 code 40 current 1)
+registered 0, the same keys -9878, for the window 0
+the hot key: app(keyb/5 hot key 7) app(keyb/6 hot key 7)
+the window's hot key: window(keyb/5 hot key 8) app(keyb/5 hot key 8) window(keyb/6 hot key 8) app(keyb/6 hot key 8)
+without modifiers: window(keyb/1 code 40 current 1) app(keyb/1 code 40 current 1) window(keyb/3 code 40 current 1) app(keyb/3 code 40 current 1)
+unregistered 0 0, nothing -50
+no target -50, no result -50
+a plain key 0: app(keyb/5 hot key 7) app(keyb/6 hot key 7) unregistered 0
+a key again: window(keyb/1 code 40 current 1) app(keyb/1 code 40 current 1) window(keyb/3 code 40 current 1) app(keyb/3 code 40 current 1)
+command: window(cmds/1 ours 1 attributes 0) app(cmds/1 ours 1 attributes 0) -9874
+without a window: app(cmds/1 ours 1 attributes 0) -9874
+from a disabled item: window(cmds/1 ours 1 attributes 1) app(cmds/1 ours 1 attributes 1) -9874
+handled: window(cmds/1 ours 1 attributes 0) !app(cmds/1 ours 1 attributes 0) 0
+no command: -9874
+standard handler 0 attribute 1, again 0, application 0, nothing -50, removed 0
+secure input 0, enabled 0 1, twice on and once off 1, disabled 0 0, once too often -50

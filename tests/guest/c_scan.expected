@@ -1,0 +1,367 @@
+sscanf
+12 -7 +5 | %d %d %d | 3 12 -7 5
+12abc | %d%s | 2 12 'abc'
+abc | %d | 0 -
+ | %d | -1 -
+    | %d | -1 -
+- | %d | 0 -
+-x | %d%c | 0 - -
+99999999999 | %d | 1 1215752191
+-99999999999 | %d | 1 -1215752191
+99999999999 | %lld | 1 99999999999
+4294967295 | %u | 1 -1
+-1 | %u | 1 -1
+99999999999 | %lu | 1 1215752191
+300 70000 | %hhd %hd | 2 44 4464
+12345678 | %3d%2d%d | 3 123 45 678
+0x1F 0X1f 1f | %x %x %x | 3 31 31 31
+0x1F 017 19 | %i %i %i | 3 31 15 19
+08 | %i%n | 1 0 1
+0xg | %x%s | 2 0 'xg'
+0xg | %i%s | 2 0 'xg'
+0x | %i%n | 1 0 1
+0x12 | %2x%s | 2 0 'x12'
+0x12 | %1x%s | 2 0 'x12'
+-0x12 | %i | 1 -18
+777 8 | %o %o | 1 511 -
+0x1234 bffff | %p %p | 2 4660 786431
+1,2,3 | %d,%d,%d | 3 1 2 3
+1, 2 ,3 | %d,%d,%d | 2 1 2 -
+1 , 2 | %d , %d | 2 1 2
+a:1 | a:%d | 1 1
+b:1 | a:%d | 0 -
+50% | %d%%%n | 1 50 3
+50 % | %d%%%n | 1 50 4
+50 x | %d%%%n | 1 50 -
+%7 | %%%d | 1 7
+  %7 | %%%d | 1 7
+1.5 2.5e3 -3 | %f %f %f | 3 1.5 2500 -3
+.5 5. . | %f %f %f | 2 0.5 5 -
+1e5 1e 7 | %f %f %f | 2 100000 1 -
+1e+ 7 | %f%s | 2 1 'e+'
+1e-3x | %lf%c | 2 0.001 x..
+1.2.3 | %f%f | 2 1.2 0.3
+inf -infinity nan | %f %f %f | 3 inf -inf nan
+infx nanx | %f%s %f%s | 4 inf 'x' nan 'x'
+in | %f%s | 0 - -
+nan(12)x | %f%s | 2 nan 'x'
+0x1.8p3 0x10 | %lf %lf | 2 12 16
+1234.5678 | %4f%f | 2 1234 0.5678
+1.5e10 | %4f%s | 2 1.5 'e10'
+1.25 | %Lf | 1 1.25
+3f 4d | %f%c %f%c | 4 3 f.. 4 d..
+1-2 | %f%f | 2 1 -2
+--1 | %f | 0 -
++.e1 | %f%s | 0 - -
+1.7976931348623157e309 1e-400 | %lf %lf | 2 inf 0 errno 34
+123456789012345678901234567890 | %lf | 1 1.2345678901234568e+29
+0.1 | %lg | 1 0.10000000000000001
+1f | %a | 1 1
+hello world | %s %s | 2 'hello' 'world'
+hello | %3s%s | 2 'hel' 'lo'
+ | %s | -1 -
+   | %s | -1 -
+a b | %c%c%c | 3 a..  .. b..
+abcdef | %2c%2c | 2 ab. cd.
+a | %3c | 1 a..
+ | %c | -1 -
+key = value | %[a-z] = %[a-z] | 2 'key' 'value'
+key= | %[a-z]=%[a-z] | 1 'key' -
+KEY | %[a-z] | 0 -
+123abc | %[0-9]%[^\n] | 2 '123' 'abc'
+]x] | %[]x] | 1 ']x]'
+a]b | %[^]]%c | 2 'a' ]..
+a-b | %[a-]%s | 2 'a-' 'b'
+abcXYZ | %2[a-z]%[a-zA-Z] | 2 'ab' 'cXYZ'
+"quoted text" 5 | "%[^"]" %d | 2 'quoted text' 5
+ lead | %[ ]%s | 2 ' ' 'lead'
+z | %[^a-y] | 1 'z'
+zyx | %[z-x] | 1 'z'
+1 2 3 | %*d %d %*d | 1 2
+one 2 | %*s %d | 1 2
+one | %*s | 0
+ | %*s | -1
+abc | %*d | 0
+5 | %d %d | 1 5 -
+5 x | %d %d | 1 5 -
+5 | %dx | 1 5
+5 | x%d | 0 -
+ | x | -1
+ |   | 0
+12 34 | %d%n %d%n | 2 12 2 34 5
+abc | %n | 0 0
+abc | ab%n | 0 2
+abc def | %*s%n | 0 3
+  7 |  %n%d | 1 2 7
+12 | %hn%d | 1 0 12
+wide word | %ls %S | 2 wide| word|
+été x | %ls | 1 {c3}{a9}t{c3}{a9}|
+wide | %l[a-z] | 1 wide|
+xyz | %2lc | 1 xy.
+xyz | %C | 1 x.
+wide | %2ls%s | 2 wi| 'de'
+5 6 7 | %D %U %O | 0 - - -
+5 6 | %zd %td | 2 5 6
+5 | %jd | 1 5
+5 | %qd | 1 5
+7 | %Ld | 1 -6148914694099828729
+1 2 | %2$d %1$d | 2 2 1
+2008-09-15T10:20:30Z | %4d-%2d-%2dT%2d | 4 2008 9 15 10
+#ff8000 | #%2x%2x%2x | 3 255 128 0
+v 1.0/2.0 | v %f/%f | 2 1 2
+f 1/2/3 4//5 | f %d/%d/%d %d | 4 1 2 3 4
+tab\tnext\r\n | %s%s | 2 'tab' 'next'
+line\nnext | %[^\n]\n%s | 2 'line' 'next'
+a | %s | 1 'a'
+10 20 | %d\n%d | 2 10 20
+10; | %d;%n | 1 10 3
+5 6 | %5d | 1 5
+-12 | %2d%d | 2 -1 2
++12 | %1d%s | 0 - -
+(1, 2) | (%d, %d) | 2 1 2
+
+fscanf in a utf-8 locale
+12 -7 +5 | %d %d %d | 3 12 -7 5 left ''
+12abc | %d%s | 2 12 'abc' left ''
+abc | %d | 0 - left 'abc'
+ | %d | -1 - left ''
+    | %d | -1 - left ''
+- | %d | 0 - left '-'
+-x | %d%c | 0 - - left '-x'
+99999999999 | %d | 1 1215752191 left ''
+-99999999999 | %d | 1 -1215752191 left ''
+99999999999 | %lld | 1 99999999999 left ''
+4294967295 | %u | 1 -1 left ''
+-1 | %u | 1 -1 left ''
+99999999999 | %lu | 1 1215752191 left ''
+300 70000 | %hhd %hd | 2 44 4464 left ''
+12345678 | %3d%2d%d | 3 123 45 678 left ''
+0x1F 0X1f 1f | %x %x %x | 3 31 31 31 left ''
+0x1F 017 19 | %i %i %i | 3 31 15 19 left ''
+08 | %i%n | 1 0 1 left '8'
+0xg | %x%s | 2 0 'xg' left ''
+0xg | %i%s | 2 0 'xg' left ''
+0x | %i%n | 1 0 1 left 'x'
+0x12 | %2x%s | 2 0 'x12' left ''
+0x12 | %1x%s | 2 0 'x12' left ''
+-0x12 | %i | 1 -18 left ''
+777 8 | %o %o | 1 511 - left '8'
+0x1234 bffff | %p %p | 2 4660 786431 left ''
+1,2,3 | %d,%d,%d | 3 1 2 3 left ''
+1, 2 ,3 | %d,%d,%d | 2 1 2 - left ' ,3'
+1 , 2 | %d , %d | 2 1 2 left ''
+a:1 | a:%d | 1 1 left ''
+b:1 | a:%d | 0 - left 'b:1'
+50% | %d%%%n | 1 50 3 left ''
+50 % | %d%%%n | 1 50 4 left ''
+50 x | %d%%%n | 1 50 - left 'x'
+%7 | %%%d | 1 7 left ''
+  %7 | %%%d | 1 7 left ''
+1.5 2.5e3 -3 | %f %f %f | 3 1.5 2500 -3 left ''
+.5 5. . | %f %f %f | 2 0.5 5 - left '.'
+1e5 1e 7 | %f %f %f | 2 100000 1 - left 'e 7'
+1e+ 7 | %f%s | 2 1 'e+' left ' 7'
+1e-3x | %lf%c | 2 0.001 x.. left ''
+1.2.3 | %f%f | 2 1.2 0.3 left ''
+inf -infinity nan | %f %f %f | 3 inf -inf nan left ''
+infx nanx | %f%s %f%s | 4 inf 'x' nan 'x' left ''
+in | %f%s | 0 - - left 'in'
+nan(12)x | %f%s | 2 nan 'x' left ''
+0x1.8p3 0x10 | %lf %lf | 2 12 16 left ''
+1234.5678 | %4f%f | 2 1234 0.5678 left ''
+1.5e10 | %4f%s | 2 1.5 'e10' left ''
+1.25 | %Lf | 1 1.25 left ''
+3f 4d | %f%c %f%c | 4 3 f.. 4 d.. left ''
+1-2 | %f%f | 2 1 -2 left ''
+--1 | %f | 0 - left '--1'
++.e1 | %f%s | 0 - - left '+.e1'
+1.7976931348623157e309 1e-400 | %lf %lf | 2 inf 0 errno 34 left ''
+123456789012345678901234567890 | %lf | 1 1.2345678901234568e+29 left ''
+0.1 | %lg | 1 0.10000000000000001 left ''
+1f | %a | 1 1 left 'f'
+hello world | %s %s | 2 'hello' 'world' left ''
+hello | %3s%s | 2 'hel' 'lo' left ''
+ | %s | -1 - left ''
+   | %s | -1 - left ''
+a b | %c%c%c | 3 a..  .. b.. left ''
+abcdef | %2c%2c | 2 ab. cd. left 'ef'
+a | %3c | 1 a.. left ''
+ | %c | -1 - left ''
+key = value | %[a-z] = %[a-z] | 2 'key' 'value' left ''
+key= | %[a-z]=%[a-z] | 1 'key' - left ''
+KEY | %[a-z] | 0 - left 'KEY'
+123abc | %[0-9]%[^\n] | 2 '123' 'abc' left ''
+]x] | %[]x] | 1 ']x]' left ''
+a]b | %[^]]%c | 2 'a' ].. left 'b'
+a-b | %[a-]%s | 2 'a-' 'b' left ''
+abcXYZ | %2[a-z]%[a-zA-Z] | 2 'ab' 'cXYZ' left ''
+"quoted text" 5 | "%[^"]" %d | 2 'quoted text' 5 left ''
+ lead | %[ ]%s | 2 ' ' 'lead' left ''
+z | %[^a-y] | 1 'z' left ''
+zyx | %[z-x] | 1 'z' left 'yx'
+1 2 3 | %*d %d %*d | 1 2 left ''
+one 2 | %*s %d | 1 2 left ''
+one | %*s | 0 left ''
+ | %*s | -1 left ''
+abc | %*d | 0 left 'abc'
+5 | %d %d | 1 5 - left ''
+5 x | %d %d | 1 5 - left 'x'
+5 | %dx | 1 5 left ''
+5 | x%d | 0 - left '5'
+ | x | -1 left ''
+ |   | 0 left ''
+12 34 | %d%n %d%n | 2 12 2 34 5 left ''
+abc | %n | 0 0 left 'abc'
+abc | ab%n | 0 2 left 'c'
+abc def | %*s%n | 0 3 left ' def'
+  7 |  %n%d | 1 2 7 left ''
+12 | %hn%d | 1 0 12 left ''
+wide word | %ls %S | 2 wide| word| left ''
+été x | %ls | 1 {e9}t{e9}| left ' x'
+wide | %l[a-z] | 1 wide| left ''
+xyz | %2lc | 1 xy. left 'z'
+xyz | %C | 1 x. left 'yz'
+wide | %2ls%s | 2 wi| 'de' left ''
+5 6 7 | %D %U %O | 0 - - - left '5 6 7'
+5 6 | %zd %td | 2 5 6 left ''
+5 | %jd | 1 5 left ''
+5 | %qd | 1 5 left ''
+7 | %Ld | 1 -6148914694099828729 left ''
+1 2 | %2$d %1$d | 2 2 1 left ''
+2008-09-15T10:20:30Z | %4d-%2d-%2dT%2d | 4 2008 9 15 10 left ':20:30Z'
+#ff8000 | #%2x%2x%2x | 3 255 128 0 left ''
+v 1.0/2.0 | v %f/%f | 2 1 2 left ''
+f 1/2/3 4//5 | f %d/%d/%d %d | 4 1 2 3 4 left '//5'
+tab\tnext\r\n | %s%s | 2 'tab' 'next' left '\r\n'
+line\nnext | %[^\n]\n%s | 2 'line' 'next' left ''
+a | %s | 1 'a' left ''
+10 20 | %d\n%d | 2 10 20 left ''
+10; | %d;%n | 1 10 3 left ''
+5 6 | %5d | 1 5 left ' 6'
+-12 | %2d%d | 2 -1 2 left ''
++12 | %1d%s | 0 - - left '+12'
+(1, 2) | (%d, %d) | 2 1 2 left ''
+
+swscanf
+12 -7 +5 | %d %d %d | 3 12 -7 5
+12abc | %d%s | 2 12 'abc'
+abc | %d | 0 -
+ | %d | -1 -
+    | %d | -1 -
+- | %d | 0 -
+-x | %d%c | 0 - -
+99999999999 | %d | 1 1215752191
+-99999999999 | %d | 1 -1215752191
+99999999999 | %lld | 1 99999999999
+4294967295 | %u | 1 -1
+-1 | %u | 1 -1
+99999999999 | %lu | 1 1215752191
+300 70000 | %hhd %hd | 2 44 4464
+12345678 | %3d%2d%d | 3 123 45 678
+0x1F 0X1f 1f | %x %x %x | 3 31 31 31
+0x1F 017 19 | %i %i %i | 3 31 15 19
+08 | %i%n | 1 0 1
+0xg | %x%s | 2 0 'xg'
+0xg | %i%s | 2 0 'xg'
+0x | %i%n | 1 0 1
+0x12 | %2x%s | 2 0 'x12'
+0x12 | %1x%s | 2 0 'x12'
+-0x12 | %i | 1 -18
+777 8 | %o %o | 1 511 -
+0x1234 bffff | %p %p | 2 4660 786431
+1,2,3 | %d,%d,%d | 3 1 2 3
+1, 2 ,3 | %d,%d,%d | 2 1 2 -
+1 , 2 | %d , %d | 2 1 2
+a:1 | a:%d | 1 1
+b:1 | a:%d | 0 -
+50% | %d%%%n | 1 50 3
+50 % | %d%%%n | 1 50 4
+50 x | %d%%%n | 1 50 -
+%7 | %%%d | 1 7
+  %7 | %%%d | 1 7
+1.5 2.5e3 -3 | %f %f %f | 3 1.5 2500 -3
+.5 5. . | %f %f %f | 2 0.5 5 -
+1e5 1e 7 | %f %f %f | 2 100000 1 -
+1e+ 7 | %f%s | 2 1 'e+'
+1e-3x | %lf%c | 2 0.001 x..
+1.2.3 | %f%f | 2 1.2 0.3
+inf -infinity nan | %f %f %f | 3 inf -inf nan
+infx nanx | %f%s %f%s | 4 inf 'x' nan 'x'
+in | %f%s | 0 - -
+nan(12)x | %f%s | 2 nan 'x'
+0x1.8p3 0x10 | %lf %lf | 2 12 16
+1234.5678 | %4f%f | 2 1234 0.5678
+1.5e10 | %4f%s | 2 1.5 'e10'
+1.25 | %Lf | 1 1.25
+3f 4d | %f%c %f%c | 4 3 f.. 4 d..
+1-2 | %f%f | 2 1 -2
+--1 | %f | 0 -
++.e1 | %f%s | 0 - -
+1.7976931348623157e309 1e-400 | %lf %lf | 2 inf 0 errno 34
+123456789012345678901234567890 | %lf | 1 1.2345678901234568e+29
+0.1 | %lg | 1 0.10000000000000001
+1f | %a | 1 1
+hello world | %s %s | 2 'hello' 'world'
+hello | %3s%s | 2 'hel' 'lo'
+ | %s | -1 -
+   | %s | -1 -
+a b | %c%c%c | 3 a..  .. b..
+abcdef | %2c%2c | 2 ab. cd.
+a | %3c | 1 a..
+ | %c | -1 -
+key = value | %[a-z] = %[a-z] | 2 'key' 'value'
+key= | %[a-z]=%[a-z] | 1 'key' -
+KEY | %[a-z] | 0 -
+123abc | %[0-9]%[^\n] | 2 '123' 'abc'
+]x] | %[]x] | 1 ']x]'
+a]b | %[^]]%c | 2 'a' ]..
+a-b | %[a-]%s | 2 'a-' 'b'
+abcXYZ | %2[a-z]%[a-zA-Z] | 2 'ab' 'cXYZ'
+"quoted text" 5 | "%[^"]" %d | 2 'quoted text' 5
+ lead | %[ ]%s | 2 ' ' 'lead'
+z | %[^a-y] | 1 'z'
+zyx | %[z-x] | 1 'z'
+1 2 3 | %*d %d %*d | 1 2
+one 2 | %*s %d | 1 2
+one | %*s | 0
+ | %*s | -1
+abc | %*d | 0
+5 | %d %d | 1 5 -
+5 x | %d %d | 1 5 -
+5 | %dx | 1 5
+5 | x%d | 0 -
+ | x | -1
+ |   | 0
+12 34 | %d%n %d%n | 2 12 2 34 5
+abc | %n | 0 0
+abc | ab%n | 0 2
+abc def | %*s%n | 0 3
+  7 |  %n%d | 1 2 7
+12 | %hn%d | 1 0 12
+wide word | %ls %S | 2 wide| word|
+été x | %ls | 1 {e9}t{e9}|
+wide | %l[a-z] | 1 wide|
+xyz | %2lc | 1 xy.
+xyz | %C | 1 x.
+wide | %2ls%s | 2 wi| 'de'
+5 6 7 | %D %U %O | 0 - - -
+5 6 | %zd %td | 2 5 6
+5 | %jd | 1 5
+5 | %qd | 1 5
+7 | %Ld | 1 -6148914694099828729
+1 2 | %2$d %1$d | 2 2 1
+2008-09-15T10:20:30Z | %4d-%2d-%2dT%2d | 4 2008 9 15 10
+#ff8000 | #%2x%2x%2x | 3 255 128 0
+v 1.0/2.0 | v %f/%f | 2 1 2
+f 1/2/3 4//5 | f %d/%d/%d %d | 4 1 2 3 4
+tab\tnext\r\n | %s%s | 2 'tab' 'next'
+line\nnext | %[^\n]\n%s | 2 'line' 'next'
+a | %s | 1 'a'
+10 20 | %d\n%d | 2 10 20
+10; | %d;%n | 1 10 3
+5 6 | %5d | 1 5
+-12 | %2d%d | 2 -1 2
++12 | %1d%s | 0 - -
+(1, 2) | (%d, %d) | 2 1 2
+
+french: narrow 1 1,5 1 1 wide 1 1,5 1 1

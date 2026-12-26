@@ -1,0 +1,24 @@
+count 0 retain count 1 retain 0 2 release 0 1
+default attributes 40000000 set 40000008 add 0 0 0 clear one 40000000 clear 0
+  4 items: [0,0 'aaaa' -4 size 3 attr 0 neg] [0,0 'numb' 9 size 0 attr 40000008 ] [0,0 'text' 1 size 5 attr 40000008 first] [0,0 'text' 2 size 6 attr 40000008 second]
+tag exists 1 0
+ tag 0 -5752 2d2d2d2d tag 1 0 61616161 tag 2 0 6e756d62 tag 3 0 74657874 tag 4 -5752 2d2d2d2d
+info 0 index 4 size 6 attributes 40000008, none -5751 -1 -1 -1
+set info 0 missing -5751 indexed 0 out of range -5752 -5752
+  4 items: [0,0 'aaaa' -4 size 3 attr 2 neg] [0,0 'numb' 9 size 0 attr 40000008 ] [0,0 'text' 1 size 5 attr c0000009 first] [0,0 'text' 2 size 6 attr 40000008 second]
+replace a locked item -5750 by tag -5750 remove 0 by tag -5751
+replace 0 out of range -5752 -5752 remove out of range -5752 -5752
+short buffer 0 3 ne none 0 3 out of range -5752
+  3 items: [0,0 'aaaa' -4 size 3 attr 2 neg] [0,0 'numb' 9 size 0 attr 40000008 ] [0,0 'text' 2 size 3 attr 40000008 new]
+copy retain count 1
+purge user 3
+  1 items: [0,0 'aaaa' -4 size 3 attr 2 neg]
+purge tag
+  0 items:
+purge all
+  0 items:
+flatten part 0 12 bytes back 0
+  0 items:
+flatten 0 80 bytes back 0
+  3 items: [0,0 'aaaa' -4 size 3 attr 2 neg] [0,0 'numb' 9 size 0 attr 40000008 ] [0,0 'text' 2 size 3 attr 40000008 new]
+failing -50

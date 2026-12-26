@@ -1,0 +1,35 @@
+read m0 3: 0 act 3 off 9 pos 9 eof 10  write m0 3: 0 act 3 off 9 pos 9 eof 10
+   setfpos 0 off 6 pos 6 eof 10
+   read fork: 0 act 3 off 9 pos 9 eof 10     write fork: 0 act 3 off 9 pos 9 eof 10
+read m1 20: -39 act 0 off 20 pos 10 eof 10  write m1 20: 0 act 3 off 23 pos 23 eof 23
+   setfpos -39 off 10 pos 10 eof 10
+   read fork: -39 act 0 off 20 pos 10 eof 10     write fork: 0 act 3 off 23 pos 23 eof 23
+read m1 8: -39 act 2 off 10 pos 10 eof 10  write m1 8: 0 act 3 off 11 pos 11 eof 11
+   setfpos 0 off 8 pos 8 eof 10
+   read fork: -39 act 2 off 10 pos 10 eof 10     write fork: 0 act 3 off 11 pos 11 eof 11
+read m1 -1: -40 act 0 off -1 pos 0 eof 10  write m1 -1: -40 act 0 off -1 pos 6 eof 10
+   setfpos -40 off 0 pos 0 eof 10
+   read fork: -40 act 77 off -1 pos 0 eof 10     write fork: -40 act 0 off 0 pos 6 eof 10
+read m3 -20: -40 act 0 off -20 pos 0 eof 10  write m3 -20: -40 act 0 off -20 pos 6 eof 10
+   setfpos -39 off 10 pos 10 eof 10
+   read fork: -40 act 77 off -20 pos 0 eof 10     write fork: -40 act 0 off 0 pos 6 eof 10
+read m3 6: -39 act 0 off 12 pos 10 eof 10  write m3 6: -39 act 0 off 0 pos 6 eof 10
+   setfpos -39 off 10 pos 10 eof 10
+   read fork: -39 act 0 off 12 pos 10 eof 10     write fork: -39 act 0 off 0 pos 6 eof 10
+read m3 2: -39 act 2 off 10 pos 10 eof 10  write m3 2: 0 act 3 off 11 pos 11 eof 11
+   setfpos 0 off 8 pos 8 eof 10
+   read fork: -39 act 2 off 10 pos 10 eof 10     write fork: 0 act 3 off 11 pos 11 eof 11
+read m2 -2: -39 act 2 off 10 pos 10 eof 10  write m2 -2: 0 act 3 off 11 pos 11 eof 11
+   setfpos 0 off 8 pos 8 eof 10
+   read fork: -39 act 2 off 10 pos 10 eof 10     write fork: 0 act 3 off 11 pos 11 eof 11
+read m2 -1: -39 act 1 off 10 pos 10 eof 10  write m2 -1: 0 act 3 off 12 pos 12 eof 12
+   setfpos 0 off 9 pos 9 eof 10
+   read fork: -39 act 1 off 10 pos 10 eof 10     write fork: 0 act 3 off 12 pos 12 eof 12
+eof 3: 0 pos 3 eof 3 neg: -40 pos 3 eof 3 grow 0 pos 3 eof 12
+read 20: -39 4 pos 10 eof 10 again -39 0 pos 10 eof 10 zero 0 0 pos 10 eof 10 neg -50 0 pos 10 eof 10 neg write -50 0 pos 10 eof 10
+newline 0 act 3 off 3
+newline -39 act 7 off 10
+nocache 0 act 3 off 5
+verify 0 act 3 off 5
+pb eof 0 pos 5 eof 5 get 0 5 fpos 0 5 req 0 act 0 mode 0
+ro write -61 0 eof -61 alloc -51 0 pos 0 eof 5

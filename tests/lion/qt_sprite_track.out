@@ -1,0 +1,43 @@
+media 1 0
+add 0 0
+properties 0
+before a time is set: 0 0 sprites 0 0 images 0 sample 0
+first sample: 0 2 sprites 0 2 images 0 sample 1
+drawn: 5,5 00ff00 15,15 ff0000 45,45 0000ff 70,70 00ff00
+index 1: 0 id 10, 0 index 1, 0 "first"
+sprite 10: 0 at 10 10, 0 visible 1, 0 layer -1, 0 image 1, 0 mode 64
+index 2: 0 id 20, 0 index 2, 0 "second"
+sprite 20: 0 at 40 40, 0 visible 1, 0 layer 2, 0 image 2, 0 mode 64
+no such index -50 id -2069
+image 1: 0 id 1, 0 index 1, 0 "red" 0 rle  20x20 registration 0 0 0
+image 2: 0 id 2, 0 index 2, 0 "blue" 0 rle  20x20 registration 0 0 0
+hit 15,15: 0 id 10, 0 index 10, 0 first 1
+hit 45,45: 0 id 20, 0 index 20, 0 first 0
+hit 5,5: 0 id 0, 0 index 0, 0 first 0
+move 0 hide 0
+sprite 10: 0 at 0 0, 0 visible 1, 0 layer -1, 0 image 1, 0 mode 64
+sprite 20: 0 at 40 40, 0 visible 0, 0 layer 2, 0 image 2, 0 mode 64
+moved and hidden: 5,5 ff0000 15,15 ff0000 45,45 00ff00 70,70 00ff00
+by index 0 0 1
+second sample: 0 2 sprites 0 2 images 0 sample 2
+sprite 10: 0 at 0 0, 0 visible 1, 0 layer -1, 0 image 2, 0 mode 64
+sprite 20: 0 at 40 40, 0 visible 1, 0 layer 2, 0 image 2, 0 mode 64
+second drawn: 5,5 0000ff 15,15 0000ff 45,45 0000ff 70,70 00ff00
+back at the first: 0 2 sprites 0 2 images 0 sample 1
+sprite 10: 0 at 0 0, 0 visible 1, 0 layer -1, 0 image 1, 0 mode 64
+variable at first 0 0.00
+set variable 0 0 2.50
+as string 0 "2.500"
+set string 0 0 "12 apples" 0 0.00
+new sprite 0 again -2105
+with a new one: 0 3 sprites 0 2 images 0 sample 1
+sprite 30: 0 at 65 65, 0 visible 1, 0 layer 0, 0 image 1, 0 mode 0
+with a new one: 5,5 ff0000 15,15 ff0000 45,45 0000ff 70,70 ff0000
+dispose 0 again -2067
+without it: 0 2 sprites 0 2 images 0 sample 1
+twice as large 0 image 0 no such image -50 layer 0
+sprite 10: 0 at 0 0, 0 visible 1, 0 layer -1, 0 image 2, 0 mode 64
+sprite 20: 0 at 40 40, 0 visible 1, 0 layer -5, 0 image 2, 0 mode 64
+larger: 5,5 0000ff 15,15 0000ff 45,45 0000ff 70,70 00ff00
+without a background: 5,5 0000ff 15,15 0000ff 45,45 0000ff 70,70 000000
+smaller track: 5,5 0000ff 15,15 0000ff 45,45 000000 70,70 ffffff

@@ -1,0 +1,13 @@
+# tools/bench.py's game list: paths are relative to the repository, then tab-separated settings.
+# S32_INPUT_SCRIPT drives a game past screens that draw nothing; BENCH_PLAY=0 drops the frame-rate scores of a game that only redraws what changes.
+build/games/Bejeweled2.app	SteamAppId=3300	SteamGameId=3300
+build/games/Bejeweled3.app	SteamAppId=78000	SteamGameId=78000
+build/games/Chuzzle.app	SteamAppId=3310	SteamGameId=3310
+build/games/Peggle.app	SteamAppId=3480	SteamGameId=3480
+build/games/PeggleNights.app	SteamAppId=3540	SteamGameId=3540
+build/games/PlantsVsZombies.app	SteamAppId=3590	SteamGameId=3590
+build/games/Zuma.app	SteamAppId=3330	SteamGameId=3330	S32_INPUT_SCRIPT=4:click:320,450;9:type:Test;10.5:key:36;13:click:540,100;17:click:585,460
+build/games/Bookworm.app	BENCH_PLAY=0
+build/games/FeedingFrenzy.app
+build/games/ZumaRevenge.app
+build/games/SurgeonSimulator.app	SteamAppId=233720	SteamGameId=233720

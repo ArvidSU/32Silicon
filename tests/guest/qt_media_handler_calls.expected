@@ -1,0 +1,61 @@
+25 frames
+  0: 0 0:0:0:0 0  00:00:00:00 0 0 smpte 0 0:0:0:0 type 1 flags 1 0  00:00:00:00 0 0
+  1: 0 0:0:0:1 0  00:00:00:01 0 1 smpte 0 0:0:0:1 type 1 flags 1 0  00:00:00:01 0 1
+  1799: 0 0:1:11:24 0  00:01:11:24 0 1799 smpte 0 0:1:11:24 type 1 flags 1 0  00:01:11:24 0 1799
+  1800: 0 0:1:12:0 0  00:01:12:00 0 1800 smpte 0 0:1:12:0 type 1 flags 1 0  00:01:12:00 0 1800
+  17982: 0 0:11:59:7 0  00:11:59:07 0 17982 smpte 0 0:11:59:7 type 1 flags 1 0  00:11:59:07 0 17982
+  107892: 0 1:11:55:17 0  01:11:55:17 0 107892 smpte 0 1:11:55:17 type 1 flags 1 0  01:11:55:17 0 107892
+  2589408: 0 4:46:16:8 0  04:46:16:08 0 429408 smpte 0 28:46:16:8 type 1 flags 1 0  28:46:16:08 0 2589408
+drop frame
+  0: 0 0:0:0:0 0  00:00:00;00 0 0 smpte 0 0:0:0:0 type 5 flags 1 0  00:00:00;00 0 0
+  1: 0 0:0:0:1 0  00:00:00;01 0 1 smpte 0 0:0:0:1 type 5 flags 1 0  00:00:00;01 0 1
+  1799: 0 0:0:59:29 0  00:00:59;29 0 1799 smpte 0 0:0:59:29 type 5 flags 1 0  00:00:59;29 0 1799
+  1800: 0 0:1:0:2 0  00:01:00;02 0 1800 smpte 0 0:1:0:2 type 5 flags 1 0  00:01:00;02 0 1800
+  17982: 0 0:10:0:0 0  00:10:00;00 0 17982 smpte 0 0:10:0:0 type 5 flags 1 0  00:10:00;00 0 17982
+  107892: 0 1:0:0:0 0  01:00:00;00 0 107892 smpte 0 1:0:0:0 type 5 flags 1 0  01:00:00;00 0 107892
+  2589408: 0 0:0:0:0 0  00:00:00;00 0 0 smpte 0 24:0:0:0 type 5 flags 1 0  24:00:00;00 0 2589408
+30 frames, negative times
+  0: 0 0:0:0:0 0  00:00:00:00 0 0 smpte 0 0:0:0:0 type 4 flags 1 0  00:00:00:00 0 0
+  1: 0 0:0:0:1 0  00:00:00:01 0 1 smpte 0 0:0:0:1 type 4 flags 1 0  00:00:00:01 0 1
+  1799: 0 0:0:59:29 0  00:00:59:29 0 1799 smpte 0 0:0:59:29 type 4 flags 1 0  00:00:59:29 0 1799
+  1800: 0 0:1:0:0 0  00:01:00:00 0 1800 smpte 0 0:1:0:0 type 4 flags 1 0  00:01:00:00 0 1800
+  17982: 0 0:9:59:12 0  00:09:59:12 0 17982 smpte 0 0:9:59:12 type 4 flags 1 0  00:09:59:12 0 17982
+  107892: 0 0:59:56:12 0  00:59:56:12 0 107892 smpte 0 0:59:56:12 type 4 flags 1 0  00:59:56:12 0 107892
+  2589408: 0 23:58:33:18 0  23:58:33:18 0 2589408 smpte 0 23:58:33:18 type 4 flags 1 0  23:58:33:18 0 2589408
+  -5: 0 0:128:0:5 0 -00:00:00:05 0 -5 smpte 0 0:0:0:-5 type 4 flags 1 0 -00:00:00:05 0 -5
+counter 0 10 0 10 0 100
+counter 64 0 0 10 0 100
+flags 0 0 set 0 1
+display options 0 face 0 size 12 colours 0 ffff set 0 18 1234
+source 0 0 0 Reel1
+sample 0 at 240 0 frame 90010 1:0:0:10 scale 600 frames 25 source 1 at 480 0
+now 0 90050 1:0:2:0 and 0
+text 0 0 at 0
+text 1 0 at 300
+text 2 0 at 600
+highlight 0 at 900
+samples 4 duration 1000 descriptions 1
+  sample 0 at 0+300 length 19 "The quick brown fox" extra hclr 14 flags 4 just 1 box 0,0,40,200 face 1 size 12
+  sample 0 at 300+300 length 10 "jumps over" extra hlit 16 hclr 14 flags 4 just 1 box 0,0,40,200 face 1 size 12
+  sample 0 at 600+300 length 12 "the lazy dog" extra hclr 14 flags 4 just 1 box 0,0,40,200 face 1 size 12
+  sample 0 at 900+100 length 0 "" extra flags 4 just 1 box 0,0,40,200 face 1 size 12
+find 0 at 600+400 offset 4
+highlight 0 procedure 0
+  shown "The quick brown fox" flag 0 refcon 21
+  shown "jumps over" flag 0 refcon 21
+  shown "the lazy dog" flag 0 refcon 21
+  shown "The quick brown fox" flag 0 refcon 21
+==== video
+name 0 1 opaque -2147450878 9 next bounds -2147450878 99 load state -2147450878 99
+video parameters -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63
+balance -2147450878 -2147450878 99 effective -2147450878 99 volume -2147450878 99 bass and treble -2147450878 99 99 set -2147450878 99 99
+metering -2147450878 9 set -2147450878 9 info -2147450878
+chunk flags 0 allowance 0 preferred codecs 0 0 none 0 statistics 0 stalls 0 0
+lock 0 hints -2147450878 clip -2147450878
+==== sound
+name 0 1 opaque -2147450878 9 next bounds -2147450878 99 load state -2147450878 99
+video parameters -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63 -2147450878 63
+balance 0 0 -64 effective 0 -64 volume 0 256 bass and treble 0 0 0 set 0 50 -50
+metering 0 0 set 0 1 info 0
+chunk flags 0 allowance 0 preferred codecs -2147450878 0 none -2147450878
+lock -2147450878 hints -2147450878 clip -2147450878

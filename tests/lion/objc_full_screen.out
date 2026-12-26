@@ -1,0 +1,14 @@
+windowed: content view kept 1, window says full screen 0, view says 0
+round 1: entered 1
+full screen: content view kept 1, window says full screen 1, view says 1
+back: content view kept 1, window says full screen 0, view says 0
+round 2: entered 1
+full screen: content view kept 1, window says full screen 1, view says 1
+back: content view kept 1, window says full screen 0, view says 0
+moved: entered 1
+moved: view in another window 1
+moved: content view kept 1, window says full screen 1, view says 1
+moved back: view in its window 1
+moved back: content view kept 1, window says full screen 0, view says 0
+subview: entered 1, override called 1, full screen 1, content view kept 1, window says 0
+subview back: full screen 0

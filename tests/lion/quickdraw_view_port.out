@@ -1,0 +1,14 @@
+alone: port no
+in a window: port no
+shown: port yes pixels yes depth 32 format ARGB42475241 bounds from view 0 0 120 200 memory starts 1 above 1 left covers window 1 1 row 1
+locked: port yes pixels yes depth 32 format ARGB42475241 bounds from view 0 0 120 200 memory starts 1 above 1 left covers window 1 1 row 1
+unlocked: port yes pixels yes depth 32 format ARGB42475241 bounds from view 0 0 120 200 memory starts 1 above 1 left covers window 1 1 row 1
+flushed at 13 23: red 
+flushed at 33 23: green 
+flushed at 53 103: blue
+written later at 33 23: red 
+painted, in memory 0000ff00 and beside it 0
+filled from the lower left corner 1 1
+global origin across 1 down 1
+moved: port yes pixels yes depth 32 format ARGB42475241 bounds from view 0 0 60 100 memory starts 1 above 1 left covers window 1 1 row 1
+hidden: port yes pixels yes depth 32 format ARGB42475241 bounds from view 0 0 60 100 memory starts 1 above 1 left covers window 1 1 row 1

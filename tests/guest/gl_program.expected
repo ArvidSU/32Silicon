@@ -1,0 +1,5 @@
+program 1 loaded 1 native 1
+rcp/rsq 804080ff
+program 2 loaded 1 native 1
+shadow target, compare off 20c060ff
+error 0

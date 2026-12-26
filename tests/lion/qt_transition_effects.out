@@ -1,0 +1,238 @@
+dissolve: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 bf003e bf003e bf003e bf003e bf003e
+  frame 2: 0 7f007e 7f007e 7f007e 7f007e 7f007e
+  frame 3: 0 3f00be 3f00be 3f00be 3f00be 3f00be
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+wipe right: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff 0000ff ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+wipe down: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+wipe from a corner: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+barn doors: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 0000ff ff0000 ff0000
+  frame 2: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+diagonal: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff 0000ff ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+box in a corner: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 ff0000 0000ff
+  frame 2: 0 ff0000 ff0000 0000ff 0000ff 0000ff
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff 0000ff
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+level barn doors: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 2: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+iris: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 0000ff ff0000 ff0000
+  frame 2: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+diamond: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 2: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+clock: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 ff0000 ff0000 0000ff 0000ff 0000ff
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff 0000ff
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+rows: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+four corners: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 0000ff
+  frame 2: 0 0000ff ff0000 ff0000 ff0000 0000ff
+  frame 3: 0 0000ff ff0000 ff0000 ff0000 0000ff
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+box from the top: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+bow tie: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 ff0000 ff0000 0000ff ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+circle: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 0000ff ff0000 ff0000
+  frame 2: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 3: 0 ff0000 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+four clocks: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 0000ff ff0000
+  frame 2: 0 0000ff ff0000 ff0000 0000ff 0000ff
+  frame 3: 0 0000ff ff0000 0000ff 0000ff 0000ff
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+columns: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 0000ff ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 0000ff 0000ff ff0000 ff0000 ff0000
+  frame 3: 0 0000ff 0000ff 0000ff 0000ff ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+no such wipe: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  source 0 data 0
+  source 0 data 0
+  time base 0
+  frame 0: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 1: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 2: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 3: 0 ff0000 ff0000 ff0000 ff0000 ff0000
+  frame 4: 0 0000ff 0000ff 0000ff 0000ff 0000ff
+  without a time 0 0000ff 0000ff
+  end 0
+fire: found 0 1 description 0 size 0 vendor 0 depth 24
+  begin 0
+  time base 0
+  frame 0: 0 burning 1
+  frame 1: 0 burning 1
+  frame 2: 0 burning 1
+  frame 3: 0 burning 1
+  frame 4: 0 burning 1
+  end 0
+effects list 0

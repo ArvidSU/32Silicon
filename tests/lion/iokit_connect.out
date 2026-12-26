@@ -1,0 +1,39 @@
+master port default 0
+resources 1
+open null 10000003 conn 99
+open headless e00002c7 conn 0
+probe headless e00002c7
+probe null 10000003
+scalar 10000003
+struct 10000003 size 8
+method 10000003 size 8 count 2
+async scalar 10000003
+async struct 10000003
+async method 10000003 reference kept 1
+addref 00000000 release 00000000 addclient 10000003
+getservice 10000003 service 77
+setprop 10000003 setprops 10000003
+notification port 10000003
+map64 10000003 address 1234 size 5
+unmap64 10000003
+map 10000003 address 1234 size 5
+unmap 10000003
+trap0 e00002c2 trap1 e00002c2 trap3 e00002c2 trap6 e00002c2
+aggressiveness e00002bc value 0
+catalogue get 00000000 size 234
+find pm headless 5395
+not privileged e00002c2 e00002c1 00000000 00000000
+power not privileged e00002bc e00002bc e00002c1 e00002c1
+registry set e00002c1 e00002c1
+compatibility 00000000 number 1
+interest 00000000 note 1
+add notification 00000000 iterator 1 next 0
+dispose 00000000
+dispatch unknown ok
+notification from message e00002c6 type 9 reference 9 content 0x9 size 9
+[not in Lion: s32_iokit_test_callout]
+async rewritten 4294960630 calls 0 refcon 0x0 result 0 count 0 words 0 0 0
+[not in Lion: s32_iokit_test_callout]
+interest calls 0 refcon 0x0 service 0 type 00000000 argument 0
+[not in Lion: s32_iokit_test_callout]
+mount calls 0 context 0x0 disk 0 status 00000000

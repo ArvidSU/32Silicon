@@ -1,0 +1,11 @@
+scalar in scalar out 0x10000003 output untouched 1
+scalar in structure in 0x10000003
+scalar in structure out 0x10000003 size untouched 1
+structure in structure out 0x10000003 size untouched 1
+map memory 0x10000003 address untouched 1
+vm_map_64 anonymous 0 aligned 1 zeroed 1 writable 1
+region recurse 0 same start 1 covers 1 depth 0 protection 3 max 7 inherit 1 submap 0 share 2 count 1
+region info 5 5 mapped pages 5
+task wire 0 null task 0x10000003
+zone info 46 hash info 5
+dynamic pager get 22 untouched 1 set 22 symbol table 5

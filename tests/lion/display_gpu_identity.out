@@ -1,0 +1,8 @@
+display service: 1
+class VMsvga2, conforms to IOService 1
+video memory 512 MB
+display controller after 1 step(s): class-code 030000
+vendor-id 15ad device-id 0405
+model Intel HD Graphics 3000
+search from the display finds vendor-id: 1
+root has no parent: 0

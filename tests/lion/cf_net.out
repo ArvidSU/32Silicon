@@ -1,0 +1,40 @@
+listen 0 retained 1 context 1
+connected 1 valid 1
+accept callback info 5 handle 1
+send 0
+data callback 'ping' info 5
+accepted 1 received 1
+released context 0
+registry register 1 copy 1 value 0
+remote connect 0 send 0
+local pair 1 1
+cfhost pair 1
+peer pair 1
+remote pair open 1 1 status 1
+host client 1 1 retained 1 then 0
+service client 1 monitor 1 browser 1
+clients released 0
+key State:/Network/Global/4
+store queue 1 off 1
+store writes 0 0 0 0 0 error 1003
+interface 0 0 0 0
+loopback reachability 1 reachable 1
+reachability queue 1 off 1
+address reachability 1 reachable 1
+pair 1
+check address 1 reachable 1
+check name 1 reachable 1
+remote reachability 1 flags 2 1 flags 2
+private prefs lock 0 name 1 host 1 commit 0 unlock 0 queue 1
+reread missing 0
+system prefs lock 0 error 1003 commit 0 apply 0 unlock 0
+[crashes in CSIdentityCommit]
+[crashes in CSIdentityCommitAsynchronously]
+identity commit 246 code 0 async 246
+[waits in WSMethodInvocationInvoke]
+[crashes in WSMethodResultIsFault]
+[crashes in CFDictionaryGetValue]
+[crashes in CFEqual]
+invoke fault 246 network 246
+[crashes in CFRelease]
+diagnose 0

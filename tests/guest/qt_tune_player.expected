@@ -1,0 +1,61 @@
+player 1
+allocator before a header 0
+volume at first 10000
+scale at first 0 600
+time base 0 1 rate 10000
+status at first: 0 none time 0 count 0 spots 8 queued 0
+queue without header -2147420198
+header 0
+header with size 0
+volume 0 now 0
+allocator 1
+channel 0: 2 0
+channel 1: 2 1
+channel 2: 2 1
+channel 3: 2 0
+first channel plays 0 "Acoustic Grand Piano"
+preroll 0 unroll 0
+set scale 0 1000
+softer 0 balance 0 localization 0
+transpose 0 0 0
+mix 0: -50 ffffffff -1 -1
+mix 1: 0 10000 0 0
+mix 2: 0 10000 0 0
+set mix 0 0 8000 64 1
+queue 0
+queue another 0
+playing 1 count 2 spots 6
+without a task: calls 1 on another thread
+first over: calls 1 refcon 7
+callback saw tune count 1 spots 6
+playing other count 1
+second over: calls 2 refcon 8
+status over: 0 other time 450 count 0 spots 8 queued 0
+stop 0
+double speed 0 calls 1 takes half as long
+status after double speed: 0 tune time 300 count 0 spots 8 queued 0
+part of it 0 calls 1 starts late
+status after part of it: 0 tune time 50 count 0 spots 8 queued 0
+up to 150 0 calls 1 stops early
+status after a stop position: 0 tune time 150 count 0 spots 8 queued 0
+held 0 count 1
+stop 0 calls 0 refcon 10
+status stopped: 0 tune time 0 count 0 spots 8 queued 0
+queued 8 then -2147420198 count 8 spots 0 time -8
+stop instantly 0 calls 0 refcon 10
+loop 0
+still playing 1 calls 0 time 2147483647
+next 0 calls 1 refcon 30 playing tune
+queued with flag 1: 0 playing other count 1 calls 0
+queued with flag 2: 0 playing tune count 2 calls 0
+queued with flag 4: 0 playing tune count 2 calls 0
+queued with flag 8: 0 playing tune count 2 calls 0
+queued with flag 32: 0 playing tune count 2 calls 0
+queued with flag 64: 0 playing tune count 2 calls 0
+queued with flag 16384: 0 playing tune count 2 calls 0
+stop and release 0
+channel after release 2 1
+instant 0
+task 0
+set channels 0 queue 0 calls 1 events seen 0
+close 0

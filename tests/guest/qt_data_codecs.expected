@@ -1,0 +1,13 @@
+open 1 1
+buffer size 0 a little more
+interrupt safe 0 0
+compress 0 smaller 1 header 78 slop 0
+decompress 0 same 1
+into more room 0 same 1
+too little room fails
+damaged fails
+compress into little fails
+in pieces 0 done 1 in 6000 left 0
+back in pieces 0 done 1 out 6000 same 1
+compressing with the decompressor -2147450878
+close 0 0

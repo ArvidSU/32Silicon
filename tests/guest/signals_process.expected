@@ -1,0 +1,69 @@
+sigaction: 0
+siginfo handler: hits 1 info 1 context 1
+old action: siginfo 1 same 1
+signal old is default: 1
+signal returns previous: 1
+kill self: hits 1 sig 1
+bad signal: 1 1
+siglongjmp from handler: 1
+mask restored by siglongjmp: 1
+blocked: hits 0 pending 1
+unblocked: hits 1
+pause: -1 1 alarms 1
+busy loop interrupted: alarms 2
+alarm held: 2
+sigsuspend: -1 1 alarms 3
+getitimer: 1
+alarm remaining: 5
+sigwait: 0 1
+pthread_kill self: 1 on self 1
+pthread_kill other: 1 on that thread 1
+resethand: hits 1 now default 1
+sighold: 0
+held hits: 0
+sigrelse: 0 hits 1
+sigset hold: 1
+sigset again: 1
+sigignore: 0
+ignored: 1
+sigblock: 1
+sigvec: 0
+sigvec interrupt clears restart: 1
+siginterrupt 0 sets restart: 1
+sigvec reads back: 1 flags 0
+sigaltstack: 0
+old altstack disabled: 1
+altstack reads back: 1 65536
+small altstack: -1 1
+strsignal: Interrupt: 2
+guardsize: 4096 8192
+inheritsched: 1
+explicit: 1
+policy other: 1
+policy rr: 1
+policy fifo: 0 1
+priority: 31
+scope system: 1, process unsupported: 1
+setstack: 0
+getstack: 1 262144
+stackaddr is top: 1
+mutexattr pshared private: 1
+protocol inherit: 1
+prioceiling: 20
+condattr private: 1
+rwlockattr init: 0
+rwlockattr shared: 1
+rwlockattr destroy: 0
+concurrency: 0 0 4
+threaded: 1
+name: signals-main
+from mach thread: 1
+wait4: 1 status 3
+atfork: prepare 1 parent 1
+child: running as execv
+execv child exit: 7
+waitid: 0 pid 1 code 1 status 5
+wait3: 1 status 6
+execve missing: -1 1
+execvp missing: -1 1
+vfork child exec done

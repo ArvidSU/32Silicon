@@ -1,0 +1,33 @@
+without a callback: -50
+an unknown format: 1718449215
+new: 0
+fresh: running 0 time -66678
+fresh: pause 0 stop 0 reset 0 flush 0
+prime an empty queue: 0
+prime: 0
+primed: running 0 time -66678
+start: 0 running 1
+time while playing: 0 goes on 1
+start again: 0
+pause: 0 again 0 running 1
+time while paused: 0 stands still 1
+go on: 0
+buffers returned 3, a drained queue is running 1
+stop after the buffers: 0 running 1
+then: returned 3 started 1 stopped 1
+stopped: running 0 time -66678
+stop again: 0
+stop now: 0 returned 3 running 0
+reset: 0 returned 3
+enqueue an empty buffer: -66686
+is running: size 0 4, room for more 0 4, for less -50, set -66684
+sample rate: size 0 8, room for more 0 8, for less -50, set -66683
+channels: size 0 4, room for more 0 4, for less -50, set -66684
+description: size 0 40, room for more 0 40, for less -50, set -66683
+cookie: size -66684 0, room for more -66684 0, for less -66684, set 0
+level: size 0 16, room for more -66675 0, for less -66675, set -66684
+metering: size 0 4, room for more 0 4, for less -50, set 0
+unknown: size -66684 0, room for more -66684 0, for less -66684, set -66684
+unknown parameter: get -66682 set -66682
+free: 0
+dispose: 0

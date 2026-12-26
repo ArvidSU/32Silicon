@@ -1,0 +1,15 @@
+dlopen game openal: yes
+symbols: all
+open device: ok
+create context: ok
+make current: ok
+vendor: Apple Computer Inc.
+buffer and source: ok
+playing: yes
+played to the end: yes
+closed: ok
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured audible output: yes
+tap 1: captured frequency near 600 Hz: yes

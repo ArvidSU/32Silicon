@@ -1,0 +1,329 @@
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#import <AppKit/AppKit.h>
+#import <objc/runtime.h>
+#include <pthread.h>
+
+#include "bridge.h"
+#include "glcontext.h"
+#include "handles.h"
+#include "window.h"
+#include "../gmem.h"
+
+@implementation NSOpenGLPixelFormat (S32Guest)
+- (id)s32_guestInitWithAttributes:(const NSOpenGLPixelFormatAttribute *)attributes
+{
+    CGLError error = kCGLNoError;
+    struct cgl_pf *pf = s32_cgl_choose_list((const int32_t *)attributes, &error);
+    if (!pf) {
+        [self release];
+        return nil;
+    }
+    id result = [self initWithCGLPixelFormatObj:s32_cgl_pf_host(pf)];
+    s32_cgl_pf_release(pf);
+    return result;
+}
+@end
+
+#ifdef S32_MGL
+void s32_cgl_metal_view(CGLContextObj host, NSView *view, int best);
+void s32_cgl_metal_update(CGLContextObj host);
+int s32_cgl_is_metal(CGLContextObj host);
+void s32_cgl_set_swap_interval(CGLContextObj host, int interval);
+void s32_cgl_set_backing_size(CGLContextObj host, int width, int height);
+static int is_metal(NSOpenGLContext *context)
+{
+    return s32_cgl_is_metal([context CGLContextObj]);
+}
+#else
+static int is_metal(NSOpenGLContext *context)
+{
+    (void)context;
+    return 0;
+}
+#endif
+
+static Class context_class;
+static id (*original_init_format)(id, SEL, NSOpenGLPixelFormat *, NSOpenGLContext *);
+static id (*original_init_cgl)(id, SEL, void *);
+
+static void fill_context_ivars(const void *host, uint32_t handle)
+{
+    Class cls = object_getClass((id)host);
+    while (cls && cls != context_class) cls = class_getSuperclass(cls);
+    if (!cls) return;
+    CGLContextObj cgl = [(NSOpenGLContext *)host CGLContextObj];
+    gw32(handle + 8, cgl ? s32_cgl_guest_context(cgl) : 0);
+}
+
+static id refresh_handle(id context)
+{
+    if (context) s32_gl_forget_context([(NSOpenGLContext *)context CGLContextObj]);
+    uint32_t handle = context ? handle_existing(context) : 0;
+    if (handle) fill_context_ivars(context, handle);
+    return context;
+}
+
+static id replacement_init_format(id self, SEL _cmd, NSOpenGLPixelFormat *format, NSOpenGLContext *share)
+{
+    id result = original_init_format(self, _cmd, format, share);
+    if (result) s32_cgl_adopt_mgl([(NSOpenGLContext *)result CGLContextObj], [format CGLPixelFormatObj], share ? [share CGLContextObj] : NULL);
+    return refresh_handle(result);
+}
+
+static id replacement_init_cgl(id self, SEL _cmd, void *cgl)
+{
+    return refresh_handle(original_init_cgl(self, _cmd, cgl));
+}
+
+static void (*original_flush)(id, SEL);
+static void (*original_set_view)(id, SEL, NSView *);
+static void (*original_make_current)(id, SEL);
+static void (*original_clear_drawable)(id, SEL);
+static id (*original_view)(id, SEL);
+static void (*original_set_best)(id, SEL, BOOL);
+static void (*original_update)(id, SEL);
+static char attached_view;
+static char chose_best;
+
+static void replacement_set_best(id self, SEL _cmd, BOOL flag)
+{
+    objc_setAssociatedObject(self, &chose_best, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    original_set_best(self, _cmd, flag);
+}
+
+static void attach_headless(NSOpenGLContext *context, NSView *view)
+{
+    NSSize size = view ? [view bounds].size : NSMakeSize(640, 480);
+    if (size.width < 1 || size.height < 1) size = NSMakeSize(640, 480);
+    s32_gl_attach_offscreen([context CGLContextObj], (int)size.width, (int)size.height);
+}
+
+static void replacement_flush(id self, SEL _cmd)
+{
+    (void)_cmd;
+    s32_gl_present([(NSOpenGLContext *)self CGLContextObj]);
+}
+
+/* Today's AppKit takes a context to its view on the main thread only, 10.7 on any. The main thread may be
+   waiting for this one, so the wait for it is short. */
+static void on_main(dispatch_block_t block)
+{
+    if (pthread_main_np()) {
+        block();
+        return;
+    }
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        block();
+        dispatch_semaphore_signal(done);
+    });
+    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC));
+    dispatch_release(done);
+}
+
+static char frame_observer;
+#ifdef S32_MGL
+static char reshaped_size;
+#endif
+
+static void note_view_size(NSOpenGLContext *context, NSView *view)
+{
+    NSSize size = view ? [view convertSizeToBacking:[view bounds].size] : NSZeroSize;
+    s32_gl_view_attached([context CGLContextObj], (int)lround(size.width), (int)lround(size.height));
+}
+
+
+static void watch_view(NSOpenGLContext *context, NSView *view)
+{
+    NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+    NSArray *old = objc_getAssociatedObject(context, &frame_observer);
+    for (id token in old) [center removeObserver:token];
+    objc_setAssociatedObject(context, &frame_observer, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (!view) return;
+    [view setPostsFrameChangedNotifications:YES];
+    void (^changed)(NSNotification *) = ^(NSNotification *note) {
+        (void)note;
+        if (s32_headless()) attach_headless(context, view);
+#ifdef S32_MGL
+        else if (is_metal(context)) {
+            s32_cgl_metal_update([context CGLContextObj]);
+            NSValue *last = objc_getAssociatedObject(view, &reshaped_size);
+            NSSize now = [view bounds].size;
+            if ([view isKindOfClass:[NSOpenGLView class]] && (!last || !NSEqualSizes([last sizeValue], now))) {
+                objc_setAssociatedObject(view, &reshaped_size, [NSValue valueWithSize:now], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                if (last) [(NSOpenGLView *)view reshape];
+            }
+        }
+#endif
+        else note_view_size(context, view);
+    };
+    id frame = [center addObserverForName:NSViewFrameDidChangeNotification object:view queue:nil usingBlock:changed];
+    if (!s32_headless() && !is_metal(context)) {
+        id global = [center addObserverForName:NSViewGlobalFrameDidChangeNotification object:view queue:nil usingBlock:changed];
+        objc_setAssociatedObject(context, &frame_observer, @[ frame, global ], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return;
+    }
+    /* AppKit says this only of views it draws OpenGL in itself. */
+    __block NSRect place = [view convertRect:[view bounds] toView:nil];
+    id parents = [center addObserverForName:NSViewFrameDidChangeNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
+        if (![view isDescendantOf:[note object]]) return;
+        NSRect now = [view convertRect:[view bounds] toView:nil];
+        if (NSEqualRects(now, place)) return;
+        place = now;
+        [[NSNotificationCenter defaultCenter] postNotificationName:NSViewGlobalFrameDidChangeNotification object:view];
+    }];
+    objc_setAssociatedObject(context, &frame_observer, @[ frame, parents ], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+static void replacement_update(id self, SEL _cmd)
+{
+    s32_gl_changed();
+#ifdef S32_MGL
+    if (!s32_headless() && is_metal(self)) {
+        s32_cgl_metal_update([(NSOpenGLContext *)self CGLContextObj]);
+        return;
+    }
+#endif
+    if (!s32_headless() && !pthread_main_np()) {
+        [self retain];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            original_update(self, _cmd);
+            note_view_size(self, original_view(self, @selector(view)));
+            [self release];
+        });
+        return;
+    }
+    original_update(self, _cmd);
+    if (!s32_headless()) {
+        note_view_size(self, original_view(self, @selector(view)));
+        return;
+    }
+    NSView *view = objc_getAssociatedObject(self, &attached_view);
+    if (view) attach_headless(self, view);
+}
+
+static void replacement_set_view(id self, SEL _cmd, NSView *view)
+{
+    s32_gl_changed();
+#ifdef S32_MGL
+    if (!s32_headless() && is_metal(self)) {
+        objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
+        int best = view && objc_getAssociatedObject(view, &chose_best) && [view wantsBestResolutionOpenGLSurface];
+        s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], view, best);
+        watch_view(self, view);
+        if ([view isKindOfClass:[NSOpenGLView class]] && !objc_getAssociatedObject(view, &reshaped_size)) {
+            objc_setAssociatedObject(view, &reshaped_size, [NSValue valueWithSize:[view bounds].size],
+                                     OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            [view retain];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [(NSOpenGLView *)view reshape];
+                [view release];
+            });
+        }
+        return;
+    }
+#endif
+    if (!s32_headless()) {
+        on_main(^{
+            if (view && !objc_getAssociatedObject(view, &chose_best)) [view setWantsBestResolutionOpenGLSurface:NO];
+            original_set_view(self, _cmd, view);
+            watch_view(self, view);
+            note_view_size(self, view);
+        });
+        return;
+    }
+    objc_setAssociatedObject(self, &original_set_view, view, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
+    attach_headless(self, view);
+    watch_view(self, view);
+}
+
+static id replacement_view(id self, SEL _cmd)
+{
+    if (s32_headless() || is_metal(self)) return objc_getAssociatedObject(self, &attached_view);
+    return original_view(self, _cmd);
+}
+
+static void replacement_make_current(id self, SEL _cmd)
+{
+    s32_gl_changed();
+    s32_gl_forget_thread_bindings();
+    original_make_current(self, _cmd);
+    if (s32_headless() && !s32_gl_vdf_current()) {
+        attach_headless(self, objc_getAssociatedObject(self, &original_set_view));
+    }
+}
+
+static void replacement_clear_drawable(id self, SEL _cmd)
+{
+    s32_gl_changed();
+#ifdef S32_MGL
+    if (!s32_headless() && is_metal(self)) {
+        watch_view(self, nil);
+        objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
+        s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], nil, 0);
+        return;
+    }
+#endif
+    if (!s32_headless()) watch_view(self, nil);
+    original_clear_drawable(self, _cmd);
+    if (s32_headless()) objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    s32_gl_drawable_cleared([(NSOpenGLContext *)self CGLContextObj]);
+}
+
+static void (*original_set_values)(id, SEL, const GLint *, NSOpenGLContextParameter);
+
+static void replacement_set_values(id self, SEL _cmd, const GLint *values, NSOpenGLContextParameter param)
+{
+#ifdef S32_MGL
+    if (param == NSOpenGLContextParameterSwapInterval && values && is_metal(self))
+        s32_cgl_set_swap_interval([(NSOpenGLContext *)self CGLContextObj], values[0]);
+#endif
+    original_set_values(self, _cmd, values, param);
+#ifdef S32_MGL
+    if (param == NSOpenGLContextParameterSurfaceBackingSize && values && is_metal(self))
+        s32_cgl_set_backing_size([(NSOpenGLContext *)self CGLContextObj], values[0], values[1]);
+#endif
+}
+
+static id (*original_view_context)(id, SEL);
+
+static id replacement_view_context(id self, SEL _cmd)
+{
+    id context = original_view_context(self, _cmd);
+    if (context && s32_headless() && objc_getAssociatedObject(context, &attached_view) != self) {
+        objc_setAssociatedObject(context, &original_set_view, self, OBJC_ASSOCIATION_ASSIGN);
+        objc_setAssociatedObject(context, &attached_view, self, OBJC_ASSOCIATION_ASSIGN);
+        attach_headless(context, self);
+        watch_view(context, self);
+    }
+    return context;
+}
+
+static void swap_method(Class cls, SEL selector, IMP replacement, void *original)
+{
+    Method method = class_getInstanceMethod(cls, selector);
+    if (!method) return;
+    *(IMP *)original = method_setImplementation(method, replacement);
+}
+
+__attribute__((constructor)) static void install_nsopengl_hooks(void)
+{
+    Class cls = objc_getClass("NSOpenGLContext");
+    if (!cls) return;
+    context_class = cls;
+    handle_set_layout_provider(fill_context_ivars);
+    swap_method(cls, @selector(initWithFormat:shareContext:), (IMP)replacement_init_format, &original_init_format);
+    swap_method(cls, @selector(initWithCGLContextObj:), (IMP)replacement_init_cgl, &original_init_cgl);
+    swap_method(cls, @selector(flushBuffer), (IMP)replacement_flush, &original_flush);
+    swap_method(cls, @selector(setView:), (IMP)replacement_set_view, &original_set_view);
+    swap_method(cls, @selector(makeCurrentContext), (IMP)replacement_make_current, &original_make_current);
+    swap_method(cls, @selector(clearDrawable), (IMP)replacement_clear_drawable, &original_clear_drawable);
+    swap_method(cls, @selector(view), (IMP)replacement_view, &original_view);
+    swap_method(cls, @selector(update), (IMP)replacement_update, &original_update);
+    swap_method(cls, @selector(setValues:forParameter:), (IMP)replacement_set_values, &original_set_values);
+    swap_method(objc_getClass("NSOpenGLView"), @selector(openGLContext), (IMP)replacement_view_context,
+                &original_view_context);
+    swap_method(objc_getClass("NSView"), @selector(setWantsBestResolutionOpenGLSurface:), (IMP)replacement_set_best,
+                &original_set_best);
+}

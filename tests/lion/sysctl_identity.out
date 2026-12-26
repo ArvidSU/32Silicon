@@ -1,0 +1,64 @@
+uname 0
+sysname Darwin machine x86_64 release same 1 ostype same 1 node is host 1
+release 11.4.2
+version names the release 1 ends /RELEASE_X86_64
+kern.osrelease: 0 11.4.2 terminated 1 query 0 same size 1
+kern.ostype: 0 Darwin terminated 1 query 0 same size 1
+kern.osversion: 0 11G63 terminated 1 query 0 same size 1
+kern.version: 0 - terminated 1 query 0 same size 1
+kern.hostname: 0 - terminated 1 query 0 same size 1
+hw.machine: 0 x86_64 terminated 1 query 0 same size 1
+hw.model: 0 - terminated 1 query 0 same size 1
+machdep.cpu.vendor: 0 GenuineIntel terminated 1 query 0 same size 1
+machdep.cpu.brand_string: 0 - terminated 1 query 0 same size 1
+hw.cputype: 0 7 size 4
+hw.cpusubtype: 0 4 size 4
+hw.byteorder: 0 1234 size 4
+hw.pagesize: 0 4096 size 4
+hw.cachelinesize: size 8 positive 1
+hw.vectorunit: 0 1 size 4
+hw.optional.floatingpoint: 0 1 size 4
+hw.optional.mmx: 0 1 size 4
+hw.optional.sse: 0 1 size 4
+hw.optional.sse2: 0 1 size 4
+hw.optional.sse3: 0 1 size 4
+hw.optional.supplementalsse3: 0 1 size 4
+hw.optional.altivec: 2 -7 size 4
+hw.cpu64bit_capable: 0 1 size 4
+hw.no_such_thing: 2 -7 size 4
+hw.ncpu: size 4 positive 1
+hw.activecpu: size 4 positive 1
+hw.physicalcpu: size 4 positive 1
+hw.logicalcpu: size 4 positive 1
+hw.cpufamily: size 4 positive 1
+hw.memsize: size 8 positive 1
+hw.cpufrequency: size 8 positive 1
+hw.busfrequency: size 8 positive 1
+hw.tbfrequency: size 8 positive 1
+hw.l1icachesize: size 8 positive 1
+hw.l1dcachesize: size 8 positive 1
+hw.l2cachesize: size 8 positive 1
+hw.packages: size 4 positive 1
+machdep.cpu.family: size 4 positive 1
+machdep.cpu.model: size 4 positive 1
+machdep.cpu.stepping: size 4 positive 1
+machdep.cpu.core_count: size 4 positive 1
+kern.maxproc: size 4 positive 1
+kern.argmax: size 4 positive 1
+HW_NCPU: 0 size 4 positive 1
+HW_AVAILCPU: 0 size 4 positive 1
+HW_PHYSMEM: 0 size 4 positive 0
+HW_USERMEM: 0 size 4 positive 1
+HW_PAGESIZE: 0 size 4 positive 1
+HW_BYTEORDER: 0 size 4 positive 1
+HW_CPU_FREQ: 0 size 4 positive 1
+HW_BUS_FREQ: 0 size 4 positive 1
+HW_CACHELINE: 0 size 4 positive 1
+HW_L2CACHESIZE: 0 size 4 positive 1
+HW_VECTORUNIT: 0 size 4 positive 1
+physical memory in 32 bits 0 2147483648 size 4 by name 0 2147483648 size 4 user 0 1 size 4 in 64 0 2147483648 size 4 asked size 0 4
+HW_MEMSIZE: 0 size 8 whole megabytes 1
+KERN_BOOTTIME: 0 size 8 in the past 1
+host_info 0 type 7 subtype 4 cpus 1 physical 1 logical 1 memory 1
+arch i486 7 4 Intel 80486
+sysconf page 4096 cpus 1 online 1

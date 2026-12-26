@@ -1,0 +1,17 @@
+find temporary folder: 0
+make path: 0 (absolute: 1)
+lookup before create: -43
+create: 0
+create again: -48
+lookup after create: 0, same ref: 0
+open for writing: 0
+write: 0 (37 bytes)
+size: 0 (37)
+read from 7: 0 (12) "File Manager"
+read past end: -39 (7)
+close: 0
+delete: 0, lookup after delete: -43
+user Movies folder: 0 (1)
+user Music folder: 0 (1)
+user Pictures folder: 0 (1)
+user Downloads folder: 0 (1)

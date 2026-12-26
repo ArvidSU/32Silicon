@@ -1,0 +1,3 @@
+spin: try 1 set 1 again 0 unlock clears 1 lock holds 1
+ev: try 1 again 0 unlock clears 1 lock holds 1
+two threads under the lock 4000

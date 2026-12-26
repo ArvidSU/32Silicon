@@ -1,0 +1,30 @@
+shape 1 retain 1
+set rect clip 0
+rect clip bounds 3 2 8 6 rectangular 1
+rect  2 ........
+rect  3 ..####..
+rect  4 ..####..
+rect  5 ..####..
+rect  6 ..####..
+rect  7 ..####..
+retain after 1
+set union clip 0
+union clip bounds 0 0 6 6 rectangular 0
+union  0 ##.....
+union  1 ##.....
+union  2 .......
+union  3 .......
+union  4 ....##.
+union  5 ....##.
+union  6 .......
+set other 0
+current port unchanged 1
+other clip bounds 3 2 8 6 rectangular 1
+current clip bounds -32768 -32768 32767 32767 rectangular 1
+set empty 0
+clip empty 1
+empty  3 ........
+null shape -50
+null port -50
+after errors bounds -32768 -32768 32767 32767 rectangular 1
+done

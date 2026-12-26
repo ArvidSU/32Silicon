@@ -1,0 +1,10 @@
+create 0
+linked 1
+first draw keeps the old data ff0000ff
+second draw sees the new data 00ff00ff
+usage kept 1 size 16
+still bound 1
+partial update 1 0 0 1 | 0 0 1 1
+full update 1 0
+stream usage kept 1
+errors 0

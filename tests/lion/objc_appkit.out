@@ -1,0 +1,10 @@
+shared 1 1
+will finish 1
+did finish 1 1
+window init 10 20 300 200 style 1
+window Guest Window content 300 x 200 key 1 visible 0
+view size 300 x 200
+view 300 x 200 flipped 1 resized 1
+geometry 1 0 {{1, 2}, {3, 4}}
+app event subtype 7
+run returned

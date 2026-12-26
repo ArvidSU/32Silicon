@@ -1,0 +1,89 @@
+init 0
+attach 0 handle 1
+attach 0 handle 1
+attach 0 handle 1
+attach 0 handle 1
+events 0
+guid 0 same 1
+uid 0 same 1 type 2
+memory functions 0 same 1 ref 0x5eed
+digest context 0
+digest 0 allocated 1
+sha1 20 a9993e364706816aba3e25717850c26c9cd0d89d
+update 0 0 final 0 same buffer 1
+sha1 parts 20 a9993e364706816aba3e25717850c26c9cd0d89d
+mac context 0
+mac 0
+hmac 20 b617318655057264e28bc0b6fb378c8ef146be00
+verify mac 0
+verify bad mac 1
+get context 0 type 7 alg 91 attributes 1 key attribute 0 in array 1 key alg 91 bits 160 data 20 free 0
+key size 0 128 128
+ecb context 0
+encrypt 0 done 16 rem 0
+aes 16 69c4e0d86a7b0430d8cdb78070b4c55a
+decrypt 0 done 16
+plain 16 00112233445566778899aabbccddeeff
+cbc context 0
+cbc encrypt 0 done 16 rem 0
+cbc 16 c0bbf5da61f39c63716e7c0d837fadd7
+derive context 0
+derive 0 alg 91 bits 160
+pbkdf2 20 3d2eec4fe41c849b80c8d83662c0e44a8b291a96
+free derived 0 data 0
+keygen context 0
+seed callback 1 context 1 param 4
+keygen context 0
+key pair 0 pub class 0 bits 1024 data 1 priv class 1 data 1
+sign context 0
+credentials tag s32-tag callback 1 context 1
+sign 0 length 128
+verify 0
+verify other 1
+free keys 0 0
+random 0 length 24
+statistics 1
+describe 0 many 1
+all fields 0 count 20 subject rdns 2 free 0
+subject rdns 2 CN=S32 Test/12 O=32Silicon/12
+free subject 0
+serial 1 07
+not after tag 23 461115133638Z
+signature alg 9 2a864886f70d01010b
+key struct alg 42 bits 1024 data 140
+basic constraints critical 1 format 1 ca 1 ber 5
+key usage 8400
+eku 2 last 01 last 03
+alt names 2 2:example.com 1:test@example.com
+subject key id count 1 handle 1 format 1 20 1ebe3be83518154198ac61f76c49192678e1b6e2
+next -2147411705 value 0 abort 0
+key info 0 alg 42 bits 1024
+cache 0
+cached issuer 0 count 1
+issuer rdns 2 CN=S32 Test/12 O=32Silicon/12
+abort cache 0
+verify 0 evidences 3 form 0 version 0 form 1 certs 1 form 2 status 1c codes 0
+verify expired 1 evidences 3
+construct 4 certs 0
+db create 0 handle 1
+db name -2147414009 match 0
+insert 0 id 1
+insert 0
+get first 0 type e name alpha size 7 blob blob-1
+get next -2147413715
+by id 0 blob blob-2
+modify 0
+after modify blob-2b
+delete 0
+free records 0 0 0
+close 0 delete db 0 gone 1
+mds 0 handle 1 funcs 1
+mds names 0 count 1
+mds install -2147414007
+mds terminate 0
+sha1 oid 5 2b0e03021a
+oid to alg 1 8
+unload 0
+detach 0 0 0 0
+detach again 1
+allocations 1 1

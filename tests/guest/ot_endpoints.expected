@@ -1,0 +1,103 @@
+init 0
+open 0 1
+tcp: addr 16 options 512 tsdu 0 etsdu -1 connect -2 discon -2 service 2 flags 40000002
+sync 1 blocking 0 acking 0
+opened: state 1 look 0
+bind 0: type 2 port 1 host 00000000 queue 5
+bound: state 2 look 0
+client open 0, bind 0
+too early: rcv -3155 snd -3155 listen -3171 rcvconnect -3155 rcvdisconnect -3155
+nobody yet: listen -3162
+connect without waiting 0 state 5
+listener has a caller: state 4 look 1
+listen 0: length 16 type 2 host 7f000001 port 1
+listener has listened: state 4 look 0
+accept 0
+listener has accepted: state 2 look 0
+worker: state 5 look 0
+client is called back: state 5 look 0
+rcvconnect -3155: length 0 host 00000000 port 0
+client is connected: state 5 look 0
+addresses 0: mine 7f000001 1, theirs 7f000001 1
+no data: rcv -3162 count -3162 0
+snd 16
+client has data: state 5 look 4
+count 0 16
+rcv 5 'hello' flags 0
+rcv 11 ', transport' flags 0
+rcv -3162
+orderly 0
+client has closed: state 6 look 0
+snd after closing -3155
+worker sees it: state 5 look 128
+worker rcv -3158
+worker rcv orderly 0
+worker knows: state 7 look 0
+worker orderly 0
+worker is done: state 2 look 0
+client sees it: state 6 look 128
+client rcv orderly 0
+client is done: state 2 look 0
+unbind 0
+client is unbound: state 1 look 0
+close 0 0 0
+  event client T_OPENCOMPLETE result 0 cookie 1 main 1
+async open 0
+  (returned)
+  after sleeping: 1
+sync 0 blocking 0 state 1
+listener bind 0
+install 0
+again -3152
+set async 0
+  event client T_BINDCOMPLETE result 0 cookie 0 main 1
+async bind 0
+  (returned) state 2
+  after sleeping: 1
+state 2
+async connect -3162 state 3
+  after sleeping: 1
+  event client T_CONNECT result 0 cookie 0
+  event listener T_LISTEN result 0 cookie 0
+look: client 2 listener 1
+states: client 3 listener 4
+rcvconnect 0 state 5
+listen 0
+  event listener T_ACCEPTCOMPLETE result 0 cookie 1 main 1
+accept 0
+  after sleeping: 1
+  event worker T_PASSCON result 0 cookie 1
+states: worker 5 listener 2
+snd 3
+  after sleeping: 1
+  event worker T_DATA result 0 cookie 0
+more snd 3
+  after sleeping: 0
+  after run loop: 0
+rcv 6
+rcv -3162
+more snd 3
+  after sleeping: 1
+  event worker T_DATA result 0 cookie 0
+rcv 3
+rcv -3162
+  event worker T_GETPROTADDRCOMPLETE result 0 cookie 1 main 1
+prot address 0
+  after sleeping: 1
+orderly 0
+  after sleeping: 1
+  event worker T_ORDREL result 0 cookie 0
+rcv -3158 look 128
+rcv orderly 0 state 7
+  event worker T_DISCONNECTCOMPLETE result 0 cookie 0 main 1
+abort 0 state 2
+  after sleeping: 1
+  event client T_DISCONNECT result 0 cookie 0
+states: client 6 16 worker 2 0
+  event worker T_UNBINDCOMPLETE result 0 cookie 0 main 1
+unbind 0
+  after sleeping: 1
+state worker 1
+close 0 0 0
+  after sleeping: 0
+  after run loop: 0

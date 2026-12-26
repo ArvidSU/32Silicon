@@ -1,0 +1,96 @@
+init 0 0 0
+version 01608000 features 3
+create 0 1
+a key without focus []
+empty size 0 sel 0 0 empty 1 data 0, 0 bytes lines 1
+set 0 size 22 sel 11 11 text [Hello world]
+get 0 [Hello] 10
+set text 0 size 32 text [Hello world café]
+encoded text 0 16 last 8e
+encoded utxt 0 32
+unmappable 19 d0
+delete 0 size 32
+null insert 0
+sel 0 6 11 back 6 11 end 12 16 all 0 16 empty 0
+get selection 10
+runs 1 run 0 0 16 utxt size 000c0000 face 0 color 0 0 0
+bold 0 runs 3 run1 6 11 face 1
+range runs 2 run0 6 11 face 1
+bad index -22011
+bad tag -22010 -22009 000c0000
+size inc 000d0000 dec 000b0000
+color 65535 0 0
+continuous 0 6 000c0000 1 all 0
+insertion 0 face 2 text [Hello world café!]
+mono runs 1 face 1
+defaults 0 just 0 wrap 0 io 0 nuio 0 sel 1 indent 0 tab 21845 85 undo 0 visb 1 sbev 0
+just 0 4 0
+indent -22006 -22006, after turning wrapping off 0 0
+margins 0 5 6 7 8
+unknown tag -50
+readonly -5250
+undo fresh 0 kTXNUndoLastActionKey redo 0 kTXNUndoLastActionKey count 0
+typed [xy] can 1 kTXNTypingAction count 1
+undo [] redo 1 kTXNTypingAction count 0
+redo [xy] count 1
+set data [xyabc] can 1 kTXNTypingAction
+undone [xy] redone [xyabc]
+typed in front [zxyabc] undone []
+clear undo 0
+cut 0 [xyabc] scrap utxt 2 z TEXT 1 z undo 1 kTXNCutAction redo 0 count +1
+paste 0 [xyabcz] sel 6 6 kTXNPasteAction
+clear 0 [yabcz] scrap z kTXNClearAction
+copy 0 scrap 4 count +0
+copy empty 0 pastable 1
+group 0 -50 inside 0 end 0 [yabcz12] can 1 undo [yabcz] end again -50
+group named kTXNTypingAction
+single 1 kTXNUndoLastActionKey [yabczq] [yabcz] [yabczq]
+counts text +2 style +1 kTXNChangeStyleAction
+names kTXNChangeFontSizeAction kTXNChangeFontColorAction
+echo 0 copy -50 cut -22014 [wvyabczq]
+find 0 0 3 from 1 0 15 18
+find case -22008 ffffffff ffffffff ignore 0 0 3
+find word at -22008 on 0 12 14
+find unicode 0 19 22 sel 22 22
+keys [aXb] [ab] 1 [a] 1 0 [|a] lines 2 [|>a] ignored [|>a]
+lines trailing 3
+roundtrip 1
+outside -22018 below the text -22017 17
+scroll 0 0 0
+rects view 20 10 200 100 vbar 206 10 14 100 dest 20 10 186
+resize view 20 10 300 150 dest 286
+bounds view 20 10 100 50 dest 286
+flatten 0 36 0 17 -50
+write without a file -50
+write 0 [Hello world café!] marked as UTF-8 1
+read 0 [Hello café] attrs 1
+read missing -50
+revert to the changed file 0 [Other]
+newobject 0 [From file] frame 0
+newobject frame type -50 1
+save 0 bytes 9 [From file] count 0
+revert file 0 [From file]
+pict 0
+textbox 0 1 1 1
+textbox fixed 0 10 10 60 210
+draw 0 0 inside 00ff00 outside ffffff
+background bad -50
+textview 0 1 attach -22019
+attach 0 window 1 attached 1 target 1
+text event unfocused []
+text event focused 0 [Q]
+command 0 1 0 sel 0 1
+command font 0
+spell 0
+detach 0 window 0 [Q]
+upp 1
+invoke scroll 7 9 1 77
+public scrap 0
+action name txnActionTyping
+[waits in TXNPageSetup]
+[waits in TXNPrint]
+print -6666 -6666
+[waits in TXNReadFromCFURL]
+rtf read -6666 [] runs 1 run1 0 0 face 0
+[waits in TXNReadFromCFURL]
+rtf written -50 []

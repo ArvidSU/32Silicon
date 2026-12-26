@@ -1,0 +1,37 @@
+rects  0 ................
+rects  1 .######..######.
+rects  2 .#....#..##..##.
+rects  3 .#....#..##..##.
+rects  4 .######..##..##.
+rects  5 .........##..##.
+rects  6 .........######.
+rects  7 .###...........#
+rects  8 .#..##..#.......
+rects  9 .#..##...RRRRRR.
+rects 10 ..####...RRRRRR.
+rects 11 ................
+patterns  0 ..##....####....
+patterns  1 ..##....####....
+patterns  2 ................
+patterns  3 ...#.....BBBR...
+patterns  4 ....#....BBBR...
+patterns  5 .....#..........
+patterns  6 ......#.........
+patterns  7 .......#........
+PaintOval bbox 2 4 22 36 asymmetric 0
+PaintOval centre and corners # . . . . .
+FrameOval bbox 2 4 22 36 asymmetric 0
+FrameOval centre, left run, right run, top run, bottom run . # # . # # . # # . # # .
+PaintRoundRect bbox 2 4 22 36 asymmetric 0
+PaintRoundRect edges and corners # # # # . . . .
+PaintArc 0 90 quadrants ur lr ll ul # . . .
+PaintArc 180 -90 quadrants ur lr ll ul . # . .
+PaintArc -90 180 quadrants ur lr ll ul # . . #
+EraseOval on black centre and corners . # # # # #
+InvertOval after it # # # # # #
+FillOval black bbox 2 4 22 36 asymmetric 0
+polygon size 26 handle 26 bbox 2 4 20 36 points 4,20 20,2 36,20 4,20
+PaintPoly pixels outside polyBBox 0
+PaintPoly inside, outside, below, right # . . . .
+FramePoly inside, outside, below, right . . . # #
+offset bbox 4 5 22 37 first 5,22

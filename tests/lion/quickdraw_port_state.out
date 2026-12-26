@@ -1,0 +1,43 @@
+fore 0000 0000 0000
+back ffff ffff ffff
+fore set 1234 5678 9abc
+back set ffff 8000 0001
+ForeColor red dd6b 08c2 06a2
+BackColor cyan 0241 ab54 eaff
+op colour 1111 2222 3333
+pen location 13 11
+pen pattern type 0
+back pattern type 0
+fill pattern type 0
+pen pattern type set 2
+painted 00ff00
+erased 00ff00
+fill pattern type set 2
+bounds moved 10 20 58 84
+local 0 0 is global 0 0
+QDLocalToGlobalRect 1 2 3 4
+QDGlobalToLocalRect 1 2 3 4
+QDLocalToGlobalPoint 5 6
+returned the region 1
+QDLocalToGlobalRegion empty 0 rect 1 bounds 1 1 9 9
+QDGlobalToLocalRegion empty 0 rect 1 bounds 1 1 9 9
+clip region empty 0 rect 1 bounds 5 5 25 20
+visible region empty 0
+cut to the visible region empty 0 rect 1 bounds 40 60 48 64
+visible region emptied 1
+valid 1 NULL 0
+IsPortPictureBeingDefined 0 recording 1 saved 1 while swapped 0 again 1 closed 0
+IsPortPolyBeingDefined 0 recording 1 saved 1 while swapped 0 closed 0
+QDError 0
+offscreen device current 1
+main device current 1 low memory 1 1
+LMSetTheGDevice 1
+LMGetDeviceList 1
+LMGetQDColors 1
+hilite 0001 0002 0003
+resolution 72 72 ScreenRes 72 72
+resolution set 100 90 ScreenRes 72 72
+LMGetCursorNew 255 cleared 0
+LMGetFractEnable 1
+QDSwapPortTextFlags was 0 then 2
+OffscreenVersion 200

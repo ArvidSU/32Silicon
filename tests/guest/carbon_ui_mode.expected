@@ -1,0 +1,33 @@
+start 0: mode 0 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+content suppressed 0: mode 1 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+content hidden 0: mode 2 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+all suppressed 0: mode 4 options 0, bar visible 0 height 0, gray top 0, available top 0, whole height 1
+all hidden 0: mode 3 options 24, bar visible 0 height 0, gray top 0, available top 0, whole height 1
+all hidden again 0: mode 3 options 0, bar visible 0 height 0, gray top 0, available top 0, whole height 1
+auto show 0: mode 4 options 1, bar visible 0 height 0, gray top 0, available top 0, whole height 1
+normal with options 0: mode 0 options 8, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+no such mode -50: mode 0 options 8, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+normal 0: mode 0 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+bar hidden 0: mode 3 options 0, bar visible 0 height 0, gray top 0, available top 0, whole height 1
+hidden twice, shown once 0: mode 0 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+shown over all hidden 0: mode 0 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+normal 0: mode 0 options 0, bar visible 1 height 22, gray top 22, available top 22, whole height 1
+menu bar events before the event loop runs: hidden 0 shown 0
+mode changed event 1
+mode changed event 2
+mode changed event 4
+mode changed event 3
+mode changed event 3
+mode changed event 4
+mode changed event 0
+mode changed event 3
+mode changed event 0
+mode changed event 3
+mode changed event 0
+after it: hidden 3 shown 3
+hidden
+mode changed event 3
+menu bar hidden event
+shown
+mode changed event 0
+menu bar shown event

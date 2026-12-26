@@ -1,0 +1,15 @@
+launchApplication: 1: cwd / value none args -psn
+launchApplication:showIcon:autolaunch: 1: cwd / value none args -psn
+openFile: 1: cwd / value none args -psn
+openURL: 1: cwd / value none args -psn
+launchApplicationAtURL: 1: cwd / value set args one two words
+missing 0
+missing name 0
+missing file 0
+missing url 0
+unknown scheme 0
+missing at url 0 NSCocoaErrorDomain 4
+NSTask 1: cwd folder value task args three
+task status 3 running 0
+launchedTask 1: cwd folder value none args
+task status 3

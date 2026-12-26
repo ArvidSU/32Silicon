@@ -1,0 +1,24 @@
+no plug-in
+  claim device 'nope' id zero
+  claim stream 'nope' id zero
+  create 'nope' id zero
+  changed 'nope'
+  device changed 'nope'
+  stream changed 'nope'
+  streams died 'nope'
+  devices died 'nope'
+  published 'nope'
+  devices created 'nope'
+  streams created 'nope'
+a plug-in the system did not load
+  claim device 'nope' id zero
+  claim stream 'nope' id zero
+  create 'nope' id zero
+  changed 'nope'
+  device changed 'nope'
+  stream changed 'nope'
+  streams died 'nope'
+  devices died 'nope'
+  published 'nope'
+  devices created 'nope'
+  streams created 'nope'

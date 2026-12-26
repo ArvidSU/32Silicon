@@ -1,0 +1,26 @@
+target via pointer: 1234
+pointer arithmetic ok: 1
+greeting: greetings from a data pointer (29 chars)
+square(7) = 49, table = 49
+twice(7) = 14, table = 14
+negate(7) = -7, table = -7
+fruit 0: apple
+fruit 1: banana
+fruit 2: cherry
+fruit 3: fig
+fruit 4: pear
+sorted ints: -300 -7 0 5 19 42 1000 (len 22)
+case zero
+case one 1
+case two
+case three pear
+case four 4
+case five
+case six 36
+default case
+u64: 81985529216486895 / 1000003 = 81985283260 rem 637115
+s64: -987654321012345 / 12345 = -80004400244 rem -165
+double: 7.354167
+float: 0.6875
+int <-> double: 250 44.0
+u64 -> double: 81985283260.0

@@ -1,0 +1,19 @@
+open 1
+compile 0 execute 0 display 42
+coerce to desc 42
+source 6 * 7
+script info 0 compiled 1
+syntax error -1753
+error number -2741
+do script 0 "ab"
+compile context 0 handlers 1 properties 1
+get property 0 5
+execute in context 0 42
+store 0 storage type 0 is ascr 1 load 0 result 42
+copy id 0 dispose 0 bad id -1751
+component name AppleScript English
+dialect 0 1
+set active 0 run 0 200010000
+active called 1
+get active same 1
+generic 1 default 0 is ascr 1 sub 0 1 real 0 6

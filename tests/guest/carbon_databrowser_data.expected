@@ -1,0 +1,13 @@
+in the callback 0 0 0 0 -4974: 0..100..200 item 0 property 0
+sort 0
+by name: 1 2 3 4
+by number: 4 3 2 1
+the other way: 1 2 3 4
+geometry 0 row height 0 0 40 other 0 19
+column width 0 77 named 55
+column position 0 0 1 of a stranger -50
+inset 0 0,0,0,0 set 0 1,2,3,4
+active 0 0 1
+attributes 0 2 0 plain background 0
+header 0 set 0 1 222
+up 0 3..3;down 0 3..3;extend 0 3..3;past the end 0 3..3;

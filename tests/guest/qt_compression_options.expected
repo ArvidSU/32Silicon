@@ -1,0 +1,14 @@
+at first: 0 1 temporal 1 reorder 0 key 0 quality 0 200 rate 0 0 durations 1
+spatial at first 0 quality 200 temporal 0 quality 200 rate 0 key 0
+allow sessions 0
+allowed: 0 1 temporal 1 reorder 0 key 0 quality 0 200 rate 0 0 durations 1
+0: spatial 0 temporal 0 data rate 0
+options: 0 1 temporal 1 reorder 0 key 10 quality 0 300 rate 0 50000 durations 1
+1: spatial 0 temporal 0 data rate 0
+options: 0 1 temporal 1 reorder 0 key 10 quality 0 300 rate 0 50000 durations 1
+2: spatial 0 temporal 0 data rate 0
+options: 0 1 temporal 1 reorder 0 key 10 quality 0 300 rate 0 50000 durations 1
+3: spatial 0 temporal 0 data rate 0
+options: 0 1 temporal 1 reorder 0 key 10 quality 0 300 rate 0 50000 durations 1
+reorder 0 0 0
+no reordering: 0 1 temporal 1 reorder 0 key 10 quality 0 300 rate 0 50000 durations 1

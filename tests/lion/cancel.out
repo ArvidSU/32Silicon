@@ -1,0 +1,13 @@
+cancel waiter: 0
+join waiter: 0, cancelled 1
+cleanup waiter
+mutex free after cancel: 1
+cancel joined thread: 1
+shielded: old state enabled 1
+cancel shielded: 0
+shielded: survived the cancel
+join shielded: 0, cancelled 1
+cleanup shielded
+join exiter: 0, value 7
+cleanup exiter
+cleanups: 3

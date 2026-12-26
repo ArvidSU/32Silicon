@@ -1,0 +1,41 @@
+fork m1 5: 0 5   setfpos 0 5
+fork m1 10: 0 10   setfpos 0 10
+fork m1 11: -39 10   setfpos -39 10
+fork m1 40: -39 10   setfpos -39 10
+fork m1 -1: -40 0   setfpos -40 0
+fork m1 0: 0 0   setfpos 0 0
+fork m2 0: 0 10   setfpos 0 10
+fork m2 1: -39 10   setfpos -39 10
+fork m2 -3: 0 7   setfpos 0 7
+fork m2 -11: -40 0   setfpos -40 0
+fork m2 -10: 0 0   setfpos 0 0
+fork m3 2: 0 8   setfpos 0 8
+fork m3 -4: 0 2   setfpos 0 2
+fork m3 100: -39 10   setfpos -39 10
+fork m0 5: 0 6   setfpos 0 6
+fork m4 0: 0 6   setfpos 0 6
+fork m33 4: 0 4   setfpos 0 4
+fork m1 1099511627776: -39 10   setfpos 0 0
+size m1 20: 0 pos 6 size 20
+size m1 3: 0 pos 3 size 3
+size m1 -1: -40 pos 6 size 10
+size m2 5: 0 pos 6 size 15
+size m2 -6: 0 pos 4 size 4
+size m2 -100: -50 pos 6 size 10
+size m3 3: 0 pos 6 size 9
+size m3 -2: 0 pos 4 size 4
+size m3 -90: -40 pos 6 size 10
+size m0 0: 0 pos 6 size 6
+size m4 0: 0 pos 6 size 6
+size m1 0: 0 pos 0 size 0
+read m1 20: -39 n 0 pos 10  write 0 n 2 pos 22 size 22
+read m1 8: -39 n 2 pos 10  write 0 n 5 pos 13 size 13
+read m1 -1: -40 n 0 pos 0  write -40 n 0 pos 6 size 10
+read m3 -20: -40 n 0 pos 0  write -40 n 0 pos 6 size 10
+read m3 6: -39 n 0 pos 10  write -39 n 0 pos 6 size 10
+read m2 3: -39 n 0 pos 10  write 0 n 2 pos 15 size 15
+read m2 -2: 0 n 1 pos 9  write 0 n 1 pos 9 size 10
+read m2 -3: 0 n 1 pos 8  write 0 n 1 pos 8 size 10
+empty: dir -1411 file -1411 make 0 rename -1411 cat? 
+nil: dir -1411 file -1411 make 0
+long: dir -1410 file -1410 make -37 rename -1410

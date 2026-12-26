@@ -1,0 +1,11 @@
+registered 1
+found it 1
+open 0
+  create: 24 bytes, unit 1, window 1, parent 1, at 10 20.5, size 300 150
+create 0
+control 1
+  set listener: 8 bytes
+  listener: data 5678, view 1, parameter 42, event 0
+listener 0
+  closed
+close 0

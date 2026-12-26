@@ -1,0 +1,104 @@
+row bytes at depth 1 1:16 4:16 5:16 8:16 16:16 100:32 320:48 640:96 1024:144 4000:512
+row bytes at depth 2 1:16 4:16 5:16 8:16 16:16 100:32 320:96 640:176 1024:272 4000:1008
+row bytes at depth 4 1:16 4:16 5:16 8:16 16:16 100:64 320:176 640:336 1024:528 4000:2016
+row bytes at depth 8 1:16 4:16 5:16 8:16 16:32 100:112 320:336 640:656 1024:1040 4000:4016
+row bytes at depth 16 1:16 4:16 5:16 8:32 16:48 100:208 320:656 640:1296 1024:2064 4000:8016
+row bytes at depth 32 1:16 4:32 5:32 8:48 16:80 100:416 320:1296 640:2576 1024:4112 4000:16016
+row bytes of 42475241 1:32 4:32 5:32 8:32 16:64 100:416 320:1280 640:2560 1024:4096
+row bytes of 00000020 1:16 4:32 5:32 8:48 16:80 100:416 320:1296 640:2576 1024:4112
+row bytes of 32344247 1:32 4:32 5:32 8:32 16:64 100:320 320:960 640:1920 1024:3072
+row bytes of 4c353535 1:32 4:32 5:32 8:32 16:32 100:224 320:640 640:1280 1024:2048
+depth 0 err 0 size 32 format 42475241 seed 24 entries 1
+depth 1 err 0 size 1 format 1 seed 1 entries 2
+depth 2 err 0 size 2 format 2 seed 2 entries 4
+depth 3 err -157
+depth 4 err 0 size 4 format 4 seed 4 entries 16
+depth 8 err 0 size 8 format 8 seed 8 entries 256
+depth 15 err -157
+depth 16 err 0 size 16 format 10 seed 15 entries 1
+depth 24 err 0 size 32 format 20 seed 24 entries 1
+depth 32 err 0 size 32 format 20 seed 24 entries 1
+depth 33 err 0 size 1 format 21 seed 1 entries 2
+depth 34 err 0 size 2 format 22 seed 2 entries 4
+depth 36 err 0 size 4 format 24 seed 4 entries 16
+depth 40 err 0 size 8 format 28 seed 8 entries 256
+empty bounds err -50 world 0 QDError 0
+table 1 seed 1 flags 8000 entries 2 values 0 0: ffffffffffff 000000000000
+table 2 seed 2 flags 8000 entries 4 values 0 0: ffffffffffff acacacacacac 555555555555 000000000000
+table 4 seed 4 flags 8000 entries 16 values 0 0: ffffffffffff fc00f37d052f ffff648a028c dd6b08c206a2 f2d7085684ec 46e30000a53e 00000000d400 0241ab54eaff 1f21b7931431 000064af11b0 56002c9d0524 90d771603a34 c000c000c000 800080008000 400040004000 000000000000
+table 8 seed 8 flags 8000 entries 256 values 0 0: ffffffffffff ffffffffcccc ffffffff9999 ffffffff6666 ffffffff3333 ffffffff0000 ffffccccffff ffffcccccccc ffffcccc9999 ffffcccc6666 ffffcccc3333 ffffcccc0000 ffff9999ffff ffff9999cccc ffff99999999 ffff99996666
+table 34 seed 2 flags 8000 entries 4 values 1 3: ffffffffffff aaaaaaaaaaaa 555555555555 000000000000
+table 36 seed 36 flags 8000 entries 16 values 1 15: ffffffffffff eeeeeeeeeeee dddddddddddd cccccccccccc bbbbbbbbbbbb aaaaaaaaaaaa 999999999999 888888888888 777777777777 666666666666 555555555555 444444444444 333333333333 222222222222 111111111111 000000000000
+table 40 seed 40 flags 8000 entries 256 values 1 255: ffffffffffff fefefefefefe fdfdfdfdfdfd fcfcfcfcfcfc fbfbfbfbfbfb fafafafafafa f9f9f9f9f9f9 f8f8f8f8f8f8 f7f7f7f7f7f7 f6f6f6f6f6f6 f5f5f5f5f5f5 f4f4f4f4f4f4 f3f3f3f3f3f3 f2f2f2f2f2f2 f1f1f1f1f1f1 f0f0f0f0f0f0
+3a7bcd is index 163
+808080 is index 249
+ff8000 is index 17
+123456 is index 207
+cccccc is index 43
+7f0001 is index 220
+00ee00 is index 225
+fefefe is index 0
+painted indexes a3 f9 11 cf 2b dc e1 00
+a world's table is indexed by place: 0000 5555 aaaa ffff
+copied to 32 bits ff000000 ff550000 ffaa0000 ffff0000
+copied to another table ff dd da 23
+mode 0 00ffffff 40000000 80ff8000 ff123456 20a0b0c0
+mode 1 00a0b0c0 00000000 00a08000 20003040 20a0b0c0
+mode 2 20a0b0c0 605f4f3f a0a0cf3f df4d7b69 20a0b0c0
+mode 3 20a0b0c0 60ffffff a0a0ffff ffedfbe9 20a0b0c0
+mode 4 00000000 40ffffff 80007fff ffedcba9 20a0b0c0
+mode 5 00000000 00a0b0c0 000030c0 20a08080 20a0b0c0
+mode 6 205f4f3f 60a0b0c0 a05f30c0 dfb28496 20a0b0c0
+mode 7 20ffffff 60a0b0c0 a0ffb0c0 ffb2b4d6 20a0b0c0
+mode 256 00ffffff 40000000 80ff8000 ff123456 20a0b0c0
+mode 258 20a0b0c0 605f4f3f a0a0cf3f df4d7b69 20a0b0c0
+mode 32 20d0c4ff 20508400 20d0a400 20599156 20a0b0c0
+mode 33 008040ff 008040c0 008040c0 008040ff 20a0b0c0
+mode 34 009fafbf 00a0b0c0 009f30c0 00b2e416 20a0b0c0
+mode 35 008040ff 00a0b0ff 008040ff 008e7cff 20a0b0c0
+mode 36 20a0b0c0 40000000 80ff8000 ff123456 20a0b0c0
+mode 37 00ffffff 00a0b0c0 00ffb0c0 00a0b0c0 20a0b0c0
+mode 38 20a1b1c1 20a0b0c0 20a130c0 208e7c6a 20a0b0c0
+mode 39 00a0b0c0 00000000 00a08000 00123456 20a0b0c0
+painted through a clip 20a0b0c0 ff000000 ff000000 20a0b0c0 20a0b0c0
+deep mask through a clip 20a0b0c0 20282c30 20cf9860 20a0b0c0 20a0b0c0
+deep mask 20ffffff 20282c30 20cf9860 207d91a5 20a0b0c0
+copy down inside a world: 012345 234567 012345 234567 456789 6789ab
+copy up inside a world: 456789 6789ab 89abcd abcdef 89abcd abcdef
+copy right inside a world: 010123 232345 454567 676789 8989ab ababcd
+copy left inside a world: 234545 456767 678989 89abab abcdcd cdefef
+copy down inside a world, srcXor: 012345 234567 bbbb33 bb3333 3333bb 33bbbb
+copy up inside a world, srcXor: bbbb33 bb3333 3333bb 33bbbb 89abcd abcdef
+copy right inside a world, srcXor: 01dd99 2399dd 45dd11 6711dd 89dd99 ab99dd
+copy left inside a world, srcXor: dd9945 99dd67 dd1189 11ddab dd99cd 99ddef
+pen mode 0 ffff0000 ff0000ff ffff0000 ff0000ff
+pen mode 1 ffff0000 ffa0b0c0 ffff0000 ffa0b0c0
+pen mode 2 ff5f4f3f ffa0b0c0 ff5f4f3f ffa0b0c0
+pen mode 3 ff0000ff ffa0b0c0 ff0000ff ffa0b0c0
+pen mode 4 ff0000ff ffff0000 ff0000ff ffff0000
+pen mode 5 ffa0b0c0 ffff0000 ffa0b0c0 ffff0000
+pen mode 6 ffa0b0c0 ff5f4f3f ffa0b0c0 ff5f4f3f
+pen mode 7 ffa0b0c0 ff0000ff ffa0b0c0 ff0000ff
+pen mode 8 ffff0000 ff0000ff ffff0000 ff0000ff
+pen mode 10 ff5f4f3f ffa0b0c0 ff5f4f3f ffa0b0c0
+pen mode 15 ffa0b0c0 ff0000ff ffa0b0c0 ff0000ff
+pen mode 32 ffcf5860 ff5058df ffcf5860 ff5058df
+pen mode 33 ff808080 ff808080 ff808080 ff808080
+pen mode 36 ffff0000 ffa0b0c0 ffff0000 ffa0b0c0
+hilite mode 80
+InvertRect ff00ff00 ffffffff ff00ff00 ffffffff
+hilite mode 80
+patXor ff00ff00 ffffffff ff00ff00 ffffffff
+hilite mode 80
+paint, then InvertRect ff000000 ffff00ff ff000000 ffffffff
+hilite mode 80
+patXor line ff00ff00 ffffffff ff00ff00 ffffffff
+hilite mode 80
+update same 110000 moved 150000 bigger 201d0000 clip 10190000 stretch 20190000 16 201b0000 16 again 0 0 1b0000 is 42475241 8 1b0000 gray 10000 again 0 empty ffffffce
+flat rectangle 10: 00 0a 00 02 00 01 00 28 00 1e
+flat union 44: 00 2c 00 02 00 01 00 3c 00 32 00 02 00 01 00 1e 7f ff 00 14 00 1e 00 32 7f ff 00 28 00 01 00 0a 7f ff 00 3c 00 0a 00 32 7f ff 7f ff
+back the same 1
+empty 1 keeps 5 5 5 9
+offset too far -32768 0 32767 10
+offset -32768 3 32767 13
+BitMapToRegion of 8 bits -50 QDError -50

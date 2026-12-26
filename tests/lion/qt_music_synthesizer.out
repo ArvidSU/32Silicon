@@ -1,0 +1,36 @@
+synthesizer 1
+description 0 "QuickTime Music Synthesizer" flags 5039 voices 46 parts 512 instruments 128
+modifiable 0 channels 0 drum parts 512 drums 0 0 mask 0 controllers ffffffff ffffffff ffffffff ffffffff
+gm ffffffff ffffffff
+part 1 0 0 64
+set part 0 0 0 64
+instrument at first 0
+set instrument 0 41
+set instrument safely 0 10
+part name 0 "1997 Roland Corporation"
+volume at first 32767
+set volume 0 0
+set pan 0 384
+play 0 0
+reset 0 volume 32767 instrument 41
+no such part -2075
+master tune 0 set 0 256
+task 0
+find tone 1: 0 1 fit 8
+find tone 41: 0 41 fit 8
+find tone 128: 0 128 fit 8
+find tone 16385: 0 16385 fit 9
+instrument names -1 0 0 0
+drum names -1 0 0
+instrument info 0 1
+  128 records, names -1, atoms 0
+  0: 1 flags 0 name 0 "" atom 0
+  1: 2 flags 0 name 0 "" atom 0
+  127: 128 flags 0 name 0 "" atom 0
+midi ports -2147450878 -1 -1
+midi proc -2147450878 1 -1
+device connection -2147450878
+devices 1
+device 1 1 73732020 "QuickTime Music Synthesizer" 1
+ports 0 1 1
+  0 in

@@ -1,0 +1,13 @@
+sorted pear kiwi fig apple, comparator ran 1
+in place pear kiwi fig apple
+map count 2, a one, b two, missing 1
+member 1 two
+enumerated 2
+after remove 1, absent insert returned 1
+int keys 2, zero 1234, seven 5678
+hash count 2, has y 1
+hash enumerated 2
+hfs type 1, file type 'TEXT'
+root /
+divide {{0, 0}, {30, 50}} {{30, 0}, {70, 50}}
+divide {{10, 10}, {100, 50}} {{10, 10}, {100, 0}}

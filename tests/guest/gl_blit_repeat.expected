@@ -1,0 +1,14 @@
+create 0
+repeated blit ff0000ff
+source cleared between 0000ffff
+source uploaded between ffff00ff
+destination cleared between ffff00ff
+other source attached 00ffffff
+other read buffer 00ffffff
+srgb turned on between 808080ff
+other textures drawn between ff0000ff
+source drawn between 0000ffff
+source drawn as a second attachment ff00ffff
+another blit between ffff00ff
+destination written by another blit between ffff00ff
+destination drawn through two draw buffers between ffff00ff

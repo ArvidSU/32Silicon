@@ -1,0 +1,13 @@
+opened 1 error 0
+duration 40/600
+has video 1 editable 1
+tracks 1 video 1 enabled 1 same track 1
+media samples 2
+selection start 10/600
+selection duration 20/600
+after insert 80/600
+after delete 40/600
+idling 0 1
+threading calls returned
+rate notifications 1
+controller 1 same 1 movie 1

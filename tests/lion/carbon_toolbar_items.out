@@ -1,0 +1,36 @@
+create 0
+attributes 0 0 change 0 2 clear 0 0 unknown -50 0 none -50
+default: 0 one/0 two/1 three/0
+set 0 asked 7
+set: 0 three/0 one/0 two/1 two/1 com.apple.hitoolbox.toolbar.flexiblespace/0
+set none -50 no bar -50
+after none: 0 three/0 one/0 two/1 two/1 com.apple.hitoolbox.toolbar.flexiblespace/0
+set with data 0
+with data: 0 one/0 two/1
+insert 0 again 0 none -50 no bar -50
+inserted: 0 one/0 loose/2 two/1
+past the end 0
+past the end: 0 one/0 loose/2 two/1 end/0
+the same identifier 0 0
+twins: 0 one/0 loose/2 two/1 end/0
+fresh: 0 0 in window 0 0 0
+change 0
+selected: 0 a0 in window 0 0 a0
+allow duplicates -50 separator -50 focus -50 unknown -50 none -50
+refused: 0 a0 in window 0 0 a0
+in window 0
+in window: 0 a0 in window 0 c0 60
+in another window: 0 a0 in window 0 0 a0
+no longer -50 the other -50 with a change 0 nothing -50
+no longer: 0 a0 in window 0 82 22
+not mutable -50 no window 0
+selected in window 0 is it 1 nothing 0 the last 1 no window -50 is it 0 nothing 1
+icon 0 none 1 set 0 same 1 image 0 none 0 32x32
+set image 0 same 1 32x32 icon now 0 none 1 same 0 remove -50 gone 0
+no icon -50 copy 0 none 1 set 0 no icon again -50 none 0 same 1 no image 0
+fresh item's image 0 none 1
+no item -50 -50 -50 -50
+menu 0 none 1 count 1 set 0 count 2 same 1 count 3 remove 0 count 2 no item -50 -50
+config data 0 none -50
+toolbar view 0 in the window 1 shown 0 toolbar none 1 remove 0 no window -5600
+on a window with a toolbar 0

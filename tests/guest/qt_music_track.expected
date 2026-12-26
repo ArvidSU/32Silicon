@@ -1,0 +1,16 @@
+track 1 media 1 0
+edits 0 add 0 0 at 0
+insert 0 duration 1200
+made: track 1 samples 1 descriptions 1 duration 1200 scale 600
+  description size 212 flags 1 header f0000017 last 60000000
+  sample 0 size 24 duration 1200 word 2073212c
+tune player 0 1
+handler "Music"
+description "Apple Music Media Handler" 0
+sound from 0.0 for 0.4: 0 all, silent
+sound from 1.0 for 0.4: 0 all, silent
+sound from 1.8 for 0.2: 0 all, silent
+plays 1 error 0
+saved 0
+read back 0
+same kind of track 1

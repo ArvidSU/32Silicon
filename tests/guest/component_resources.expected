@@ -1,0 +1,22 @@
+make 0 open 0
+register the file 2, 2 more
+found: 0 type 1 sub subt flags 0 name Name info Info
+open its file 0 some file 1 1 close 0 0
+public resource -192 
+no such id -192 nothing 1
+asked for -192 0
+string 2 -192  string 5 -192  no list -192
+alias of itself 0 nothing 1 none 1
+open 0 instance 1
+call 196609 can do 1 0
+none -3000 -1
+own open 1 calls 1
+version 30001 register 0 unregister 7 target 0 open 0 close 0
+public 11 work function 12
+messages 2 1 0 1 1 1 1 1 0 1
+public of an own component -192 file -50 -1
+alias 0 nothing 1
+close 0
+thread mode 0 1 0
+no file 0
+register by reference 0

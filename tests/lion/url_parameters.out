@@ -1,0 +1,73 @@
+http://h/a;p: nspath /a param p query (null) specifier //h/a;p last a ext 
+  path /a strict a 1 param p raw p specifier ;p file /a last a dir 0 ranges 8,2/8,3 11,1/10,2 11,1/10,2
+  absolute http://h/a;p add http://h/a/z;p less http://h/;p ext http://h/a.e;p standard http://h/a;p
+http://h/a;p;q?r#f: nspath /a param p;q query r specifier //h/a;p;q?r#f last a ext 
+  path /a strict a 1 param p;q raw p;q specifier ;p;q?r#f file /a last a dir 0 ranges 8,2/8,3 11,3/10,5 11,7/10,8
+  absolute http://h/a;p;q?r#f add http://h/a/z;p;q?r#f less http://h/;p;q?r#f ext http://h/a.e;p;q?r#f standard http://h/a;p;q?r#f
+http://h/a;x/b: nspath /a param x/b query (null) specifier //h/a;x/b last a ext 
+  path /a strict a 1 param x/b raw x/b specifier ;x/b file /a last a dir 0 ranges 8,2/8,3 11,3/10,4 11,3/10,4
+  absolute http://h/a;x/b add http://h/a/z;x/b less http://h/;x/b ext http://h/a.e;x/b standard http://h/a;x/b
+http://h/a;x/b;y: nspath /a param x/b;y query (null) specifier //h/a;x/b;y last a ext 
+  path /a strict a 1 param x/b;y raw x/b;y specifier ;x/b;y file /a last a dir 0 ranges 8,2/8,3 11,5/10,6 11,5/10,6
+  absolute http://h/a;x/b;y add http://h/a/z;x/b;y less http://h/;x/b;y ext http://h/a.e;x/b;y standard http://h/a;x/b;y
+http://h/a;?q: nspath /a param  query q specifier //h/a;?q last a ext 
+  path /a strict a 1 param  raw  specifier ;?q file /a last a dir 0 ranges 8,2/8,3 11,0/10,2 11,2/10,3
+  absolute http://h/a;?q add http://h/a/z;?q less http://h/;?q ext http://h/a.e;?q standard http://h/a;?q
+http://h/;p: nspath / param p query (null) specifier //h/;p last / ext 
+  path / strict  1 param p raw p specifier ;p file / last / dir 1 ranges 8,1/8,2 10,1/9,2 10,1/9,2
+  absolute http://h/;p add http://h/z;p less http://h/../;p ext http://h/.e;p standard http://h/;p
+http://h;p: nspath  param (null) query (null) specifier //h;p last  ext 
+  path  strict (null) 0 param (null) raw (null) specifier (null) file  last  dir 0 ranges 10,0/10,0 -1,0/10,0 -1,0/10,0
+  absolute http://h;p add http://h;p/z less http://h;p../ ext http://h;p.e standard http://h;p
+http://h;p/a: nspath /a param (null) query (null) specifier //h;p/a last a ext 
+  path /a strict a 1 param (null) raw (null) specifier (null) file /a last a dir 0 ranges 10,2/10,2 -1,0/12,0 -1,0/12,0
+  absolute http://h;p/a add http://h;p/a/z less http://h;p/ ext http://h;p/a.e standard http://h;p/a
+http://h/a?b;c: nspath /a param (null) query b;c specifier //h/a?b;c last a ext 
+  path /a strict a 1 param (null) raw (null) specifier ?b;c file /a last a dir 0 ranges 8,2/8,3 -1,0/10,0 11,3/10,4
+  absolute http://h/a?b;c add http://h/a/z?b;c less http://h/?b;c ext http://h/a.e?b;c standard http://h/a?b;c
+http://h/a#b;c: nspath /a param (null) query (null) specifier //h/a#b;c last a ext 
+  path /a strict a 1 param (null) raw (null) specifier #b;c file /a last a dir 0 ranges 8,2/8,3 -1,0/10,0 11,3/10,4
+  absolute http://h/a#b;c add http://h/a/z#b;c less http://h/#b;c ext http://h/a.e#b;c standard http://h/a#b;c
+a;p: nspath a param p query (null) specifier a;p last a ext 
+  path a strict a 0 param p raw p specifier ;p file a last a dir 0 ranges 0,1/0,2 2,1/1,2 2,1/1,2
+  absolute a;p add a/z;p less ./;p ext a.e;p standard a;p
+a;p: nspath /one/a param p query (null) specifier a;p last a ext 
+  path a strict a 0 param p raw p specifier ;p file a last a dir 0 ranges 0,1/0,2 2,1/1,2 2,1/1,2
+  absolute http://base/one/a;p add a/z;p -- http://base/one/two;three?four less ./;p -- http://base/one/two;three?four ext a.e;p -- http://base/one/two;three?four standard http://base/one/a;p
+b;p?q: nspath b param p query q specifier b;p?q last b ext 
+  path b strict b 0 param p raw p specifier ;p?q file b last b dir 0 ranges 0,1/0,2 2,1/1,3 2,3/1,4
+  absolute b;p?q add b/z;p?q less ./;p?q ext b.e;p?q standard b;p?q
+b;p?q: nspath /one/b param p query q specifier b;p?q last b ext 
+  path b strict b 0 param p raw p specifier ;p?q file b last b dir 0 ranges 0,1/0,2 2,1/1,3 2,3/1,4
+  absolute http://base/one/b;p?q add b/z;p?q -- http://base/one/two;three?four less ./;p?q -- http://base/one/two;three?four ext b.e;p?q -- http://base/one/two;three?four standard http://base/one/b;p?q
+;p: nspath (null) param p query (null) specifier ;p last (null) ext (null)
+  path (null) strict (null) 0 param p raw p specifier ;p file (null) last  dir 0 ranges -1,0/0,0 1,1/0,2 1,1/0,2
+  absolute ;p add (null) less (null) ext (null) standard ;p
+;p: nspath /one/two param p query (null) specifier ;p last two ext 
+  path (null) strict (null) 0 param p raw p specifier ;p file (null) last  dir 0 ranges -1,0/0,0 1,1/0,2 1,1/0,2
+  absolute http://base/one/two;p add (null) less (null) ext (null) standard http://base/one/two;p
+file:///tmp/a;b: nspath /tmp/a param b query (null) specifier /tmp/a;b last a ext 
+  path /tmp/a strict tmp/a 1 param b raw b specifier ;b file /tmp/a last a dir 0 ranges 7,6/4,10 14,1/13,2 14,1/13,2
+  absolute file:///tmp/a;b add file:///tmp/a/z;b less file:///tmp/;b ext file:///tmp/a.e;b standard file:///tmp/a;b
+file://localhost/tmp/a;b/: nspath /tmp/a param b/ query (null) specifier //localhost/tmp/a;b/ last a ext 
+  path /tmp/a strict tmp/a 1 param b/ raw b/ specifier ;b/ file /tmp/a last a dir 0 ranges 16,6/16,7 23,2/22,3 23,2/22,3
+  absolute file://localhost/tmp/a;b/ add file://localhost/tmp/a/z;b/ less file://localhost/tmp/;b/ ext file://localhost/tmp/a.e;b/ standard file://localhost/tmp/a;b/
+http://h/a%3Bb;c%20d: nspath /a;b param c%20d query (null) specifier //h/a%3Bb;c%20d last a;b ext 
+  path /a%3Bb strict a%3Bb 1 param c d raw c%20d specifier ;c%20d file /a;b last a;b dir 0 ranges 8,6/8,7 15,5/14,6 15,5/14,6
+  absolute http://h/a%3Bb;c%20d add http://h/a%3Bb/z;c%20d less http://h/;c%20d ext http://h/a%3Bb.e;c%20d standard http://h/a%3Bb;c%20d
+mailto:x;y: nspath (null) param (null) query (null) specifier x;y last (null) ext (null)
+  path (null) strict (null) 0 param (null) raw (null) specifier x;y file (null) last  dir 0 ranges -1,0/-1,0 -1,0/-1,0 7,3/6,4
+  absolute mailto:x;y add (null) less (null) ext (null) standard mailto:x;y
+http://h/d/;p: nspath /d param p query (null) specifier //h/d/;p last d ext 
+  path /d/ strict d/ 1 param p raw p specifier ;p file /d last d dir 1 ranges 8,3/8,4 12,1/11,2 12,1/11,2
+  absolute http://h/d/;p add http://h/d/z;p less http://h/;p ext http://h/d.e/;p standard http://h/d/;p
+../e;f: nspath ../e param f query (null) specifier ../e;f last e ext 
+  path ../e strict ../e 0 param f raw f specifier ;f file ../e last e dir 0 ranges 0,4/0,5 5,1/4,2 5,1/4,2
+  absolute ../e;f add ../e/z;f less ../;f ext ../e.e;f standard e;f
+../e;f: nspath /e param f query (null) specifier ../e;f last e ext 
+  path ../e strict ../e 0 param f raw f specifier ;f file ../e last e dir 0 ranges 0,4/0,5 5,1/4,2 5,1/4,2
+  absolute http://base/e;f add ../e/z;f -- http://base/one/two;three?four less ../;f -- http://base/one/two;three?four ext ../e.e;f -- http://base/one/two;three?four standard http://base/one/e;f
+ftp://h/x;type=i: nspath /x param type=i query (null) specifier //h/x;type=i last x ext 
+  path /x strict x 1 param type=i raw type=i specifier ;type=i file /x last x dir 0 ranges 7,2/7,3 10,6/9,7 10,6/9,7
+  absolute ftp://h/x;type=i add ftp://h/x/z;type=i less ftp://h/;type=i ext ftp://h/x.e;type=i standard ftp://h/x;type=i
+file path with one: file://localhost/tmp/a%3Bb%3Fc%23d%25e:f

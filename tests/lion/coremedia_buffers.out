@@ -1,0 +1,27 @@
+block 0 fill 0 length 64
+copy 0+64: 0 00 03 06 09 0c
+copy 10+4: 0 1e 21 24 27 ee
+copy 60+4: 0 b4 b7 ba bd ee
+copy 60+5: -12704 ee ee ee ee ee
+copy 64+0: -12704 ee ee ee ee ee
+copy 64+1: -12703 ee ee ee ee ee
+copy 65+0: -12704 ee ee ee ee ee
+copy 0+0: -12704 ee ee ee ee ee
+copy 5+0: -12704 ee ee ee ee ee
+copy to nowhere -12705, from nothing -12705, length of nothing 0
+part 0 length 8 copy 0 36 39 3c 3f past -12704
+formats 0 0
+pcm: 44100 1 12 4 2 16 same again 1 cookie 0 size 0
+aac: 48000 1024 cookie cooky size 5 without a size cooky
+video format 0 as audio 0 cookie 0 size 0 pixel buffer type 1
+sound 0
+sound: samples 16 block 1 image 1 format 1 at 4410/44100 flags 1 for 16/44100 flags 1 packets 0 none size 0
+packets 0
+packets: samples 3 block 1 image 1 format 1 at 2048/48000 flags 1 for 3072/48000 flags 1 packets 0 some size 48 [0 0 20] [20 0 30] [50 0 14]
+packets again: samples 3 block 1 image 1 format 1 at 2048/48000 flags 1 for 3072/48000 flags 1 packets 0 some size 48 [0 0 20] [20 0 30] [50 0 14]
+frame 0
+frame: samples 1 block 1 image 1 format 1 at 5005/30000 flags 1 for 1001/30000 flags 1 packets -12741 untouched size 99
+empty 0
+empty: samples 0 block 1 image 1 format 1 at 0/0 flags 0 for 0/1 flags 1 packets -12741 untouched size 99
+nothing: samples 0 block 1 image 1 format 1 at 0/0 flags 0 for 0/0 flags 0 packets -12731 untouched size 99
+block kept by 1

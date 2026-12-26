@@ -1,0 +1,4 @@
+soft: 5 and 5 entries, limit 64, one more opens, two more fail
+both: 5 and 5 entries, limit 64, one more opens, two more fail
+more: 5 and 5 entries, limit 300, one more opens, two more fail
+given: 5 and 5 entries, limit 64, one more opens, two more fail

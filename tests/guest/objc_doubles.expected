@@ -1,0 +1,25 @@
+slider -2.5 97.25 40 3.5 tick 47.375 closest 97.25
+bar 0 100 0 then 10 60 32.5
+stepper 1.5 1e+06 0.25
+level 1 9 5.5 7.5
+operation 0.75
+thread 1
+paragraph 36.5 2.5
+response -1
+decimal -123456789.012 -123456789.012
+decimal parts -3 3 1 1 1a14 size 20 back -123456789.012
+decimal scan 1 -12500
+file end 40 at 7 size 40
+scan 12.75 9000000000 31 1099511627775 3.5
+event 1234.5 3 4 7 20000
+mouse 99.25 12 2 0.5
+date 1000.500 10.250
+day 1 86400.0 0.0
+layer 2.5 0.25 2 7 0.5 3.5 control 0.1 0.2 converted 0
+animation 12.5 3 0
+old animation 1.75 30 0
+text types 200000002
+result 2 3
+image 10 12
+window 0.25 0.221131
+color 0.25 0.5 0.75 0.5 0.5

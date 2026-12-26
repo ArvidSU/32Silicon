@@ -1,0 +1,4 @@
+document window: override called 0, last (null), window Represented Project.txt
+direct call: override called 1 time
+no file: override called 0, last empty 0
+plain window: override called 0, filename Represented Project.txt

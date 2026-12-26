@@ -1,0 +1,7 @@
+longjmp out of nested calls: ok
+replaced return address: ok
+call/pop eip: ok
+deep recursion: ok
+ret imm16 and tail jumps: ok
+indirect calls: ok
+two threads recursing: ok

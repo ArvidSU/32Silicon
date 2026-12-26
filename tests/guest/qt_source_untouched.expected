@@ -1,0 +1,20 @@
+movie fixture 1
+mpeg-4 fixture 0
+movie file: opened 0 with 1 video tracks
+movie file: background track 0, segment 0
+movie file: new media sample 0, end edits 0
+movie file: shows the original on top 1
+movie file: background shows behind it 1
+movie file: copy 0, reopened 0 with 3 video tracks
+movie file: source unchanged 1
+mpeg-4 file: opened 0 with 1 video tracks
+mpeg-4 file: background track 0, segment 0
+mpeg-4 file: new media sample 0, end edits 0
+mpeg-4 file: shows the original on top 1
+mpeg-4 file: background shows behind it 1
+mpeg-4 file: copy 0, reopened 0 with 3 video tracks
+mpeg-4 file: source unchanged 1
+read-only update: sample 0, update -61, file changed 0, new video tracks after reopening 0
+read-write update: sample 0, update 0, file changed 1, new video tracks after reopening 1
+media into a read-only file: sample 0, update -61, file changed 0, new video tracks after reopening 0
+media into the file: sample 0, update 0, file changed 1, new video tracks after reopening 1

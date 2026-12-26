@@ -1,0 +1,5 @@
+aligned success: zf 1 cf kept 1 stored aabbccdd00000001
+aligned failure: zf 0 cf kept 0 read back aabbccdd00000001 memory aabbccdd00000001
+misaligned success: zf 1 cf kept 1 stored aabbccdd00000001
+misaligned failure: zf 0 cf kept 0 read back aabbccdd00000001 memory aabbccdd00000001
+counter 1388000013880

@@ -1,0 +1,67 @@
+png
+  rep bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  first of all bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  made bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of an image bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  again as TIFF bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of a CGImage bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+png with alpha
+  rep bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+  first of all bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+  made bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+  of an image bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+  again as TIFF bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+  of a CGImage bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 2 pixels 6x4 values 0 7 14 128 28 35 42 128
+gray png
+  rep bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+  first of all bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+  made bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+  of an image bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+  again as TIFF bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+  of a CGImage bits 8 of 8 samples 1 row 6 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 21 28 35 42 49
+tiff
+  rep bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  first of all bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  made bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of an image bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  again as TIFF bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of a CGImage bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+premultiplied tiff
+  rep bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+  first of all bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+  made bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+  of an image bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+  again as TIFF bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+  of a CGImage bits 8 of 32 samples 4 row 24 alpha 1 planar 0 format 0 pixels 6x4 values 0 7 14 128 28 35 42 128
+jpeg
+  rep bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4
+  first of all bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4
+  made bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4
+  of an image bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4
+  again as TIFF bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4
+  of a CGImage bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4
+bmp
+  rep bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 255 28 35 42 255
+  first of all bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 255 28 35 42 255
+  made bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 255 28 35 42 255
+  of an image bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 255 28 35 42 255
+  again as TIFF bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of a CGImage bits 8 of 32 samples 3 row 24 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 255 28 35 42 255
+tga
+  rep bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  first of all bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  made bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of an image bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  again as TIFF bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+  of a CGImage bits 8 of 24 samples 3 row 18 alpha 0 planar 0 format 0 pixels 6x4 values 0 7 14 28 35 42 56 63
+focused bits 8 of 32 samples 4 row 28 alpha 1 planar 0 format 0 pixels 7x5 values 128 64 0 128 128 64 0 128
+focused part bits 8 of 32 samples 4 row 12 alpha 1 planar 0 format 0 pixels 3x2 values 128 64 0 128 128 64 0 128
+drawn as TIFF bits 8 of 32 samples 4 row 28 alpha 1 planar 0 format 0 pixels 7x5 values 128 64 0 128 128 64 0 128
+flipped image 0: focused bottom as TIFF bottom
+flipped image 1: focused top as TIFF top
+focused flipped: top as TIFF top
+view bits 8 of 32 samples 4 row 32 alpha 1 planar 0 format 0 pixels 8x8
+flipped view 0: bottom
+view bits 8 of 32 samples 4 row 32 alpha 1 planar 0 format 0 pixels 8x8
+flipped view 1: top
+text: as wide as asked 1, samples 4, solid pixels 1, all white 1

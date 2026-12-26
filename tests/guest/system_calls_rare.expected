@@ -1,0 +1,15 @@
+init 0 host 1
+unix2003 1 UNIX2003 1 legacy 0 Legacy 0 other 0 unix2003 1 UNIX2003 1 legacy 0 Legacy 0 other 0 
+by uid 0 0 same 1 by name 0 same 1 by group 0 same 1 unknown 2
+open in 4: 1 closed 0 gone -1 2
+shared 1 1 1 0 0
+semaphores 1 0 5 0
+messages 1 0 8 7 message 0
+wrong -1 22 -1 22 -1 22
+signing 0 0
+signing wrong -1 22
+nfs -1 22
+privexec 0 1 0
+suspend -1 1 resume -1 1 again -1 1 none -1 1
+pressure 1 1
+look up 10000003 port 77 in 10000003 out 10000003 version 10000003

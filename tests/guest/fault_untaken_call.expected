@@ -1,0 +1,3 @@
+a call that is not taken: 0 wrong, 0 faults
+a call through memory that is not taken: 0 wrong, 0 faults
+a jump that is not taken: 0 wrong, 0 faults

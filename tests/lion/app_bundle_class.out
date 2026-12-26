@@ -1,0 +1,5 @@
+framework class bundle: S32Strings.framework, identifier com.example.s32.S32Strings
+lookup from the app: Hello from the framework
+lookup inside the framework: Hello from the framework
+app class bundle is the main bundle 1
+host class bundle: Foundation.framework

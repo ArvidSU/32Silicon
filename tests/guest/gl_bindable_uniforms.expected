@@ -1,0 +1,73 @@
+context 1
+at least eight 1 1 of 65536, bound 0 error 0
+bound 1
+a vector: linked 1
+  uniforms 2
+  tint found size 16 error 0 offset 0 error 0
+  more found size 0 error 502 offset 0 error 502
+  none missing size 0 error 502 offset 0 error 502
+without a buffer: 0 0 0 0 error 502
+  buffer for tint: error 0
+with a buffer: 4 8 12 16 error 0
+another colour: 0 255 0 255 error 0
+glUniform: error 0
+set: 128 64 191 255 error 0
+in the buffer 0.5 0.25 0.75 1 and out 0.5 0.25 0.75 1 error 0
+both: 191 64 191 255 error 0
+  buffer for tint: error 0
+  buffer for more: error 502
+  buffer for tint: error 502
+location 77: error 502
+program 999: error 501
+too small: 0 0 0 0 error 502
+glUniform in too small: error 502
+  buffer for tint: error 0
+no buffer: 0 0 0 0 error 502
+  buffer for tint: error 0
+again: 191 64 191 255 error 0
+linked again: 0 0 0 0 error 502
+in the vertex shader: linked 1
+  buffer for tint: error 0
+vertex: 4 8 12 16 error 0
+an array: linked 1
+  t found size 48 error 0 offset 0 error 0
+  t[1] found size 48 error 0 offset 16 error 0
+  t[2] found size 48 error 0 offset 32 error 0
+  buffer for t: error 0
+array: 20 24 40 255 error 0
+whole array: error 0
+array set: 64 128 255 255 error 0
+in both, one idle: linked 1
+  t found size 16 error 0 offset 0 error 0
+  idle missing size 0 error 502 offset 0 error 502
+  buffer for t: error 0
+both: 4 8 12 16 error 0
+structures: linked 1
+  s found size 112 error 0 offset 0 error 0
+  s.a found size 112 error 0 offset 0 error 0
+  s.b found size 112 error 0 offset 16 error 0
+  s.m found size 112 error 0 offset 32 error 0
+  s.c found size 112 error 0 offset 80 error 0
+  s.c[1] found size 112 error 0 offset 96 error 0
+  r found size 224 error 0 offset 0 error 0
+  r[0] found size 224 error 0 offset 0 error 0
+  r[1] missing size 0 error 502 offset 0 error 502
+  r[1].b found size 224 error 0 offset 128 error 0
+  m found size 64 error 0 offset 0 error 0
+  f found size 80 error 0 offset 0 error 0
+  f[1] found size 80 error 0 offset 16 error 0
+  q found size 32 error 0 offset 0 error 0
+  i found size 16 error 0 offset 0 error 0
+structures: linked 1
+  buffer for s: error 0
+  buffer for r: error 0
+one is missing: 0 0 0 0 error 502
+  buffer for m: error 0
+one buffer twice: 0 0 0 0 error 502
+  buffer for m: error 0
+all of them: 28 60 134 56 error 0
+other data: 28 60 100 56 error 0
+deleted: 0 0 0 0 error 502
+without the extension: stage 1 does not compile
+without the extension: linked 0
+too large: linked 0

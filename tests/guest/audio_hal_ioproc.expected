@@ -1,0 +1,35 @@
+devices listed: yes
+default output device: yes
+stream format is float pcm: yes
+stream configuration uses the i386 layout: yes
+device name: yes
+object name size: 0 4
+object name is a handle: yes
+nominal rate matches the stream: yes
+has buffer frame size: yes
+host clock runs: yes
+host time round trip: yes
+add listener: 0
+create proc id: 0 set
+start: 0
+stop: 0
+destroy: 0
+new-style proc rendered: yes, bad calls 0
+add legacy proc: 0
+start legacy: 0
+stop legacy: 0
+remove legacy: 0
+legacy proc rendered: yes, bad calls 0
+remove listener: 0
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.20: yes
+tap 1: captured frequency near 660 Hz: yes
+tap 1: second channel inverted: yes
+tap 2: buffers reached the device: yes
+tap 2: device output silent: yes
+tap 2: captured a quarter second: yes
+tap 2: captured peak near 0.10: yes
+tap 2: captured frequency near 880 Hz: yes
+tap 2: second channel inverted: yes

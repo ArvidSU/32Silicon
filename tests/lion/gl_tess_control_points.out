@@ -1,0 +1,39 @@
+[crashes in printf]
+vertex compiles 0 links 0
+[not in Lion: glProgramParameteri]
+pass-through hull compiles 0 links 0
+[not in Lion: glProgramParameteri]
+writing hull compiles 0 links 0
+[not in Lion: glProgramParameteri]
+domain compiles 0 links 0
+[not in Lion: glProgramParameteri]
+fragment compiles 0 links 0
+[not in Lion: glGenProgramPipelines]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glPatchParameteri]
+through the hull: 0 0 0 0
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glDeleteProgramPipelines]
+[not in Lion: glGenProgramPipelines]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glPatchParameteri]
+without a hull: 0 0 0 0
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glDeleteProgramPipelines]
+[not in Lion: glGenProgramPipelines]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glUseProgramStages]
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glPatchParameteri]
+unwritten registers: 0 0 0 0
+[not in Lion: glBindProgramPipeline]
+[not in Lion: glDeleteProgramPipelines]
+other control shaders left alone 0
+errors 0

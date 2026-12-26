@@ -1,0 +1,78 @@
+
+first responder 1 next 1
+[first mouse][down type 1 button 0 clicks 1 at 30,40 in 30,40 flags 0]
+[dragged type 6 button 0 clicks 2 at 31,40 in 31,40 flags 0][delta 0 0]
+[up type 2 button 0 clicks 1 at 32,40 in 32,40 flags 0]
+[right down type 3 button 0 clicks 2 at 33,40 in 33,40 flags 0]
+[right dragged type 7 button 0 clicks 1 at 34,40 in 34,40 flags 20000]
+[right up type 4 button 0 clicks 2 at 35,40 in 35,40 flags 0]
+[other down type 25 button 0 clicks 1 at 36,40 in 36,40 flags 0]
+[other dragged type 27 button 0 clicks 2 at 37,40 in 37,40 flags 0]
+[other up type 26 button 0 clicks 1 at 38,40 in 38,40 flags 0]
+moved off 0
+[moved type 5 button 0 clicks 0 at 51,50 in 51,50 flags 0]moved on 1
+[key down 'a' plain 'a' code 0 repeat 0][insert 'a' 1][key up 'a']
+[key down 'A' plain 'A' code 0 repeat 1][insert 'A' 1]
+special d:[key down '' plain '' code 36 repeat 0][command insertNewline:]
+special 1b:[key down '' plain '' code 53 repeat 0][command cancelOperation:]
+special 9:[key down '	' plain '	' code 48 repeat 0][command insertTab:]
+special 19:[key down '' plain '' code 48 repeat 0][command insertBacktab:]
+special 7f:[key down '' plain '' code 51 repeat 0][command deleteBackward:]
+special 20:[key down ' ' plain ' ' code 49 repeat 0][insert ' ' 1]
+special 3:[key down '' plain '' code 76 repeat 0][command insertNewline:]
+special f702:[key down '' plain '' code 123 repeat 0][command moveLeft:]
+special f700:[key down '' plain '' code 126 repeat 0][command moveUp:]
+special f704:[key down '' plain '' code 122 repeat 0][command noop:]
+special f728:[key down '' plain '' code 117 repeat 0][command deleteForward:]
+special f729:[key down '' plain '' code 115 repeat 0][command scrollToBeginningOfDocument:]
+special f72d:[key down '' plain '' code 121 repeat 0][command scrollPageDown:]
+special 35:[key down '5' plain '5' code 87 repeat 0][insert '5' 1]
+special 1:[key down '' plain 'a' code 0 repeat 0][command moveToBeginningOfParagraph:]
+[flags 20002 key 56]
+own event 15 subtype 5 data -6 7 window 0
+wheel type 22 delta -2 3
+queued 12 current 0
+queued 12 current 1
+queued 11 current 1
+queue empty 1
+frame 100,100 320x240 content 100,100 320x240 least 4
+frame 100,100 320x262 content 100,100 320x218 least 69
+frame 100,100 320x262 content 100,100 320x218 least 69
+frame 100,100 320x256 content 100,100 320x224 least 59
+frame 100,100 320x262 content 100,100 320x218 least 69
+window frame 100,200 200x182 content 100,200 200x160 back 0,0 50x72
+aspect 4:3 least 64,48 most 800,600 frame least 64,70
+[did resize]
+set frame 120,130 400x300[did resize]
+set content 0,0 200x150[did move][did move]
+moved 140,328 200x172
+level 0 level 3 level 25 level 1000 level -20 shadow 0 indicator 0 mini mini title title alpha 0.5 opaque 0 mini mini
+initial 1 base 10,2 screen 141,330 number 1 screens 1
+[should close]still there 1
+child 1 parent 1[did move] moved along 0,0 set 1 key 1 main 1 borderless key 0
+sheet 1 attached 0[ended 9 info 42] after 0
+session 1 modal 1 run -1002 stopped 77 modal 0
+run modal -1000
+[did resize]
+[resize from 200x150 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 10,10 20x20
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 10,10 120x20
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 110,10 20x20
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 10,10 120x60
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 22,16 20x20
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 10,50 20x20
+[resize from 200x120 to 100x80][frame changed][resize from 100x80 to 200x120][frame changed] inner 20,15 40x30
+[frame changed] kept 20,15 40x30
+visible 0,0 100x80 quiet point 25,26 back 20,20 sibling 21,17 hit 0
+areas 1 options 81 own 1  1,2 3x4 display 0 1 1
+bar 1 items 3 mask 100000 120000 tag 5 at 0 by title 1 separator 1 menu 1 parent 1 enabled 1
+[picked Open tag 5]equivalent 1 shifted 0 none 0 state 1 title Open
+pop up 1 three count 3 1 -1 left 0
+matrix 0,0 tag 1 1,1 cell 30 rows 4 at 2 rows 3 at 1 size 1
+alert message more style 2 buttons 3 tags 1000 1001 1002 keys 1 1 'd'
+cursor 1 image 1 cursor 1 image 1 cursor 1 image 1 cursor 1 image 1 cursor 1 image 1 cursor 1 image 1 own 3,5 same image 1
+board 1 1 copied <0102> (null) best mine none (null) utf8 copied
+save where hidden 1 types sav others 1
+me 1 named 1 listed 1 launched 0 screens 1 depth 8
+visible inside 1 menu bar 22
+mouse on a screen 1
+[will close]

@@ -1,0 +1,28 @@
+init 0 load 0 attach 0
+null context 0
+in the clear 0 blob 0 format 12 alg -2147483647 class 2 bits 128 usage 80000000 wrapped by 0 mode 0
+bytes 16 000102030405060708090a0b0c0d0e0f
+aes context 0
+wrapped 0 blob 3 format 2 alg -2147483647 class 2 bits 128 usage 80000000 wrapped by -2147483647 mode 6
+bytes 32 a1c9f5b162800b54b7491cfe239e07338e6be0afc02c5e8d016c24eed81e8ef8
+unwrapped 0 blob 0 format 12 alg -2147483647 class 2 bits 128 usage 80000000 wrapped by 0 mode 0
+bytes 16 000102030405060708090a0b0c0d0e0f
+descriptive 0 
+damaged: the same key 0
+ask for the custom format 0
+custom -2147415752 blob 3 format 100 alg -2147483647 class 2 bits 128 usage 80000000 wrapped by -2147483647 mode 0
+unwrapped -2147415752 blob 0 format 0 alg -2147483647 class 2 bits 128 usage 80000000 wrapped by 0 mode 0
+bytes 0 
+descriptive 0 
+0 first vector 16 5c18f7bd59d9ce6f5483af7c23b4d9a7
+change the vector 0
+0 second vector 16 2e5b935deee303972c149d12a09135fe
+change the vector and the key 0
+0 second key 16 5c3c9e46631724a0917cacac33f0db04
+vector now 16 02020202020202020202020202020202
+0 a fresh context 16 5c3c9e46631724a0917cacac33f0db04
+no attributes 0
+remove the vector 0
+-2147415751 without a vector 0 
+deleted context 1
+detach 0 unload 0

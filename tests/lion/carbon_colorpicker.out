@@ -1,0 +1,50 @@
+fix2small 8000 0000 ffff ffff
+small2fix 0000ffff 00001234
+cmy 0 65535 61439 back 65535 0 4096
+hsv red 0 65535 65535
+hsv green 21845 65535 65535
+hsv blue 43690 65535 65535
+hsv figure 7281 56174 57344
+hsv black 0 0 0
+hsv gray 0 0 32768
+rgb red 65535 1 1
+rgb green 3 65535 1
+rgb blue 1 5 65535
+rgb gray 40000 40000 40000
+hsl red 0 65535 32767
+hsl blue 43690 65535 32767
+hsl white 0 0 65535
+hsl gray 0 0 30000
+hsl black 0 0 0
+rgb from hsl gray 30000 30000 30000
+rgb from hsl white 65535 65534 65534
+rgb from hsl black 0 0 0
+[waits in PickColor]
+pick color -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick cancel -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick none -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick ok -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick hex -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick path -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+[crashes in PickColor]
+pick first -6666 chosen 1 color 100 200 300 proc 0 0 0 0 0
+pick left color:1,2,3;cancel
+[crashes in PickColor]
+pick null -6666
+[crashes in NPickColor]
+npick reserved -6666[crashes in NPickColor]
+ npick -6666 chosen 0 color 9 0 0 proc 0 0
+[crashes in GetColor]
+getcolor ok 246 color 1 2 3
+[crashes in GetColor]
+getcolor cancel 246 color 1 2 3
+[crashes in GetColor]
+getcolor input 246 color 1 2 3
+upp 1 1 1
+invoke 1 color proc 1 5 42
+answers left ok

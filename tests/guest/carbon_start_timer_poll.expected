@@ -1,0 +1,6 @@
+the timer fires
+focus window before it is shown: no
+focus window once it is shown: yes
+in the timer: apple event
+in the timer: activated
+focus window at the end: yes

@@ -1,0 +1,23 @@
+a plain view
+  nothing: frame 0 global 0 size 320x200
+  size and place: frame 1 global 0 size 200x100
+  place: frame 1 global 0 size 200x100
+  the same place: frame 0 global 0 size 200x100
+  window size: frame 1 global 0 size 280x200
+  window place: frame 0 global 0 size 280x200
+  parent place: frame 0 global 0 size 280x200
+  parent place back: frame 0 global 0 size 280x200
+  window size back: frame 1 global 0 size 200x100
+with an OpenGL context
+  attached: frame 1 global 0 size 320x200
+  nothing: frame 0 global 0 size 320x200
+  size and place: frame 1 global 1 size 200x100
+  place: frame 1 global 1 size 200x100
+  the same place: frame 0 global 0 size 200x100
+  window size: frame 1 global 1 size 280x200
+  window place: frame 0 global 0 size 280x200
+  parent place: frame 0 global 1 size 280x200
+  parent place back: frame 0 global 1 size 280x200
+  window size back: frame 1 global 1 size 200x100
+  detached: frame 0 global 0 size 200x100
+  size without the context: frame 1 global 0 size 100x100

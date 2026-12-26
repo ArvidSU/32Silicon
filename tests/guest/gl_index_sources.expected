@@ -1,0 +1,12 @@
+glDrawElements triangles after a copy: 1024
+glMultiDrawElements triangles after a copy: 1024
+glDrawElements quads after a copy: 1024
+glMultiDrawElements quads after a copy: 1024
+glDrawElements triangles after a part was replaced: 1024
+glMultiDrawElements triangles after a part was replaced: 1024
+glDrawElements quads after a part was replaced: 1024
+glMultiDrawElements quads after a part was replaced: 1024
+outside 0: 1024 1024 0
+outside 1: 1024 1024 0
+outside 2: 1024 1024 0
+error 0

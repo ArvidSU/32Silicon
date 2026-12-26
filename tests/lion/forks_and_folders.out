@@ -1,0 +1,43 @@
+root 0
+make file 0
+open 0 ref 1
+position 0 0
+set from start 0 4, from mark 0 7, from end 0 8
+read at mark -39 2 89
+before start -39 10, past end -39 10, at mark 0
+grow 0 20, shrink from end 0 5 position 5, negative -40
+size from mark 0 3, at mark 0 2
+flush 0 close 0 flush closed -51 position closed -38 -38 size closed -51
+read only size -61 flush 0
+resource fork 0, async write 0 6 size 6
+async write to a closed fork -38 0
+directory 0 id ok 1 folder 1 valence 0
+same name -48 in a missing one -35 empty name -1411
+rename 0 renamed.txt, to a taken name -48, case only 0 RENAMED.txt
+iterator 0
+bulk 0 3 changed 0: A.txt=1 c.txt=3 inner/
+bulk -1417 1 changed 0: RENAMED.txt=2 (ref)
+close iterator 0, on a file -1407
+set info 0 type 1 creator 1 locked 1 dates 3000000000 2900000000
+delete locked -45 unlock 0 delete 0 gone -43 set info on it -43
+delete a full folder -47
+make ref 0 sub missing -43
+make ref from a spec 0 same 0 missing -43
+volume 0 same 1 blocks 1 sizes 1 signature 482b root 1
+first volume 0 1, volume 9999 -35, not mounted -35
+volume by parameters 0 1 482b
+not mounted -35
+copy 0 one.txt again -48 overwrite 0 with a name 0 other.txt
+copy a folder 0 tree inside 1
+move 0 moved.txt gone 1
+move onto a file -48
+copy a missing file -43
+schedule 0 async 0 status 0 stage 3 result 0 item async objects counted 1
+alias 0 size ok 1 resolves 0 target changed 0 without a base 0 target gone -43 alias of it -43
+alias file 0 open 1 error 0 add 0 resolve 0 target folder 0 aliased 1
+a plain file 0 target folder 0 aliased 0
+a folder 0 folder 1 aliased 0
+target gone -43 link folder 0 aliased 0
+open without resources -1 -1409, plain -1 -39, missing -1 -43
+excluded 0 by path 0, set 0 now 1 by path 0, clear 0 now 0
+missing 0 set -61

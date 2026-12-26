@@ -1,0 +1,12 @@
+version 1.0
+compress 0 171 BZh9
+decompress 0 20000 0
+too small -8 garbage -5 level -2
+init 0 state 1
+stream 4 171 in 20000 out 171 left 0 moved 20000 again -1 end 0 -2 guard 77
+back 4 171 20000 0 end 0
+open 1 write 5000 flush 0 error OK 0
+read 5000 0 end 0
+missing 0
+write open 0 0 close 0 1234 110
+read open 1234 4 unused 4 tail close 0

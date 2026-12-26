@@ -1,0 +1,104 @@
+PBDirCreateSync 0 result 0
+PBDirCreateAsync 0 result 0 completed 1
+PBHCreateSync 0 result 0
+PBHCreateSync -48 result -48
+PBHCreateAsync 0 result 0 completed 1
+PBHGetFInfoSync 0 result 0
+PBHSetFInfoSync 0 result 0
+PBHGetFInfoAsync 0 result 0 completed 1
+  type 54455854 creator 74747874
+PBHSetFInfoAsync 0 result 0 completed 1
+PBHOpenSync 0 result 0
+PBFlushFileSync 0 result 0
+PBGetFCBInfoAsync 0 result 0 completed 1
+  name one end 5 mark 5 parent 1
+PBCloseSync 0 result 0
+PBCloseSync -38 result -38
+PBHOpenAsync 0 result 0 completed 1
+PBHOpenDFSync 0 result 0
+PBHOpenRFSync 0 result 0
+PBHOpenRFAsync 0 result 0 completed 1
+PBHOpenDenyAsync 0 result -50 completed 1
+PBHOpenRFDenyAsync 0 result -50 completed 1
+PBHSetFLockSync 0 result 0
+PBHDeleteSync -45 result -45
+PBHRstFLockAsync 0 result 0 completed 1
+PBHSetFLockAsync 0 result 0 completed 1
+PBHRstFLockSync 0 result 0
+PBHRenameSync 0 result 0
+PBHRenameAsync 0 result 0 completed 1
+PBHRenameSync -48 result -48
+PBMakeFSSpecSync 0 result 0
+  volume -100 parent 1 name one
+PBMakeFSSpecAsync 0 result -43 completed 1
+PBSetCatInfoSync 0 result 0
+  type 62626262
+PBSetCatInfoAsync 0 result 0 completed 1
+  type 61616161
+PBCatMoveSync 0 result 0
+PBCatMoveAsync 0 result 0 completed 1
+PBExchangeFilesSync 0 result 0
+  length 0
+PBExchangeFilesAsync 0 result 0 completed 1
+  length 5
+PBCreateFileIDRefAsync 0 result -1301 completed 1
+PBResolveFileIDRefAsync 0 result 0 completed 1
+  name one folder 1
+PBDeleteFileIDRefAsync 0 result 0 completed 1
+PBXGetVolInfoSync 0 result 0
+  signature 482b room 1
+PBXGetVolInfoAsync 0 result 0 completed 1
+  signature 482b room 1
+PBHGetDirAccessAsync 0 result 0 completed 1
+desktop 5
+PBDTSetCommentAsync 0 result -38 completed 1
+PBDTGetCommentAsync 0 result -38 completed 1
+  comment 
+PBDTRemoveCommentAsync 0 result -38 completed 1
+PBDTFlushAsync 0 result -38 completed 1
+PBCreateFileUnicodeAsync 0 result 0 completed 1
+PBCreateDirectoryUnicodeAsync 0 result 0 completed 1
+PBCompareFSRefsAsync 0 result -1420 completed 1
+PBMakeFSRefUnicodeAsync 0 result 0 completed 1
+  same 0
+PBMakeFSRefAsync 0 result 0 completed 1
+  same 0
+PBCreateForkSync -1402 result -1402
+PBCreateForkAsync 0 result 0 completed 1
+PBOpenForkSync 0 result 0
+PBAllocateForkSync 0 result 0
+  allocated 1
+PBAllocateForkAsync 0 result 0 completed 1
+  allocated 0
+PBSetForkSizeAsync 0 result 0 completed 1
+PBSetForkPositionAsync 0 result 0 completed 1
+PBGetForkPositionAsync 0 result 0 completed 1
+  position 40
+PBFlushForkAsync 0 result 0 completed 1
+PBGetForkCBInfoAsync 0 result 0 completed 1
+  end 100 position 40 name 0 same 0
+PBCloseForkSync 0 result 0
+PBIterateForksAsync 0 result 0 completed 1
+  size 100 name 0
+PBDeleteForkSync 0 result 0
+PBDeleteForkAsync 0 result 0 completed 1
+PBMoveObjectSync 0 result 0
+PBMoveObjectAsync 0 result 0 completed 1
+PBRenameUnicodeSync 0 result 0
+PBRenameUnicodeAsync 0 result 0 completed 1
+PBExchangeObjectsSync 0 result 0
+PBExchangeObjectsAsync 0 result 0 completed 1
+PBSetCatalogInfoAsync 0 result 0 completed 1
+  type 61626364
+PBGetVolumeInfoAsync 0 result 0 completed 1
+  room 1
+PBDeleteObjectAsync 0 result 0 completed 1
+PBDeleteObjectSync 0 result 0
+PBDeleteObjectSync -43 result -43
+PBUnlinkObjectSync 0 result 0
+PBUnlinkObjectAsync 0 result -43 completed 1
+DirCreate 0 new 1 again -48
+HCreate 0 again -48
+HOpen 0 twice -49 after closing 0 resource 0 missing -43
+HSetFInfo 0 get 0 61626364 lock 0 delete -45 unlock 0 rename 0 delete 0 again -43
+FSpExchangeFiles 0 FSpCatMove 0 found 0 still there -43

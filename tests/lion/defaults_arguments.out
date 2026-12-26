@@ -1,0 +1,23 @@
+colour: string blue, integer 0, bool 0, CFPreferences agrees
+count: string 12, integer 12, bool 1, CFPreferences agrees
+on: string YES, integer 0, bool 1, CFPreferences agrees
+list: array (     a,     b ), integer 0, bool 0, CFPreferences agrees
+table: dictionary {     k = v; }, integer 0, bool 0, CFPreferences agrees
+first: none -, integer 0, bool 0, CFPreferences has none
+second: string word, integer 0, bool 0, CFPreferences agrees
+loose: none -, integer 0, bool 0, CFPreferences has none
+below: none -, integer 0, bool 0, CFPreferences has none
+5: none -, integer 0, bool 0, CFPreferences has none
+-long: string text, integer 0, bool 0, CFPreferences agrees
+long: none -, integer 0, bool 0, CFPreferences has none
+twice: string 2, integer 2, bool 1, CFPreferences agrees
+space: string two words, integer 0, bool 0, CFPreferences agrees
+broken: none -, integer 0, bool 0, CFPreferences has none
+bytes: data <0102>, integer 0, bool 0, CFPreferences agrees
+last: none -, integer 0, bool 0, CFPreferences has none
+volatile domains have the arguments: 1
+in it: 10
+in the whole: 1
+set over an option: blue
+removed: blue
+registered: 12, registered

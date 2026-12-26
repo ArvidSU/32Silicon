@@ -1,0 +1,59 @@
+zero 1904-01-01 00:00:00 dow 6
+last 2040-02-06 06:28:15 dow 2
+2001 2001-01-01 00:00:00 dow 2
+41580 1904-01-01 11:33:00 dow 6
+2009-12-25 10:30:15 is 3344581815
+1904-01-01 11:33 is 41580
+2040-02-06 06:28:15 is 4294967295
+day 300 of january 1994 1994-10-27 00:00:00 dow 5
+day 366 of january 1992 1992-12-31 00:00:00 dow 5
+day 367 of january 1992 1993-01-01 00:00:00 dow 6
+february day 0 1993-01-31 00:00:00 dow 1
+may day -1 1993-04-29 00:00:00 dow 5
+february day -15 1993-01-16 00:00:00 dow 7
+month 13 1994-01-05 00:00:00 dow 4
+hour 25 1993-03-02 01:00:00 dow 3
+hour 1 minute -10 1993-03-01 00:50:00 dow 2
+minute 1 second -10 1993-03-01 00:00:50 dow 2
+year 2045 wraps to 1908
+1776-07-04 is -4023216000
+1776 back era 0 1776-07-04 00:00:00 dow 5 doy 186 pm 0
+past 2040 era 0 2040-02-06 06:28:16 dow 2 doy 37 pm 0
+christmas 2009 era 0 2009-12-25 10:30:15 dow 6 doy 359 pm 0
+long month 0 era 0 1992-12-15 00:00:00 dow 3 doy 350 pm 0
+long month -2 era 0 1992-10-15 00:00:00 dow 5 doy 289 pm 0
+long day -10 era 0 1993-09-20 00:00:00 dow 2 doy 263 pm 0
+long minute -10 era 0 1993-03-01 09:50:00 dow 2 doy 60 pm 0
+long year 0 era -1 0001-03-01 00:00:00 dow 4 doy 61 pm 0
+long year -1993 era -1 1994-03-01 00:00:00 dow 5 doy 60 pm 0
+valid -1
+valid date seconds match 1
+april 31 -> 3
+hour 25 minute 70 -> 5
+same with hours unchecked -> 3
+toggle minute up 1 -> 3028096830
+toggle month up 1 -> 2999242770
+toggle year down 1 -> 2996564370
+set hour to 7 6 -> 3028100370
+toggle pm 1 -> 3028143570
+set hour to 25 6 -> 3028100370
+toggle a reserved field 2
+GetDateTime is local time 1
+ReadDateTime 0 agrees 1
+GetTime agrees 1
+UCConvertCFAbsoluteTimeToSeconds is local time 1
+UCConvertSecondsToCFAbsoluteTime takes local time 1
+UCConvertCFAbsoluteTimeToLongDateTime is local time 1
+SetDateTime -86
+clock unchanged 1
+init date cache 0
+LongDateString matches DateString 1
+long forms match 1
+LongTimeString matches TimeString 1
+1776 has a long date string 1
+short date parses 1, all used 1, date 2009-12-25 dow 0
+short date found no long date 1
+long date parses 1, long date found 1, date 2009-12-25
+time parses 1, time 10:30:15, date fields untouched 1
+garbage is fatal 1, not found 1
+left over characters 1, used the date only 1

@@ -1,0 +1,3 @@
+SessionGetInfo -4, outputs untouched
+SecCodeCopySelf -4, code untouched
+still running

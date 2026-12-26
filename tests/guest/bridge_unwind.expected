@@ -1,0 +1,7 @@
+sorted: abcdefg
+caught NSInvalidArgumentException at call 1
+caught NSInvalidArgumentException at call 2
+caught NSInvalidArgumentException at call 3
+caught NSInvalidArgumentException at call 4
+sorted: abcdefg
+after: 7698672

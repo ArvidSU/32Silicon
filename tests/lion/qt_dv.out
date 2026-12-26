@@ -1,0 +1,28 @@
+find dvc 0 compressor 1 decompressor 1
+dvc compress 0 size 120000 720x480
+dvc decompress 0 left red right blue
+dvcp compress 0 size 144000 720x576
+ntsc export 0
+ntsc: 3600000 bytes, 30 frames, headers 1, pal 0
+  ntsc frame 0 source pack 50 54 00 c0 c0
+  ntsc frame 1 source pack 50 56 00 c0 c0
+ntsc display mode 0
+reopened 0 video 1 sound 1
+  video codec dvc 
+  video 720x480, first red, second blue
+  sound 48000 Hz, 2 channels, 16 bits
+  sound: read 1, 440 Hz 1, level 1, channels match 1
+pal export 0
+pal: 3600000 bytes, 25 frames, headers 1, pal 1
+  pal frame 0 source pack 50 58 00 e0 c0
+  pal frame 1 source pack 50 58 00 e0 c0
+settings 0 ntsc atom 1 value 0
+16x9 property 0
+hrau property -2195
+wide export 0
+wide display mode 2
+convert 0
+converted: 3600000 bytes, 30 frames, headers 1, pal 0
+  converted frame 0 source pack 50 ce 30 c0 d1
+  converted frame 1 source pack 50 cf 30 c0 d1
+progress open first 1 close last 1 updates 1 monotonic 1 complete 1 op 1

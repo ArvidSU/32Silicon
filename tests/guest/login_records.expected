@@ -1,0 +1,36 @@
+name 0 0 1 history 1 size 628
+put user alice id s001 line ttys001 pid 4711 type 7 time 1200000000.250000 host far.example.com
+file 2512
+entry user alice id s001 line ttys001 pid 4711 type 7 time 1200000000.250000 host far.example.com
+entry user bob id s002 line ttys002 pid 4712 type 7 time 1200000100.250000 host far.example.com
+entry type 2 pid 0 time 1100000000
+by id user bob id s002 line ttys002 pid 4712 type 7 time 1200000100.250000 host far.example.com
+by line user alice id s001 line ttys001 pid 4711 type 7 time 1200000000.250000 host far.example.com
+by line again user alice id s001 line ttys001 pid 4711 type 7 time 1200000000.250000 host far.example.com
+dead type 8 pid 4711 time 1200000200
+dead at once 1 0
+entry type 8 pid 4711 time 1200000200
+entry user bob id s002 line ttys002 pid 4712 type 7 time 1200000100.250000 host far.example.com
+entry type 2 pid 0 time 1100000000
+entry type 8 pid 4719 time 1
+old size 36 user somebodyfar.exam line ttys0034 host far.example.com time 1200000300
+back user somebody line ttys0034 host far.example.com time 1200000300.0 type 7 own pid 1 id 
+login 1 logout 1 0 dead 1
+history name 1
+history type 8 pid 1 time 1
+history type 8 pid 0 time 0
+history type 2 pid 0 time 0
+history user bob id s002 line ttys002 pid 0 type 7 time 1.0 host far.example.com
+history type 8 pid 0 time 1
+history 5 file -1
+disk 0
+last 0 0
+console 1 name console type vt100 on 1 secure 1 window 0 comment 0
+ttyp3 none network 0
+no terminal 0
+terminals 1 1 1
+open null 0 /dev/rnull
+open block null 1 /dev/null
+open path 1 /dev/zero
+open nothing -1 2 /dev/rnothing-here
+open part -1 2

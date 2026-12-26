@@ -1,0 +1,13 @@
+zero: value 0 timescale 1 flags 1 epoch 0
+invalid: value 0 timescale 0 flags 0 epoch 0
+infinity: value 0 timescale 0 flags 5 epoch 0
+make: value 5000000000 timescale 2500 flags 1 epoch 0
+seconds: value 900 timescale 600 flags 1 epoch 0
+add: value 30000022500 timescale 15000 flags 1 epoch 0
+subtract: value 29999977500 timescale 15000 flags 1 epoch 0
+scale: value 1500 timescale 1000 flags 1 epoch 0
+get seconds 2000000.000 1.500
+compare 1 -1 0
+range start: value 900 timescale 600 flags 1 epoch 0
+range duration: value 5000000000 timescale 2500 flags 1 epoch 0
+range zero duration: value 0 timescale 1 flags 1 epoch 0

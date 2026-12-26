@@ -1,0 +1,19 @@
+quicktime export 0
+quicktime movie: video 1 sound 1
+  quicktime movie video codec avc1
+  video 160x120, 2 frames, 1.0 seconds, first red, second blue
+  sound format mp4a
+  sound 32000 Hz, 2 channels
+aac to wave 0
+decoded aac: 440 Hz 1, level 1
+mpeg-4 export 0
+mpeg-4 movie: video 1 sound 1
+  mpeg-4 movie video codec avc1
+  video 160x120, 2 frames, 1.0 seconds, first red, second blue
+  sound format mp4a
+  sound 48000 Hz, 2 channels
+dvcpro pal export 0
+  dvcpro codec dvpp
+dvcpro ntsc export 0
+  ntsc frames 30
+dv frame without data size 0, red 1

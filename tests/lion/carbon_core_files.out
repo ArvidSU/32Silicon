@@ -1,0 +1,69 @@
+directories 1 1
+create 0
+open 0
+get vrefnum 0 -100
+get vrefnum of a closed file -38
+alloc contig 0 at least asked 1
+pb alloc contig async 0 0 at least asked 1, completions 1
+lock range 0
+lock it again 0
+unlock range 0
+lock a negative count -50
+lock a closed file -51
+flush vol 0 0 -35
+pb flush vol 0
+unmount the startup volume -47, another -35
+pb unmount the startup volume -47
+pb hget vol 0 vref -100 wdvref -100 dir matches hgetvol 1 proc 0 name length 1
+pb hset vol 0, default dir is inner 1, completions 1
+pb hset vol to a missing dir -43
+cat move 0
+moved file is in inner 0
+cat move back 0
+cat move by parent and name 0
+moved file is in inner 0
+cat move into itself -122
+create file id ref -1301, id is the node id 1
+resolve 0 parent ok 1 name data.bin
+delete file id ref 0
+still resolves 0
+resolve a directory 0
+resolve an unknown id -1300
+open deny shared read write -50 refnum 0
+open resource fork deny read only -50
+dir access 0 owner is me 1 group ok 1 access 0x87000307
+set dir access 0 mode 770
+map id 0 matches the user name 1
+map name back 0 1
+map an unknown id -43
+vol parms 0 version 5 count ok 1
+attributes: file ids 1 desktop 1 open deny 0 catsearch 1 copyfile 0 moverename 0 extfs 0 nominifndr 0
+extended: hfs plus apis 1 long names 1 symlinks 1 exchange 1, server 0x0
+short vol parms async 0 count 6 version 5, completions 1
+vol parms of another volume -35
+cat search -39 matches 1
+never implemented on OS X: xcatinfo -50 moverename -50 copyfile -50 ugentry -50 logininfo -4 share -50 unshare -50 foreign privs -50 -50
+volume mount info size -50, info -50, mount -36
+set volume info -5000
+desktop path 5 refnum set 0
+open inform 5 same refnum 1
+no comment yet -38
+set comment -38
+get comment -38 length 0 starts 
+remove comment -38, then get -38, remove again -38
+add appl -38
+get appl -38 parent ok 0 name 
+second appl -38
+remove appl -38, again -38
+get removed appl -38
+add icon -38
+get icon -38 count 0 same 0
+icon info 1: -38 type 0 file type ok 0 size 0
+icon info 2: -38
+missing icon -38
+flush -38 reset -38, icon after reset -38
+dt info -38 vref 0
+close down -38
+delete the startup volume's database 5
+desktop path of another volume 5 refnum 0
+wait for a finished request -50

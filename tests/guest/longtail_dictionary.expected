@@ -1,0 +1,59 @@
+ae record 0 items 1 get 0 xyz size 3 disposed 1
+version 0x01608000
+access methods 0 count 1 first 0 second -7126
+access method by name 0 same 1 unknown -7122
+field list type 1 count 3
+new dictionary 0 id 1
+header 80 'dict' version 2 size 76 method 32Silicon Records
+id from file 0 same 1 file from id 0 name words.dict
+count 0 0
+properties 0 count 3 amtd perm list
+access method property 0 0 32Silicon Records
+permission 0 1 size 2
+set access method -7103
+set copyright 0 again -7103
+set custom 0 get 0 hello missing -7119
+open 0 id from ref 1
+add read-only -7103
+write access 0
+second writer -7103
+add cat 0
+add catalog 0 bobcat 0 dog 0
+check new 0
+check existing -7109 same 1
+add existing -7109 same 1
+missing required -7110
+key too long -7117
+unknown field -7113
+count 4
+exact cat 0 count 1: cat(kitty) end -7126
+begins cat 0 count 2: cat(kitty) catalog(list) end -7126
+contains cat 0 count 3: bobcat(lynx) cat(kitty) catalog(list) end -7126
+ends cat 0 count 2: bobcat(lynx) cat(kitty) end -7126
+contains skip 1 max 1 0 count 1: cat(kitty) end -7126
+forward trie catalogue 0 count 2: cat(kitty) catalog(list) end -7126
+backward trie wildcat 0 count 1: cat(kitty) end -7126
+exact owl -7108
+search by an unindexed field -7115
+second record 0 cat same 1
+sequence of cat 0 2
+first 0 bobcat after cat 0 catalog last 0 dog after the last -7108
+field data 0 mean kitty count 0
+set field 0 count 5
+delete dog 0 again -7108
+listing prohibited -7103
+compact 0 reorganize 0
+release 0 other writer 0
+unregister while open -7105 delete while open -7105
+close 0 0 closed ref -7104
+unregister 0 not registered -7102 register 0
+kept 3 records
+kept cat 0 count 1: cat(kitty) end -7126
+not a dictionary -7101
+derived 0 records 0
+field info 0 0 'word' 'TEXT' max 32 attributes 0x3 methods 6
+default data 0 0 type 'shor' size 2
+all field info 0 count 3
+delete derived 0 file gone 1
+iterator 0 0 0 listed 1 hidden 0
+reset 0 again 0

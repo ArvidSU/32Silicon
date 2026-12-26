@@ -1,0 +1,7 @@
+longjmp from depth 5 returned 50, counter 1
+longjmp(0) returns 1
+round 0 done
+round 1 done
+round 2 done
+sigsetjmp restored mask: yes
+escaped from a nested call with _longjmp

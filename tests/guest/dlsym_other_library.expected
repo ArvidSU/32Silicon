@@ -1,0 +1,5 @@
+libSystem.B.dylib: CFRelease none, printf found, printf anywhere found
+libSystem.B.dylib: NSLog none, strtoimax found, strtoimax anywhere found
+libz.dylib: glClear none, crc32 found, crc32 anywhere found
+libz.dylib: CFRelease none, deflate found, deflate anywhere found
+libobjc.A.dylib: CFRelease none, objc_getClass found, objc_getClass anywhere found

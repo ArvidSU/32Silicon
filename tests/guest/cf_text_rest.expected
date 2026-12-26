@@ -1,0 +1,66 @@
+built: 'The quick brown fox' 0+4{} 4+4{speed=fast} 8+1{colour=brown, speed=fast} 9+1{colour=brown} 10+5{colour=brown, speed=fast} 15+4{speed=fast}
+speed at 5 fast 4+4 longest fast 4+5 within 11+5 fast 11+5 absent (null) 0+4
+all at 12 {colour=brown, speed=fast} 10+4
+part: 'quick brown' 0+4{speed=fast} 4+1{colour=brown, speed=fast} 5+1{colour=brown} 6+5{colour=brown, speed=fast}
+removed: 'The quick brown fox' 0+4{} 4+4{} 8+1{colour=brown} 9+1{colour=brown} 10+5{colour=brown, speed=fast} 15+4{speed=fast}
+set some: 'The quick brown fox' 0+4{size=big} 4+4{size=big} 8+1{colour=brown, size=big} 9+1{colour=brown} 10+5{colour=brown, speed=fast} 15+4{speed=fast}
+set only: 'The quick brown fox' 0+4{size=big} 4+2{size=big} 6+9{size=small} 15+4{speed=fast}
+replaced: 'quick brown quick brown fox' 0+4{speed=fast} 4+1{colour=brown, speed=fast} 5+1{colour=brown} 6+5{colour=brown, speed=fast} 11+1{size=big} 12+2{size=big} 14+9{size=small} 23+4{speed=fast}
+no mutable string
+copy equal 1 length 19
+range: f g h i j k
+string:   a e g m e9
+changed:   0 1 2 3 4 6 7 8 e g m e9
+superset of string 0 string of it 0 euro 1
+intersected: g
+inverted g 0 b 1 long 1
+bitmap 8192 bytes same 1 from 8 bytes: 0 1 2 3 4 5 6 7 8 9
+pascal 'pascalé'
+o umlaut and z: german -1 swedish 1 width 0 accent 0 number 1 part 0
+find: 7+5
+find any case: 0+5 7+5 24+5
+find any accent: 0+5 7+5 17+5 24+5
+find backwards: 24+5 7+5 0+5
+find none: nothing
+last 1 24+5 anchored 0 turkish i 0 german i 1 1+1
+fold 1 'été strasse strasse ａｂ i' turkish 'tıtle'
+fold 128 'Ete STRASSE Straße ＡＢ I' turkish 'TITLE'
+fold 256 'Été STRASSE Straße AB I' turkish 'TITLE'
+fold 0 'Été STRASSE Straße ＡＢ I' turkish 'TITLE'
+external 'abcdef' buffer cdef pointer same 1 other 'new!' length 4 changed 'New!'
+paragraph at 0: 0 4 3; paragraph at 5: 4 9 7; paragraph at 10: 9 15 14; paragraph at 15: 15 19 19
+composed: 0+1 1+3 1+3 1+3 4+1 5+2 5+2 7+1 8+1
+trimmed '==--title--==' '==--title--==' all ''
+encoding 0 available 1 name 'Western (Mac OS Roman)' mac 0 iana macintosh ns 1e windows 10000
+encoding 500 available 1 name 'Western (Windows Latin 1)' mac 0 iana windows-1252 ns c windows 1252
+encoding 201 available 1 name 'Western (ISO Latin 1)' mac 0 iana iso-8859-1 ns 5 windows 28591
+encoding 8000100 available 1 name 'Unicode (UTF-8)' mac 100 iana utf-8 ns 4 windows 65001
+encoding 600 available 1 name 'Western (ASCII)' mac 0 iana us-ascii ns 1 windows 20127
+encoding 100 available 1 name 'Unicode (UTF-16)' mac 100 iana utf-16 ns a windows 1200
+encoding bff available 1 name 'Non-lossy ASCII' mac ffffffff iana (null) ns 7 windows -1
+encoding 10000100 available 1 name 'Unicode (UTF-16BE)' mac 100 iana utf-16be ns 90000100 windows 1201
+encoding 1c000100 available 1 name 'Unicode (UTF-32LE)' mac 100 iana utf-32le ns 9c000100 windows -1
+encoding 1 available 1 name 'Japanese (Mac OS)' mac 1 iana x-mac-japanese ns 80000001 windows 10001
+encoding a01 available 1 name 'Japanese (Shift JIS)' mac 1 iana shift_jis ns 80000a01 windows -1
+encoding 420 available 1 name 'Japanese (Windows, DOS)' mac 1 iana cp932 ns 8 windows 932
+encoding 940 available 1 name 'Korean (EUC)' mac 3 iana euc-kr ns 80000940 windows 51949
+encoding a03 available 1 name 'Traditional Chinese (Big 5)' mac 2 iana big5 ns 80000a03 windows -1
+encoding 632 available 1 name 'Chinese (GB 18030)' mac 19 iana gb18030 ns 80000632 windows 54936
+encoding 502 available 1 name 'Cyrillic (Windows)' mac 7 iana windows-1251 ns b windows 1251
+encoding a02 available 1 name 'Cyrillic (KOI8-R)' mac 7 iana koi8-r ns 80000a02 windows 20866
+encoding 20f available 1 name 'Western (ISO Latin 9)' mac 0 iana iso-8859-15 ns 8000020f windows 28605
+encoding b01 available 1 name 'Western (NextStep)' mac 0 iana x-nextstep ns 2 windows -1
+encoding 1d available 1 name 'Central European (Mac OS)' mac 1d iana x-mac-centraleurroman ns 8000001d windows 10029
+encoding 21 available 1 name 'Symbol (Mac OS)' mac 21 iana x-mac-symbol ns 6 windows -1
+encoding fff0 available 0 name '(null)' mac ffffffff iana (null) ns 8000fff0 windows -1
+list ends 1 over 50 1 roman 1 utf-8 1
+fastest ascii 0 wide 100 smallest ascii 0 wide 100
+'' 0 0 mutable 0 0 from characters 0 0; 'abc' 0 0 mutable 0 0 from characters 0 0; 'café' 0 100 mutable 0 100 from characters 0 100; 'œuf' 0 100 mutable 0 100 from characters 0 100; 'αβ' 100 100 mutable 100 100 from characters 100 100; 'café α' 100 100 mutable 100 100 from characters 100 100; 'Ж' 100 100 mutable 100 100 from characters 100 100; '€' 0 100 mutable 0 100 from characters 0 100; '¤' 100 100 mutable 100 100 from characters 100 100; 'あ' 100 100 mutable 100 100 from characters 100 100; '😀' 100 100 mutable 100 100 from characters 100 100; from windows latin 0 100 from mac roman 0 constant 0 0
+characters of ascii 0 of wide 20ac pascal 20plain text made here of wide 0
+unit 0: 0+3 4+3 8+5 14+4 19+3 23+5 30+2 33+3 37+4 43+3
+unit 1: 0+30 30+13 43+4
+unit 2: 0+47
+unit 4: 0+3 3+1 4+3 7+1 8+5 13+1 14+4 18+1 19+3 22+1 23+5 28+1 29+1 30+2 32+1 33+3 36+1 37+4 41+1 42+1 43+3 46+1
+at 10: 1 8+5 at 3: 0 none new string: 1 6+3 latin new
+language en language de language fr language ja language (null) language (null) language (null) language (null)
+tokyo toukyou

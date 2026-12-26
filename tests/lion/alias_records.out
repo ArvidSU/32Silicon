@@ -1,0 +1,24 @@
+from a path 0 made 1 directory 0 missing -43
+size 1 from the pointer 1 handle 1
+user type 00000000 67616d65 73617665
+item -1 0 
+item 0 0 one
+item 1 0 
+item -3 0 
+item -2 0 
+copy info 0 name 3 volume 1 path 1 known 7b node 1 parent 1 folder 0
+minimal 0 resolve 0 one 0
+to a missing file -43 made 1 resolve -43 once it is there 0 lost
+to a missing file -43 made 1 resolve -43 once it is there 0 lost
+to a missing file -43 made 1 resolve -43 once it is there 0 lost
+from a file 0 resolve 0 one
+from a full path 0 resolve 0 one
+ResolveAlias 0 same 1 changed 0
+with flags 0 changed 0
+update to the same 0 changed 1 to another 0 changed 1 now two
+moved 0 moved changed 1
+match 0 count 1 moved
+follow 0 moved
+deleted -43 match -43 count 0
+alias file 0 one directory 0 was 1
+replace 0 three 0 four 0 five 1 backup 0

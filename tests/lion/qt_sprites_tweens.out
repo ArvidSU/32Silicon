@@ -1,0 +1,42 @@
+no background -50 mismatched -2066
+world 0 sprite 0 first idle 1 pixels R W
+second idle 0
+preflight 2 then 1
+moved idle 1 pixels R W
+hit 1 miss 1 no flags -50 untouched 1 sprite hit 1
+blue in front idle 1 pixel B
+red to front idle 1 pixel R layer -2
+red hidden idle 1 pixel B hit blue 1
+bad property -2065
+after dispose idle 1 pixel W
+short tween new 0 do 0 size 2 values 0 50 100 100 ptr 0 20 small 0
+fixed tween with duration 20 at 10: 10000
+point tween start 5: at 5 0,0 at 10 3,7
+unsupported tween -2004 tweener 1
+effects list 0 container 1 names 32 with none 0 names 33 types 33
+extended list 0 names 32
+[crashes in QTIsStandardParameterDialogEvent]
+[crashes in QTDismissStandardParameterDialog]
+[crashes in QTStandardParameterDialogDoAction]
+speed 0 0 dialog 0 27003392 event -6666 dismiss -6666 action -6666
+add procs 0 0
+  wired proc 1 flags 0 actions 1
+  wired proc 2 flags 1 actions 1
+handled by a proc err 0 time 0
+nothing handles it err -2157 time 0
+go to time err 0 time 1200
+dont execute err -2157 time 600
+volume err 0 volume 80 remove a missing proc -50
+end 1800 step back 0
+unknown action 0 calls 2
+mutex 1 owner try 1 other while held 0 other after return 0
+yield waited 1
+  export property refcon 3 track 2
+export property result 11
+  tune callback refcon 4
+  time trigger refcon 6
+  progress message 1 percent 8000 refcon 8
+movie progress result 13
+  icm progress 0 refcon 9
+icm progress result 17
+done

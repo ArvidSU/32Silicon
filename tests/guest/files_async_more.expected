@@ -1,0 +1,78 @@
+PBHSetDirAccessAsync returns 0 result 0 completions 1 saw 0 the block 1
+mode 775
+PBHSetDirAccessAsync returns 0 result -43 completions 1 saw -43 the block 1
+PBHMapIDAsync returns 0 result 0 completions 1 saw 0 the block 1
+the user's name 1
+PBHMapNameAsync returns 0 result 0 completions 1 saw 0 the block 1
+and back 1
+PBSetVInfoAsync returns 0 result -35 completions 1 saw -35 the block 1
+PBGetXCatInfoAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBHCopyFileAsync returns 0 result -50 completions 1 saw -50 the block 1
+copied 0 again -50
+PBHMoveRenameAsync returns -50 result -50 completions 0 saw 1 the block 0
+PBGetUGEntryAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBHGetLogInInfoAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBShareAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBUnshareAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBGetForeignPrivsAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBSetForeignPrivsAsync returns -50 result 0 completions 0 saw 1 the block 0
+PBCatSearchAsync returns 0 result -35 completions 1 saw -35 the block 1
+desktop path 0
+PBDTAddAPPLAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTGetAPPLAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTRemoveAPPLAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTAddIconAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTGetIconAsync returns 0 result 0 completions 1 saw 0 the block 1
+desktop icon same 1
+PBDTGetIconInfoAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTGetInfoAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTResetAsync returns 0 result 0 completions 1 saw 0 the block 1
+PBDTDeleteAsync returns 0 result -35 completions 1 saw -35 the block 1
+create and open: result 0 fork 1 completions 1
+close 0
+again: result -48 completions 1
+set volume info: result -35 completions 1, sync -35, plain -35
+copy: returns 0 called 1 item 1 stage 3 error 0 info 1 status 1
+retained 1 released 1
+move: returns 0 called 1 item 1 stage 3 error 0 info 1 status 1
+gone 1 there 1
+the reference: 0 moved
+status 0 stage 3 error 0 info 1 dictionary 1
+cancel when done 0
+retained 1 released 1
+path move: returns 0 called 1 item 1 stage 3 error 0 info 1 status 1
+gone 1 there 1
+the reference: 0 by path
+retained 1 released 1
+move onto one that exists: returns 0 called 1 item 1 stage 3 error -48 info 1 status 1
+move over it: returns 0 called 1 item 1 stage 3 error 0 info 1 status 1
+move a missing file: returns -43
+trash a missing file: returns -43
+rename 0
+the reference: 0 renamed
+removed: -43 
+trash it now -43 junk -43
+move junk: returns -43
+copy junk: returns -43
+move to junk: returns -43
+sync copy junk -43 to junk -36 move junk -43 to junk -36
+trash junk: returns -43
+owner uuid -1428 set 0 get 0 same 1
+group uuid -1428 set 0 get 0 same 1
+list -1428 untouched
+set list 0 copy 0 1
+twin 1 mode 640 group 1
+made 0
+set volume 0
+read only 1 error 0 attributes 0
+volume and no folder 1 error 0
+hopen the same way 1 error 0, spec 0
+another volume 0 error -35
+missing -1 error -43
+writable 1 add 0
+count 1
+drive 0: spec 0 -100 info 0 set 0 now -100 2
+drive 1: spec 0 -100 info 0 set 0 now -100 2
+drive 2: spec 0 -100 info 0 set 0 now -100 2
+drive 8: spec 0 -100 info 0 set 0 now -100 2
+drive -101: spec -35 0 info -35 set -35 now -100 2

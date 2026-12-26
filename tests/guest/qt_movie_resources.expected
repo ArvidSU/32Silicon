@@ -1,0 +1,148 @@
+create 0 resource file 1 open as current 1
+ add 0 id 128 changed 0
+  data fork movies 0, resources 1 [128 "first" moov]
+ update 0 changed 0
+ add again 0 id 129
+ close 0 current file restored 1
+  data fork movies 0, resources 2 [128 "renamed" moov] [129 "second" moov]
+  open first: 0 0 movie 1 id 128 "renamed" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open data fork: 0 -2048 movie 0 id -1 "" references changed 7 duration -1 close 0
+  open 128: 0 0 movie 1 id 128 "renamed" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open missing: 0 -192 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove 0 again -192
+  open first: 0 0 movie 1 id 129 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+ delete 0
+create 0 resource file 1 open as current 1
+ add 0 id -1 changed 1
+  data fork movies 1, resources 0
+ update 0 changed 0
+ add again 0 id 128
+ close 0 current file restored 1
+  data fork movies 1, resources 1 [128 "second" moov]
+  open first: 0 0 movie 1 id 128 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open data fork: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open 128: 0 0 movie 1 id 128 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open missing: 0 -192 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove -192 again -192
+  open first: 0 0 movie 1 id 128 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+ delete 0
+create 0 resource file 1 open as current 1
+ add 0 id 5 changed 0
+  data fork movies 0, resources 1 [5 "first" moov]
+ update 0 changed 0
+ add again 0 id 128
+ close 0 current file restored 1
+  data fork movies 0, resources 2 [5 "renamed" moov] [128 "second" moov]
+  open first: 0 0 movie 1 id 5 "renamed" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open data fork: 0 -2048 movie 0 id -1 "" references changed 7 duration -1 close 0
+  open 128: 0 0 movie 1 id 128 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open missing: 0 -192 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove 0 again -192
+  open first: 0 0 movie 1 id 128 "second" references changed 1 duration 300 sample 0 64 changed 0 close 0
+ delete 0
+create 0 resource file 1 open as current 1
+ add 0 id 0 changed 0
+  data fork movies 0, resources 1 [128 "first" moov]
+ update -108 changed 1
+ add again 0 id 129
+ close 0 current file restored 1
+  data fork movies 0, resources 2 [128 "first" moov] [129 "second" moov]
+  open first: 0 0 movie 1 id 128 "first" references changed 1 duration 200 sample 0 64 changed 0 close 0
+  open data fork: 0 -2048 movie 0 id -1 "" references changed 7 duration -1 close 0
+  open 128: 0 0 movie 1 id 128 "first" references changed 1 duration 200 sample 0 64 changed 0 close 0
+  open missing: 0 -192 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove -192 again -192
+  open first: 0 0 movie 1 id 128 "first" references changed 1 duration 200 sample 0 64 changed 0 close 0
+ delete 0
+create 0 resource file 0 open as current 0
+ add -194 id 0 changed 1
+  data fork movies 0, no resource fork
+ update -193 changed 1
+ add again -194 id 0
+ close 0 current file restored 1
+  data fork movies 0, no resource fork
+  open first: 0 -2048 movie 0 id 0 "" references changed 7 duration -1 close 0
+  open data fork: 0 -2048 movie 0 id -1 "" references changed 7 duration -1 close 0
+  open 128: 0 -2048 movie 0 id 128 "" references changed 7 duration -1 close 0
+  open missing: 0 -2048 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove -193 again -193
+  open first: 0 -2048 movie 0 id 0 "" references changed 7 duration -1 close 0
+ delete 0
+create 0 resource file 0 open as current 0
+ add 0 id -1 changed 1
+  data fork movies 1, no resource fork
+ update 0 changed 0
+ add again -194 id 0
+ close 0 current file restored 1
+  data fork movies 1, no resource fork
+  open first: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open data fork: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open 128: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+  open missing: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+ remove -193 again -193
+  open first: 0 0 movie 1 id -1 "" references changed 1 duration 300 sample 0 64 changed 0 close 0
+ delete 0
+create 0 resource file 0 open as current 0
+ add -194 id 5 changed 1
+  data fork movies 0, no resource fork
+ update -193 changed 1
+ add again -194 id 0
+ close 0 current file restored 1
+  data fork movies 0, no resource fork
+  open first: 0 -2048 movie 0 id 0 "" references changed 7 duration -1 close 0
+  open data fork: 0 -2048 movie 0 id -1 "" references changed 7 duration -1 close 0
+  open 128: 0 -2048 movie 0 id 128 "" references changed 7 duration -1 close 0
+  open missing: 0 -2048 movie 0 id 99 "" references changed 7 duration -1 close 0
+ remove -193 again -193
+  open first: 0 -2048 movie 0 id 0 "" references changed 7 duration -1 close 0
+ delete 0
+create 0 resource file 0 open as current 0
+ add 0 id 0 changed 1
+  data fork movies 1, no resource fork
+ update -193 changed 1
+ add again -194 id 0
+ close 0 current file restored 1
+  data fork movies 1, no resource fork
+  open first: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+  open data fork: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+  open 128: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+  open missing: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+ remove -193 again -193
+  open first: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+ delete 0
+data reference 0: 0 id 128 duration 200
+data reference 1: 0 id 128 duration 200
+data reference 2: -2048 id -1 duration -1
+data reference 3: -192 id 77 duration -1
+data reference 4: 0 id 0 duration 200
+opened data fork: -2048 id 0
+flatten 0 0: 0 id 128
+  data fork movies 0, resources 1 [128 "flat" moov]
+  open first: 0 0 movie 1 id 128 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten 0 1: 0 id -1
+  data fork movies 1, resources 0
+  open first: 0 0 movie 1 id -1 "" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten 0 2: 0 id 9
+  data fork movies 0, resources 1 [9 "flat" moov]
+  open first: 0 0 movie 1 id 9 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten 0 3: 0 id 0
+  data fork movies 0, resources 1 [128 "flat" moov]
+  open first: 0 0 movie 1 id 128 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten data 0: 0 movie 1 changed 1
+  data fork movies 0, resources 0
+flatten 1 0: 0 id 128
+  data fork movies 1, resources 1 [128 "flat" moov]
+  open first: 0 0 movie 1 id 128 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten 1 2: 0 id 9
+  data fork movies 1, resources 1 [9 "flat" moov]
+  open first: 0 0 movie 1 id 9 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten 1 3: 0 id 0
+  data fork movies 1, resources 1 [128 "flat" moov]
+  open first: 0 0 movie 1 id 128 "flat" references changed 1 duration 200 sample 0 64 changed 0 close 0
+flatten data 1: 0 movie 1 changed 1
+  data fork movies 1, resources 0
+no such file: new -193 add -38 update -38 remove -193 close -2021
+delete 0
+changed: new 0 samples 1 cleared 0 same matrix 0 same track matrix 0 matrix 1 track matrix 1 box 0 display clip 0 clip 1 track clip 1
+changed: time 0 volume 0 rate 0 active 0 segment 0 selection 0 preferred volume 1 preferred rate 1 same poster time 0 poster time 1 preview 1 time scale 1
+changed: track volume 1 same volume 0 same enabled 0 same layer 0 layer 1 dimensions 1 offset 1 usage 1 alternate 1 user data 1 track user data 1 media user data 1 language 1 quality 1 scaled 1

@@ -1,0 +1,7 @@
+compress2 0, smaller 1
+uncompress 0, size 81, same 1
+inflateInit 0
+inflate 1 after 1 calls, total in 64 out 81, same 1
+inflateEnd 0
+corrupt data -3, message set
+crc32 c8eada82 adler32 99301c9f

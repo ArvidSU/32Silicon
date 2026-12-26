@@ -1,0 +1,29 @@
+moved to 200 200 by 3 4
+after moving: at 200 200, 200 200, moved by 3 4
+asked again: at 200 200, 200 200, moved by 0 0
+moved to 230 215 by 0 0
+moved without a distance: at 230 215, 230 215, moved by 0 0
+warp 0
+warped: at 300 310, 300 310, moved by 0 0
+move the cursor to a point 0, on an unknown display 1001
+there: at 250 260, 250 260, moved by 0 0
+warped off the screen: left edge 1, bottom 1
+take the mouse away 0
+moved to 300 300 by 7 -4
+moved while away: at 300 300, 300 300, moved by 7 -4
+warped while away: at 350 360, 350 360, moved by 0 0
+back again 0
+moved to 360 350 by 10 -10
+moved again: at 360 350, 360 350, moved by 10 -10
+quickdraw: at first 1, hidden 0, shown 1, hidden after a show too many 0, reset 1
+quartz: hidden 0, shown 1, hidden after a show too many 0, reset by quickdraw 1, errors 0 0, on an unknown display 0, hidden 0
+both: hidden 0, shown by quartz 0, shown by both 1, shielded and shown 1
+changed while hidden 0, shown 1, obscured 0, still obscured after a show 0, reset 1
+obscured 0
+moved to 200 200 by -10 -10
+shown when the mouse moves 0
+hidden twice and shown once 0
+hidden twice and shown twice 0
+event at 12.5 34.25, from the bottom 12.5 1, set to -3 7000, type 1
+coalescing 1, off 0 was 1, now 0, on again 1
+suppression 0 0 0

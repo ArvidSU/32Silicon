@@ -1,0 +1,26 @@
+resources: 128 129 130 131
+128 in memory: format 1 modifiers 1 synth 5 init 00000080 commands 1 cmd 8051 param2 20
+128 header in memory: length 2750 rate 2b110000 encode 0 base 60 first sample 80
+129 in memory: format 2 commands 1 cmd 8051 param2 14 channels 1 rate 1f400000 frames 400 size 16 samples 1234 5678
+131 in memory: format 'twos' id -1 frames 100 first bytes 12 34
+offset 128: 0 offset 20
+offset 129: 0 offset 14
+offset 130: 0 offset 14
+offset 131: 0 offset 14
+parse 128: 0 format 'raw ' channels 1 size 8 rate 2b110000 count 2750 frames 2750 offset 42
+parse 129: 0 format 'twos' channels 1 size 16 rate 1f400000 count 400 frames 400 offset 78
+parse 131: 0 format 'twos' channels 1 size 16 rate 1f400000 count 100 frames 100 offset 78
+channel: 0
+play 128 on the channel: 0
+play 130 (a voice only): 0
+play 131: 0
+channel idle after synchronous plays: yes
+play 129 without a channel: 0
+play an unloaded handle: -204
+play format 3: -206
+dispose: 0
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.50: yes
+tap 1: captured frequency near 441 Hz: yes

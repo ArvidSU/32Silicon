@@ -1,0 +1,49 @@
+speech manager version: 00.00.00.00
+new channel: 0 non-null
+get rate: 0 positive
+set rate: 0
+rate now: 200
+get pitch: 0 positive
+status: 0 busy 0 paused 0 size 8
+errors: 0 count 0 size 14
+synth type: -231 zero
+current voice: -231 zero
+input mode: 0 TEXT
+set refcon: 0
+refcon: -231 different
+set done callback: 0
+set word callback: 0
+done callback reads back: no
+rate property: 0 200
+status property: 0 busy 0
+refcon property: -231 different
+phonemes from text: 0 non-empty
+text to phonemes: 0 bytes some handle holds them
+use speech dictionary: -1
+volume 0: 0 reads 0.00
+output to a file: 0
+speak to the file: 0
+file done 1 words yes wrong 0, file has audio yes
+busy after the file: 0
+back to sound: 0
+speak through the tap: 0 busy 1
+status while speaking: busy 1, text left 1
+done 1 words yes wrong 0 after playback yes busy 0
+system-wide busy counts it once at most: yes
+pause: 0
+paused: busy 0 paused 1 phoneme -1, speech busy 0
+no interrupt while busy: -242
+continue: 0
+stop at the end of a word: 0
+stopped: done 1 busy 0
+speak text: 0
+stop: 0
+after stop: done 1 busy 0
+speak no text: 0 busy 0
+nothing to finish: done 0
+speak string: 0
+busy while speaking a string: 1
+busy after the string, polling: 0
+speak string empty: 0
+speech: no capture statistics
+dispose: 0

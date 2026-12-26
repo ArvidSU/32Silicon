@@ -1,0 +1,14 @@
+LSOpenFSRef 0: cwd / value none args -psn
+same ref 0
+LSOpenCFURLRef 0: cwd / value none args -psn
+same url 1
+LSOpenApplication 0: cwd / value set args one two words
+serial number 1
+LSOpenApplication of the program 0: cwd / value none args -psn
+LSOpenFromRefSpec 0: cwd / value none args -psn
+LSOpenFromRefSpec item 0: cwd / value none args -psn
+LSOpenFromURLSpec 0: cwd / value none args -psn
+LaunchApplication 0: cwd / value none args -psn
+serial number 1
+LaunchApplication of the program 0: cwd / value none args -psn
+no program -10827: nothing ran

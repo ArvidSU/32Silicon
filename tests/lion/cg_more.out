@@ -1,0 +1,27 @@
+sequential 16 0123456789abcdef
+released 1
+direct 16 0123456789abcdef
+direct bytes 8 01234567
+released 7
+no callbacks 0
+default 256 first 0 0 0 last 1 1 1
+index of black 0 of white 0
+copy equal 1 set 1 0 0 equal 0
+blended 0 0 0
+bytes 2 1 0 0.2
+samples 3 0.25 0.5 0.75 past end 0
+capacity 4 first 0
+display palette 1
+best mode 1152 exact 0
+nearest to grey 250, too far from every sample -1
+wheel event 1 type 22 axis1 3 axis2 -1
+gl context 1
+post move 0 kind 5 at 250 260 button 0, in the window 1 150 182, moved 50 70
+post down 0 kind 1 at 250 260 button 1, in the window 1 150 182, moved 0 0
+post drag 0 kind 6 at 251 261 button 1, in the window 1 151 183, moved 1 1
+post up and right down 0 kind 2 at 252 262 button 1, in the window 1 152 184, moved 0 0 kind 1 at 252 262 button 2, in the window 1 152 184, moved 0 0
+post right up 0 kind 2 at 252 262 button 2, in the window 1 152 184, moved 0 0
+post the same again 0
+post wheel 0 kind 10 axis 1 delta 4
+post sideways 0 kind 10 axis 0 delta -2
+bad counts 1007 0

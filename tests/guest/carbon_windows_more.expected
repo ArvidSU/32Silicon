@@ -1,0 +1,43 @@
+size 0 x 0 100 100 300 400
+size 320 x 240 100 100 340 420
+empty bounds 0 100 100 100 400
+empty hi bounds -50 100 100 100 400
+default limits 0: 128 x 128 to 32767 x 32767
+set limits 0
+limits 0: 200 x 150 to 600 x 500
+only the minimum 0
+limits 0: 210 x 150 to 600 x 500
+SizeWindow ignores them 100 100 200 200
+limits of no window -5600 -5600
+a window that cannot be resized 0: 128 x 128 to 32767 x 32767
+alpha 0 1.00
+alpha set 0 0.50
+alpha above 1 0 3.00
+alpha below 0 0 -1.00
+alpha of no window -5600
+remove property 0, again 0, get -5604, size -5604
+content colour 0: ffff ffff ffff
+content colour set 0: 1111 2222 ffff
+flushed 0, no window -5600
+screen updates off 0, on 0
+on the main display 0 1, whole screen 0
+availability 0
+centre on the main screen 0: size 200 x 100, centred across 1, centred down 1, higher than centre 0
+centre on the parent 0: size 200 x 100, centred across 1, centred down 0, higher than centre 1
+centre on the parent's screen 0: size 200 x 100, centred across 0, centred down 0, higher than centre 0
+alert position 0: size 200 x 100, centred across 1, centred down 0, higher than centre 1
+alert position on the parent 0: size 200 x 100, centred across 1, centred down 0, higher than centre 1
+cascade on the parent 32 10, the next 64 20
+bad method -50, needs a parent -50, no window -5600
+new group level 24 attributes 4, parent is the root 1
+group level 0 24
+group attributes 0 2
+group parent 0 1
+set group 0 1, no group -5616
+both in the group CPA
+a group that moves together: 0 0
+scope 2, set 0 0, bad -50
+a window that takes no activation: active 0, active window C, front C
+active again 1, focus A
+default button 0 1, set 0 1, cancel 0 1, none 0 1
+variants with a close box: 0:1c 1:2 2:0 3:1 4:0c 5:3 8:7c 12:6c 1031:7c 1046:6 1059:3c

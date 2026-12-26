@@ -1,0 +1,32 @@
+main display 1 size 1
+bounds match 1
+display count 1 listed 1 main 1
+displays at point 1
+mask 1 modes 1 current 1
+capture 0 captured 1
+best 800x600 1 exact 0
+switch 0 now 1152x720@32 bounds 1152x720
+same mode object 1
+switch 16 bit 0 now 1152x720@32
+release 0 restored 1 captured 0
+all modes 1 some fit 1 desktop size listed 1 repeated 0
+shielding level high 1 suppression 0
+gamma 256 ends 0.00 1.00 mid 0.502
+gamma set 0.500 restored 1.00
+bitmap 1 data is ours 1 width 16
+left ff0000ff
+right 00000000
+image 4x4 bpp 32 alpha 5
+release callback size 64 data ok 1
+provider released with info 7
+image top-left 004080ff
+image bottom-right f04080ff
+png 2x2
+png top-left ff0000ff
+png top-right 00ff00ff
+png bottom-left 0000ffff
+png bottom-right 80808080
+ctm 2.0 0.0 0.0 3.0 0.0 0.0
+owned buffer 1 row>=20 1 pixel 0000ffff
+rect 1 0 intersection 5 5 5 5 maxx 15.0 zero 0
+transformed 6.0 1.5

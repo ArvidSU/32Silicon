@@ -1,0 +1,17 @@
+certificate 0
+for nobody -50
+encode 0
+sealed: 0 type 2a 86 48 86 f7 0d 01 07 03 content 1
+encode with a type 0
+sealed: 0 type 2a 86 48 86 f7 0d 01 07 03 content 1
+encoder 0 type 0 0 same 1
+too early -50 recipient 0 update 0 0 content 0
+sealed: 0 type 2a 86 48 86 f7 0d 01 07 03 content 1
+ticket -20052 0
+ticket location 0 http://example.com/file.ticket
+ticket location -2070 
+ticket location 0 ?file.ticket
+option 4 none 0 start 1000
+no such service 0
+primary service 1
+options 0 0 set 0

@@ -1,0 +1,51 @@
+new output: 0
+offline format: 0
+allocate: 0 capacity 32768 data set pd capacity 0
+enqueue: 0
+listener: 0
+get volume: 0 1.00
+start: 0
+render 0: 0
+rendered peak 0.500 bytes 8192
+second channel inverted: yes
+set volume: 0
+rendered peak after volume 0.25
+buffers done 3 wrong 0
+current time: 560227702 sample 0 discontinuity 9
+timeline: 0
+timeline time: 560227702 discontinuity 9
+dispose timeline: 0
+stream description: 0 size 40 rate 44100 channels 2
+is running: 0 1
+current device size: 0 4
+metering: 0
+meter size: 0 16
+bogus property: -66684
+free a queued buffer: 0
+stop: 0
+running changes: 2
+remove listener: 0
+dispose: 0
+enqueue with parameters: 0
+trimmed peak 0.250
+ima4 queue: 0
+allocate with descriptions: 0 capacity 40 descriptions set
+enqueue described packets: 0
+decoded render: 0 bytes 1024 nonzero yes
+dispatch queue output: 0
+dispatch callback yes same queue yes timed out no peak 0.30
+device queue: 0
+device start: 0
+device stop: 0
+device buffers recycled: yes
+device queue: no capture statistics
+input without a device: 0
+input from a file: 0
+input device: 0 size 4 "AQDefaultInput"
+input device rate: 48000
+input start: 0
+recorded yes wrong 0 first 0 0 0
+input meter: 0 size 8 peak above 0.03 no
+input time: 0 advancing yes
+input stop: 0
+input dispose: 0

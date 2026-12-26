@@ -1,0 +1,16 @@
+moved base: eax=area+10 ecx=area+28 edx=area+98 ebx=area+18 ebp=area+b4 esi=low+4 edi=9 esp=esp-0 at=closed+120
+moved base, no base: eax=closed+30 ecx=11 edx=22 ebx=33 ebp=44 esi=1 edi=9 esp=esp-0 at=closed+34
+copied index: eax=area+0 ecx=low+0 edx=22 ebx=33 ebp=44 esi=low+0 edi=9 esp=esp-0 at=closed+100
+copied index, store: eax=area+0 ecx=low-4096 edx=0 ebx=0 ebp=low-4094 esi=low-4096 edi=9 esp=esp-0 at=readable+108
+pushed base: eax=area+0 ecx=area+c edx=low+7 ebx=area+0 ebp=area+44 esi=low+7 edi=9 esp=esp-0 at=closed+124
+copy and add: eax=area+0 ecx=low+3 edx=c ebx=area+60 ebp=low-1 esi=3 edi=low+0 esp=esp-0 at=closed+10c
+copy and add, first access: eax=area+0 ecx=low+4 edx=4*low ebx=33 ebp=44 esi=low+0 edi=4 esp=esp-0 at=closed+100
+high half: eax=a ecx=area+124 edx=a ebx=area+0 ebp=44 esi=1e edi=low+0 esp=esp-0 at=closed+100
+high half, first access: eax=a ecx=11 edx=a ebx=closed+200 ebp=44 esi=1e edi=9 esp=esp-0 at=closed+228
+chased: eax=area+0 ecx=11 edx=22 ebx=33 ebp=44 esi=low+0 edi=9 esp=esp-0 at=closed+100
+chased, second access: eax=area+0 ecx=closed+40 edx=22 ebx=33 ebp=44 esi=258 edi=9 esp=esp-0 at=closed+40
+chased, last access: eax=area+0 ecx=area+968 edx=area+1e4 ebx=area+96c ebp=closed+50 esi=259 edi=9 esp=esp-0 at=closed+50
+read and write: eax=area+0 ecx=11 edx=22 ebx=33 ebp=44 esi=low+0 edi=4 esp=esp-0 at=closed+100
+read and write, second access: eax=area+0 ecx=low+8 edx=22 ebx=33 ebp=44 esi=7 edi=low+0 esp=esp-0 at=closed+120
+framed: eax=area+0 ecx=area+0 edx=low+0 ebx=33 ebp=esp-4 esi=low+0 edi=9 esp=esp-1c at=closed+100
+framed, after leave: eax=area+0 ecx=area+0 edx=5 ebx=area+98 ebp=44 esi=5 edi=low+0 esp=esp-0 at=closed+100

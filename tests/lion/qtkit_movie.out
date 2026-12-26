@@ -1,0 +1,7 @@
+wrapped 1 same movie 1 duration 40/600
+coder movie 1 moov 1
+restored class QTMovie duration 40/600 tracks 1
+natural size 64 48
+constants 1 1
+compare same 0 less -1
+[crashes in objc_msgSend]

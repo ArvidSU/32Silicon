@@ -1,0 +1,83 @@
+before init: -3221 0
+init 0 -3221
+udp: addr 16 options 512 tsdu 65508 etsdu -2 connect -2 discon -2 service 3 flags 40000003
+unbound: snd -3155 rcv -3155
+udp open 0 bind 0 queue 0
+udp open 0 bind 0 queue 0
+states 2 2, host 7f000001
+snd 0
+snd 0
+look 4
+count 0 10
+rcv 0: 'a da' 4 flags 1 address 16 from 1
+rcv 0: 'tagram' 6 flags 0
+rcv 0: 'second' 6 flags 0
+rcv -3162 look 0
+wrong kind: snd -3167 connect -3167 listen -3167 orderly -3167
+rcv error 0
+snd nothing 0
+close 0 0
+nodelay now: 0 flags 20 length 20 option 20 6 1 status 20 value 0
+nodelay on: 0 flags 20 length 20 option 20 6 1 status 20 value 1
+nodelay now: 0 flags 20 length 20 option 20 6 1 status 20 value 1
+nodelay default: 0 flags 20 length 20 option 20 6 1 status 20 value 0
+nodelay check: 0 flags 20 length 20 option 20 6 1 status 20 value 1
+reuse on: 0 flags 20 length 20 option 20 0 4 status 20 value 1
+reuse now: 0 flags 20 length 20 option 20 0 4 status 20 value 1
+ttl on: 0 flags 20 length 17 option 17 0 3 status 20 value 21
+ttl now: 0 flags 20 length 17 option 17 0 3 status 20 value 21
+keepalive now: 0 flags 20 length 24 option 24 6 8 status 20 value 0
+linger on: 0 flags 20 length 24 option 24 ffff 80 status 20 value 1
+send buffer: 0 flags 20 length 20 option 20 ffff 1001 status 20 value 7530
+send buffer now: 0 flags 20 length 20 option 20 ffff 1001 status 20 value 7530
+unknown: 0 flags 400 length 20 option 20 6 7777 status 400 value 1
+unknown level: -3151 flags 400 length 20
+broadcast on tcp: 0 flags 20 length 20 option 20 0 20 status 20 value 1
+broadcast on: 0 flags 20 length 20 option 20 0 20 status 20 value 1
+broadcast now: 0 flags 20 length 20 option 20 0 20 status 20 value 1
+udp checksum: 0 flags 200 length 20 option 20 11 600 status 200 value 1
+'tcp': made open 0 1
+'udp': made open 0 1
+'tcp,ip': invalid open -3170 0
+'tcp(NoDelay=1)': invalid open -3170 0
+'nonsense': invalid open -3170 0
+'': invalid open -3170 0
+'rawip': made open -3200 0
+'adsp,ddp': invalid open -3170 0
+'ddp': invalid open -3170 0
+'serialA': invalid open -3170 0
+'nbp': invalid open -3170 0
+'TCP': invalid open -3170 0
+'tcp,': invalid open -3170 0
+clone made, another 1
+open the clone 0
+open invalid -3170 0 no memory -3211 0
+bind 0: 16 0 1 queue 0
+call 0: 16 1, 512 1, 0 0
+discon 0: 0 0
+options 0: 512 1
+info 0: 1
+bad kind -3169: 0
+free 0 0 0 0 0 nothing 0
+unitdata 0: 16 512 65508
+free 0
+services 0 1 sync 1 blocking 0
+'127.0.0.1': 0 name '127.0.0.1' 7f000001 00000000
+'localhost': 0 name 'localhost' 7f000001 00000000
+'no such host.invalid': -3170
+'': -3150
+'10.1.2': -3150
+sys info -3170
+mail exchange -3170
+close 0
+interface 0: address 1 mask 1 broadcast 1 gateway 1 dns 1 version 3 hardware 6 1 mtu 1500 domain 1 secondary 0
+interface 50: -3201
+secondary 0
+nbp mapper -3170 0
+tcp mapper -3170 0
+appletalk -3167 0
+ports 1
+find port 0 1
+find no port 0
+register -3167 -3167
+another init 0 context 1

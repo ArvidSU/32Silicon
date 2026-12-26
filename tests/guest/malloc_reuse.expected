@@ -1,0 +1,15 @@
+as it was: 1 1
+valloc too: 1 1
+calloc is empty: 1 1
+smaller blocks are empty: 1
+valloc of 124 KB: 131072 bytes, as it was: 1 1
+malloc of 124 KB: 126976 bytes, empty: 1
+freed is not mapped: 1
+in use it is: 1
+allocated over it: 0, empty: 1
+left alone: 1
+and the blocks too: 1
+writable after mprotect: 1
+realloc: 1 1 1
+statistics: 2 blocks, 1, back: 1
+wrong in five threads: 0

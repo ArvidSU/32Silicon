@@ -1,0 +1,56 @@
+color 4 0.25 0.50 0.75 1.00
+stroke 255 0 0 255
+gradient left 251 42 11 255
+gradient right 20 53 248 255
+decode 1 1 0 1
+no decode 1
+masked kept 255 0 0 255
+masked out 0 0 0 0
+with data same 1 green 255
+with data released 31
+owned data 1 blue 255
+direct pointer 70 80 90 255
+direct copy 16
+direct position 70 80 90 255
+sequential 70 80 90 255
+provider releases 3
+consumer wrote 1 releases 4 starts %PDF 1
+page type 1 Page
+object type 5 name 1 Page
+media box 4 real 1 100 integer 1 100
+array name 0
+title s32 test length 8 bytes 1
+object string 1 same 1
+shading left 10 0 246 255
+shading right 246 0 10 255
+function releases 1
+pattern tile 0 0 255 255
+pattern gap 0 0 0 0
+pattern color 1 components 1
+pattern draws 2
+path element 0 (1,2)
+path element 1 (3,4)
+path element 2 (5,6) (7,8)
+path element 3 (9,10) (11,12) (13,14)
+path element 4
+ps converter 1 released 1
+tap list 0 counted 1
+tap list filled 0
+begin 0 mode 0
+origin 0 mirror none 0 mirror self 1007 stereo off 0 stereo on 0 fade 0
+other display 1001
+pending 1
+[waits in CGCompleteDisplayConfiguration]
+complete -6666 1152x720
+cancel 0 1152
+restored 1
+set stereo 0 1007
+set null mode 1000
+byte gamma 0 4 0.004 0.012
+refresh register 0 move 0
+[waits in CGDisplayRestoreColorSyncSettings]
+refresh register 0 move 0
+[waits in CGDisplayRestoreColorSyncSettings]
+refresh register 0 move 0
+[waits in CGDisplayRestoreColorSyncSettings]
+refresh register 0 move 0

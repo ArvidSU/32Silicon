@@ -1,0 +1,375 @@
+#include "ls_open.h"
+#include "bridge.h"
+#include "carbon_files.h"
+#include "cf.h"
+#include "cfm.h"
+#include "handles.h"
+#include "window.h"
+#include "../cpu/cpu.h"
+#include "../log.h"
+
+#import <AppKit/AppKit.h>
+#include <limits.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+extern OSStatus host_LSOpenApplication(const LSApplicationParameters *, ProcessSerialNumber *) __asm("_LSOpenApplication");
+extern OSStatus host_FSPathMakeRef(const UInt8 *, FSRef *, Boolean *) __asm("_FSPathMakeRef");
+
+#define FAIL(c, v)                      \
+    do {                                \
+        R32(c, (uint32_t)(int32_t)(v)); \
+        return;                         \
+    } while (0)
+
+struct launch {
+    NSURL *app;
+    NSArray *items;
+    NSArray *arguments;
+    NSDictionary *environment;
+    LSLaunchFlags flags;
+    int by_url;
+    NSURL *launched;
+    uint32_t number;
+};
+
+static NSURL *ref_url(uint32_t ref, OSStatus *err)
+{
+    const char *path = ref ? s32_fsref_path(ref) : NULL;
+    if (!path) {
+        *err = ref ? nsvErr : paramErr;
+        return nil;
+    }
+    return [NSURL fileURLWithPath:[NSString stringWithUTF8String:path]];
+}
+
+static int exists(NSURL *url) { return ![url isFileURL] || access([url fileSystemRepresentation], F_OK) == 0; }
+
+OSStatus s32_ls_check_items(CFArrayRef urls)
+{
+    for (NSURL *url in (NSArray *)urls) {
+        if (!exists(url)) return fnfErr;
+        CFURLRef app = LSCopyDefaultApplicationURLForURL((CFURLRef)url, kLSRolesAll, NULL);
+        if (!app) return kLSApplicationNotFoundErr;
+        CFRelease(app);
+    }
+    return noErr;
+}
+
+static NSURL *enclosing_bundle(NSURL *file)
+{
+    NSString *folder = [[file path] stringByDeletingLastPathComponent];
+    if (![[folder lastPathComponent] isEqualToString:@"MacOS"]) return nil;
+    folder = [folder stringByDeletingLastPathComponent];
+    if (![[folder lastPathComponent] isEqualToString:@"Contents"]) return nil;
+    return [NSURL fileURLWithPath:[folder stringByDeletingLastPathComponent]];
+}
+
+static OSStatus find_program(struct launch *l, char program[PATH_MAX])
+{
+    struct stat st;
+    if (stat([l->app fileSystemRepresentation], &st)) return fnfErr;
+    if (!S_ISDIR(st.st_mode)) l->app = enclosing_bundle(l->app);
+    if (!l->app) return kLSUnknownErr;
+    CFBundleRef bundle = CFBundleCreate(NULL, (CFURLRef)l->app);
+    CFURLRef url = bundle ? CFBundleCopyExecutableURL(bundle) : NULL;
+    int found = url && CFURLGetFileSystemRepresentation(url, true, (UInt8 *)program, PATH_MAX) && !access(program, X_OK);
+    if (url) CFRelease(url);
+    if (bundle) CFRelease(bundle);
+    return found ? noErr : kLSNoExecutableErr;
+}
+
+static OSStatus start_guest(struct launch *l, const char *program)
+{
+    if ([l->items count]) s32_warn("%s is started without the documents it was asked to open", program);
+    NSMutableArray *words = [NSMutableArray arrayWithObject:[NSString stringWithUTF8String:program]];
+    if (l->arguments) [words addObjectsFromArray:l->arguments];
+    else [words addObject:[NSString stringWithFormat:@"-psn_0_%d", getpid()]];
+    NSMutableDictionary *values = [[[[NSProcessInfo processInfo] environment] mutableCopy] autorelease];
+    if (l->environment) [values addEntriesFromDictionary:l->environment];
+    char **argv = calloc([words count] + 1, sizeof(*argv)), **envp = calloc([values count] + 1, sizeof(*envp));
+    size_t n = 0;
+    for (id word in words) argv[n++] = (char *)[[word description] UTF8String];
+    n = 0;
+    for (NSString *key in values)
+        envp[n++] = (char *)[[NSString stringWithFormat:@"%@=%@", key, [values objectForKey:key]] UTF8String];
+    pid_t pid = 0;
+    int err = s32_start_program(program, argv, envp, &pid);
+    free(argv);
+    free(envp);
+    if (err) return kLSUnknownErr;
+    l->number = (uint32_t)pid;
+    return noErr;
+}
+
+static OSStatus start_host(struct launch *l)
+{
+    if (s32_headless()) {
+        s32_warn("headless: not opening %s with %ld items", l->app ? [[l->app path] UTF8String] : "the default application",
+                 (long)[l->items count]);
+        return noErr;
+    }
+    if (l->by_url && !l->app && [l->items count] == 1)
+        return [[NSWorkspace sharedWorkspace] openURL:[l->items objectAtIndex:0]] ? noErr : kLSUnknownErr;
+    if ([l->items count] || !l->app) {
+        LSLaunchURLSpec spec = {(CFURLRef)l->app, (CFArrayRef)l->items, NULL, l->flags, NULL};
+        return LSOpenFromURLSpec(&spec, NULL);
+    }
+    FSRef ref;
+    if (host_FSPathMakeRef((const UInt8 *)[l->app fileSystemRepresentation], &ref, NULL)) return fnfErr;
+    LSApplicationParameters p = {0, l->flags, &ref, NULL, (CFDictionaryRef)l->environment, (CFArrayRef)l->arguments, NULL};
+    ProcessSerialNumber number = {0, 0};
+    OSStatus err = host_LSOpenApplication(&p, &number);
+    l->number = number.lowLongOfPSN;
+    return err;
+}
+
+static OSStatus start(struct launch *l)
+{
+    if (!l->app && ![l->items count]) return paramErr;
+    for (NSURL *item in l->items) {
+        if (!exists(item)) return fnfErr;
+    }
+    if (!l->app) {
+        NSURL *item = [l->items objectAtIndex:0];
+        CFURLRef app = LSCopyDefaultApplicationURLForURL((CFURLRef)item, kLSRolesAll, NULL);
+        int is_app = [item isFileURL] && [[[item pathExtension] lowercaseString] isEqualToString:@"app"];
+        l->launched = is_app ? item : [(NSURL *)app autorelease];
+        if (!l->launched) return kLSApplicationNotFoundErr;
+        if (!is_app) return start_host(l);
+        l->app = item;
+        l->items = nil;
+    }
+    char program[PATH_MAX];
+    OSStatus err = find_program(l, program);
+    if (err) return err;
+    l->launched = l->app;
+    return s32_is_guest_program(program) ? start_guest(l, program) : start_host(l);
+}
+
+static void give_url(struct launch *l, uint32_t out)
+{
+    if (out) gw32(out, cf_give(CFRetain((CFURLRef)l->launched)));
+}
+
+static void give_ref(struct launch *l, uint32_t out)
+{
+    if (out) s32_fsref_store(out, [l->launched fileSystemRepresentation]);
+}
+
+BRIDGE(b_LSOpenCFURLRef)
+{
+    NSURL *url = (NSURL *)s32_cf_from_guest(A(c, 0));
+    if (!url) FAIL(c, paramErr);
+    struct launch l = {.items = @[url], .by_url = 1, .flags = kLSLaunchDefaults};
+    OSStatus err = start(&l);
+    if (!err) give_url(&l, A(c, 1));
+    R32(c, (uint32_t)err);
+}
+
+BRIDGE(b_LSOpenFSRef)
+{
+    OSStatus err = noErr;
+    NSURL *url = ref_url(A(c, 0), &err);
+    if (!url) FAIL(c, err);
+    struct launch l = {.items = @[url], .by_url = 1, .flags = kLSLaunchDefaults};
+    err = start(&l);
+    if (!err) give_ref(&l, A(c, 1));
+    R32(c, (uint32_t)err);
+}
+
+BRIDGE(b_LSOpenFromURLSpec)
+{
+    uint32_t spec = A(c, 0);
+    if (!spec) FAIL(c, paramErr);
+    if (gr32(spec + 8)) s32_warn("LSOpenFromURLSpec: the pass-through Apple event parameters are not passed on");
+    struct launch l = {.app = (NSURL *)s32_cf_from_guest(gr32(spec)),
+                       .items = (NSArray *)s32_cf_from_guest(gr32(spec + 4)),
+                       .flags = gr32(spec + 12)};
+    OSStatus err = start(&l);
+    if (!err) give_url(&l, A(c, 1));
+    R32(c, (uint32_t)err);
+}
+
+BRIDGE(b_LSOpenFromRefSpec)
+{
+    uint32_t spec = A(c, 0);
+    if (!spec) FAIL(c, paramErr);
+    if (gr32(spec + 12)) s32_warn("LSOpenFromRefSpec: the pass-through Apple event parameters are not passed on");
+    OSStatus err = noErr;
+    struct launch l = {.flags = gr32(spec + 16)};
+    if (gr32(spec) && !(l.app = ref_url(gr32(spec), &err))) FAIL(c, err);
+    NSMutableArray *items = [NSMutableArray array];
+    for (uint32_t k = 0; gr32(spec + 8) && k < gr32(spec + 4); ++k) {
+        NSURL *item = ref_url(gr32(spec + 8) + 80 * k, &err);
+        if (!item) FAIL(c, err);
+        [items addObject:item];
+    }
+    l.items = items;
+    err = start(&l);
+    if (!err) give_ref(&l, A(c, 1));
+    R32(c, (uint32_t)err);
+}
+
+BRIDGE(b_LSOpenApplication)
+{
+    uint32_t p = A(c, 0);
+    if (!p || !gr32(p + 8)) FAIL(c, paramErr);
+    if (gr32(p + 24)) s32_warn("LSOpenApplication: the initial Apple event is not passed on");
+    OSStatus err = noErr;
+    struct launch l = {.app = ref_url(gr32(p + 8), &err),
+                       .flags = gr32(p + 4),
+                       .environment = (NSDictionary *)s32_cf_from_guest(gr32(p + 16)),
+                       .arguments = (NSArray *)s32_cf_from_guest(gr32(p + 20))};
+    if (!l.app) FAIL(c, err);
+    err = start(&l);
+    if (!err && A(c, 1)) {
+        gw32(A(c, 1), 0);
+        gw32(A(c, 1) + 4, l.number);
+    }
+    R32(c, (uint32_t)err);
+}
+
+BRIDGE(b_LaunchApplication)
+{
+    uint32_t pb = A(c, 0);
+    if (!pb) FAIL(c, paramErr);
+    char path[PATH_MAX];
+    int16_t e = s32_spec_path(gr32(pb + 16), path, sizeof(path));
+    if (e) FAIL(c, e);
+    struct launch l = {.app = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path]], .flags = kLSLaunchDefaults};
+    OSStatus err = start(&l);
+    if (!err) {
+        gw32(pb + 20, 0);
+        gw32(pb + 24, l.number);
+    }
+    R32(c, (uint32_t)err);
+}
+
+@interface S32StartedApplication : NSRunningApplication {
+    pid_t _pid;
+    NSBundle *_bundle;
+}
+@end
+
+@implementation S32StartedApplication
+- (id)initWithPid:(pid_t)pid bundle:(NSBundle *)bundle
+{
+    if (!(self = [super init])) return nil;
+    _pid = pid;
+    _bundle = [bundle retain];
+    return self;
+}
+- (void)dealloc
+{
+    [_bundle release];
+    [super dealloc];
+}
+- (pid_t)processIdentifier { return _pid; }
+- (NSURL *)bundleURL { return [_bundle bundleURL]; }
+- (NSURL *)executableURL { return [_bundle executableURL]; }
+- (NSString *)bundleIdentifier { return [_bundle bundleIdentifier]; }
+- (NSString *)localizedName { return [[_bundle bundlePath] lastPathComponent]; }
+- (NSInteger)executableArchitecture { return NSBundleExecutableArchitectureI386; }
+- (BOOL)isFinishedLaunching { return YES; }
+- (BOOL)isTerminated { return kill(_pid, 0) != 0; }
+- (BOOL)terminate { return kill(_pid, SIGTERM) == 0; }
+- (BOOL)forceTerminate { return kill(_pid, SIGKILL) == 0; }
+@end
+
+static BOOL open_quietly(NSURL *app, NSURL *item, int by_url)
+{
+    struct launch l = {.app = app, .items = item ? @[item] : nil, .by_url = by_url, .flags = kLSLaunchDefaults};
+    return start(&l) == noErr;
+}
+
+@implementation NSWorkspace (S32Launch)
+- (NSURL *)s32_applicationNamed:(NSString *)name
+{
+    NSString *path = [name isAbsolutePath] ? name : [self fullPathForApplication:name];
+    return path ? [NSURL fileURLWithPath:path] : nil;
+}
+- (BOOL)s32_launchApplication:(NSString *)name
+{
+    NSURL *app = name ? [self s32_applicationNamed:name] : nil;
+    return app && open_quietly(app, nil, 0);
+}
+- (BOOL)s32_launchApplication:(NSString *)name showIcon:(BOOL)show autolaunch:(BOOL)automatic
+{
+    return [self s32_launchApplication:name];
+}
+- (BOOL)s32_openFile:(NSString *)path { return path && open_quietly(nil, [NSURL fileURLWithPath:path], 1); }
+- (BOOL)s32_openFile:(NSString *)path withApplication:(NSString *)name
+{
+    if (!name) return [self s32_openFile:path];
+    NSURL *app = [self s32_applicationNamed:name];
+    return app && path && open_quietly(app, [NSURL fileURLWithPath:path], 0);
+}
+- (BOOL)s32_openURL:(NSURL *)url { return url && open_quietly(nil, url, 1); }
+- (NSRunningApplication *)s32_launchApplicationAtURL:(NSURL *)url
+                                             options:(NSWorkspaceLaunchOptions)options
+                                       configuration:(NSDictionary *)configuration
+                                               error:(NSError **)error
+{
+    char program[PATH_MAX];
+    struct launch l = {.app = url,
+                       .arguments = [configuration objectForKey:NSWorkspaceLaunchConfigurationArguments],
+                       .environment = [configuration objectForKey:NSWorkspaceLaunchConfigurationEnvironment]};
+    if (url && find_program(&l, program) == noErr && s32_is_guest_program(program)) {
+        if (start_guest(&l, program) == noErr)
+            return [[[S32StartedApplication alloc] initWithPid:(pid_t)l.number bundle:[NSBundle bundleWithURL:l.app]] autorelease];
+    } else if (!s32_headless() && url && exists(url)) {
+        return [self launchApplicationAtURL:url options:options configuration:configuration error:error];
+    }
+    if (error) *error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileNoSuchFileError userInfo:nil];
+    return nil;
+}
+@end
+
+@implementation NSTask (S32Launch)
+- (void)s32_launch
+{
+    NSString *path = [self launchPath];
+    const char *program = [path fileSystemRepresentation];
+    if (program && s32_is_guest_program(program) && access(program, X_OK) == 0) {
+        NSDictionary *own = [[NSProcessInfo processInfo] environment];
+        NSMutableDictionary *values = [[([self environment] ?: own) mutableCopy] autorelease];
+        for (NSString *key in own) {
+            if ([key hasPrefix:@"S32_"] && ![values objectForKey:key]) [values setObject:[own objectForKey:key] forKey:key];
+        }
+        for (NSString *key in [values allKeys]) {
+            if (![key hasPrefix:@"DYLD_"]) continue;
+            [values setObject:[values objectForKey:key] forKey:[@S32_CHILD_DYLD stringByAppendingString:key]];
+            [values removeObjectForKey:key];
+        }
+        [values setObject:cpu_current_kind() == CPU_COMPAT32 ? @"compat32" : @"interp" forKey:@"S32_CHILD_CPU"];
+        [values setObject:path forKey:@"S32_CHILD_PROGRAM"];
+        [values setObject:path forKey:@"S32_CHILD_NAME"];
+        [self setEnvironment:values];
+        [self setLaunchPath:[NSString stringWithUTF8String:s32_runtime_path()]];
+    }
+    [self launch];
+}
++ (NSTask *)s32_launchedTaskWithLaunchPath:(NSString *)path arguments:(NSArray *)arguments
+{
+    NSTask *task = [[[NSTask alloc] init] autorelease];
+    [task setLaunchPath:path];
+    [task setArguments:arguments];
+    [task s32_launch];
+    return task;
+}
+@end
+
+static const struct bridge_def defs[] = {
+    BFN("_LSOpenCFURLRef", b_LSOpenCFURLRef),
+    BFN("_LSOpenFSRef", b_LSOpenFSRef),
+    BFN("_LSOpenFromURLSpec", b_LSOpenFromURLSpec),
+    BFN("_LSOpenFromRefSpec", b_LSOpenFromRefSpec),
+    BFN("_LSOpenApplication", b_LSOpenApplication),
+    BFN("_LaunchApplication", b_LaunchApplication),
+};
+
+void ls_open_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }

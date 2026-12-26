@@ -1,0 +1,72 @@
+menu 0: 0, full width 1, reaches the top 1 and bottom 1, a few rows more at most 1
+menu 1: 0, full width 1, reaches the top 1 and bottom 1, a few rows more at most 1
+menu 2: 0, full width 1, reaches the top 1 and bottom 1, a few rows more at most 1
+menu 3: -50
+no rectangle -50 no info -50
+text left top: 0 start from the left, start from the top
+text left centre: 0 start from the left, middle from the top
+text left bottom: 0 start from the left, end from the top
+text centre top: 0 middle from the left, start from the top
+text centre centre: 0 middle from the left, middle from the top
+text centre bottom: 0 middle from the left, end from the top
+text right top: 0 end from the left, start from the top
+text right centre: 0 end from the left, middle from the top
+text right bottom: 0 end from the left, end from the top
+the other orientation end
+empty 0 draws 0, no text -50
+wrapped: lines 2, inside 1, truncated 0
+truncated: lines 1, inside 1, truncated 1
+short: lines 1, inside 1, truncated 0
+another version -50
+scroll bar down: 0, whole length 1, within the width 1
+scroll bar across: 0, whole length 1, within the width 1
+slider down: 0, whole length 1, within the width 1
+slider across: 0, whole length 1, within the width 1
+small slider down: 0, whole length 1, within the width 1
+small slider across: 0, whole length 1, within the width 1
+progress bar down: 0, whole length 1, within the width 1
+progress bar across: 0, whole length 1, within the width 1
+unknown down: -50
+unknown across: -50
+button backgrounds
+  0: 0, 44 56 92 32
+  1: 0, 50 60 80 20
+  2: 0, 50 60 80 20
+  3: 0, 50 60 80 20
+  4: 0, 47 58 27 26
+  5: 0, 48 58 85 26
+  6: 0, 50 60 80 20
+  7: 0, 47 57 81 27
+  8: 0, 50 60 80 20
+  9: 0, 50 60 80 20
+  10: 0, 50 60 80 17
+  11: 0, 50 56 80 31
+  12: 0, 50 54 80 38
+  13: 0, 50 60 80 20
+  14: 0, 50 60 80 20
+  15: 0, 48 58 84 25
+  16: 0, 50 60 82 23
+  17: 0, 50 60 82 19
+  18: 0, 50 60 80 15
+  19: 0, 50 60 80 20
+  20: 0, 50 60 80 20
+  21: 0, 50 59 15 22
+  22: 0, 50 63 13 15
+  23: 0, 48 60 23 20
+  24: 0, 50 60 19 15
+  25: 0, 44 56 92 32
+  26: 0, 44 57 92 30
+  27: 0, 50 60 80 16
+  28: 0, 48 58 85 26
+  29: 0, 47 59 86 25
+  30: 0, 50 60 80 15
+fonts 0:2 1:4 2:5 3:8 4:3 5:9 6:10 7:19 8:20 9:-1 99:-1 100:11 101:12 102:13 103:14 104:15 105:16 106:17 107:18 108:21 109:6 110:-1 200:-1 1000:1000
+theme 0 items 7
+  text 0 size 5: Aqua
+  text 0 size 5: Blue
+  highlight colour size 6, the brush's 1
+  arrows size 2, the same style 1
+  thumb size 2, the same style 1
+  tint 0
+background: dialog 0 document 0 black 0
+  no brush -30560 -30560 -30560 no window -5600

@@ -1,0 +1,29 @@
+register 0
+start 0
+look up 0
+greeted 0
+4096 bytes: allocated 0 entry 0 size 4096 sum eef20800
+helper 4096 bytes: taken 0 mapped 0 sum eef20800 first 0 last 249
+answered 0, first 200 last 100
+8192 bytes: allocated 0 entry 0 size 8192 sum 3d450000
+helper 8192 bytes: taken 0 mapped 0 sum 3d450000 first 1 last 251
+answered 0, first 201 last 101
+12288 bytes: allocated 0 entry 0 size 12288 sum d58f0800
+helper 12288 bytes: taken 0 mapped 0 sum d58f0800 first 2 last 253
+answered 0, first 202 last 102
+16384 bytes: allocated 0 entry 0 size 16384 sum 44d60000
+helper 16384 bytes: taken 0 mapped 0 sum 44d60000 first 3 last 255
+answered 0, first 203 last 103
+20480 bytes: allocated 0 entry 0 size 20480 sum a6f80800
+helper 20480 bytes: taken 0 mapped 0 sum a6f80800 first 4 last 1
+answered 0, first 204 last 104
+65536 bytes: allocated 0 entry 0 size 65536 sum 89d80000
+helper 65536 bytes: taken 0 mapped 0 sum 89d80000 first 5 last 13
+answered 0, first 205 last 105
+262144 bytes: allocated 0 entry 0 size 262144 sum d9600000
+helper 262144 bytes: taken 0 mapped 0 sum d9600000 first 6 last 62
+answered 0, first 206 last 106
+1052672 bytes: allocated 0 entry 0 size 1052672 sum 5ecef800
+helper 1052672 bytes: taken 0 mapped 0 sum 5ecef800 first 7 last 0
+answered 0, first 207 last 107
+helper ended with 0

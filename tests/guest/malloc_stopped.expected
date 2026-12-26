@@ -1,0 +1,5 @@
+fork and exec: 60
+fork and malloc: 60
+vm_region beside a stopped thread: 3000
+vm_allocate beside it: 3000
+realloc of a protected block: 1 1 1 1

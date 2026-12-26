@@ -1,0 +1,22 @@
+missing: 1
+volume: 75
+integer volume: 75 valid 1
+integer count: 12 valid 1
+integer name: 0 valid 0
+boolean fullscreen: 1 valid 1
+boolean flag: 1 valid 1
+boolean name: 0 valid 0
+boolean volume: 1 valid 1
+file before sync: 0
+synchronize: 1
+file after sync: 1
+on disk: volume 75 keys 5
+global fallback: global value
+global sync: 1 file 0
+global removed: 1
+by host sync: 1 file 1
+any host sees it: 0
+current host sees it: 1 false 1
+key count: 5
+key count after remove: 4
+named domain is current app: 1

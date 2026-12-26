@@ -1,0 +1,7 @@
+create 0
+structure widths top 22 left 0 bottom 0 right 0
+title bar above the content 22
+content covers the display 1
+port is the display's size 1
+title bar click: part 4, this window 1
+content click: part 3, this window 1

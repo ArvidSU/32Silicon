@@ -1,0 +1,8 @@
+fsref 0
+from fsref -25295 0
+status -25307 77
+name -50 
+c name -25307 ends with file 0
+alias -50 0
+from alias -1 same name 0
+release -25295 cleared 1

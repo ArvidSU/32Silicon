@@ -1,0 +1,46 @@
+mkdir 0 again -1 errno 17
+fprintf 7 fputs 1 putc t fwrite 9 ftell 24 ferror 0 feof 0 fileno 1
+fgets 'line 1' getc s ungetc Q getc Q fgetc e fgets 'second' fgetln 6 'third'
+fseek 0 getc -1 feof 1 cleared 0 ftello 24 fseeko 0 fread 4
+read after short fread 'last' feof 1
+fscanf 2 line 1 writing to a read stream -1 ferror 1
+freopen 1 access 0 -1 errno 2
+fopen missing 0 errno 2 bad mode 0 errno 22
+append size 28
+fdopen 1 same fd 1
+first l lseek 1
+closed fd: close -1 errno 9 read -1 errno 9
+open excl again -1 errno 17
+writev 8 pwrite 2 lseek 8 pread 8 'aXYdefgh'
+lseek end 8 past 100 write 1 size 101 mode 100640 nlink 1 regular 1
+ftruncate 0 size 4 fsync 0 lseek negative -1 errno 22
+fcntl getfl 2 getfd 0 setfd 0 now 1 getpath 0 /c.bin
+dup 1 dup2 1 shares offset 1 flock 0 0 unlock 0
+futimes 0 atime 1000000000 mtime 1000000001
+mmap 1 'aXYd' beyond 0 msync 0 munmap 0 file 'MXYd'
+chmod 0 stat 0 size 4 mode 100400 write access -1 errno 13
+link 0 symlink 0 readlink 5 'c.bin?' of a file -1 errno 22
+through link regular 1 nlink 2 lstat link 1 size 5
+rename 0 onto dir -1 errno 21 truncate 0
+mkdir sub 0 rmdir full -1 errno 66
+  . type 4 len 1
+  .. type 4 len 2
+  a.txt type 8 len 5
+  b.txt type 8 len 5
+  c.bin type 8 len 5
+  moved type 8 len 5
+  soft type 10 len 4
+  sub type 4 len 3
+seekdir . dirfd 1 closedir 0 opendir missing 0 errno 2
+setxattr 0 getxattr 5 'value' size 5 small -1 errno 34 create -1 errno 17 listed 1 remove 0 gone -1 errno 93
+pathconf name 255 path 1024 _PC_LINK_MAX 32767 sysconf pagesize 4096 open 1 clk 100
+statfs 0 bsize 4096 free 1 statvfs 0 frsize 4096 namemax 255
+select empty 0 set 0 ready 1 set 1 FIONREAD 5 isatty 0 errno 25
+pipe read 5 then 0
+chdir 0 getcwd /sub getwd 0 small 0 errno 34 realpath /sub/nowhere missing 0 errno 2
+mkstemp 1 changed 1 mode 600
+tmpfile 1 write 1
+popen one two status 300
+umask 22 then mode 600 was 77
+unlink open file 0 write 1 stat -1 errno 2
+000000 remove dir 0 rmdir 0 gone -1

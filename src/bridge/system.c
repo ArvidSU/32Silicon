@@ -1,0 +1,2674 @@
+#include "bridge.h"
+#include "longtail.h"
+#include "format.h"
+#include "directories.h"
+#include "gabi.h"
+#include "handles.h"
+#include "objc.h"
+#include "window.h"
+#include "../record.h"
+#include "../host.h"
+#include "../loader/loader.h"
+#include "../log.h"
+
+#include <dirent.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <sys/ptrace.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <mach-o/fat.h>
+#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#include <mach-o/nlist.h>
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <mach/semaphore.h>
+#include <poll.h>
+#include <pthread.h>
+#include <pwd.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <sys/mount.h>
+#include <sys/uio.h>
+#include <sys/resource.h>
+#include <sys/select.h>
+#include <sys/stat.h>
+#include <sys/sysctl.h>
+#include <sys/time.h>
+#include <sys/utsname.h>
+#include <sys/wait.h>
+#include <syslog.h>
+#include <time.h>
+#include <unistd.h>
+
+static int fail_errno(struct gcall *c, int result)
+{
+    if (result < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)result);
+    return result;
+}
+
+struct exit_handler {
+    uint32_t function;
+    uint32_t argument;
+    int with_argument;
+};
+
+static struct exit_handler exit_handlers[1024];
+static int exit_handler_count;
+static pthread_mutex_t exit_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+
+__attribute__((noreturn)) static void guest_exit(int status)
+{
+    s32_record_exit("exit", status);
+    pthread_mutex_lock(&exit_lock);
+    while (exit_handler_count > 0) {
+        struct exit_handler h = exit_handlers[--exit_handler_count];
+        if (h.with_argument) cpu_call(h.function, &h.argument, 1);
+        else cpu_call(h.function, NULL, 0);
+    }
+    loader_run_terminators();
+    pthread_mutex_unlock(&exit_lock);
+    bridge_report_unused();
+    fflush(NULL);
+    exit(status);
+}
+
+void bridge_guest_exit(int status)
+{
+    guest_exit(status);
+}
+
+BRIDGE(b_exit) { guest_exit((int)A(c, 0)); }
+
+BRIDGE(b__exit)
+{
+    if (A(c, 0) && getenv("S32_EXIT_BACKTRACE")) cpu_report_current("_exit()");
+    s32_record_exit("_exit", (int)A(c, 0));
+    s32_record_write();
+    _exit((int)A(c, 0));
+}
+BRIDGE(b_abort)
+{
+    uint32_t offset = 0;
+    const char *caller = loader_symbol_for(c->ret, &offset);
+    fflush(stdout);
+    s32_error("guest called abort() from 0x%08x (%s+0x%x)", c->ret, caller ? caller : "?", offset);
+    cpu_report_current("abort()");
+    fflush(stderr);
+    s32_guest_abort();
+}
+BRIDGE(b_eprintf)
+{
+    struct gva va = {c->sp + 8};
+    struct s32_buffer text;
+    s32_buffer_init(&text);
+    s32_format(&text, AS(c, 0) ? AS(c, 0) : "", &va);
+    fflush(stdout);
+    fwrite(text.data, 1, text.length, stderr);
+    fflush(stderr);
+    s32_buffer_free(&text);
+    cpu_report_current("__eprintf");
+    s32_guest_abort();
+}
+BRIDGE(b_assert_rtn)
+{
+    fflush(stdout);
+    fprintf(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n",
+            AS(c, 3) ? AS(c, 3) : "?", AS(c, 0) ? AS(c, 0) : "?", AS(c, 1) ? AS(c, 1) : "?", (int)A(c, 2));
+    cpu_report_current("assertion failure");
+    s32_guest_abort();
+}
+
+static void add_exit_handler(uint32_t function, uint32_t argument, int with_argument)
+{
+    pthread_mutex_lock(&exit_lock);
+    if (exit_handler_count < 1024) {
+        exit_handlers[exit_handler_count].function = function;
+        exit_handlers[exit_handler_count].argument = argument;
+        exit_handlers[exit_handler_count].with_argument = with_argument;
+        ++exit_handler_count;
+    }
+    pthread_mutex_unlock(&exit_lock);
+}
+
+void s32_add_exit_handler(uint32_t function, uint32_t argument, int with_argument)
+{
+    add_exit_handler(function, argument, with_argument);
+}
+
+BRIDGE(b_atexit) { add_exit_handler(A(c, 0), 0, 0); R32(c, 0); }
+BRIDGE(b_cxa_atexit) { add_exit_handler(A(c, 0), A(c, 1), 1); R32(c, 0); }
+BRIDGE(b_cxa_finalize) { (void)c; }
+
+BRIDGE(b_stack_chk_fail)
+{
+    fflush(stdout);
+    s32_error("guest stack smashing detected (return address 0x%08x)", c->ret);
+    s32_record_crash("stack smashing detected", "?");
+    _exit(134);
+}
+
+static void init_stack_guard(uint32_t address)
+{
+    uint32_t value = arc4random() & 0xffff00ffu;
+    gw32(address, value);
+}
+
+static void init_zero(uint32_t address)
+{
+    gw32(address, 0);
+}
+
+static void init_argc(uint32_t address) { gw32(address, loader_process.argc); }
+static void init_argv(uint32_t address) { gw32(address, loader_process.argv); }
+static void init_environ(uint32_t address) { gw32(address, loader_process.envp); }
+static void init_progname(uint32_t address) { gw32(address, gr32(loader_process.progname_cell)); }
+
+static void init_task_self(uint32_t address)
+{
+    gw32(address, mach_task_self());
+}
+
+BRIDGE(b_error) { R32(c, guest_errno_address()); }
+
+BRIDGE(b_dyld_stub_binding_helper)
+{
+    s32_fatal("lazy binding helper called from 0x%08x; every import should already be bound", c->ret);
+}
+
+BRIDGE(b_dyld_nop) { R32(c, 0); }
+BRIDGE(b_dyld_mod_term_funcs_lookup) { R32(c, 0); }
+
+BRIDGE(b_dyld_func_lookup)
+{
+    const char *name = AS(c, 0);
+    uint32_t address = name ? bridge_lookup(name) : 0;
+    if (!address && name) {
+        char prefixed[256];
+        snprintf(prefixed, sizeof(prefixed), "_%s", name);
+        address = bridge_lookup(prefixed);
+    }
+    if (A(c, 1)) gw32(A(c, 1), address);
+    if (!address) s32_debug("dyld: no implementation for %s", name ? name : "?");
+    R32(c, address ? 1 : 0);
+}
+
+BRIDGE(b_dyld_image_count) { R32(c, loader_image_count()); }
+BRIDGE(b_dyld_get_image_header)
+{
+    struct gimage *image = loader_image_index(A(c, 0));
+    R32(c, image ? image->header : 0);
+}
+static uint32_t find_segment(uint32_t header, const char *segname)
+{
+    if (!header || gr32(header) != 0xfeedfaceu) return 0;
+    uint32_t ncmds = gr32(header + 16), at = header + 28;
+    for (uint32_t k = 0; k < ncmds; ++k) {
+        uint32_t cmd = gr32(at), size = gr32(at + 4);
+        if (cmd == 1 && !strncmp(gp(at + 8), segname, 16)) return at;
+        if (size < 8) break;
+        at += size;
+    }
+    return 0;
+}
+
+static uint32_t find_section(uint32_t header, const char *segname, const char *sectname)
+{
+    uint32_t segment = find_segment(header, segname);
+    if (!segment) return 0;
+    uint32_t nsects = gr32(segment + 48), section = segment + 56;
+    for (uint32_t n = 0; n < nsects; ++n, section += 68) {
+        if (!strncmp(gp(section), sectname, 16)) return section;
+    }
+    return 0;
+}
+
+static uint32_t image_slide(uint32_t header)
+{
+    uint32_t text = find_segment(header, "__TEXT");
+    return text ? header - gr32(text + 24) : 0;
+}
+
+static void section_data(struct gcall *c, uint32_t header, uint32_t segname, uint32_t sectname, uint32_t size_out,
+                         int slid)
+{
+    uint32_t section = segname && sectname ? find_section(header, gp(segname), gp(sectname)) : 0;
+    if (size_out) gw32(size_out, section ? gr32(section + 36) : 0);
+    R32(c, section ? gr32(section + 32) + (slid ? image_slide(header) : 0) : 0);
+}
+
+static uint32_t main_header(void) { return loader_main ? loader_main->header : 0; }
+
+BRIDGE(b_getsectdata) { section_data(c, main_header(), A(c, 0), A(c, 1), A(c, 2), 0); }
+BRIDGE(b_getsectdatafromheader) { section_data(c, A(c, 0), A(c, 1), A(c, 2), A(c, 3), 0); }
+BRIDGE(b_getsectiondata) { section_data(c, A(c, 0), A(c, 1), A(c, 2), A(c, 3), 1); }
+BRIDGE(b_getsegbyname) { R32(c, A(c, 0) ? find_segment(main_header(), AS(c, 0)) : 0); }
+
+BRIDGE(b_getsectbyname)
+{
+    R32(c, A(c, 0) && A(c, 1) ? find_section(main_header(), AS(c, 0), AS(c, 1)) : 0);
+}
+
+BRIDGE(b_getsectbynamefromheader)
+{
+    R32(c, A(c, 1) && A(c, 2) ? find_section(A(c, 0), AS(c, 1), AS(c, 2)) : 0);
+}
+
+BRIDGE(b_dyld_get_image_vmaddr_slide)
+{
+    struct gimage *image = loader_image_index(A(c, 0));
+    R32(c, image ? image->slide : 0);
+}
+
+static uint32_t image_name_cache[1024];
+
+uint32_t s32_guest_image_name(struct gimage *image)
+{
+    if (!image) return 0;
+    if (image->index < 1024) {
+        if (!image_name_cache[image->index]) image_name_cache[image->index] = gstrdup(image->path);
+        return image_name_cache[image->index];
+    }
+    return gstrdup(image->path);
+}
+
+BRIDGE(b_dyld_get_image_name) { R32(c, s32_guest_image_name(loader_image_index(A(c, 0)))); }
+
+static uint32_t add_image_callbacks[64];
+static int add_image_callback_count;
+
+void bridge_notify_image_added(struct gimage *image)
+{
+    for (int k = 0; k < add_image_callback_count; ++k) {
+        const uint32_t args[] = {image->header, image->slide};
+        cpu_call(add_image_callbacks[k], args, 2);
+    }
+}
+
+BRIDGE(b_dyld_register_func_for_add_image)
+{
+    if (add_image_callback_count < 64) add_image_callbacks[add_image_callback_count++] = A(c, 0);
+    for (struct gimage *image = loader_images; image; image = image->next) {
+        const uint32_t args[] = {image->header, image->slide};
+        cpu_call(A(c, 0), args, 2);
+    }
+}
+
+BRIDGE(b_NSGetExecutablePath)
+{
+    const char *path = loader_process.executable_path ? loader_process.executable_path : "";
+    uint32_t size = gr32(A(c, 1));
+    uint32_t needed = (uint32_t)strlen(path) + 1;
+    if (size < needed) {
+        gw32(A(c, 1), needed);
+        R32(c, (uint32_t)-1);
+        return;
+    }
+    memcpy(AP(c, 0), path, needed);
+    R32(c, 0);
+}
+BRIDGE(b_NSGetArgc) { R32(c, loader_process.argc_cell); }
+BRIDGE(b_NSGetArgv) { R32(c, loader_process.argv_cell); }
+BRIDGE(b_NSGetEnviron) { R32(c, loader_process.environ_cell); }
+BRIDGE(b_NSGetProgname) { R32(c, loader_process.progname_cell); }
+BRIDGE(b_NSGetMachExecuteHeader) { R32(c, loader_main ? loader_main->header : 0); }
+
+static pthread_mutex_t image_infos_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+
+uint32_t s32_dyld_all_image_infos(void)
+{
+    static uint32_t infos, dyld_header, array;
+    static unsigned array_count;
+    pthread_mutex_lock(&image_infos_lock);
+    if (!infos) {
+        infos = gcalloc(1, 0x100);
+        dyld_header = gmemalign(GMEM_PAGE, GMEM_PAGE);
+        memset(g2h(dyld_header), 0, GMEM_PAGE);
+        gw32(dyld_header, MH_MAGIC);
+        gw32(dyld_header + 4, CPU_TYPE_I386);
+        gw32(dyld_header + 8, CPU_SUBTYPE_I386_ALL);
+        gw32(dyld_header + 12, MH_DYLINKER);
+    }
+    unsigned count = loader_image_count();
+    if (count != array_count) {
+        if (array) gfree(array);
+        array = gcalloc(count ? count : 1, 12);
+        for (unsigned k = 0; k < count; ++k) {
+            struct gimage *image = loader_image_index(k);
+            gw32(array + 12 * k, image->header);
+            gw32(array + 12 * k + 4, s32_guest_image_name(image));
+        }
+        array_count = count;
+    }
+    gw32(infos, 1);
+    gw32(infos + 4, count);
+    gw32(infos + 8, array);
+    gw8(infos + 0x11, 1);
+    gw32(infos + 0x14, dyld_header);
+    pthread_mutex_unlock(&image_infos_lock);
+    return infos;
+}
+
+static uint32_t lookup_any(const char *name, uint32_t *module)
+{
+    uint32_t address = loader_lookup_global(name);
+    struct gimage *image = address ? loader_image_at(address) : NULL;
+    if (!address) address = bridge_lookup(name);
+    if (module) *module = image ? image->header : address ? 1 : 0;
+    return address;
+}
+
+static void lookup_and_bind(struct gcall *c, const char *name, uint32_t address_out, uint32_t module_out)
+{
+    uint32_t module = 0;
+    uint32_t address = name ? lookup_any(name, &module) : 0;
+    if (!address) s32_debug("dyld: lookup_and_bind found no %s", name ? name : "?");
+    if (address_out) gw32(address_out, address);
+    if (module_out) gw32(module_out, module);
+    R32(c, 0);
+}
+
+BRIDGE(b_dyld_lookup_and_bind) { lookup_and_bind(c, AS(c, 0), A(c, 1), A(c, 2)); }
+BRIDGE(b_dyld_lookup_and_bind_with_hint) { lookup_and_bind(c, AS(c, 0), A(c, 2), A(c, 3)); }
+BRIDGE(b_dyld_bind_fully_image_containing_address) { R32(c, 1); }
+
+struct object_file_image {
+    void *bytes;
+    size_t size;
+    char *path;
+    uint32_t guest;
+};
+
+static struct object_file_image object_files[64];
+
+static uint32_t new_object_file(void *bytes, size_t size, const char *path)
+{
+    for (uint32_t k = 0; k < 64; ++k) {
+        if (object_files[k].bytes) continue;
+        object_files[k] = (struct object_file_image){bytes, size, strdup(path), 0};
+        uint32_t handle = gmalloc(4);
+        gw32(handle, k);
+        return handle;
+    }
+    free(bytes);
+    return 0;
+}
+
+static struct object_file_image *object_file(uint32_t handle)
+{
+    if (!handle) return NULL;
+    uint32_t k = gr32(handle);
+    return k < 64 && object_files[k].bytes ? &object_files[k] : NULL;
+}
+
+static int object_file_ok(const void *bytes, size_t size)
+{
+    const uint8_t *p = bytes;
+    uint32_t magic = 0;
+    if (size < sizeof(magic)) return 0;
+    memcpy(&magic, p, sizeof(magic));
+    if (magic == FAT_CIGAM || magic == FAT_MAGIC) {
+        uint32_t count = 0;
+        if (size < 8) return 0;
+        memcpy(&count, p + 4, 4);
+        if (magic == FAT_CIGAM) count = OSSwapInt32(count);
+        size_t offset = 0;
+        for (uint32_t k = 0; k < count && 8 + 20 * (size_t)(k + 1) <= size && !offset; ++k) {
+            uint32_t arch[5];
+            memcpy(arch, p + 8 + 20 * k, sizeof(arch));
+            if (magic == FAT_CIGAM)
+                for (int i = 0; i < 5; ++i) arch[i] = OSSwapInt32(arch[i]);
+            if (arch[0] == CPU_TYPE_I386) offset = arch[2];
+        }
+        if (!offset) return 0;
+        if (offset > size || size - offset < 16) return 0;
+        p += offset;
+        size -= offset;
+        memcpy(&magic, p, sizeof(magic));
+    }
+    if (magic != MH_MAGIC || size < 16) return 0;
+    uint32_t machine;
+    memcpy(&machine, p + 4, 4);
+    if (machine != CPU_TYPE_I386) return 0;
+    uint32_t filetype;
+    memcpy(&filetype, p + 12, 4);
+    return filetype == MH_BUNDLE ? 1 : 2;
+}
+
+BRIDGE(b_ns_create_object_file_image_from_memory)
+{
+    uint32_t address = A(c, 0), size = A(c, 1);
+    int result = address && size ? object_file_ok(g2h(address), size) : 0;
+    if (result == 1) {
+        void *copy = malloc(size);
+        memcpy(copy, g2h(address), size);
+        uint32_t handle = new_object_file(copy, size, "memory image");
+        if (!handle) result = 0;
+        if (A(c, 2)) gw32(A(c, 2), handle);
+    }
+    R32(c, (uint32_t)result);
+}
+
+BRIDGE(b_ns_create_object_file_image_from_file)
+{
+    const char *path = AS(c, 0);
+    int fd = path ? open(path, O_RDONLY) : -1;
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st) != 0 || st.st_size <= 0) {
+        if (fd >= 0) close(fd);
+        R32(c, 2);
+        return;
+    }
+    void *bytes = malloc((size_t)st.st_size);
+    ssize_t got = read(fd, bytes, (size_t)st.st_size);
+    close(fd);
+    int result = got == st.st_size && object_file_ok(bytes, (size_t)st.st_size) == 1 ? 1 : 2;
+    if (result == 1) {
+        uint32_t handle = new_object_file(bytes, (size_t)st.st_size, path);
+        if (!handle) result = 0;
+        if (A(c, 1)) gw32(A(c, 1), handle);
+    } else {
+        free(bytes);
+    }
+    R32(c, (uint32_t)result);
+}
+
+BRIDGE(b_ns_destroy_object_file_image)
+{
+    struct object_file_image *file = object_file(A(c, 0));
+    if (file) {
+        free(file->bytes);
+        free(file->path);
+        if (file->guest) gfree(file->guest);
+        *file = (struct object_file_image){0};
+        gfree(A(c, 0));
+    }
+    R32(c, file ? 1 : 0);
+}
+
+/* the i386 part of the file, where the program can read it */
+static uint32_t object_file_guest(struct object_file_image *file)
+{
+    if (!file || file->guest) return file ? file->guest : 0;
+    const uint8_t *p = file->bytes;
+    const struct fat_header *fat = file->bytes;
+    const struct fat_arch *arch = (const void *)(fat + 1);
+    size_t at = 0, size = file->size;
+    for (uint32_t k = 0; fat->magic == FAT_CIGAM && k < OSSwapInt32(fat->nfat_arch); ++k) {
+        if (OSSwapInt32(arch[k].cputype) != CPU_TYPE_I386) continue;
+        at = OSSwapInt32(arch[k].offset);
+        size = file->size - at < OSSwapInt32(arch[k].size) ? file->size - at : OSSwapInt32(arch[k].size);
+    }
+    file->guest = gmalloc(size);
+    memcpy(g2h(file->guest), p + at, size);
+    return file->guest;
+}
+
+static uint32_t find_command(uint32_t header, uint32_t kind)
+{
+    uint32_t at = header + 28;
+    for (uint32_t k = 0; header && k < gr32(header + 16); ++k, at += gr32(at + 4))
+        if (gr32(at) == kind) return at;
+    return 0;
+}
+
+/* the external symbols that the file defines, or those it only refers to */
+static uint32_t object_file_symbol(uint32_t image, int defined, uint32_t ordinal, uint32_t *count, int *tentative)
+{
+    uint32_t header = object_file_guest(object_file(image)), symtab = find_command(header, 2), found = 0;
+    *count = 0;
+    for (uint32_t k = 0; symtab && k < gr32(symtab + 12); ++k) {
+        uint32_t s = header + gr32(symtab + 8) + 12 * k;
+        uint8_t type = gr8(s + 4);
+        if (type & N_STAB || !(type & N_EXT) || ((type & N_TYPE) != N_UNDF) != defined) continue;
+        if ((*count)++ != ordinal) continue;
+        found = header + gr32(symtab + 16) + gr32(s);
+        if (tentative) *tentative = gr32(s + 8) != 0;
+    }
+    return found;
+}
+
+static void symbol_count(struct gcall *c, int defined)
+{
+    uint32_t count;
+    object_file_symbol(A(c, 0), defined, UINT32_MAX, &count, NULL);
+    R32(c, count);
+}
+
+BRIDGE(b_ns_symbol_definition_count) { symbol_count(c, 1); }
+BRIDGE(b_ns_symbol_reference_count) { symbol_count(c, 0); }
+
+BRIDGE(b_ns_symbol_definition_name)
+{
+    uint32_t count;
+    R32(c, object_file_symbol(A(c, 0), 1, A(c, 1), &count, NULL));
+}
+
+BRIDGE(b_ns_symbol_reference_name)
+{
+    uint32_t count;
+    int tentative = 0;
+    uint32_t name = object_file_symbol(A(c, 0), 0, A(c, 1), &count, &tentative);
+    if (name && A(c, 2)) gw8(A(c, 2), (uint8_t)tentative);
+    R32(c, name);
+}
+
+BRIDGE(b_ns_is_symbol_defined_in_object_file)
+{
+    uint32_t count = 1, name, found = 0;
+    for (uint32_t k = 0; AS(c, 1) && !found && k < count; ++k) {
+        name = object_file_symbol(A(c, 0), 1, k, &count, NULL);
+        found = name && !strcmp(g2h(name), AS(c, 1));
+    }
+    R32(c, found);
+}
+
+BRIDGE(b_ns_get_section_data)
+{
+    uint32_t header = object_file_guest(object_file(A(c, 0)));
+    uint32_t section = header && AS(c, 1) && AS(c, 2) ? find_section(header, AS(c, 1), AS(c, 2)) : 0;
+    if (section && A(c, 3)) gw32(A(c, 3), gr32(section + 36));
+    R32(c, section ? header + gr32(section + 40) : 0);
+}
+
+BRIDGE(b_ns_link_module)
+{
+    struct object_file_image *file = object_file(A(c, 0));
+    const char *name = AS(c, 1);
+    if (!file) {
+        R32(c, 0);
+        return;
+    }
+    pthread_mutex_lock(&image_infos_lock);
+    struct gimage *requester = loader_image_at(c->ret);
+    struct gimage *image = loader_load_memory(name && *name ? name : file->path, file->bytes, file->size,
+                                              requester ? requester : loader_main);
+    if (image) {
+        loader_run_initializers(image);
+        bridge_notify_image_added(image);
+    }
+    pthread_mutex_unlock(&image_infos_lock);
+    R32(c, image ? image->header : 0);
+}
+
+uint32_t s32_bridged_library_name(uint32_t address);
+
+static struct gimage *module_image(uint32_t module)
+{
+    for (struct gimage *image = loader_images; image; image = image->next) {
+        if (image->header == module) return image;
+    }
+    return NULL;
+}
+
+BRIDGE(b_ns_unlink_module) { R32(c, 1); }
+
+BRIDGE(b_ns_lookup_symbol_in_module)
+{
+    struct gimage *image = module_image(A(c, 0));
+    const char *name = AS(c, 1);
+    R32(c, !name ? 0 : image ? loader_lookup(image, name) : s32_bridged_library_name(A(c, 0)) ? bridge_lookup(name) : 0);
+}
+
+BRIDGE(b_ns_address_of_symbol) { R32(c, A(c, 0)); }
+BRIDGE(b_ns_is_symbol_name_defined) { R32(c, AS(c, 0) && lookup_any(AS(c, 0), NULL) ? 1 : 0); }
+BRIDGE(b_ns_lookup_and_bind_symbol) { R32(c, AS(c, 0) ? lookup_any(AS(c, 0), NULL) : 0); }
+
+uint32_t s32_static_string(const char *text)
+{
+    static struct {
+        const char *host;
+        uint32_t guest;
+    } cache[256];
+    static unsigned used;
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    if (!text) return 0;
+    pthread_mutex_lock(&lock);
+    uint32_t found = 0;
+    for (unsigned k = 0; k < used && !found; ++k) {
+        if (cache[k].host == text) found = cache[k].guest;
+    }
+    if (found && strcmp((const char *)g2h(found), text)) found = 0;
+    if (!found) {
+        found = gstrdup(text);
+        if (used < 256) {
+            cache[used].host = text;
+            cache[used++].guest = found;
+        }
+    }
+    pthread_mutex_unlock(&lock);
+    return found;
+}
+
+struct host_image {
+    char *path;
+    uint32_t header;
+};
+static struct host_image host_images[64];
+static int host_image_count;
+
+void s32_host_framework_preload(const char *path)
+{
+    if (strncmp(path, "/System/Library/", 16) || dlopen(path, RTLD_LAZY | RTLD_GLOBAL | RTLD_NOLOAD)) return;
+    if (dlopen(path, RTLD_LAZY | RTLD_GLOBAL) && s32_host) s32_host->frameworks_loaded();
+}
+
+static uint32_t host_image_header(const char *path)
+{
+    for (int k = 0; k < host_image_count; ++k) {
+        if (!strcmp(host_images[k].path, path)) return host_images[k].header;
+    }
+    if (host_image_count == 64 || (strncmp(path, "/System/", 8) && strncmp(path, "/usr/lib/", 9)) ||
+        !dlopen(path, RTLD_LAZY | RTLD_GLOBAL)) {
+        return 0;
+    }
+    uint32_t header = gcalloc(1, 28);
+    gw32(header, MH_MAGIC);
+    gw32(header + 4, CPU_TYPE_I386);
+    gw32(header + 8, CPU_SUBTYPE_I386_ALL);
+    gw32(header + 12, MH_DYLIB);
+    host_images[host_image_count++] = (struct host_image){strdup(path), header};
+    if (s32_host) s32_host->frameworks_loaded();
+    return header;
+}
+
+static int is_host_image(uint32_t header)
+{
+    for (int k = 0; k < host_image_count; ++k) {
+        if (host_images[k].header == header) return 1;
+    }
+    return 0;
+}
+
+static uint32_t add_image(struct gcall *c, const char *path, uint32_t options, struct gimage **found)
+{
+    struct gimage *image = NULL;
+    for (struct gimage *candidate = loader_images; candidate && !image; candidate = candidate->next) {
+        if ((candidate->path && !strcmp(candidate->path, path)) ||
+            (candidate->install_name && !strcmp(candidate->install_name, path))) {
+            image = candidate;
+        }
+    }
+    if (!image && !(options & NSADDIMAGE_OPTION_RETURN_ONLY_IF_LOADED)) {
+        struct gimage *requester = loader_image_at(c->ret);
+        int created = 0;
+        image = loader_dlopen(path, requester ? requester : loader_main, &created);
+        if (image && created) {
+            loader_run_initializers(image);
+            bridge_notify_image_added(image);
+        }
+    }
+    *found = image;
+    if (image) return image->header;
+    if (options & NSADDIMAGE_OPTION_RETURN_ONLY_IF_LOADED) {
+        int linked = 0;
+        for (struct gimage *candidate = loader_images; candidate && !linked; candidate = candidate->next) {
+            for (unsigned k = 0; k < candidate->ndeps && !linked; ++k) {
+                linked = candidate->deps[k].name && !strcmp(candidate->deps[k].name, path);
+            }
+        }
+        if (!linked) return 0;
+    }
+    return host_image_header(path);
+}
+
+static void add_library(struct gcall *c)
+{
+    struct gimage *image;
+    pthread_mutex_lock(&image_infos_lock);
+    R32(c, AS(c, 0) && add_image(c, AS(c, 0), NSADDIMAGE_OPTION_RETURN_ON_ERROR, &image) != 0);
+    pthread_mutex_unlock(&image_infos_lock);
+}
+
+BRIDGE(b_ns_add_library) { add_library(c); }
+BRIDGE(b_ns_install_link_edit_error_handlers) { (void)c; }
+
+/* "System" names libSystem.B.dylib, and "Carbon" the framework */
+static int library_named(const char *path, const char *name)
+{
+    if (!path) return 0;
+    const char *leaf = strrchr(path, '/');
+    leaf = leaf ? leaf + 1 : path;
+    size_t length = strlen(name);
+    return !strcmp(leaf, name) || (!strncmp(leaf, "lib", 3) && !strncmp(leaf + 3, name, length) && leaf[3 + length] == '.');
+}
+
+uint32_t s32_linked_version(const struct gimage *image, const char *name)
+{
+    uint32_t at = image->header + 28;
+    for (uint32_t k = 0; k < gr32(image->header + 16); ++k, at += gr32(at + 4)) {
+        uint32_t kind = gr32(at) & ~LC_REQ_DYLD;
+        if ((kind == LC_LOAD_DYLIB || kind == (LC_LOAD_WEAK_DYLIB & ~LC_REQ_DYLD) || kind == (LC_REEXPORT_DYLIB & ~LC_REQ_DYLD)) &&
+            library_named(g2h(at + gr32(at + 8)), name))
+            return gr32(at + 16);
+    }
+    return UINT32_MAX;
+}
+
+BRIDGE(b_ns_version_of_link_time_library) { R32(c, loader_main && AS(c, 0) ? s32_linked_version(loader_main, AS(c, 0)) : UINT32_MAX); }
+
+BRIDGE(b_ns_version_of_run_time_library)
+{
+    const char *name = AS(c, 0) ? AS(c, 0) : "";
+    uint32_t version = UINT32_MAX;
+    for (struct gimage *image = loader_images; image; image = image->next) {
+        uint32_t id = find_command(image->header, LC_ID_DYLIB), linked = s32_linked_version(image, name);
+        if (id && (library_named(image->path, name) || library_named(image->install_name, name))) {
+            R32(c, gr32(id + 16));
+            return;
+        }
+        if (linked != UINT32_MAX && (version == UINT32_MAX || linked > version)) version = linked;
+    }
+    double corefoundation, foundation, appkit;
+    s32_framework_versions(&corefoundation, &foundation, &appkit);
+    double known = library_named("CoreFoundation", name) ? corefoundation
+                   : library_named("Foundation", name)   ? foundation
+                   : library_named("AppKit", name)       ? appkit
+                                                         : 0;
+    if (known) version = (uint32_t)known << 16 | (uint32_t)((known - (uint32_t)known) * 100 + 0.5) << 8;
+    else if (library_named("libSystem.B.dylib", name)) version = 125 << 16 | 2 << 8 | 11;
+    else if (version == UINT32_MAX) version = (uint32_t)NSVersionOfRunTimeLibrary(name);
+    R32(c, version);
+}
+
+BRIDGE(b_getsectdatafromFramework)
+{
+    struct gimage *found = NULL;
+    for (struct gimage *image = loader_images; image && !found; image = image->next)
+        if (image->path && strstr(image->path, ".framework/") && AS(c, 0) && library_named(image->path, AS(c, 0))) found = image;
+    section_data(c, found ? found->header : 0, A(c, 1), A(c, 2), A(c, 3), 1);
+}
+
+BRIDGE(b_ns_name_of_symbol)
+{
+    uint32_t address = A(c, 0), offset = 0;
+    const char *name = loader_symbol_for(address, &offset);
+    if (!name && address >= STUB_BASE && address < STUB_END) name = bridge_name((address - STUB_BASE) / STUB_SIZE);
+    R32(c, name ? s32_static_string(name) : 0);
+}
+
+enum { LINK_ERROR_FILE = 1024, LINK_ERROR_TEXT = 256 };
+static __thread uint32_t link_error;
+
+static uint32_t link_error_cell(void)
+{
+    if (!link_error) link_error = gcalloc(1, 8 + LINK_ERROR_FILE + LINK_ERROR_TEXT);
+    return link_error;
+}
+
+static void set_link_error(uint32_t kind, uint32_t number, const char *file, const char *text)
+{
+    uint32_t cell = link_error_cell();
+    gw32(cell, kind);
+    gw32(cell + 4, number);
+    snprintf(g2h(cell + 8), LINK_ERROR_FILE, "%s", file);
+    snprintf(g2h(cell + 8 + LINK_ERROR_FILE), LINK_ERROR_TEXT, "%s", text);
+}
+
+BRIDGE(b_ns_add_image)
+{
+    const char *path = AS(c, 0);
+    uint32_t options = A(c, 1);
+    if (!path) {
+        R32(c, 0);
+        return;
+    }
+    static const char *const frameworks[] = {"/Library/Frameworks/", "/System/Library/Frameworks/"};
+    static const char *const libraries[] = {"/usr/local/lib/", "/usr/lib/"};
+    const char *leaf = strrchr(path, '/');
+    leaf = leaf ? leaf + 1 : path;
+    const char *const *fallbacks = libraries;
+    for (const char *p = strstr(path, ".framework/"); p; p = strstr(p + 1, ".framework/")) {
+        const char *start = p;
+        while (start > path && start[-1] != '/') --start;
+        leaf = start;
+        fallbacks = frameworks;
+    }
+    pthread_mutex_lock(&image_infos_lock);
+    struct gimage *image = NULL;
+    char tried[PATH_MAX];
+    snprintf(tried, sizeof(tried), "%s", path);
+    uint32_t header = add_image(c, tried, options, &image);
+    for (int k = 0; !header && k < 2; ++k) {
+        snprintf(tried, sizeof(tried), "%s%s", fallbacks[k], leaf);
+        header = add_image(c, tried, options, &image);
+    }
+    pthread_mutex_unlock(&image_infos_lock);
+    s32_debug("dyld: NSAddImage(%s, %x) -> %s %s", path, options, image ? "guest image" : header ? "host library" : "none",
+              header ? tried : "");
+    if (!header) {
+        struct stat st;
+        int missing = stat(path, &st) != 0;
+        set_link_error(NSLinkEditOtherError, 0, path,
+                       missing ? "image not found" : "not an i386 Mach-O library");
+    }
+    if (!header && !(options & NSADDIMAGE_OPTION_RETURN_ON_ERROR)) s32_warn("NSAddImage could not load %s", path);
+    R32(c, header);
+}
+
+BRIDGE(b_ns_link_edit_error)
+{
+    uint32_t cell = link_error_cell();
+    if (A(c, 0)) gw32(A(c, 0), gr32(cell));
+    if (A(c, 1)) gw32(A(c, 1), gr32(cell + 4));
+    if (A(c, 2)) gw32(A(c, 2), cell + 8);
+    if (A(c, 3)) gw32(A(c, 3), cell + 8 + LINK_ERROR_FILE);
+}
+
+static int bridgesupport_type(const char *library, const char *name, char *type, size_t size)
+{
+    const char *framework = strstr(library, ".framework/");
+    if (!framework) return 0;
+    const char *leaf = framework;
+    while (leaf > library && leaf[-1] != '/') --leaf;
+    char path[PATH_MAX];
+    snprintf(path, sizeof(path), "%.*s.framework/Resources/BridgeSupport/%.*s.bridgesupport", (int)(framework - library),
+             library, (int)(framework - leaf), leaf);
+    FILE *f = fopen(path, "r");
+    if (!f) return 0;
+    char line[4096], want[300];
+    snprintf(want, sizeof(want), "<constant name='%s'", name);
+    int found = 0;
+    while (!found && fgets(line, sizeof(line), f)) {
+        char *at = strstr(line, want);
+        if (!at || (at[strlen(want)] != ' ' && at[strlen(want)] != '/')) continue;
+        char *t = strstr(at, " type='");
+        if (!t) t = strstr(at, " type64='");
+        if (!t) continue;
+        t = strchr(t, '\'') + 1;
+        size_t n = strcspn(t, "'");
+        if (n >= size) continue;
+        memcpy(type, t, n);
+        type[n] = 0;
+        found = 1;
+    }
+    fclose(f);
+    return found;
+}
+
+uint32_t s32_host_scalar_constant(const char *name)
+{
+    static struct { char name[128]; uint32_t cell; } cache[64];
+    static int cached;
+    if (name[0] != '_' || strlen(name) >= sizeof(cache[0].name)) return 0;
+    for (int k = 0; k < cached; ++k)
+        if (!strcmp(cache[k].name, name)) return cache[k].cell;
+    const void *symbol = dlsym(RTLD_DEFAULT, name + 1);
+    Dl_info info;
+    char type[16];
+    if (!symbol || !dladdr(symbol, &info) || !info.dli_fname || !bridgesupport_type(info.dli_fname, name + 1, type, sizeof(type)))
+        return 0;
+    uint32_t size;
+    switch (type[0]) {
+    case 'c': case 'C': case 'B': size = 1; break;
+    case 's': case 'S': size = 2; break;
+    case 'i': case 'I': case 'f': case 'l': case 'L': case 'q': case 'Q': size = 4; break;
+    case 'd': size = 8; break;
+    default: return 0;
+    }
+    uint32_t cell = bridge_data_alloc(8);
+    if (type[0] == 'q' || type[0] == 'Q' || type[0] == 'l' || type[0] == 'L') gw32(cell, (uint32_t)*(const uint64_t *)symbol);
+    else memcpy(g2h(cell), symbol, size);
+    if (cached < 64) {
+        snprintf(cache[cached].name, sizeof(cache[cached].name), "%s", name);
+        cache[cached++].cell = cell;
+    }
+    s32_debug("dyld: %s is the host's %s constant", name, type);
+    return cell;
+}
+
+static uint32_t lookup_in_image(uint32_t header, const char *name)
+{
+    if (!name) return 0;
+    struct gimage *image = is_host_image(header) ? NULL : module_image(header);
+    uint32_t address = is_host_image(header) ? bridge_lookup(name) : image ? loader_lookup(image, name) : 0;
+    if (!address && is_host_image(header)) address = s32_host_open()->recorded_constant(name);
+    if (!address && is_host_image(header)) address = s32_host_open()->string_constant(name);
+    if (!address && is_host_image(header)) address = s32_host_scalar_constant(name);
+    if (!address) s32_debug("dyld: no %s in image %08x", name, header);
+    return address;
+}
+
+BRIDGE(b_ns_lookup_symbol_in_image)
+{
+    uint32_t address = lookup_in_image(A(c, 0), AS(c, 1));
+    if (!address && !(A(c, 2) & NSLOOKUPSYMBOLINIMAGE_OPTION_RETURN_ON_ERROR))
+        s32_warn("NSLookupSymbolInImage found no %s", AS(c, 1) ? AS(c, 1) : "?");
+    R32(c, address);
+}
+
+BRIDGE(b_ns_is_symbol_name_defined_in_image) { R32(c, lookup_in_image(A(c, 0), AS(c, 1)) ? 1 : 0); }
+
+BRIDGE(b_ns_name_of_module)
+{
+    struct gimage *image = module_image(A(c, 0));
+    R32(c, image ? s32_guest_image_name(image) : s32_bridged_library_name(A(c, 0)));
+}
+
+BRIDGE(b_ns_module_for_symbol)
+{
+    struct gimage *image = loader_image_at(A(c, 0));
+    R32(c, image ? image->header : s32_bridged_library_name(A(c, 0)) ? A(c, 0) : 0);
+}
+
+BRIDGE(b_time)
+{
+    time_t now = time(NULL);
+    if (A(c, 0)) gw32(A(c, 0), (uint32_t)now);
+    R32(c, (uint32_t)now);
+}
+
+BRIDGE(b_gettimeofday)
+{
+    struct timeval tv;
+    struct timezone tz;
+    int r = gettimeofday(&tv, A(c, 1) ? &tz : NULL);
+    if (A(c, 0)) {
+        struct g_timeval g = {(int32_t)tv.tv_sec, (int32_t)tv.tv_usec};
+        memcpy(AP(c, 0), &g, sizeof(g));
+    }
+    if (A(c, 1)) {
+        gw32(A(c, 1), (uint32_t)tz.tz_minuteswest);
+        gw32(A(c, 1) + 4, (uint32_t)tz.tz_dsttime);
+    }
+    R32(c, (uint32_t)r);
+}
+
+BRIDGE(b_clock_legacy) { R32(c, (uint32_t)(clock() / 10000)); }
+BRIDGE(b_clock) { R32(c, (uint32_t)clock()); }
+
+BRIDGE(b_clock_gettime)
+{
+    struct timespec ts;
+    int r = clock_gettime((clockid_t)A(c, 0), &ts);
+    if (!r) {
+        struct g_timespec g = {(int32_t)ts.tv_sec, (int32_t)ts.tv_nsec};
+        memcpy(AP(c, 1), &g, sizeof(g));
+    }
+    fail_errno(c, r);
+}
+
+static mach_timebase_info_data_t host_timebase;
+static int host_ticks;
+/* host * numer / denom below limit, as the high half of a product: factor is 2^(64 + shift) / denom rounded up */
+static struct {
+    uint64_t limit, factor;
+    unsigned numer, shift;
+} quick_time;
+static pthread_once_t timebase_once = PTHREAD_ONCE_INIT;
+
+static void read_timebase(void)
+{
+    mach_timebase_info(&host_timebase);
+    host_ticks = getenv("S32_HOST_TIMEBASE") != NULL || host_timebase.numer == host_timebase.denom;
+    if (host_ticks || host_timebase.denom < 2) return;
+    quick_time.shift = 31 - (unsigned)__builtin_clz(host_timebase.denom - 1);
+    unsigned __int128 whole = (unsigned __int128)1 << (64 + quick_time.shift);
+    quick_time.factor = (uint64_t)((whole + host_timebase.denom - 1) / host_timebase.denom);
+    quick_time.numer = host_timebase.numer;
+    __atomic_store_n(&quick_time.limit, ((uint64_t)1 << 63) / host_timebase.numer, __ATOMIC_RELEASE);
+}
+
+uint64_t s32_time_to_guest(uint64_t host)
+{
+    if (__builtin_expect(host < __atomic_load_n(&quick_time.limit, __ATOMIC_ACQUIRE), 1))
+        return (uint64_t)((unsigned __int128)(host * quick_time.numer) * quick_time.factor >> 64) >> quick_time.shift;
+    pthread_once(&timebase_once, read_timebase);
+    if (host_ticks || !host) return host;
+    return (uint64_t)((unsigned __int128)host * host_timebase.numer / host_timebase.denom);
+}
+
+int s32_time_is_host(void)
+{
+    pthread_once(&timebase_once, read_timebase);
+    return host_ticks;
+}
+
+uint64_t s32_time_to_host(uint64_t guest)
+{
+    pthread_once(&timebase_once, read_timebase);
+    if (host_ticks || !guest) return guest;
+    return (uint64_t)((unsigned __int128)guest * host_timebase.denom / host_timebase.numer);
+}
+
+static uint64_t l_mach_absolute_time(const uint32_t *args) { return s32_time_to_guest(mach_absolute_time()); }
+BRIDGE(b_mach_absolute_time) { R64(c, l_mach_absolute_time(NULL)); }
+const struct bridge_wide_leaf bridge_wide_leaves[] = {{b_mach_absolute_time, l_mach_absolute_time}};
+const unsigned bridge_wide_leaf_count = sizeof(bridge_wide_leaves) / sizeof(bridge_wide_leaves[0]);
+BRIDGE(b_mach_timebase_info)
+{
+    pthread_once(&timebase_once, read_timebase);
+    gw32(A(c, 0), host_ticks ? host_timebase.numer : 1);
+    gw32(A(c, 0) + 4, host_ticks ? host_timebase.denom : 1);
+    R32(c, KERN_SUCCESS);
+}
+BRIDGE(b_mach_wait_until)
+{
+    int point = bridge_cancel_point_begin();
+    kern_return_t r = mach_wait_until(s32_time_to_host((uint64_t)AQ(c, 0)));
+    bridge_cancel_point_end(point);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_usleep)
+{
+    int point = bridge_cancel_point_begin();
+    int r = usleep(A(c, 0));
+    bridge_cancel_point_end(point);
+    fail_errno(c, r);
+}
+BRIDGE(b_sleep)
+{
+    int point = bridge_cancel_point_begin();
+    unsigned r = sleep(A(c, 0));
+    bridge_cancel_point_end(point);
+    R32(c, r);
+}
+BRIDGE(b_nanosleep)
+{
+    struct g_timespec g;
+    memcpy(&g, AP(c, 0), sizeof(g));
+    struct timespec req = {g.tv_sec, g.tv_nsec}, rem = {0, 0};
+    int point = bridge_cancel_point_begin();
+    int r = nanosleep(&req, &rem);
+    bridge_cancel_point_end(point);
+    if (r && A(c, 1)) {
+        struct g_timespec out = {(int32_t)rem.tv_sec, (int32_t)rem.tv_nsec};
+        memcpy(AP(c, 1), &out, sizeof(out));
+    }
+    fail_errno(c, r);
+}
+
+struct zone_cache {
+    char *name;
+    uint32_t guest;
+    struct zone_cache *next;
+};
+static struct zone_cache *zones;
+static pthread_mutex_t zone_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static uint32_t guest_zone(const char *name)
+{
+    if (!name) return 0;
+    pthread_mutex_lock(&zone_lock);
+    struct zone_cache *z;
+    for (z = zones; z; z = z->next) {
+        if (!strcmp(z->name, name)) break;
+    }
+    if (!z) {
+        z = calloc(1, sizeof(*z));
+        z->name = strdup(name);
+        z->guest = gstrdup(name);
+        z->next = zones;
+        zones = z;
+    }
+    uint32_t g = z->guest;
+    pthread_mutex_unlock(&zone_lock);
+    return g;
+}
+
+static void tm_to_guest(const struct tm *h, uint32_t address)
+{
+    struct g_tm g = {h->tm_sec, h->tm_min, h->tm_hour, h->tm_mday, h->tm_mon, h->tm_year,
+                     h->tm_wday, h->tm_yday, h->tm_isdst, (int32_t)h->tm_gmtoff, guest_zone(h->tm_zone)};
+    memcpy(g2h(address), &g, sizeof(g));
+}
+
+static void tm_from_guest(uint32_t address, struct tm *h)
+{
+    struct g_tm g;
+    memcpy(&g, g2h(address), sizeof(g));
+    memset(h, 0, sizeof(*h));
+    h->tm_sec = g.tm_sec;
+    h->tm_min = g.tm_min;
+    h->tm_hour = g.tm_hour;
+    h->tm_mday = g.tm_mday;
+    h->tm_mon = g.tm_mon;
+    h->tm_year = g.tm_year;
+    h->tm_wday = g.tm_wday;
+    h->tm_yday = g.tm_yday;
+    h->tm_isdst = g.tm_isdst;
+    h->tm_gmtoff = g.tm_gmtoff;
+    h->tm_zone = g.tm_zone ? (char *)g2h(g.tm_zone) : NULL;
+}
+
+void s32_tm_to_guest(const struct tm *h, uint32_t address) { tm_to_guest(h, address); }
+void s32_tm_from_guest(uint32_t address, struct tm *h) { tm_from_guest(address, h); }
+
+static _Thread_local uint32_t static_tm;
+
+static uint32_t thread_tm(void)
+{
+    if (!static_tm) static_tm = gcalloc(1, sizeof(struct g_tm));
+    return static_tm;
+}
+
+BRIDGE(b_localtime)
+{
+    time_t t = (time_t)(int32_t)gr32(A(c, 0));
+    struct tm h;
+    if (!localtime_r(&t, &h)) {
+        R32(c, 0);
+        return;
+    }
+    uint32_t out = thread_tm();
+    tm_to_guest(&h, out);
+    R32(c, out);
+}
+BRIDGE(b_gmtime)
+{
+    time_t t = (time_t)(int32_t)gr32(A(c, 0));
+    struct tm h;
+    if (!gmtime_r(&t, &h)) {
+        R32(c, 0);
+        return;
+    }
+    uint32_t out = thread_tm();
+    tm_to_guest(&h, out);
+    R32(c, out);
+}
+BRIDGE(b_localtime_r)
+{
+    time_t t = (time_t)(int32_t)gr32(A(c, 0));
+    struct tm h;
+    if (!localtime_r(&t, &h)) {
+        R32(c, 0);
+        return;
+    }
+    tm_to_guest(&h, A(c, 1));
+    R32(c, A(c, 1));
+}
+BRIDGE(b_gmtime_r)
+{
+    time_t t = (time_t)(int32_t)gr32(A(c, 0));
+    struct tm h;
+    if (!gmtime_r(&t, &h)) {
+        R32(c, 0);
+        return;
+    }
+    tm_to_guest(&h, A(c, 1));
+    R32(c, A(c, 1));
+}
+BRIDGE(b_mktime)
+{
+    struct tm h;
+    tm_from_guest(A(c, 0), &h);
+    time_t t = mktime(&h);
+    tm_to_guest(&h, A(c, 0));
+    R32(c, (uint32_t)t);
+}
+BRIDGE(b_timegm)
+{
+    struct tm h;
+    tm_from_guest(A(c, 0), &h);
+    time_t t = timegm(&h);
+    tm_to_guest(&h, A(c, 0));
+    R32(c, (uint32_t)t);
+}
+BRIDGE(b_strftime)
+{
+    struct tm h;
+    tm_from_guest(A(c, 3), &h);
+    R32(c, (uint32_t)strftime(AP(c, 0), A(c, 1), AS(c, 2), &h));
+}
+BRIDGE(b_difftime) { RD(c, difftime((time_t)(int32_t)A(c, 0), (time_t)(int32_t)A(c, 1))); }
+
+static _Thread_local uint32_t static_ctime;
+
+BRIDGE(b_ctime)
+{
+    time_t t = (time_t)(int32_t)gr32(A(c, 0));
+    char buffer[64];
+    if (!ctime_r(&t, buffer)) {
+        R32(c, 0);
+        return;
+    }
+    if (!static_ctime) static_ctime = gcalloc(1, 64);
+    strcpy(g2h(static_ctime), buffer);
+    R32(c, static_ctime);
+}
+BRIDGE(b_asctime)
+{
+    struct tm h;
+    tm_from_guest(A(c, 0), &h);
+    char buffer[64];
+    if (!asctime_r(&h, buffer)) {
+        R32(c, 0);
+        return;
+    }
+    if (!static_ctime) static_ctime = gcalloc(1, 64);
+    strcpy(g2h(static_ctime), buffer);
+    R32(c, static_ctime);
+}
+static uint32_t timezone_cell, daylight_cell, tzname_cell;
+
+static void zone_values_out(void)
+{
+    if (tzname_cell) {
+        char **names = &S32_SYMBOL(char *, "tzname");
+        gw32(tzname_cell, guest_zone(names[0]));
+        gw32(tzname_cell + 4, guest_zone(names[1]));
+    }
+    if (timezone_cell) gw32(timezone_cell, (uint32_t)(int32_t)S32_SYMBOL(long, "timezone"));
+    if (daylight_cell) gw32(daylight_cell, (uint32_t)S32_SYMBOL(int, "daylight"));
+}
+
+BRIDGE(b_tzset)
+{
+    tzset();
+    zone_values_out();
+}
+
+static void init_tzname(uint32_t address)
+{
+    tzset();
+    tzname_cell = address;
+    zone_values_out();
+}
+
+static void init_timezone(uint32_t address)
+{
+    tzset();
+    timezone_cell = address;
+    zone_values_out();
+}
+
+static void init_daylight(uint32_t address)
+{
+    tzset();
+    daylight_cell = address;
+    zone_values_out();
+}
+
+static void init_page_size(uint32_t address) { gw32(address, GMEM_PAGE); }
+static void init_page_mask(uint32_t address) { gw32(address, GMEM_PAGE - 1); }
+static void init_page_shift(uint32_t address) { gw32(address, 12); }
+
+static void init_in6addr(uint32_t address, uint8_t first, uint8_t second, uint8_t last)
+{
+    uint8_t *a = g2h(address);
+    memset(a, 0, 16);
+    a[0] = first;
+    a[1] = second;
+    a[15] = last;
+}
+
+static void init_in6addr_any(uint32_t address) { init_in6addr(address, 0, 0, 0); }
+static void init_in6addr_loopback(uint32_t address) { init_in6addr(address, 0, 0, 1); }
+static void init_in6addr_nodelocal_allnodes(uint32_t address) { init_in6addr(address, 0xff, 0x01, 1); }
+static void init_in6addr_linklocal_allnodes(uint32_t address) { init_in6addr(address, 0xff, 0x02, 1); }
+static void init_in6addr_linklocal_allrouters(uint32_t address) { init_in6addr(address, 0xff, 0x02, 2); }
+
+static const char system_version_path[] = "/System/Library/CoreServices/SystemVersion.plist";
+static char system_version_copy[PATH_MAX];
+static pthread_once_t system_version_once = PTHREAD_ONCE_INIT;
+
+static const struct os_release {
+    int minor, bugfix;
+    const char *build, *darwin, *kernel;
+    double corefoundation, foundation, appkit;
+    float toolbox;
+} os_releases[] = {
+    {6, 8, "10K549", "10.8.0", "Tue Jun  7 16:33:36 PDT 2011; root:xnu-1504.15.3~1/RELEASE_I386",
+     550.43, 751.62, 1038.36, 463},
+    {7, 5, "11G63", "11.4.2", "Thu Aug 23 16:25:48 PDT 2012; root:xnu-1699.32.7~1/RELEASE_X86_64",
+     635.21, 833.25, 1138.51, 569},
+    {8, 5, "12F45", "12.5.0", "Sun Sep 29 13:33:47 PDT 2013; root:xnu-2050.48.12~1/RELEASE_X86_64",
+     744.19, 945.18, 1187.4, 625},
+    {9, 5, "13F34", "13.4.0", "Sun Aug 17 19:50:11 PDT 2014; root:xnu-2422.115.4~1/RELEASE_X86_64",
+     855.17, 1056.13, 1265.21, 698},
+    {10, 5, "14F27", "14.5.0", "Wed Jul 29 02:26:53 PDT 2015; root:xnu-2782.40.9~1/RELEASE_X86_64",
+     1153.18, 1154.0, 1348.17, 758.7},
+    {11, 6, "15G31", "15.6.0", "Thu Jun 23 18:25:34 PDT 2016; root:xnu-3248.60.10~1/RELEASE_X86_64",
+     1258.1, 1258.0, 1404.47, 807.2},
+    {12, 6, "16G29", "16.7.0", "Thu Jun 15 17:36:27 PDT 2017; root:xnu-3789.70.16~2/RELEASE_X86_64",
+     1349.0, 1349.0, 1504.83, 857.8},
+    {13, 6, "17G66", "17.7.0", "Thu Jun 21 22:53:14 PDT 2018; root:xnu-4570.71.2~1/RELEASE_X86_64",
+     1454.0, 1454.0, 1561.6, 911.1},
+    {14, 6, "18G84", "18.7.0", "Tue Aug 20 16:57:14 PDT 2019; root:xnu-4903.271.2~2/RELEASE_X86_64",
+     1575.0, 1575.0, 1671.6, 918.7},
+};
+
+static uint32_t main_version_min(uint32_t *sdk)
+{
+    uint32_t header = main_header();
+    *sdk = 0;
+    if (!header || gr32(header) != 0xfeedfaceu) return 0;
+    uint32_t ncmds = gr32(header + 16), at = header + 28;
+    for (uint32_t k = 0; k < ncmds; ++k) {
+        uint32_t cmd = gr32(at), size = gr32(at + 4);
+        if (cmd == 0x24 && size >= 16) {
+            *sdk = gr32(at + 12);
+            return gr32(at + 8);
+        }
+        if (size < 8) break;
+        at += size;
+    }
+    return 0;
+}
+
+static const struct os_release *reported_release(void)
+{
+    static const struct os_release *chosen;
+    if (chosen) return chosen;
+    int minor = 6;
+    const char *text = getenv("S32_OS_VERSION");
+    if (text && !strncmp(text, "10.", 3)) {
+        minor = atoi(text + 3);
+    } else if (loader_main) {
+        uint32_t sdk, least = main_version_min(&sdk);
+        int least_minor = least >> 16 == 10 ? (int)(least >> 8 & 0xff) : 0;
+        int sdk_minor = sdk >> 16 == 10 ? (int)(sdk >> 8 & 0xff) : 0;
+        if (least_minor >= 7) minor = least_minor > sdk_minor ? least_minor : sdk_minor;
+    } else {
+        return &os_releases[0];
+    }
+    if (minor < 6) minor = 6;
+    if (minor > 14) minor = 14;
+    chosen = &os_releases[minor - 6];
+    return chosen;
+}
+
+static void kernel_version(char *out, size_t size)
+{
+    const struct os_release *r = reported_release();
+    snprintf(out, size, "Darwin Kernel Version %s: %s", r->darwin, r->kernel);
+}
+
+void s32_os_version(int *minor, int *bugfix)
+{
+    const struct os_release *r = reported_release();
+    *minor = r->minor;
+    *bugfix = r->bugfix;
+}
+
+const char *s32_os_build(void) { return reported_release()->build; }
+
+void s32_framework_versions(double *corefoundation, double *foundation, double *appkit)
+{
+    const struct os_release *r = reported_release();
+    *corefoundation = r->corefoundation;
+    *foundation = r->foundation;
+    *appkit = r->appkit;
+}
+
+float s32_toolbox_version(void) { return reported_release()->toolbox; }
+
+static void write_system_version(void)
+{
+    const struct os_release *r = reported_release();
+    char text[1024];
+    int length = snprintf(text, sizeof(text),
+                          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                          "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "
+                          "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+                          "<plist version=\"1.0\">\n"
+                          "<dict>\n"
+                          "\t<key>ProductBuildVersion</key>\n"
+                          "\t<string>%s</string>\n"
+                          "\t<key>ProductCopyright</key>\n"
+                          "\t<string>1983-2011 Apple Inc.</string>\n"
+                          "\t<key>ProductName</key>\n"
+                          "\t<string>Mac OS X</string>\n"
+                          "\t<key>ProductUserVisibleVersion</key>\n"
+                          "\t<string>10.%d.%d</string>\n"
+                          "\t<key>ProductVersion</key>\n"
+                          "\t<string>10.%d.%d</string>\n"
+                          "</dict>\n"
+                          "</plist>\n",
+                          r->build, r->minor, r->bugfix, r->minor, r->bugfix);
+    if (length <= 0 || length >= (int)sizeof(text)) return;
+    const char *tmp = getenv("TMPDIR");
+    if (!tmp || !*tmp) tmp = "/tmp";
+    size_t n = strlen(tmp);
+    char dir[PATH_MAX], path[PATH_MAX], temp[PATH_MAX];
+    snprintf(dir, sizeof(dir), "%s%s32Silicon", tmp, n && tmp[n - 1] == '/' ? "" : "/");
+    mkdir(dir, 0700);
+    snprintf(path, sizeof(path), "%s/SystemVersion-10.%d.%d.plist", dir, r->minor, r->bugfix);
+    snprintf(temp, sizeof(temp), "%s.%d", path, (int)getpid());
+    int fd = open(temp, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return;
+    int ok = write(fd, text, (size_t)length) == (ssize_t)length;
+    ok = close(fd) == 0 && ok;
+    if (ok && rename(temp, path) == 0) snprintf(system_version_copy, sizeof(system_version_copy), "%s", path);
+    else unlink(temp);
+}
+
+const char *s32_system_file(const char *path)
+{
+    if (!path || path[0] != '/' || path[1] != 'S' || strcmp(path, system_version_path)) return path;
+    pthread_once(&system_version_once, write_system_version);
+    return system_version_copy[0] ? system_version_copy : path;
+}
+
+BRIDGE(b_open)
+{
+    int r = open(s32_system_file(AS(c, 0)), (int)A(c, 1), (int)A(c, 2));
+    fail_errno(c, r);
+}
+BRIDGE(b_close) { fail_errno(c, close((int)A(c, 0))); }
+BRIDGE(b_read)
+{
+    ssize_t r = read((int)A(c, 0), AP(c, 1), A(c, 2));
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_write)
+{
+    ssize_t r = write((int)A(c, 0), AP(c, 1), A(c, 2));
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_pread)
+{
+    ssize_t r = pread((int)A(c, 0), AP(c, 1), A(c, 2), (off_t)AQ(c, 3));
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_pwrite)
+{
+    ssize_t r = pwrite((int)A(c, 0), AP(c, 1), A(c, 2), (off_t)AQ(c, 3));
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_lseek)
+{
+    off_t r = lseek((int)A(c, 0), (off_t)AQ(c, 1), (int)A(c, 3));
+    if (r < 0) guest_set_errno(errno);
+    R64(c, (uint64_t)r);
+}
+BRIDGE(b_ftruncate) { fail_errno(c, ftruncate((int)A(c, 0), (off_t)AQ(c, 1))); }
+BRIDGE(b_truncate) { fail_errno(c, truncate(AS(c, 0), (off_t)AQ(c, 1))); }
+BRIDGE(b_fsync) { fail_errno(c, fsync((int)A(c, 0))); }
+BRIDGE(b_dup) { fail_errno(c, dup((int)A(c, 0))); }
+BRIDGE(b_dup2) { fail_errno(c, dup2((int)A(c, 0), (int)A(c, 1))); }
+BRIDGE(b_pipe)
+{
+    int fds[2];
+    int r = pipe(fds);
+    if (!r) {
+        gw32(A(c, 0), (uint32_t)fds[0]);
+        gw32(A(c, 0) + 4, (uint32_t)fds[1]);
+    }
+    fail_errno(c, r);
+}
+BRIDGE(b_isatty)
+{
+    int r = isatty((int)A(c, 0));
+    if (!r) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_access) { fail_errno(c, access(s32_system_file(AS(c, 0)), (int)A(c, 1))); }
+BRIDGE(b_unlink) { fail_errno(c, unlink(AS(c, 0))); }
+BRIDGE(b_rmdir) { fail_errno(c, rmdir(AS(c, 0))); }
+BRIDGE(b_mkdir) { fail_errno(c, mkdir(AS(c, 0), (mode_t)A(c, 1))); }
+BRIDGE(b_chdir) { fail_errno(c, chdir(AS(c, 0))); }
+BRIDGE(b_fchdir) { fail_errno(c, fchdir((int)A(c, 0))); }
+BRIDGE(b_chmod) { fail_errno(c, chmod(AS(c, 0), (mode_t)A(c, 1))); }
+BRIDGE(b_fchmod) { fail_errno(c, fchmod((int)A(c, 0), (mode_t)A(c, 1))); }
+BRIDGE(b_umask) { R32(c, umask((mode_t)A(c, 0))); }
+BRIDGE(b_symlink) { fail_errno(c, symlink(AS(c, 0), AS(c, 1))); }
+BRIDGE(b_link) { fail_errno(c, link(AS(c, 0), AS(c, 1))); }
+BRIDGE(b_readlink)
+{
+    ssize_t r = readlink(AS(c, 0), AP(c, 1), A(c, 2));
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_getcwd)
+{
+    char buffer[PATH_MAX];
+    if (!getcwd(buffer, sizeof(buffer))) {
+        guest_set_errno(errno);
+        R32(c, 0);
+        return;
+    }
+    size_t needed = strlen(buffer) + 1;
+    if (!A(c, 0)) {
+        R32(c, gstrdup(buffer));
+        return;
+    }
+    if (A(c, 1) < needed) {
+        guest_set_errno(ERANGE);
+        R32(c, 0);
+        return;
+    }
+    memcpy(AP(c, 0), buffer, needed);
+    R32(c, A(c, 0));
+}
+BRIDGE(b_realpath)
+{
+    char buffer[PATH_MAX];
+    if (!realpath(AS(c, 0), buffer)) {
+        guest_set_errno(errno);
+        if (A(c, 1)) strlcpy(AP(c, 1), buffer, PATH_MAX);
+        R32(c, 0);
+        return;
+    }
+    if (!A(c, 1)) {
+        R32(c, gstrdup(buffer));
+        return;
+    }
+    strlcpy(AP(c, 1), buffer, PATH_MAX);
+    R32(c, A(c, 1));
+}
+BRIDGE(b_getpagesize) { R32(c, 4096); }
+BRIDGE(b_sysconf)
+{
+    int name = (int)A(c, 0);
+    long r = name == _SC_PAGESIZE ? 4096 : sysconf(name);
+    if (r > INT32_MAX) r = INT32_MAX;
+    R32(c, (uint32_t)(int32_t)r);
+}
+
+BRIDGE(b_fcntl)
+{
+    int fd = (int)A(c, 0), cmd = (int)A(c, 1);
+    int r;
+    switch (cmd) {
+    case F_GETPATH:
+        r = fcntl(fd, cmd, AP(c, 2));
+        break;
+    case F_GETLK:
+    case F_SETLK:
+    case F_SETLKW:
+        r = fcntl(fd, cmd, AP(c, 2));
+        break;
+    default:
+        r = fcntl(fd, cmd, (int)A(c, 2));
+        break;
+    }
+    fail_errno(c, r);
+}
+
+BRIDGE(b_ioctl)
+{
+    unsigned long request = A(c, 1);
+    int r;
+    if ((request & IOC_INOUT) && IOCPARM_LEN(request)) r = ioctl((int)A(c, 0), request, AP(c, 2));
+    else r = ioctl((int)A(c, 0), request, (int)A(c, 2));
+    fail_errno(c, r);
+}
+
+BRIDGE(b_select)
+{
+    struct timeval tv, *timeout = NULL;
+    if (A(c, 4)) {
+        struct g_timeval g;
+        memcpy(&g, AP(c, 4), sizeof(g));
+        tv.tv_sec = g.tv_sec;
+        tv.tv_usec = g.tv_usec;
+        timeout = &tv;
+    }
+    int r = select((int)A(c, 0), AP(c, 1), AP(c, 2), AP(c, 3), timeout);
+    if (timeout) {
+        struct g_timeval g = {(int32_t)tv.tv_sec, (int32_t)tv.tv_usec};
+        memcpy(AP(c, 4), &g, sizeof(g));
+    }
+    fail_errno(c, r);
+}
+
+BRIDGE(b_poll) { fail_errno(c, poll(AP(c, 0), A(c, 1), (int)A(c, 2))); }
+
+BRIDGE(b_writev)
+{
+    int count = (int)A(c, 2);
+    if (count < 0 || count > 1024) {
+        guest_set_errno(EINVAL);
+        R32(c, (uint32_t)-1);
+        return;
+    }
+    struct iovec vectors[1024];
+    for (int k = 0; k < count; ++k) {
+        vectors[k].iov_base = gp(gr32(A(c, 1) + 8 * (uint32_t)k));
+        vectors[k].iov_len = gr32(A(c, 1) + 8 * (uint32_t)k + 4);
+    }
+    ssize_t r = writev((int)A(c, 0), vectors, count);
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+
+BRIDGE(b_readv)
+{
+    int count = (int)A(c, 2);
+    if (count < 0 || count > 1024) {
+        guest_set_errno(EINVAL);
+        R32(c, (uint32_t)-1);
+        return;
+    }
+    struct iovec vectors[1024];
+    for (int k = 0; k < count; ++k) {
+        vectors[k].iov_base = gp(gr32(A(c, 1) + 8 * (uint32_t)k));
+        vectors[k].iov_len = gr32(A(c, 1) + 8 * (uint32_t)k + 4);
+    }
+    ssize_t r = readv((int)A(c, 0), vectors, count);
+    if (r < 0) guest_set_errno(errno);
+    R32(c, (uint32_t)r);
+}
+
+static void timespec_out(struct g_timespec *g, struct timespec t)
+{
+    g->tv_sec = (int32_t)t.tv_sec;
+    g->tv_nsec = (int32_t)t.tv_nsec;
+}
+
+static void stat_out(uint32_t address, const struct stat *s)
+{
+    struct g_stat g;
+    memset(&g, 0, sizeof(g));
+    g.st_dev = s->st_dev;
+    g.st_ino = (uint32_t)s->st_ino;
+    g.st_mode = s->st_mode;
+    g.st_nlink = s->st_nlink;
+    g.st_uid = s->st_uid;
+    g.st_gid = s->st_gid;
+    g.st_rdev = s->st_rdev;
+    timespec_out(&g.st_atimespec, s->st_atimespec);
+    timespec_out(&g.st_mtimespec, s->st_mtimespec);
+    timespec_out(&g.st_ctimespec, s->st_ctimespec);
+    g.st_size = s->st_size;
+    g.st_blocks = s->st_blocks;
+    g.st_blksize = s->st_blksize;
+    g.st_flags = s->st_flags;
+    g.st_gen = s->st_gen;
+    memcpy(g2h(address), &g, sizeof(g));
+}
+
+static void stat64_out(uint32_t address, const struct stat *s)
+{
+    struct g_stat64 g;
+    memset(&g, 0, sizeof(g));
+    g.st_dev = s->st_dev;
+    g.st_mode = s->st_mode;
+    g.st_nlink = s->st_nlink;
+    g.st_ino = s->st_ino;
+    g.st_uid = s->st_uid;
+    g.st_gid = s->st_gid;
+    g.st_rdev = s->st_rdev;
+    timespec_out(&g.st_atimespec, s->st_atimespec);
+    timespec_out(&g.st_mtimespec, s->st_mtimespec);
+    timespec_out(&g.st_ctimespec, s->st_ctimespec);
+    timespec_out(&g.st_birthtimespec, s->st_birthtimespec);
+    g.st_size = s->st_size;
+    g.st_blocks = s->st_blocks;
+    g.st_blksize = s->st_blksize;
+    g.st_flags = s->st_flags;
+    g.st_gen = s->st_gen;
+    memcpy(g2h(address), &g, sizeof(g));
+}
+
+void s32_stat_out(uint32_t address, const struct stat *s, int wide)
+{
+    if (wide) stat64_out(address, s);
+    else stat_out(address, s);
+}
+
+#define STAT_BRIDGE(name, call, out)                     \
+    BRIDGE(name)                                         \
+    {                                                    \
+        struct stat s;                                   \
+        int r = call;                                    \
+        if (!r) out(A(c, 1), &s);                        \
+        fail_errno(c, r);                                \
+    }
+
+STAT_BRIDGE(b_stat, stat(s32_system_file(AS(c, 0)), &s), stat_out)
+STAT_BRIDGE(b_lstat, lstat(s32_system_file(AS(c, 0)), &s), stat_out)
+STAT_BRIDGE(b_fstat, fstat((int)A(c, 0), &s), stat_out)
+STAT_BRIDGE(b_stat64, stat(s32_system_file(AS(c, 0)), &s), stat64_out)
+STAT_BRIDGE(b_lstat64, lstat(s32_system_file(AS(c, 0)), &s), stat64_out)
+STAT_BRIDGE(b_fstat64, fstat((int)A(c, 0), &s), stat64_out)
+
+static int statx_call(struct gcall *c, int kind)
+{
+    struct stat s;
+    int r;
+    if (!A(c, 2)) {
+        r = kind == 2 ? fstat((int)A(c, 0), &s) : kind == 1 ? lstat(AS(c, 0), &s) : stat(AS(c, 0), &s);
+    } else {
+        filesec_t fsec = handle_host(A(c, 2));
+        if (!fsec) {
+            errno = EINVAL;
+            r = -1;
+        } else {
+            r = kind == 2 ? fstatx_np((int)A(c, 0), &s, fsec) : kind == 1 ? lstatx_np(AS(c, 0), &s, fsec)
+                                                                         : statx_np(AS(c, 0), &s, fsec);
+        }
+    }
+    if (!r) stat64_out(A(c, 1), &s);
+    return fail_errno(c, r);
+}
+
+BRIDGE(b_statx64_np) { statx_call(c, 0); }
+BRIDGE(b_lstatx64_np) { statx_call(c, 1); }
+BRIDGE(b_fstatx64_np) { statx_call(c, 2); }
+
+_Static_assert(sizeof(struct statfs) == 2168, "the host statfs is the i386 statfs64 layout");
+
+static uint32_t mount_buffer;
+static int mount_capacity;
+static pthread_mutex_t mount_lock = PTHREAD_MUTEX_INITIALIZER;
+
+BRIDGE(b_getmntinfo64)
+{
+    int flags = (int)A(c, 1);
+    pthread_mutex_lock(&mount_lock);
+    int count = getfsstat(NULL, 0, flags);
+    while (count >= 0) {
+        if (count + 1 > mount_capacity) {
+            uint32_t grown = gmalloc((size_t)(count + 1) * sizeof(struct statfs));
+            if (!grown) {
+                errno = ENOMEM;
+                count = -1;
+                break;
+            }
+            if (mount_buffer) gfree(mount_buffer);
+            mount_buffer = grown;
+            mount_capacity = count + 1;
+        }
+        count = getfsstat(g2h(mount_buffer), mount_capacity * (int)sizeof(struct statfs), flags);
+        if (count < mount_capacity) break;
+    }
+    if (count < 0) {
+        guest_set_errno(errno);
+        count = 0;
+    } else if (A(c, 0)) {
+        gw32(A(c, 0), mount_buffer);
+    }
+    pthread_mutex_unlock(&mount_lock);
+    R32(c, (uint32_t)count);
+}
+
+BRIDGE(b_profil)
+{
+    guest_set_errno(EINVAL);
+    R32(c, (uint32_t)-1);
+}
+
+BRIDGE(b_NoSuchPort) { R32(c, MACH_SEND_INVALID_DEST); }
+
+BRIDGE(b_ledger_create)
+{
+    R32(c, MACH_SEND_INVALID_DEST);
+}
+
+BRIDGE(b_acl_valid_link_np)
+{
+    guest_set_errno(ENOTSUP);
+    R32(c, (uint32_t)-1);
+}
+
+BRIDGE(b_longjmperror)
+{
+    static const char message[] = "longjmp botch\n";
+    ssize_t written = write(2, message, sizeof(message) - 1);
+    (void)written;
+}
+
+BRIDGE(b_pfctlinput) { (void)c; }
+
+BRIDGE(b_safe_gets)
+{
+    if ((int32_t)A(c, 2) > 0 && A(c, 0)) gw8(A(c, 0), 0);
+}
+
+struct guest_dir {
+    uint32_t guest;
+    struct s32_dir *host;
+    uint32_t entry;
+};
+
+static struct guest_dir dirs[512];
+static pthread_mutex_t dir_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static struct guest_dir *dir_for(uint32_t guest)
+{
+    for (unsigned k = 0; k < 512; ++k) {
+        if (dirs[k].guest == guest && guest) return &dirs[k];
+    }
+    return NULL;
+}
+
+uint32_t s32_dir_adopt(void *opaque)
+{
+    struct s32_dir *host = opaque;
+    pthread_mutex_lock(&dir_lock);
+    for (unsigned k = 0; k < 512; ++k) {
+        if (!dirs[k].guest) {
+            /* room for the wide entry: one stream can be read both ways */
+            dirs[k].guest = gcalloc(1, 64 + sizeof(struct g_dirent64));
+            dirs[k].host = host;
+            dirs[k].entry = dirs[k].guest + 64;
+            gw32(dirs[k].guest, (uint32_t)s32_dirfd(host));
+            uint32_t guest = dirs[k].guest;
+            pthread_mutex_unlock(&dir_lock);
+            return guest;
+        }
+    }
+    pthread_mutex_unlock(&dir_lock);
+    s32_closedir(host);
+    errno = EMFILE;
+    return 0;
+}
+
+void *s32_dir_host(uint32_t guest)
+{
+    pthread_mutex_lock(&dir_lock);
+    struct guest_dir *d = dir_for(guest);
+    struct s32_dir *host = d ? d->host : NULL;
+    pthread_mutex_unlock(&dir_lock);
+    return host;
+}
+
+BRIDGE(b_opendir)
+{
+    struct s32_dir *host = s32_opendir(AS(c, 0));
+    if (!host) {
+        guest_set_errno(errno);
+        R32(c, 0);
+        return;
+    }
+    uint32_t guest = s32_dir_adopt(host);
+    if (!guest) guest_set_errno(errno);
+    R32(c, guest);
+}
+
+static void read_dir(struct gcall *c, int wide)
+{
+    pthread_mutex_lock(&dir_lock);
+    struct guest_dir *d = dir_for(A(c, 0));
+    pthread_mutex_unlock(&dir_lock);
+    if (!d) {
+        guest_set_errno(EBADF);
+        R32(c, 0);
+        return;
+    }
+    const struct dirent *e = s32_readdir(d->host);
+    if (!e) {
+        R32(c, 0);
+        return;
+    }
+    s32_fill_dirent(d->entry, e, wide);
+    R32(c, d->entry);
+}
+
+BRIDGE(b_readdir) { read_dir(c, 0); }
+BRIDGE(b_readdir64) { read_dir(c, 1); }
+BRIDGE(b_closedir)
+{
+    pthread_mutex_lock(&dir_lock);
+    struct guest_dir *d = dir_for(A(c, 0));
+    if (!d) {
+        pthread_mutex_unlock(&dir_lock);
+        R32(c, (uint32_t)-1);
+        return;
+    }
+    s32_closedir(d->host);
+    gfree(d->guest);
+    memset(d, 0, sizeof(*d));
+    pthread_mutex_unlock(&dir_lock);
+    R32(c, 0);
+}
+BRIDGE(b_rewinddir)
+{
+    struct guest_dir *d = dir_for(A(c, 0));
+    if (d) s32_rewinddir(d->host);
+}
+BRIDGE(b_dirfd)
+{
+    struct guest_dir *d = dir_for(A(c, 0));
+    R32(c, d ? (uint32_t)s32_dirfd(d->host) : (uint32_t)-1);
+}
+
+static int put_override(void *out, size_t *length, const void *value, size_t size)
+{
+    if (out && *length >= size) memcpy(out, value, size);
+    *length = size;
+    return 1;
+}
+
+static const struct {
+    const char *name;
+    int32_t value;
+} x86_numbers[] = {
+    {"hw.optional.floatingpoint", 1}, {"hw.optional.mmx", 1},     {"hw.optional.sse", 1},
+    {"hw.optional.sse2", 1},          {"hw.optional.sse3", 1},    {"hw.optional.supplementalsse3", 1},
+    {"hw.optional.sse4_1", 0},        {"hw.optional.sse4_2", 0},  {"hw.optional.x86_64", 0},
+    {"hw.optional.aes", 0},           {"hw.optional.avx1_0", 0},  {"hw.optional.avx2_0", 0},
+    {"hw.optional.rdrand", 0},        {"hw.optional.f16c", 0},    {"hw.optional.fma", 0},
+    {"machdep.cpu.family", 6},        {"machdep.cpu.model", 15},  {"machdep.cpu.stepping", 11},
+    {"hw.vectorunit", 1},             {"hw.cpu64bit_capable", 1}, {"hw.cputype", CPU_TYPE_X86},
+    {"hw.cpusubtype", CPU_SUBTYPE_486},
+    {"machdep.cpu.extfamily", 0},     {"machdep.cpu.extmodel", 0}, {"machdep.cpu.signature", 0x6fb},
+    {"hw.cpufamily", S32_CPU_FAMILY},
+};
+
+static const char x86_features[] = "FPU DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX "
+                                   "FXSR SSE SSE2 SS HTT SSE3 SSSE3";
+
+static const struct {
+    const char *name;
+    uint64_t value;
+} x86_wide_numbers[] = {
+    {"hw.cpufrequency", 1000000000}, {"hw.cpufrequency_max", 1000000000}, {"hw.cpufrequency_min", 1000000000},
+    {"hw.tbfrequency", 1000000000},  {"hw.busfrequency", 1066000000},     {"hw.busfrequency_max", 1066000000},
+    {"hw.busfrequency_min", 1066000000}, {"hw.pagesize", GMEM_PAGE},      {"hw.cachelinesize", 64},
+};
+
+static int put_text(void *out, size_t *length, const char *text)
+{
+    size_t size = strlen(text) + 1;
+    if (out && *length < size) return 0;
+    if (out) memcpy(out, text, size);
+    *length = size;
+    return 1;
+}
+
+static int sysctl_override(const char *name, void *out, size_t *length)
+{
+    static const uint32_t physical = 0x80000000u, user = 0x68000000u;
+    if (!strcmp(name, "hw.physmem")) return put_override(out, length, &physical, 4);
+    if (!strcmp(name, "hw.usermem")) return put_override(out, length, &user, 4);
+    for (size_t k = 0; k < sizeof(x86_wide_numbers) / sizeof(x86_wide_numbers[0]); ++k) {
+        if (strcmp(name, x86_wide_numbers[k].name)) continue;
+        uint64_t value = x86_wide_numbers[k].value;
+        if (out && *length >= 4 && *length < 8) {
+            uint32_t narrow = (uint32_t)value;
+            memcpy(out, &narrow, 4);
+            *length = 4;
+            return 1;
+        }
+        return put_override(out, length, &value, 8);
+    }
+    for (size_t k = 0; k < sizeof(x86_numbers) / sizeof(x86_numbers[0]); ++k) {
+        if (!strcmp(name, x86_numbers[k].name)) return put_override(out, length, &x86_numbers[k].value, 4);
+    }
+    if (!strcmp(name, "machdep.cpu.vendor")) return put_override(out, length, "GenuineIntel", 13);
+    if (!strcmp(name, "machdep.cpu.features")) return put_override(out, length, x86_features, sizeof(x86_features));
+    if (!strcmp(name, "hw.machine")) {
+        static const char machine[] = "i386";
+        if (out && *length >= sizeof(machine)) memcpy(out, machine, sizeof(machine));
+        *length = sizeof(machine);
+        return 1;
+    }
+    if (!strcmp(name, "sysctl.proc_translated")) {
+        if (out && *length >= 4) memset(out, 0, 4);
+        *length = 4;
+        return 1;
+    }
+    if (!strcmp(name, "kern.osrelease")) return put_text(out, length, reported_release()->darwin);
+    if (!strcmp(name, "kern.osversion")) return put_text(out, length, reported_release()->build);
+    if (!strcmp(name, "kern.version")) {
+        char text[256];
+        kernel_version(text, sizeof(text));
+        return put_text(out, length, text);
+    }
+    return 0;
+}
+
+static int guest_sysctl_value(const char *name, int *mib, unsigned mib_length, uint32_t old_guest,
+                              uint32_t old_length_guest, void *new_value, size_t new_length)
+{
+    size_t guest_length = old_length_guest ? gr32(old_length_guest) : 0;
+    void *out = old_guest ? g2h(old_guest) : NULL;
+    if (name && sysctl_override(name, out, &guest_length)) {
+        if (old_length_guest) gw32(old_length_guest, (uint32_t)guest_length);
+        return 0;
+    }
+    size_t host_length = 0;
+    int r = name ? sysctlbyname(name, NULL, &host_length, NULL, 0) : sysctl(mib, mib_length, NULL, &host_length, NULL, 0);
+    if (r != 0) return r;
+    size_t capacity = host_length > guest_length ? host_length : guest_length;
+    if (capacity < 16) capacity = 16;
+    uint8_t *buffer = calloc(1, capacity);
+    host_length = capacity;
+    r = name ? sysctlbyname(name, out ? buffer : NULL, &host_length, new_value, new_length) :
+               sysctl(mib, mib_length, out ? buffer : NULL, &host_length, new_value, new_length);
+    if (r == 0) {
+        if (name && !strcmp(name, "kern.boottime") && host_length == sizeof(struct timeval)) {
+            struct timeval tv;
+            memcpy(&tv, buffer, sizeof(tv));
+            struct g_timeval g = {(int32_t)tv.tv_sec, (int32_t)tv.tv_usec};
+            memcpy(buffer, &g, sizeof(g));
+            host_length = sizeof(g);
+        }
+        if (out && guest_length == 4 && host_length == 8) {
+            uint64_t wide;
+            memcpy(&wide, buffer, 8);
+            uint32_t narrow = wide > UINT32_MAX ? UINT32_MAX : (uint32_t)wide;
+            memcpy(buffer, &narrow, 4);
+            host_length = 4;
+        }
+        if (out) {
+            if (host_length > guest_length) {
+                memcpy(out, buffer, guest_length);
+                errno = ENOMEM;
+                r = -1;
+            } else {
+                memcpy(out, buffer, host_length);
+            }
+        }
+        if (old_length_guest) gw32(old_length_guest, (uint32_t)host_length);
+    }
+    free(buffer);
+    return r;
+}
+
+BRIDGE(b_sysctlbyname)
+{
+    int r = guest_sysctl_value(AS(c, 0), NULL, 0, A(c, 1), A(c, 2), AP(c, 3), A(c, 4));
+    fail_errno(c, r);
+}
+
+enum { GUEST_KINFO_PROC_SIZE = 492 };
+
+static void put32(uint8_t *out, size_t at, uint32_t value) { memcpy(out + at, &value, 4); }
+static void put16(uint8_t *out, size_t at, uint16_t value) { memcpy(out + at, &value, 2); }
+
+static void guest_kinfo_proc(uint8_t *out, const struct kinfo_proc *kp)
+{
+    memset(out, 0, GUEST_KINFO_PROC_SIZE);
+    const struct extern_proc *p = &kp->kp_proc;
+    const struct eproc *e = &kp->kp_eproc;
+    put32(out, 0, (uint32_t)p->p_un.__p_starttime.tv_sec);
+    put32(out, 4, (uint32_t)p->p_un.__p_starttime.tv_usec);
+    put32(out, 16, (uint32_t)p->p_flag);
+    out[20] = (uint8_t)p->p_stat;
+    put32(out, 24, (uint32_t)p->p_pid);
+    put32(out, 28, (uint32_t)p->p_oppid);
+    out[160] = p->p_priority;
+    out[162] = (uint8_t)p->p_nice;
+    memcpy(out + 163, p->p_comm, 17);
+    put32(out, 280, e->e_pcred.p_ruid);
+    put32(out, 284, e->e_pcred.p_svuid);
+    put32(out, 288, e->e_pcred.p_rgid);
+    put32(out, 292, e->e_pcred.p_svgid);
+    put32(out, 304, e->e_ucred.cr_uid);
+    int groups = e->e_ucred.cr_ngroups < 16 ? e->e_ucred.cr_ngroups : 16;
+    put16(out, 308, (uint16_t)groups);
+    for (int k = 0; k < groups; ++k) put32(out, 312 + 4 * (size_t)k, e->e_ucred.cr_groups[k]);
+    put32(out, 416, (uint32_t)e->e_ppid);
+    put32(out, 420, (uint32_t)e->e_pgid);
+    put16(out, 424, (uint16_t)e->e_jobc);
+    put32(out, 428, (uint32_t)e->e_tdev);
+    put32(out, 432, (uint32_t)e->e_tpgid);
+    put32(out, 460, (uint32_t)e->e_flag);
+    memcpy(out + 464, e->e_login, 12);
+}
+
+static int guest_kern_proc(int *mib, unsigned length, uint32_t old_guest, uint32_t old_length_guest)
+{
+    size_t host_length = 0;
+    if (sysctl(mib, length, NULL, &host_length, NULL, 0) != 0) return -1;
+    size_t count = host_length / sizeof(struct kinfo_proc);
+    if (!old_guest) {
+        if (old_length_guest) gw32(old_length_guest, (uint32_t)((count + 5) * GUEST_KINFO_PROC_SIZE));
+        return 0;
+    }
+    if (!old_length_guest) {
+        errno = EINVAL;
+        return -1;
+    }
+    struct kinfo_proc *procs = calloc(count ? count : 1, sizeof(*procs));
+    size_t got = (count ? count : 1) * sizeof(*procs);
+    if (sysctl(mib, length, procs, &got, NULL, 0) != 0 && errno != ENOMEM) {
+        free(procs);
+        return -1;
+    }
+    count = got / sizeof(*procs);
+    size_t fits = gr32(old_length_guest) / GUEST_KINFO_PROC_SIZE, n = count < fits ? count : fits;
+    for (size_t k = 0; k < n; ++k) guest_kinfo_proc(g2h(old_guest + (uint32_t)(k * GUEST_KINFO_PROC_SIZE)), &procs[k]);
+    free(procs);
+    if (n < count) {
+        gw32(old_length_guest, (uint32_t)(count * GUEST_KINFO_PROC_SIZE));
+        errno = ENOMEM;
+        return -1;
+    }
+    gw32(old_length_guest, (uint32_t)(n * GUEST_KINFO_PROC_SIZE));
+    return 0;
+}
+
+BRIDGE(b_sysctl)
+{
+    unsigned length = A(c, 1);
+    int mib[CTL_MAXNAME];
+    if (length > CTL_MAXNAME) {
+        guest_set_errno(EINVAL);
+        R32(c, (uint32_t)-1);
+        return;
+    }
+    for (unsigned k = 0; k < length; ++k) mib[k] = (int)gr32(A(c, 0) + 4 * k);
+    if (length >= 3 && mib[0] == CTL_KERN && mib[1] == KERN_PROC && !A(c, 4)) {
+        fail_errno(c, guest_kern_proc(mib, length, A(c, 2), A(c, 3)));
+        return;
+    }
+    static const struct {
+        int group, item;
+        const char *name;
+    } aliases[] = {
+        {CTL_HW, HW_MACHINE, "hw.machine"},         {CTL_HW, HW_CPU_FREQ, "hw.cpufrequency"},
+        {CTL_HW, HW_PHYSMEM, "hw.physmem"},         {CTL_HW, HW_USERMEM, "hw.usermem"},
+        {CTL_HW, HW_TB_FREQ, "hw.tbfrequency"},     {CTL_HW, HW_BUS_FREQ, "hw.busfrequency"},
+        {CTL_HW, HW_PAGESIZE, "hw.pagesize"},       {CTL_HW, HW_CACHELINE, "hw.cachelinesize"},
+        {CTL_HW, HW_VECTORUNIT, "hw.vectorunit"},   {CTL_KERN, KERN_OSRELEASE, "kern.osrelease"},
+        {CTL_KERN, KERN_VERSION, "kern.version"},   {CTL_KERN, KERN_OSVERSION, "kern.osversion"},
+        {CTL_KERN, KERN_BOOTTIME, "kern.boottime"},
+    };
+    const char *alias = NULL;
+    for (size_t k = 0; length == 2 && k < sizeof(aliases) / sizeof(aliases[0]); ++k)
+        if (aliases[k].group == mib[0] && aliases[k].item == mib[1]) alias = aliases[k].name;
+    int r = guest_sysctl_value(alias, mib, length, A(c, 2), A(c, 3), AP(c, 4), A(c, 5));
+    fail_errno(c, r);
+}
+
+BRIDGE(b_uname)
+{
+    struct utsname u;
+    int r = uname(&u);
+    if (!r) {
+        strlcpy(u.machine, "i386", sizeof(u.machine));
+        strlcpy(u.release, reported_release()->darwin, sizeof(u.release));
+        kernel_version(u.version, sizeof(u.version));
+        memcpy(AP(c, 0), &u, sizeof(u));
+    }
+    fail_errno(c, r);
+}
+BRIDGE(b_gethostname) { fail_errno(c, gethostname(AP(c, 0), A(c, 1))); }
+
+BRIDGE(b_ptrace)
+{
+    if ((int)A(c, 0) == PT_DENY_ATTACH || (int)A(c, 0) == PT_TRACE_ME) {
+        R32(c, 0);
+        return;
+    }
+    guest_set_errno(EPERM);
+    R32(c, (uint32_t)-1);
+}
+
+BRIDGE(b_gethostuuid)
+{
+    struct timespec wait = {0, 0};
+    if (A(c, 1)) {
+        wait.tv_sec = (int32_t)gr32(A(c, 1));
+        wait.tv_nsec = (int32_t)gr32(A(c, 1) + 4);
+    }
+    fail_errno(c, gethostuuid(AP(c, 0), &wait));
+}
+
+BRIDGE(b_getpid) { R32(c, (uint32_t)getpid()); }
+BRIDGE(b_getppid) { R32(c, (uint32_t)getppid()); }
+BRIDGE(b_getuid) { R32(c, getuid()); }
+BRIDGE(b_geteuid) { R32(c, geteuid()); }
+BRIDGE(b_getgid) { R32(c, getgid()); }
+BRIDGE(b_getegid) { R32(c, getegid()); }
+BRIDGE(b_getdtablesize) { R32(c, (uint32_t)getdtablesize()); }
+
+static _Thread_local uint32_t static_passwd;
+
+static uint32_t passwd_out(const struct passwd *p)
+{
+    if (!p) return 0;
+    if (!static_passwd) static_passwd = gcalloc(1, sizeof(struct g_passwd));
+    struct g_passwd g = {gstrdup(p->pw_name), gstrdup(p->pw_passwd), p->pw_uid, p->pw_gid,
+                         (int32_t)p->pw_change, gstrdup(p->pw_class), gstrdup(p->pw_gecos),
+                         gstrdup(p->pw_dir), gstrdup(p->pw_shell), (int32_t)p->pw_expire};
+    memcpy(g2h(static_passwd), &g, sizeof(g));
+    return static_passwd;
+}
+
+BRIDGE(b_getpwuid) { R32(c, passwd_out(getpwuid(A(c, 0)))); }
+BRIDGE(b_getpwnam) { R32(c, passwd_out(getpwnam(AS(c, 0)))); }
+BRIDGE(b_getlogin)
+{
+    static uint32_t login;
+    const char *name = getlogin();
+    if (!login && name) login = gstrdup(name);
+    R32(c, login);
+}
+
+BRIDGE(b_getrlimit)
+{
+    struct rlimit *limit = AP(c, 1);
+    int r = getrlimit((int)A(c, 0), limit);
+    if (!r && A(c, 0) == RLIMIT_STACK && limit->rlim_cur < 8u << 20) limit->rlim_cur = 8u << 20;
+    fail_errno(c, r);
+}
+BRIDGE(b_setrlimit)
+{
+    const struct rlimit *limit = AP(c, 1);
+    if (limit && (A(c, 0) & ~_RLIMIT_POSIX_FLAG) == RLIMIT_NOFILE) s32_host_descriptors(limit->rlim_max);
+    fail_errno(c, setrlimit((int)A(c, 0), limit));
+}
+BRIDGE(b_getrusage)
+{
+    struct rusage u;
+    int r = getrusage((int)A(c, 0), &u);
+    if (!r) {
+        struct g_rusage g;
+        g.ru_utime.tv_sec = (int32_t)u.ru_utime.tv_sec;
+        g.ru_utime.tv_usec = u.ru_utime.tv_usec;
+        g.ru_stime.tv_sec = (int32_t)u.ru_stime.tv_sec;
+        g.ru_stime.tv_usec = u.ru_stime.tv_usec;
+        const long *fields = &u.ru_maxrss;
+        for (int k = 0; k < 14; ++k) g.fields[k] = (int32_t)fields[k];
+        memcpy(AP(c, 1), &g, sizeof(g));
+    }
+    fail_errno(c, r);
+}
+
+static int steam_restart_allowed(const char *app)
+{
+    char path[PATH_MAX];
+    const char *tmp = getenv("TMPDIR");
+    snprintf(path, sizeof(path), "%s/32Silicon-steam-run-%.*s", tmp && tmp[0] ? tmp : "/tmp", (int)strspn(app, "0123456789"), app);
+    struct stat st;
+    time_t now = time(NULL);
+    if (stat(path, &st) == 0 && now - st.st_mtime < 60) return 0;
+    FILE *marker = fopen(path, "w");
+    if (marker) fclose(marker);
+    return 1;
+}
+
+BRIDGE(b_system)
+{
+    const char *command = AS(c, 0);
+    int opens = command && (!strncmp(command, "open ", 5) || !strncmp(command, "/usr/bin/open ", 14));
+    if (opens && s32_headless()) {
+        s32_warn("headless: not running %s", command);
+        R32(c, 0);
+        return;
+    }
+    if (opens && strstr(command, "steam://run/") && !steam_restart_allowed(strstr(command, "steam://run/") + 12)) {
+        s32_warn("not asking Steam to start this game again so soon: %s", command);
+        R32(c, 0);
+        return;
+    }
+    R32(c, (uint32_t)system(command));
+}
+BRIDGE(b_fork)
+{
+    s32_host_before_fork();
+    fail_errno(c, fork());
+}
+BRIDGE(b_waitpid)
+{
+    int status = 0;
+    pid_t r = waitpid((pid_t)A(c, 0), &status, (int)A(c, 2));
+    if (r > 0 && A(c, 1)) gw32(A(c, 1), (uint32_t)status);
+    fail_errno(c, r);
+}
+
+BRIDGE(b_sigemptyset) { gw32(A(c, 0), 0); R32(c, 0); }
+BRIDGE(b_sigfillset) { gw32(A(c, 0), 0xffffffffu); R32(c, 0); }
+static uint32_t signal_bit(struct gcall *c)
+{
+    int sig = (int)A(c, 1), known = sig >= 0 && sig <= 32;
+    if (!known) guest_set_errno(EINVAL);
+    R32(c, known ? 0 : -1);
+    return known && sig ? 1u << (sig - 1) : 0;
+}
+BRIDGE(b_sigaddset)
+{
+    uint32_t bit = signal_bit(c);
+    if (bit) gw32(A(c, 0), gr32(A(c, 0)) | bit);
+}
+BRIDGE(b_sigdelset)
+{
+    uint32_t bit = signal_bit(c);
+    if (bit) gw32(A(c, 0), gr32(A(c, 0)) & ~bit);
+}
+BRIDGE(b_sigismember)
+{
+    uint32_t bit = signal_bit(c);
+    if (bit) R32(c, (gr32(A(c, 0)) & bit) != 0);
+}
+
+int s32_syslog_masked(uint32_t priority);
+BRIDGE(b_syslog)
+{
+    if (s32_syslog_masked(A(c, 0))) return;
+    struct gva va = {c->sp + 12};
+    struct s32_buffer text;
+    s32_buffer_init(&text);
+    s32_format_log(&text, AS(c, 1), &va);
+    fprintf(stderr, "%s\n", text.data);
+    s32_buffer_free(&text);
+}
+BRIDGE(b_openlog) { (void)c; }
+BRIDGE(b_closelog) { (void)c; }
+
+BRIDGE(b_mach_thread_self) { R32(c, mach_thread_self()); }
+BRIDGE(b_mach_host_self) { R32(c, mach_host_self()); }
+BRIDGE(b_mach_task_self) { R32(c, mach_task_self()); }
+BRIDGE(b_mach_port_deallocate) { R32(c, (uint32_t)mach_port_deallocate(A(c, 0), A(c, 1))); }
+BRIDGE(b_semaphore_create)
+{
+    semaphore_t sem = 0;
+    kern_return_t r = semaphore_create(A(c, 0), &sem, (int)A(c, 2), (int)A(c, 3));
+    gw32(A(c, 1), sem);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_semaphore_destroy) { R32(c, (uint32_t)semaphore_destroy(A(c, 0), A(c, 1))); }
+BRIDGE(b_semaphore_signal) { R32(c, (uint32_t)semaphore_signal(A(c, 0))); }
+BRIDGE(b_semaphore_signal_all) { R32(c, (uint32_t)semaphore_signal_all(A(c, 0))); }
+BRIDGE(b_semaphore_wait) { R32(c, (uint32_t)semaphore_wait(A(c, 0))); }
+BRIDGE(b_semaphore_timedwait)
+{
+    mach_timespec_t t = {A(c, 1), (clock_res_t)A(c, 2)};
+    R32(c, (uint32_t)semaphore_timedwait(A(c, 0), t));
+}
+BRIDGE(b_mach_error_string)
+{
+    R32(c, gstrdup(mach_error_string((mach_error_t)A(c, 0))));
+}
+
+BRIDGE(b_dyld_find_unwind_sections)
+{
+    struct gimage *image = loader_image_at(A(c, 0));
+    if (!image) {
+        R32(c, 0);
+        return;
+    }
+    const struct gsection *dwarf = loader_section(image, "__TEXT", "__eh_frame");
+    const struct gsection *compact = loader_section(image, "__TEXT", "__unwind_info");
+    uint32_t info[5] = {image->header, dwarf ? dwarf->addr : 0, dwarf ? dwarf->size : 0,
+                        compact ? compact->addr : 0, compact ? compact->size : 0};
+    s32_debug("unwind: 0x%08x is in %s, eh_frame 0x%08x+0x%x", A(c, 0), image->path, info[1], info[2]);
+    memcpy(AP(c, 1), info, sizeof(info));
+    R32(c, 1);
+}
+
+BRIDGE(b_keymgr_dwarf2_register_sections) { (void)c; }
+
+static uint32_t keymgr_values[256];
+static pthread_mutex_t keymgr_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+static _Thread_local uint32_t keymgr_thread_values[256];
+
+enum { KEYMGR_ATEXIT_LIST = 14, ATEXIT_STATUS_WORKING = 16 };
+
+static void keymgr_prime(uint32_t key)
+{
+    if (key != KEYMGR_ATEXIT_LIST || keymgr_values[key]) return;
+    uint32_t list = gcalloc(1, 20);
+    gw8(list + 3, ATEXIT_STATUS_WORKING);
+    gw32(list + 8, bridge_lookup("___cxa_atexit"));
+    gw32(list + 12, bridge_lookup("___cxa_finalize"));
+    gw32(list + 16, bridge_lookup("_atexit"));
+    keymgr_values[key] = list;
+}
+
+BRIDGE(b_keymgr_get_and_lock)
+{
+    uint32_t key = A(c, 0) & 255;
+    pthread_mutex_lock(&keymgr_lock);
+    keymgr_prime(key);
+    R32(c, keymgr_values[key]);
+}
+BRIDGE(b_keymgr_get_and_lock_2)
+{
+    uint32_t key = A(c, 0) & 255;
+    pthread_mutex_lock(&keymgr_lock);
+    keymgr_prime(key);
+    if (A(c, 1)) gw32(A(c, 1), keymgr_values[key]);
+    R32(c, 0);
+}
+BRIDGE(b_keymgr_set_and_unlock)
+{
+    keymgr_values[A(c, 0) & 255] = A(c, 1);
+    pthread_mutex_unlock(&keymgr_lock);
+    R32(c, 0);
+}
+BRIDGE(b_keymgr_unlock) { pthread_mutex_unlock(&keymgr_lock); R32(c, 0); }
+BRIDGE(b_keymgr_get_per_thread) { R32(c, keymgr_thread_values[A(c, 0) & 255]); }
+BRIDGE(b_keymgr_set_per_thread) { keymgr_thread_values[A(c, 0) & 255] = A(c, 1); R32(c, 0); }
+
+static const struct bridge_def defs[] = {
+    BFN("__dyld_find_unwind_sections", b_dyld_find_unwind_sections),
+    BFN("___keymgr_dwarf2_register_sections", b_keymgr_dwarf2_register_sections),
+    BFN("__keymgr_get_and_lock_processwide_ptr", b_keymgr_get_and_lock),
+    BFN("__keymgr_get_and_lock_processwide_ptr_2", b_keymgr_get_and_lock_2),
+    BFN("__keymgr_set_and_unlock_processwide_ptr", b_keymgr_set_and_unlock),
+    BFN("__keymgr_unlock_processwide_ptr", b_keymgr_unlock),
+    BFN("__keymgr_get_per_thread_data", b_keymgr_get_per_thread),
+    BFN("__keymgr_set_per_thread_data", b_keymgr_set_per_thread),
+    BFN("_exit", b_exit),
+    BFN("__exit", b__exit),
+    BFN("__Exit", b__exit),
+    BFN("_abort", b_abort),
+    BFN("___assert_rtn", b_assert_rtn),
+    BFN("___eprintf", b_eprintf),
+    BFN("_atexit", b_atexit),
+    BFN("___cxa_atexit", b_cxa_atexit),
+    BFN("___cxa_finalize", b_cxa_finalize),
+    BFN("___stack_chk_fail", b_stack_chk_fail),
+    BDATA("___stack_chk_guard", 4, init_stack_guard),
+    BDATA("_mach_task_self_", 4, init_task_self),
+    BDATA("_mach_init_routine", 4, init_zero),
+    BDATA("__cthread_init_routine", 4, init_zero),
+    BDATA("_errno", 4, init_zero),
+    BDATA("_NXArgc", 4, init_argc),
+    BDATA("_NXArgv", 4, init_argv),
+    BDATA("_environ", 4, init_environ),
+    BDATA("___progname", 4, init_progname),
+    BFN("___error", b_error),
+    BFN("__dyld_stub_binding_helper", b_dyld_stub_binding_helper),
+    BFN("dyld_stub_binder", b_dyld_stub_binding_helper),
+    BFN("__dyld_func_lookup", b_dyld_func_lookup),
+    BFN("__dyld_make_delayed_module_initializer_calls", b_dyld_nop),
+    BFN("__dyld_mod_term_funcs", b_dyld_mod_term_funcs_lookup),
+    BFN("__dyld_image_count", b_dyld_image_count),
+    BFN("__dyld_get_image_header", b_dyld_get_image_header),
+    BFN("_getsectdata", b_getsectdata),
+    BFN("_getsectdatafromheader", b_getsectdatafromheader),
+    BFN("_getsectiondata", b_getsectiondata),
+    BFN("_getsegbyname", b_getsegbyname),
+    BFN("_getsectbyname", b_getsectbyname),
+    BFN("_getsectbynamefromheader", b_getsectbynamefromheader),
+    BFN("__dyld_get_image_vmaddr_slide", b_dyld_get_image_vmaddr_slide),
+    BFN("__dyld_get_image_name", b_dyld_get_image_name),
+    BFN("__dyld_register_func_for_add_image", b_dyld_register_func_for_add_image),
+    BFN("__dyld_register_func_for_remove_image", b_dyld_nop),
+    BFN("__NSGetExecutablePath", b_NSGetExecutablePath),
+    BFN("__NSGetArgc", b_NSGetArgc),
+    BFN("__NSGetArgv", b_NSGetArgv),
+    BFN("__NSGetEnviron", b_NSGetEnviron),
+    BFN("__NSGetProgname", b_NSGetProgname),
+    BFN("__NSGetMachExecuteHeader", b_NSGetMachExecuteHeader),
+    BFN("__dyld_lookup_and_bind", b_dyld_lookup_and_bind),
+    BFN("__dyld_lookup_and_bind_fully", b_dyld_lookup_and_bind),
+    BFN("__dyld_lookup_and_bind_with_hint", b_dyld_lookup_and_bind_with_hint),
+    BFN("__dyld_bind_fully_image_containing_address", b_dyld_bind_fully_image_containing_address),
+    BFN("_NSCreateObjectFileImageFromMemory", b_ns_create_object_file_image_from_memory),
+    BFN("_NSCreateObjectFileImageFromFile", b_ns_create_object_file_image_from_file),
+    BFN("_NSDestroyObjectFileImage", b_ns_destroy_object_file_image),
+    BFN("_NSLinkModule", b_ns_link_module),
+    BFN("_NSUnLinkModule", b_ns_unlink_module),
+    BFN("_NSLookupSymbolInModule", b_ns_lookup_symbol_in_module),
+    BFN("_NSAddressOfSymbol", b_ns_address_of_symbol),
+    BFN("_NSIsSymbolNameDefined", b_ns_is_symbol_name_defined),
+    BFN("_NSIsSymbolNameDefinedWithHint", b_ns_is_symbol_name_defined),
+    BFN("_NSLookupAndBindSymbol", b_ns_lookup_and_bind_symbol),
+    BFN("_NSLookupAndBindSymbolWithHint", b_ns_lookup_and_bind_symbol),
+    BFN("_NSNameOfModule", b_ns_name_of_module),
+    BFN("_NSSymbolDefinitionCountInObjectFileImage", b_ns_symbol_definition_count),
+    BFN("_NSSymbolDefinitionNameInObjectFileImage", b_ns_symbol_definition_name),
+    BFN("_NSSymbolReferenceCountInObjectFileImage", b_ns_symbol_reference_count),
+    BFN("_NSSymbolReferenceNameInObjectFileImage", b_ns_symbol_reference_name),
+    BFN("_NSIsSymbolDefinedInObjectFileImage", b_ns_is_symbol_defined_in_object_file),
+    BFN("_NSGetSectionDataInObjectFileImage", b_ns_get_section_data),
+    BFN("_NSAddLibrary", b_ns_add_library),
+    BFN("_NSAddLibraryWithSearching", b_ns_add_library),
+    BFN("_NSInstallLinkEditErrorHandlers", b_ns_install_link_edit_error_handlers),
+    BFN("_NSVersionOfLinkTimeLibrary", b_ns_version_of_link_time_library),
+    BFN("_NSVersionOfRunTimeLibrary", b_ns_version_of_run_time_library),
+    BFN("_NSNameOfSymbol", b_ns_name_of_symbol),
+    BFN("_getsectdatafromFramework", b_getsectdatafromFramework),
+    BFN("_NSLibraryNameForModule", b_ns_name_of_module),
+    BFN("_NSAddImage", b_ns_add_image),
+    BFN("_NSLinkEditError", b_ns_link_edit_error),
+    BFN("_NSLookupSymbolInImage", b_ns_lookup_symbol_in_image),
+    BFN("_NSIsSymbolNameDefinedInImage", b_ns_is_symbol_name_defined_in_image),
+    BFN("_NSModuleForSymbol", b_ns_module_for_symbol),
+    BFN("_time", b_time),
+    BFN("_gettimeofday", b_gettimeofday),
+    BFN("_clock", b_clock_legacy),
+    BFN("_clock$UNIX2003", b_clock),
+    BFN("_clock_gettime", b_clock_gettime),
+    BFN("_mach_absolute_time", b_mach_absolute_time),
+    BFN("_mach_timebase_info", b_mach_timebase_info),
+    BFN("_mach_wait_until", b_mach_wait_until),
+    BFN("_usleep", b_usleep),
+    BFN("_sleep", b_sleep),
+    BFN("_nanosleep", b_nanosleep),
+    BFN("_localtime", b_localtime),
+    BFN("_gmtime", b_gmtime),
+    BFN("_localtime_r", b_localtime_r),
+    BFN("_gmtime_r", b_gmtime_r),
+    BFN("_mktime", b_mktime),
+    BFN("_timegm", b_timegm),
+    BFN("_strftime", b_strftime),
+    BFN("_difftime", b_difftime),
+    BFN("_ctime", b_ctime),
+    BFN("_asctime", b_asctime),
+    BFN("_tzset", b_tzset),
+    BDATA("_tzname", 8, init_tzname),
+    BDATA("_timezone$UNIX2003", 4, init_timezone),
+    BDATA("_daylight", 4, init_daylight),
+    BDATA("_vm_page_size", 4, init_page_size),
+    BDATA("_vm_page_mask", 4, init_page_mask),
+    BDATA("_vm_page_shift", 4, init_page_shift),
+    BDATA("_in6addr_any", 16, init_in6addr_any),
+    BDATA("_in6addr_loopback", 16, init_in6addr_loopback),
+    BDATA("_in6addr_nodelocal_allnodes", 16, init_in6addr_nodelocal_allnodes),
+    BDATA("_in6addr_linklocal_allnodes", 16, init_in6addr_linklocal_allnodes),
+    BDATA("_in6addr_linklocal_allrouters", 16, init_in6addr_linklocal_allrouters),
+    BDATA("_h_errno", 4, init_zero),
+    BDATA("_malloc_logger", 4, init_zero),
+    BFN("_open", b_open),
+    BFN("_close", b_close),
+    BFN("_read", b_read),
+    BFN("_write", b_write),
+    BFN("_pread", b_pread),
+    BFN("_pwrite", b_pwrite),
+    BFN("_lseek", b_lseek),
+    BFN("_ftruncate", b_ftruncate),
+    BFN("_truncate", b_truncate),
+    BFN("_fsync", b_fsync),
+    BFN("_dup", b_dup),
+    BFN("_dup2", b_dup2),
+    BFN("_pipe", b_pipe),
+    BFN("_isatty", b_isatty),
+    BFN("_access", b_access),
+    BFN("_unlink", b_unlink),
+    BFN("_rmdir", b_rmdir),
+    BFN("_mkdir", b_mkdir),
+    BFN("_chdir", b_chdir),
+    BFN("_fchdir", b_fchdir),
+    BFN("_chmod", b_chmod),
+    BFN("_fchmod", b_fchmod),
+    BFN("_umask", b_umask),
+    BFN("_symlink", b_symlink),
+    BFN("_link", b_link),
+    BFN("_readlink", b_readlink),
+    BFN("_getcwd", b_getcwd),
+    BFN("_realpath", b_realpath),
+    BFN("_getpagesize", b_getpagesize),
+    BFN("_sysconf", b_sysconf),
+    BFN("_fcntl", b_fcntl),
+    BFN("_ioctl", b_ioctl),
+    BFN("_select", b_select),
+    BFN("_poll", b_poll),
+    BFN("_writev", b_writev),
+    BFN("_readv", b_readv),
+    BFN("_stat", b_stat),
+    BFN("_lstat", b_lstat),
+    BFN("_fstat", b_fstat),
+    BFN("_stat$INODE64", b_stat64),
+    BFN("_lstat$INODE64", b_lstat64),
+    BFN("_fstat$INODE64", b_fstat64),
+    BFN("_stat64", b_stat64),
+    BFN("_statx64_np", b_statx64_np),
+    BFN("_lstatx64_np", b_lstatx64_np),
+    BFN("_fstatx64_np", b_fstatx64_np),
+    BFN("_getmntinfo64", b_getmntinfo64),
+    BFN("_getmntinfo$INODE64", b_getmntinfo64),
+    BFN("_statx_np$INODE64", b_statx64_np),
+    BFN("_lstatx_np$INODE64", b_lstatx64_np),
+    BFN("_fstatx_np$INODE64", b_fstatx64_np),
+    BFN("_profil", b_profil),
+    BFN("_add_profil", b_profil),
+    BFN("_lock_acquire", b_NoSuchPort),
+    BFN("_lock_release", b_NoSuchPort),
+    BFN("_lock_try", b_NoSuchPort),
+    BFN("_lock_make_stable", b_NoSuchPort),
+    BFN("_lock_handoff", b_NoSuchPort),
+    BFN("_lock_handoff_accept", b_NoSuchPort),
+    BFN("_ledger_create", b_ledger_create),
+    BFN("_ledger_read", b_NoSuchPort),
+    BFN("_ledger_terminate", b_NoSuchPort),
+    BFN("_ledger_transfer", b_NoSuchPort),
+    BFN("_acl_valid_link_np", b_acl_valid_link_np),
+    BFN("_longjmperror", b_longjmperror),
+    BFN("_pfctlinput", b_pfctlinput),
+    BFN("_safe_gets", b_safe_gets),
+    BFN("_lstat64", b_lstat64),
+    BFN("_fstat64", b_fstat64),
+    BFN("_opendir", b_opendir),
+    BFN("_opendir$INODE64", b_opendir),
+    BFN("_readdir", b_readdir),
+    BFN("_readdir$INODE64", b_readdir64),
+    BFN("_closedir", b_closedir),
+    BFN("_rewinddir", b_rewinddir),
+    BFN("_rewinddir$INODE64", b_rewinddir),
+    BFN("_dirfd", b_dirfd),
+    BFN("_sysctl", b_sysctl),
+    BFN("_sysctlbyname", b_sysctlbyname),
+    BFN("_uname", b_uname),
+    BFN("_gethostname", b_gethostname),
+    BFN("_getpid", b_getpid),
+    BFN("_getppid", b_getppid),
+    BFN("_getuid", b_getuid),
+    BFN("_geteuid", b_geteuid),
+    BFN("_getgid", b_getgid),
+    BFN("_getegid", b_getegid),
+    BFN("_getdtablesize", b_getdtablesize),
+    BFN("_getpwuid", b_getpwuid),
+    BFN("_getpwnam", b_getpwnam),
+    BFN("_getlogin", b_getlogin),
+    BFN("_getrlimit", b_getrlimit),
+    BFN("_setrlimit", b_setrlimit),
+    BFN("_getrusage", b_getrusage),
+    BFN("_system", b_system),
+    BFN("_fork", b_fork),
+    BFN("_waitpid", b_waitpid),
+    BFN("_gethostuuid", b_gethostuuid),
+    BFN("_ptrace", b_ptrace),
+    BFN("_sigemptyset", b_sigemptyset),
+    BFN("_sigfillset", b_sigfillset),
+    BFN("_sigaddset", b_sigaddset),
+    BFN("_sigdelset", b_sigdelset),
+    BFN("_sigismember", b_sigismember),
+    BFN("_syslog", b_syslog),
+    BFN("_openlog", b_openlog),
+    BFN("_closelog", b_closelog),
+    BFN("_mach_thread_self", b_mach_thread_self),
+    BFN("_mach_host_self", b_mach_host_self),
+    BFN("_mach_task_self", b_mach_task_self),
+    BFN("_mach_port_deallocate", b_mach_port_deallocate),
+    BFN("_semaphore_create", b_semaphore_create),
+    BFN("_semaphore_destroy", b_semaphore_destroy),
+    BFN("_semaphore_signal", b_semaphore_signal),
+    BFN("_semaphore_signal_all", b_semaphore_signal_all),
+    BFN("_semaphore_wait", b_semaphore_wait),
+    BFN("_semaphore_timedwait", b_semaphore_timedwait),
+    BFN("_mach_error_string", b_mach_error_string),
+};
+
+void bridge_system_register(void)
+{
+    bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
+}

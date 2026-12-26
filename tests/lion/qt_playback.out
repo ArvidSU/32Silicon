@@ -1,0 +1,11 @@
+frame at 0 red 1
+frame at 25 green 1
+frame at 45 blue 1
+scaled box green 1
+start rate 10000
+played to end 1 real time 1
+visual context 0 attach 0 new image 1 copy 0 size 4 x 2 blue 1
+controller play rate 10000 stop rate 0 go to 20
+no video output 0
+sound played 1
+capture: not enabled

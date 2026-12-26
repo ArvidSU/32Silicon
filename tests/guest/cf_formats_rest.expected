@@ -1,0 +1,75 @@
+en_US identifier en_US; language en; country US; script (null); variant (null); calendar gregorian; metric false; system U.S.; decimal .; grouping ,; currency $; currency code USD; collation (null); exemplar a CFCharacterSet has a 1 calendar a CFCalendar
+de_DE identifier de_DE; language de; country DE; script (null); variant (null); calendar gregorian; metric true; system Metric; decimal ,; grouping .; currency €; currency code EUR; collation (null); exemplar a CFCharacterSet has a 1 calendar a CFCalendar
+fr_FR identifier fr_FR; language fr; country FR; script (null); variant (null); calendar gregorian; metric true; system Metric; decimal ,; grouping  ; currency €; currency code EUR; collation (null); exemplar a CFCharacterSet has a 1 calendar a CFCalendar
+ja_JP identifier ja_JP; language ja; country JP; script (null); variant (null); calendar gregorian; metric true; system Metric; decimal .; grouping ,; currency ¥; currency code JPY; collation (null); exemplar a CFCharacterSet has a 0 calendar a CFCalendar
+ar_EG identifier ar_EG; language ar; country EG; script (null); variant (null); calendar gregorian; metric true; system Metric; decimal ٫; grouping ٬; currency ج.م.‏; currency code EGP; collation (null); exemplar a CFCharacterSet has a 0 calendar a CFCalendar
+copy de_DE equal 1 system '' decimal .
+display names: French, Frankreich, Euro, anglais (Royaume-Uni), (null)
+directions: en 1 ar 2 lines 3 ja 3 unknown 1
+identifiers over 100 has en_US 1; countries over 100 has DE 1; languages over 100 has ja 1; currencies over 100 has USD 1; common currencies over 100 has EUR 1; preferred some has en 0; time zones over 100 has Europe/Berlin 1
+calendar gregorian zone Europe/Berlin locale en_US first 1 minimum 1
+composed 1 260022605
+era: least 0+2 most 0+2 in year none+-1 in month none+-1 number in year -1 in month -1 in day -1 span 1
+year: least 1+140742 most 1+144683 in year none+-1 in month none+-1 number in year -1 in month -1 in day -1 span 1 252457200 31536000
+month: least 1+12 most 1+12 in year 1+12 in month none+-1 number in year 3 in month -1 in day -1 span 1 257554800 2674800
+day: least 1+28 most 1+31 in year 1+365 in month 1+31 number in year 88 in month 29 in day -1 span 1 259974000 82800
+hour: least 0+24 most 0+24 in year 0+24 in month 0+24 number in year 2103 in month 687 in day 15 span 1 260020800 3600
+minute: least 0+60 most 0+60 in year 0+60 in month 0+60 number in year 126151 in month 41191 in day 871 span 1 260022600 60
+second: least 0+60 most 0+60 in year 0+60 in month 0+60 number in year 7569006 in month 2471406 in day 52206 span 1 260022605 1
+week: least 1+52 most 1+53 in year 1+53 in month 10+5 number in year 14 in month -1 in day -1 span 1 259974000 601200
+weekday: least 1+7 most 1+7 in year 1+7 in month 1+7 number in year 13 in month 5 in day -1 span 1 259974000 82800
+ordinal: least 1+4 most 1+5 in year 1+59 in month 1+5 number in year 13 in month 5 in day -1 span 1 259974000 82800
+monday weeks: first 2 minimum 4 week starts 259455600 long 601200 number 13
+current gregorian
+styles 2 1 locale en_US format MMM d, y 'at' h:mm a
+lenient false
+time zone GMT
+calendar name gregorian
+default format MMM d, y 'at' h:mm a
+am AM
+pm PM
+eras [BC, AD]
+months [January, February, March, April, May, June, July, August, September, October, November, December]
+short months [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+weekdays [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+short weekdays [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
+default date (null)
+calendar a CFCalendar
+long eras [Before Christ, Anno Domini]
+very short months [J, F, M, A, M, J, J, A, S, O, N, D]
+quarters [1st quarter, 2nd quarter, 3rd quarter, 4th quarter]
+short quarters [Q1, Q2, Q3, Q4]
+gregorian start date -13197600000.000
+two digit start a date
+mar 5: Mar 6, 2009 at 2:40 AM
+own symbols: M 5, 2009 at 8:40 PM
+parsed date 256260660.000 range 0+16 from 3: date 256260660.000 range 3+16 not a date: (null)
+time from 2:40 PM: 1 shown 2:40 PM
+template yMMMd en_US: MMM d, y template yMMMd de_DE: d. MMM y template yMMMd fr_FR: d MMM y
+template jmm en_US: h:mm a template jmm de_DE: HH:mm template jmm fr_FR: HH:mm
+template MMMMEEEEd en_US: EEEE, MMMM d template MMMMEEEEd de_DE: EEEE, d. MMMM template MMMMEEEEd fr_FR: EEEE d MMMM
+template yQQQ en_US: QQQ y template yQQQ de_DE: QQQ y template yQQQ fr_FR: QQQ y
+style 0 locale en_US format #########################################0: -1235
+  currency 'USD', decimal '.', currency decimal '.', always 'false', grouping ',', uses 'false', percent '%', zero '(null)', nan 'NaN', infinity '∞', minus '-', plus '+', symbol '$', exponent 'E', min integer '1', max integer '42', min fraction '0', max fraction '0', size '0', second size '0', rounding '4', increment '0', width '-1', position '0', padding ' ', default '#########################################0', multiplier '(null)', +prefix '', +suffix '', -prefix '-', -suffix '', per mill '‰', international 'USD', currency grouping ',', lenient 'false', significant 'false', min significant '-1', max significant '-1'
+style 1 locale en_US format #,##0.###: -1,234.567
+  currency 'USD', decimal '.', currency decimal '.', always 'false', grouping ',', uses 'true', percent '%', zero '(null)', nan 'NaN', infinity '∞', minus '-', plus '+', symbol '$', exponent 'E', min integer '1', max integer '2e+09', min fraction '0', max fraction '3', size '3', second size '0', rounding '4', increment '0', width '-1', position '0', padding ' ', default '#,##0.###', multiplier '(null)', +prefix '', +suffix '', -prefix '-', -suffix '', per mill '‰', international 'USD', currency grouping ',', lenient 'false', significant 'false', min significant '-1', max significant '-1'
+style 2 locale en_US format ¤#,##0.00: -$1,234.57
+  currency 'USD', decimal '.', currency decimal '.', always 'false', grouping ',', uses 'true', percent '%', zero '(null)', nan 'NaN', infinity '∞', minus '-', plus '+', symbol '$', exponent 'E', min integer '1', max integer '2e+09', min fraction '2', max fraction '2', size '3', second size '0', rounding '4', increment '0', width '-1', position '0', padding ' ', default '¤#,##0.00', multiplier '(null)', +prefix '$', +suffix '', -prefix '-$', -suffix '', per mill '‰', international 'USD', currency grouping ',', lenient 'false', significant 'false', min significant '-1', max significant '-1'
+style 3 locale en_US format #,##0%: -123,457%
+  currency 'USD', decimal '.', currency decimal '.', always 'false', grouping ',', uses 'true', percent '%', zero '(null)', nan 'NaN', infinity '∞', minus '-', plus '+', symbol '$', exponent 'E', min integer '1', max integer '2e+09', min fraction '0', max fraction '0', size '3', second size '0', rounding '4', increment '0', width '-1', position '0', padding ' ', default '#,##0%', multiplier '100', +prefix '', +suffix '%', -prefix '-', -suffix '%', per mill '‰', international 'USD', currency grouping ',', lenient 'false', significant 'false', min significant '-1', max significant '-1'
+style 4 locale en_US format #E0: -1.234567E3
+  currency 'USD', decimal '.', currency decimal '.', always 'false', grouping ',', uses 'false', percent '%', zero '(null)', nan 'NaN', infinity '∞', minus '-', plus '+', symbol '$', exponent 'E', min integer '1', max integer '1', min fraction '0', max fraction '0', size '0', second size '0', rounding '4', increment '0', width '-1', position '0', padding ' ', default '#E0', multiplier '(null)', +prefix '', +suffix '', -prefix '-', -suffix '', per mill '‰', international 'USD', currency grouping ',', lenient 'false', significant 'false', min significant '-1', max significant '-1'
+style 5 locale en_US format (null): minus one thousand two hundred thirty-four point five six seven
+own: '********0.00' '*******12.50' '*~98'765.432' '10'000'000.00' 'nil' '+125' '(987,654.3)' '+100,000,000'
+german 1234.5 range 0+7 float 1 integers only 1234 range 0+5 float 0 none (null) value 1 7.125 0+5
+french '1 234 567,5' separator ' ' back 1 1.23457e+06 dollars 1 1234.5
+USD 1 2 0; JPY 1 0 0; KWD 1 3 0; CHF 1 2 0; XXX 1 2 0; ZZZ 1 2 0
+nan nan infinity -inf 1 6
+Europe/Berlin: summer 7200 1 offset 3600 next 278125200 winter offset 0 next 291430800 data TZif
+America/New_York: summer -14400 1 offset 3600 next 278748000 winter offset 0 next 290242800 data TZif
+GMT: summer 0 0 offset 0 next 0 winter offset 0 next 0 data TZif
+GMT+0530: summer 19800 0 offset 0 next 0 winter offset 0 next 0 data none
+style 0: Eastern Standard Time, Mitteleuropäische Normalzeit, Greenwich Mean Time; style 1: EST, MEZ, GMT; style 2: Eastern Daylight Time, Mitteleuropäische Sommerzeit, GMT+00:00; style 3: EDT, MESZ, GMT+0; style 4: Eastern Time, Mitteleuropäische Zeit, Greenwich Mean Time; style 5: ET, MEZ, GMT
+made (null) bad data (null)
+abbreviations: PST America/Los_Angeles EST America/New_York QQT Asia/Tokyo
+default set to America/New_York hour 16 and back 1 system 1

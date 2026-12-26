@@ -1,0 +1,8 @@
+prologues 1 1
+patched 1 1
+through pointer 1 hooks 1
+through import 1 hooks 2
+loop 1000 hooks 1002
+island 1 hooks 1002
+strlen 107 hooks 1
+strlen loop 107000 hooks 1001

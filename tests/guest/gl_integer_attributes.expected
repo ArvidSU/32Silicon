@@ -1,0 +1,35 @@
+context 1
+1i: -7 0 0 1 | 4294967289 0 0 1 error 0
+2i: -7 8 0 1 | 4294967289 8 0 1 error 0
+3i: -7 8 -9 1 | 4294967289 8 4294967287 1 error 0
+4i: -7 8 -9 10 | 4294967289 8 4294967287 10 error 0
+1ui: -1294967296 0 0 1 | 3000000000 0 0 1 error 0
+2ui: 1 2 0 1 | 1 2 0 1 error 0
+3ui: 1 2 3 1 | 1 2 3 1 error 0
+4ui: 1 2 3 4 | 1 2 3 4 error 0
+1iv: -1 0 0 1 | 4294967295 0 0 1 error 0
+2iv: -1 2 0 1 | 4294967295 2 0 1 error 0
+3iv: -1 2 -3 1 | 4294967295 2 4294967293 1 error 0
+4iv: -1 2 -3 4 | 4294967295 2 4294967293 4 error 0
+1uiv: 1 0 0 1 | 1 0 0 1 error 0
+2uiv: 1 -294967296 0 1 | 1 4000000000 0 1 error 0
+3uiv: 1 -294967296 3 1 | 1 4000000000 3 1 error 0
+4uiv: 1 -294967296 3 4 | 1 4000000000 3 4 error 0
+4bv: -128 127 -1 0 | 4294967168 127 4294967295 0 error 0
+4sv: -32768 32767 -1 0 | 4294934528 32767 4294967295 0 error 0
+4ubv: 255 127 1 0 | 255 127 1 0 error 0
+4usv: 65535 32767 1 0 | 65535 32767 1 0 error 0
+attribute 16 error 501
+a: size 1 type 8b55
+b: size 1 type 8dc8
+at 5 6 error 0
+current values: 120 100 50 17 | 120 100 50 17 error 0
+inside glBegin: 170 160 50 17 | 170 160 70 134 error 0
+fewer components: 210 1 5 1 | 210 1 5 1 error 0
+compiled: 5 5 0 1 | 5 5 0 1 error 0
+a list: 203 10 5 21 | 223 40 5 21 error 0
+called: 11 12 13 14 | 11 12 13 14 error 0
+32-bit arrays: 200 15 0 206 | 200 45 20 247 error 0
+smaller arrays: 200 15 0 206 | 200 45 20 247 error 0
+array elements: 200 15 0 206 | 200 45 20 247 error 0
+array: integer 1 type 1402 size 4 enabled 1 error 0

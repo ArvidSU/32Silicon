@@ -1,0 +1,92 @@
+two tracks
+  first:  own 0,0,40,30  in movie 0,0,40,30  on screen 0,0,40,30+
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 0,0,20,20
+  movie:  own 0,0,40,30  on screen 0,0,40,30  box 0,0,40,30 natural 0,0,40,30
+  hits: 5533000000 5533000000 3333000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: bbaa...... bbaa...... aaaa...... .......... .......... .......... .......... .......... ..........
+first moved
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 5,6,45,36+
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 0,0,20,20
+  movie:  own 0,0,45,36+  on screen 0,0,45,36+  box 0,0,45,36 natural 0,0,45,36
+  hits: 5500000000 5533000000 0333000000 0333000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: bb........ bbaa...... .aaa...... .aaa...... .......... .......... .......... .......... ..........
+movie doubled and moved
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72+
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 10,0,50,40
+  movie:  own 0,0,45,36+  on screen 10,0,100,72+  box 10,0,100,72 natural 0,0,45,36
+  hits: 0555500000 0555533330 0555533330 0555533330 0033333330 0033333330 0033333330 0000000000 0000000000
+  drawn: .bbbb..... .bbbbaaaa. .bbbbaaaa. .bbbbaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. .......... ..........
+first in front
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 10,0,50,40+
+  movie:  own 0,0,45,36+  on screen 10,0,100,72+  box 10,0,100,72 natural 0,0,45,36
+  hits: 0555500000 0533333330 0533333330 0533333330 0033333330 0033333330 0033333330 0000000000 0000000000
+  drawn: .bbbb..... .baaaaaaa. .baaaaaaa. .baaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. .......... ..........
+second has ended
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72
+  second:  own empty  in movie empty  on screen empty
+  movie:  own 0,0,45,36+  on screen 20,12,100,72  box 10,0,100,72 natural 0,0,45,36
+  hits: 0000000000 0033333330 0033333330 0033333330 0033333330 0033333330 0033333330 0000000000 0000000000
+  drawn: .......... ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. .......... ..........
+  segment of both 10,0,100,72+  late segment 20,12,100,72  segment of nothing empty  track segment 10,0,50,40  late track segment empty
+at the end
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72
+  second:  own empty  in movie empty  on screen empty
+  movie:  own 0,0,45,36+  on screen 20,12,100,72  box 10,0,100,72 natural 0,0,45,36
+  hits: 0000000000 0033333330 0033333330 0033333330 0033333330 0033333330 0033333330 0000000000 0000000000
+  drawn: .......... ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. .......... ..........
+second switched off
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72
+  second:  own empty  in movie empty  on screen none
+  movie:  own 5,6,45,36  on screen 20,12,100,72  box 20,12,100,72 natural 5,6,45,36
+  hits: 0000000000 0033333330 0033333330 0033333330 0033333330 0033333330 0033333330 0000000000 0000000000
+  drawn: .......... ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. ..aaaaaaa. .......... ..........
+first clipped
+  first:  own 2,3,30,12  in movie 7,9,35,18  on screen 50,18,80,36
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 10,0,50,40
+  movie:  own 0,0,35,20+  on screen 10,0,80,40+  box 10,0,80,40 natural 0,0,35,20
+  hits: 0555500000 0555500000 0555533300 0555533300 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: .bbbb..... .bbbb..... .bbbbaaa.. .bbbbaaa.. .......... .......... .......... .......... ..........
+movie clipped
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 50,12,70,24
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 14,6,50,24
+  movie:  own 0,0,45,36+  on screen 14,6,70,24+  box 14,6,70,24 natural 2,3,30,12
+  hits: 0000000000 0055533000 0055533000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: .......... ..bbbaa... ..bbbaa... .......... .......... .......... .......... .......... ..........
+screen clipped
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 20,12,100,72+
+  second:  own 0,0,20,20  in movie 0,0,20,20  on screen 10,0,50,40
+  movie:  own 0,0,45,36+  on screen 10,0,100,72+  box 10,0,100,72 natural 0,0,45,36
+  hits: 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: .......... .......... .......... .......... .......... .......... .......... .......... ..........
+second clipped, box set
+  first:  own 0,0,40,30  in movie 5,6,45,36  on screen 3,3,45,36+
+  second:  own 2,3,20,12  in movie 2,3,20,12  on screen 0,0,19,10
+  movie:  own 2,3,45,36+  on screen 0,0,45,36+  box 0,0,45,36 natural 2,3,45,36
+  hits: 5500000000 0333000000 0333000000 0333000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: bb........ .aaa...... .aaa...... .aaa...... .......... .......... .......... .......... ..........
+both clipped, box set
+  first:  own 2,3,30,12  in movie 7,9,35,18  on screen 7,14,45,36+
+  second:  own 2,3,20,12  in movie 2,3,20,12  on screen 0,0,25,22
+  movie:  own 2,3,35,18+  on screen 0,0,45,36+  box 0,0,45,36 natural 2,3,35,18
+  hits: 5550000000 5550000000 0333000000 0333000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: bbb....... bbb....... .aaa...... .aaa...... .......... .......... .......... .......... ..........
+matrix 1.364 2.400 -2.73 -7.20
+apart
+  first:  own 0,0,40,30  in movie 0,0,40,30  on screen 0,0,40,30
+  second:  own 0,0,20,20  in movie 60,40,80,60  on screen 60,40,80,60
+  movie:  own 0,0,80,60+  on screen 0,0,80,60+  box 0,0,80,60 natural 0,0,80,60
+  hits: 3333000000 3333000000 3333000000 0000000000 0000005500 0000005500 0000000000 0000000000 0000000000
+  drawn: aaaa...... aaaa...... aaaa...... .......... ......bb.. ......bb.. .......... .......... ..........
+second without size
+  first:  own 0,0,40,30  in movie 0,0,40,30  on screen 0,0,40,30
+  second:  own empty  in movie empty  on screen empty
+  movie:  own 0,0,40,30  on screen 0,0,40,30  box 0,0,40,30 natural 0,0,40,30
+  hits: 3333000000 3333000000 3333000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: aaaa...... aaaa...... aaaa...... .......... .......... .......... .......... .......... ..........
+one track
+  first:  own 0,0,40,30  in movie 0,0,40,30  on screen 0,0,40,30
+  second:  own 0,0,40,30  in movie 0,0,40,30  on screen 0,0,40,30
+  movie:  own 0,0,40,30  on screen 0,0,40,30  box 0,0,40,30 natural 0,0,40,30
+  hits: 7777000000 7777000000 7777000000 0000000000 0000000000 0000000000 0000000000 0000000000 0000000000
+  drawn: aaaa...... aaaa...... aaaa...... .......... .......... .......... .......... .......... ..........

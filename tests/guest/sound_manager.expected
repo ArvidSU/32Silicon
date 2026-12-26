@@ -1,0 +1,27 @@
+sound manager version 3 or later: yes
+compression info: 0 record 20 packet 2 frame 4 sample 2 spp 1
+default output volume: 0x01000100
+sound input: -220
+callback upp is the proc: yes
+new channel: 0, queue length 128, head -1
+double buffering kept going: yes, wrong callbacks 0
+status: 0 busy 1 paused 0
+amplitude: 255
+flush: 0
+quiet: 0
+idle after quiet: yes
+dispose: 0
+mono channel: 0
+queue 8-bit sound: 0
+dispose after it played: 0
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.50: yes
+tap 1: captured frequency near 440 Hz: yes
+tap 1: second channel inverted: yes
+tap 2: buffers reached the device: yes
+tap 2: device output silent: yes
+tap 2: captured a quarter second: yes
+tap 2: captured peak near 0.50: yes
+tap 2: captured frequency near 300 Hz: yes

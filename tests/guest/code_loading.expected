@@ -1,0 +1,37 @@
+made code 20100
+cache 0 0 45 0
+system 1 1 -1 -1
+full names 0 1 1
+add library 1 0 1 1
+framework 0
+64-bit section 0x12345678 5 1 1
+missing 64-bit section 0x0 0
+nlist 1 [14 1] [0 0] [14 1] [14 1] distance 1
+nlist without a file -1
+applications: ~/Applications /Applications /Network/Applications
+library: ~/Library /Library /Network/Library /System/Library
+user library: ~/Library
+support: ~/Library/Application Support /Library/Application Support
+caches: /Library/Caches /System/Library/Caches
+documents: ~/Documents
+desktop: ~/Desktop
+users: /Users /Network/Users
+documentation: ~/Library/Documentation /Library/Documentation /Network/Library/Documentation /System/Library/Documentation
+core services: /System/Library/CoreServices
+autosaved: ~/Library/Autosave Information
+downloads: ~/Downloads
+input methods: ~/Library/Input Methods /Library/Input Methods /Network/Library/Input Methods /System/Library/Input Methods
+media: ~/Movies
+music: ~/Music
+pictures: ~/Pictures
+printers: /System/Library/Printers/PPDs
+public: ~/Public
+panes: ~/Library/PreferencePanes /Library/PreferencePanes /System/Library/PreferencePanes
+demos: ~/Applications/Demos /Applications/Demos /Network/Applications/Demos
+developer: ~/Developer/Applications /Developer/Applications /Network/Developer/Applications
+developer tools: ~/Developer /Developer /Network/Developer
+admin: ~/Applications/Utilities /Applications/Utilities /Network/Applications/Utilities
+all applications: ~/Applications ~/Applications/Utilities ~/Developer/Applications ~/Applications/Demos /Applications /Applications/Utilities /Developer/Applications /Applications/Demos /Network/Applications /Network/Applications/Utilities /Network/Developer/Applications /Network/Applications/Demos
+all libraries: ~/Library ~/Developer /Library /Developer /Network/Library /Network/Developer /System/Library /Developer
+unknown:
+1 5

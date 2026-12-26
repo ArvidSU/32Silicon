@@ -1,0 +1,26 @@
+allocate 1 clear 171 0 -21760
+notification 0
+modify 0 0
+cause 0
+delivered 0 0 flags 5
+parameters 0
+new flags 30
+delete 0 bad -29299
+timer 0
+notify 0
+arm delta 0
+fired 0
+cancel after fire 0
+arm duration 0
+cancel 0 remaining 1
+not fired -29296
+arm absolute 0
+fired absolute 0
+deleted with fire -29299
+event timer 0 flags 100
+storage 0 set 0 get 12
+task saw 77042 remote on main 1 after exit 0 main value 12
+free storage 0 again -29298
+main remote 2
+library 2.3 2.3.1.1
+compatible 1 0

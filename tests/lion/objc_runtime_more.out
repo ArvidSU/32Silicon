@@ -1,0 +1,21 @@
+lookup 1 missing 1 null metaclass 1
+metaclass 1 is meta 1 0 name Animal
+class method 1 same as the superclass's 1 as instance method 0 missing 0
+same through the metaclass 1 types i8@0:4
+before: dog 1 woof animal 1 legs 4
+replace inherited: returned 0 dog 9 animal 1
+replace own: returned the old one 1 dog 30
+replace compiled: old gives 1 animal 9 dog 30
+replace class method: dog 6
+replace adds: responds 1 result 7 signature 4
+replace on a system class: inherited 0 own 1
+set implementation: returned the old one 1 dog says ...
+set back: woof
+set on null 1
+associated 1 count 2 other key 1 other object 1
+assigned 1 count 2
+owned by the association: freed 0
+cleared: freed 1 gone 1
+copied one
+object gone: freed 2
+on a class on a class

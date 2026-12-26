@@ -1,0 +1,1290 @@
+NSAlert: made
+  alertStyle 0
+  helpAnchor nil
+  icon object
+  informativeText ''
+  messageText 'Alert'
+  showsHelp 0
+  showsSuppressionButton 0
+NSAnimation: made
+  animationBlockingMode 0
+  animationCurve 0
+  currentProgress 0
+  duration 1
+  frameRate 0
+  progressMarks 0 items
+NSAnimationContext: made
+  duration 0.25
+NSArrayController: made
+  alwaysUsesMultipleValuesMarker 0
+  automaticallyRearrangesObjects 0
+  avoidsEmptySelection 1
+  clearsFilterPredicateOnInsertion 1
+  filterPredicate nil
+  preservesSelection 1
+  selectedObjects 0 items
+  selectionIndex 2147483647
+  selectionIndexes object
+  selectsInsertedObjects 1
+  sortDescriptors 0 items
+NSAtomicStoreCacheNode: none
+NSAttributeDescription: made
+  attributeType 0
+  attributeValueClassName nil
+  defaultValue nil
+  valueTransformerName nil
+NSBezierPath: made
+  cachesBezierPath 0
+  flatness 0.6
+  lineCapStyle 0
+  lineJoinStyle 0
+  lineWidth 1
+  miterLimit 10
+  windingRule 0
+NSBox: made
+  borderColor color 0.00 0.00 0.00 0.42
+  borderType 3
+  borderWidth 1
+  boxType 0
+  contentViewMargins 5 5
+  cornerRadius 0
+  fillColor color 0.00 0.00 0.00 0.00
+  isTransparent 0
+  title 'Title'
+  titleFont LucidaGrande 11
+  titlePosition 2
+NSBrowser: made
+  acceptsArrowKeys 0
+  allowsBranchSelection 0
+  allowsEmptySelection 1
+  allowsMultipleSelection 0
+  allowsTypeSelect 1
+  autohidesScroller 0
+  backgroundColor color 1.00 1.00 1.00 1.00
+  cellPrototype object
+  columnResizingType 1
+  columnsAutosaveName ''
+  defaultColumnWidth -1
+  hasHorizontalScroller 0
+  isTitled 1
+  lastColumn -1
+  maxVisibleColumns 0
+  minColumnWidth 100
+  path ''
+  pathSeparator '/'
+  prefersAllColumnUserResizing 0
+  reusesColumns 0
+  rowHeight NSInternalInconsistencyException
+  selectionIndexPath object
+  selectionIndexPaths 1 items
+  sendsActionOnArrowKeys 0
+  separatesColumns 1
+  takesTitleFromPreviousColumn 1
+NSBrowserCell: made
+  alternateImage nil
+  image nil
+  isLeaf 0
+  isLoaded 1
+NSButton: made
+  allowsMixedState 0
+  alternateImage nil
+  alternateTitle ''
+  attributedAlternateTitle text ''
+  attributedTitle text 'Button'
+  bezelStyle 0
+  image nil
+  imagePosition 0
+  isBordered 1
+  isTransparent 0
+  keyEquivalent ''
+  keyEquivalentModifierMask 0
+  showsBorderOnlyWhileMouseInside 0
+  sound nil
+  state 0
+  title 'Button'
+NSButtonCell: made
+  alternateImage nil
+  alternateMnemonicLocation 2147483647
+  alternateTitle ''
+  attributedAlternateTitle text ''
+  attributedTitle text 'Button'
+  backgroundColor nil
+  bezelStyle 0
+  gradientType 0
+  highlightsBy 14
+  imageDimsWhenDisabled 1
+  imagePosition 0
+  imageScaling 2
+  isTransparent 0
+  keyEquivalent ''
+  keyEquivalentFont LucidaGrande 12
+  keyEquivalentModifierMask 0
+  showsBorderOnlyWhileMouseInside 0
+  showsStateBy 0
+  sound nil
+  title 'Button'
+NSCache: made
+  countLimit 0
+  evictsObjectsWithDiscardedContent 1
+  name ''
+  totalCostLimit 0
+NSCalendar: none
+NSCalendarDate: made
+  calendarFormat '%Y-%m-%d %H:%M:%S %z'
+  timeZone object
+NSCell: made
+  alignment 0
+  allowsEditingTextAttributes 0
+  allowsMixedState 0
+  allowsUndo 1
+  attributedStringValue text ''
+  backgroundStyle 0
+  baseWritingDirection -1
+  controlSize 0
+  controlTint 0
+  controlView nil
+  doubleValue 0
+  entryType 0
+  floatValue 0
+  focusRingType 0
+  font nil
+  formatter nil
+  image nil
+  importsGraphics 0
+  intValue 0
+  integerValue 0
+  isBezeled 0
+  isBordered 0
+  isContinuous 0
+  isEditable 0
+  isEnabled 1
+  isHighlighted 0
+  isScrollable 0
+  isSelectable 0
+  lineBreakMode 0
+  mnemonicLocation 2147483647
+  objectValue nil
+  refusesFirstResponder 0
+  representedObject nil
+  sendsActionOnEndEditing 0
+  showsFirstResponder 0
+  state 0
+  stringValue ''
+  title ''
+  truncatesLastVisibleLine 0
+  type 0
+  userInterfaceLayoutDirection 0
+  usesSingleLineMode 0
+  wraps 1
+NSClipView: made
+  backgroundColor color controlBackgroundColor
+  copiesOnScroll 1
+  documentCursor nil
+  drawsBackground 1
+NSCollectionView: made
+  allowsMultipleSelection 0
+  backgroundColors 1 items
+  content 0 items
+  isSelectable 0
+  itemPrototype nil
+  maxItemSize 0 0
+  maxNumberOfColumns 0
+  maxNumberOfRows 0
+  minItemSize 0 0
+  selectionIndexes object
+NSCollectionViewItem: made
+  isSelected 0
+NSColorWell: made
+  color color 1.00 1.00 1.00 1.00
+  isBordered 1
+NSComboBox: made
+  completes 0
+  hasVerticalScroller 1
+  intercellSpacing 3 2
+  isButtonBordered 1
+  itemHeight 19
+  numberOfVisibleItems 5
+  usesDataSource 0
+NSComboBoxCell: made
+  completes 0
+  hasVerticalScroller 1
+  intercellSpacing 3 2
+  isButtonBordered 1
+  itemHeight 19
+  numberOfVisibleItems 5
+  usesDataSource 0
+NSCondition: made
+  name nil
+NSConditionLock: made
+  name nil
+NSControl: made
+  alignment 0
+  attributedStringValue text ''
+  baseWritingDirection 0
+  doubleValue 0
+  floatValue 0
+  font nil
+  formatter nil
+  ignoresMultiClick 0
+  intValue 0
+  integerValue 0
+  isContinuous 0
+  isEnabled 1
+  objectValue nil
+  refusesFirstResponder 0
+  stringValue ''
+NSDateComponents: made
+  day 2147483647
+  era 2147483647
+  hour 2147483647
+  minute 2147483647
+  month 2147483647
+  quarter 2147483647
+  second 2147483647
+  week 2147483647
+  weekday 2147483647
+  weekdayOrdinal 2147483647
+  year 2147483647
+NSDateFormatter: made
+  calendar object
+  dateFormat ''
+  dateStyle 0
+  defaultDate nil
+  doesRelativeDateFormatting 0
+  eraSymbols 2 items
+  formatterBehavior 1040
+  generatesCalendarDates 0
+  gregorianStartDate object
+  isLenient 0
+  locale object
+  longEraSymbols 2 items
+  monthSymbols 12 items
+  quarterSymbols 4 items
+  shortMonthSymbols 12 items
+  shortQuarterSymbols 4 items
+  shortStandaloneMonthSymbols 12 items
+  shortStandaloneQuarterSymbols 4 items
+  shortStandaloneWeekdaySymbols 7 items
+  shortWeekdaySymbols 7 items
+  standaloneMonthSymbols 12 items
+  standaloneQuarterSymbols 4 items
+  standaloneWeekdaySymbols 7 items
+  timeStyle 0
+  timeZone object
+  twoDigitStartDate object
+  veryShortMonthSymbols 12 items
+  veryShortStandaloneMonthSymbols 12 items
+  veryShortStandaloneWeekdaySymbols 7 items
+  veryShortWeekdaySymbols 7 items
+  weekdaySymbols 7 items
+NSDatePicker: made
+  backgroundColor color controlBackgroundColor
+  calendar nil
+  datePickerElements 238
+  datePickerMode 0
+  datePickerStyle 0
+  dateValue object
+  drawsBackground 0
+  isBezeled 1
+  isBordered 0
+  locale nil
+  maxDate nil
+  minDate nil
+  textColor color controlTextColor
+  timeInterval 0
+  timeZone nil
+NSDatePickerCell: made
+  backgroundColor color controlBackgroundColor
+  calendar nil
+  datePickerElements 238
+  datePickerMode 0
+  datePickerStyle 0
+  dateValue object
+  drawsBackground 0
+  locale nil
+  maxDate nil
+  minDate nil
+  textColor color controlTextColor
+  timeInterval 0
+  timeZone nil
+NSDictionaryController: made
+  excludedKeys 0 items
+  includedKeys 0 items
+  initialKey 'key'
+  initialValue 'value'
+  localizedKeyDictionary 0 items
+  localizedKeyTable nil
+NSDockTile: made
+  badgeLabel nil
+  showsApplicationBadge 0
+NSDocument: made
+  autosavedContentsFileURL nil
+  fileModificationDate nil
+  fileName nil
+  fileType nil
+  fileURL nil
+  hasUndoManager 1
+  lastComponentOfFileName 'Untitled'
+  printInfo object
+  undoManager object
+NSEntityDescription: made
+  isAbstract 0
+  managedObjectClassName 'NSManagedObject'
+  name nil
+  properties 0 items
+  renamingIdentifier nil
+  subentities 0 items
+  userInfo 0 items
+  versionHashModifier nil
+NSEntityMapping: made
+  attributeMappings 0 items
+  destinationEntityName nil
+  destinationEntityVersionHash nil
+  entityMigrationPolicyClassName nil
+  mappingType 0
+  name '(null)->(null)'
+  relationshipMappings 0 items
+  sourceEntityName nil
+  sourceEntityVersionHash nil
+  sourceExpression nil
+  userInfo nil
+NSExpressionDescription: made
+  expression nil
+  expressionResultType 0
+NSFetchRequest: made
+  affectedStores nil
+  entity nil
+  fetchBatchSize 0
+  fetchLimit 0
+  fetchOffset 0
+  includesPendingChanges 1
+  includesPropertyValues 1
+  includesSubentities 1
+  predicate nil
+  propertiesToFetch nil
+  relationshipKeyPathsForPrefetching nil
+  resultType 0
+  returnsDistinctResults 0
+  returnsObjectsAsFaults 1
+  sortDescriptors nil
+NSFetchedPropertyDescription: made
+  fetchRequest nil
+NSFileWrapper: made
+  fileAttributes 3 items
+  filename nil
+  icon nil
+  preferredFilename nil
+NSFontManager: made
+  isEnabled 1
+NSFormCell: made
+  attributedTitle text 'Field:'
+  placeholderAttributedString nil
+  placeholderString nil
+  title 'Field:'
+  titleAlignment 1
+  titleBaseWritingDirection -1
+  titleFont LucidaGrande 12
+  titleWidth 35.4062
+NSImage: made
+  accessibilityDescription nil
+  alignmentRect 0 0 0 0
+  backgroundColor color 0.00 0.00 0.00 0.00
+  cacheDepthMatchesImageDepth 0
+  cacheMode 0
+  isCachedSeparately 0
+  isDataRetained 0
+  isFlipped 0
+  isTemplate 0
+  matchesOnMultipleResolution 1
+  name nil
+  prefersColorMatch 1
+  scalesWhenResized 0
+  size 0 0
+  usesEPSOnResolutionMismatch 0
+NSImageCell: made
+  imageAlignment 0
+  imageFrameStyle 0
+  imageScaling 0
+NSImageRep: made
+  bitsPerSample 0
+  colorSpaceName 'NSCalibratedRGBColorSpace'
+  isOpaque 0
+  pixelsHigh 0
+  pixelsWide 0
+  size 0 0
+NSImageView: made
+  allowsCutCopyPaste 1
+  animates 1
+  image nil
+  imageAlignment 0
+  imageFrameStyle 0
+  imageScaling 0
+  isEditable 0
+NSIndexSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  index 0
+  key nil
+NSLayoutManager: made
+  allowsNonContiguousLayout 0
+  backgroundLayoutEnabled 1
+  defaultAttachmentScaling 2
+  glyphGenerator object
+  hyphenationFactor 0
+  showsControlCharacters 0
+  showsInvisibleCharacters 0
+  textStorage nil
+  typesetter object
+  typesetterBehavior 4
+  usesFontLeading 1
+  usesScreenFonts 1
+NSLevelIndicator: made
+  criticalValue 0
+  maxValue 5
+  minValue 0
+  numberOfMajorTickMarks 0
+  numberOfTickMarks 0
+  tickMarkPosition 0
+  warningValue 0
+NSLevelIndicatorCell: made
+  criticalValue 0
+  levelIndicatorStyle 2
+  maxValue 5
+  minValue 0
+  numberOfMajorTickMarks 0
+  numberOfTickMarks 0
+  tickMarkPosition 0
+  warningValue 0
+NSLock: made
+  name nil
+NSManagedObjectModel: made
+  entities 0 items
+  localizationDictionary nil
+  versionIdentifiers 0 items
+NSMappingModel: made
+  entityMappings 0 items
+NSMatrix: made
+  allowsEmptySelection 0
+  autosizesCells 0
+  backgroundColor color controlColor
+  cellBackgroundColor color controlColor
+  cellSize 100 15
+  drawsBackground 0
+  drawsCellBackground 0
+  intercellSpacing 1 1
+  isAutoscroll 0
+  isSelectionByRect 1
+  keyCell nil
+  mode 0
+  prototype nil
+  tabKeyTraversesCells 0
+NSMenu: made
+  allowsContextMenuPlugIns 1
+  autoenablesItems 1
+  contextMenuRepresentation nil
+  font LucidaGrande 14
+  menuChangedMessagesEnabled 0
+  menuRepresentation nil
+  minimumWidth 0
+  showsStateColumn 1
+  supermenu nil
+  tearOffMenuRepresentation nil
+  title ''
+NSMenuItem: made
+  attributedTitle nil
+  image nil
+  indentationLevel 0
+  isAlternate 0
+  isEnabled 1
+  isHidden 0
+  keyEquivalent ''
+  keyEquivalentModifierMask 1048576
+  mixedStateImage object
+  mnemonicLocation 2147483647
+  offStateImage nil
+  onStateImage object
+  representedObject nil
+  state 0
+  submenu nil
+  title 'NSMenuItem'
+  toolTip nil
+  view nil
+NSMenuItemCell: made
+  menuItem nil
+  menuView nil
+  needsDisplay 0
+  needsSizing 1
+NSMenuView: made
+  font LucidaGrande 13
+  highlightedItemIndex -1
+  horizontalEdgePadding 6
+  isHorizontal 0
+  needsSizing 1
+NSMetadataQuery: made
+  groupingAttributes 0 items
+  notificationBatchingInterval 1
+  predicate nil
+  searchScopes 0 items
+  sortDescriptors 0 items
+  valueListAttributes 0 items
+NSMetadataQueryAttributeValueTuple: made
+  value nil
+NSMetadataQueryResultGroup: made
+  value nil
+NSMiddleSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+NSMigrationManager: made
+  userInfo nil
+NSNameSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+  name nil
+NSNibConnector: made
+  destination nil
+  label ''
+  source nil
+NSNumberFormatter: made
+  allowsFloats 1
+  alwaysShowsDecimalSeparator 0
+  attributedStringForNil text ''
+  attributedStringForNotANumber text 'NaN'
+  attributedStringForZero nil
+  currencyCode 'GBP'
+  currencyDecimalSeparator '.'
+  currencyGroupingSeparator ','
+  currencySymbol '£'
+  decimalSeparator '.'
+  exponentSymbol 'E'
+  format '#;0;#'
+  formatWidth 0
+  formatterBehavior 1040
+  generatesDecimalNumbers 0
+  groupingSeparator ','
+  groupingSize 0
+  hasThousandSeparators 0
+  internationalCurrencySymbol 'GBP'
+  isLenient 0
+  isPartialStringValidationEnabled 0
+  locale object
+  localizesFormat 1
+  maximum nil
+  maximumFractionDigits 0
+  maximumIntegerDigits 42
+  maximumSignificantDigits 6
+  minimum nil
+  minimumFractionDigits 0
+  minimumIntegerDigits 0
+  minimumSignificantDigits 1
+  minusSign '-'
+  multiplier nil
+  negativeFormat '#'
+  negativeInfinitySymbol '-∞'
+  negativePrefix '-'
+  negativeSuffix ''
+  nilSymbol ''
+  notANumberSymbol 'NaN'
+  numberStyle 0
+  paddingCharacter '*'
+  paddingPosition 0
+  perMillSymbol '‰'
+  percentSymbol '%'
+  plusSign '+'
+  positiveFormat '#'
+  positiveInfinitySymbol '+∞'
+  positivePrefix ''
+  positiveSuffix ''
+  roundingBehavior object
+  roundingIncrement 0
+  roundingMode 4
+  secondaryGroupingSize 0
+  textAttributesForNegativeInfinity nil
+  textAttributesForNegativeValues nil
+  textAttributesForNil nil
+  textAttributesForNotANumber nil
+  textAttributesForPositiveInfinity nil
+  textAttributesForPositiveValues nil
+  textAttributesForZero nil
+  thousandSeparator ','
+  usesGroupingSeparator 0
+  usesSignificantDigits 0
+  zeroSymbol nil
+NSObject: made
+  key missing
+  localizedKey missing
+  value missing
+NSObjectController: made
+  automaticallyPreparesContent 0
+  content nil
+  entityName nil
+  fetchPredicate nil
+  isEditable 1
+  managedObjectContext nil
+  usesLazyFetching 0
+NSOperation: made
+  queuePriority 0
+  threadPriority 0.5
+NSOperationQueue: made
+  isSuspended 0
+  maxConcurrentOperationCount -1
+NSOutlineView: made
+  autoresizesOutlineColumn 1
+  autosaveExpandedItems 0
+  indentationMarkerFollowsCell 1
+  indentationPerLevel 16
+  outlineTableColumn nil
+NSPDFImageRep: none
+NSPathCell: made
+  URL nil
+  allowedTypes nil
+  backgroundColor color 0.87 0.91 0.97 1.00
+  pathComponentCells 0 items
+  pathStyle 0
+  placeholderAttributedString nil
+  placeholderString nil
+NSPathComponentCell: made
+  URL nil
+  image nil
+NSPathControl: made
+  URL nil
+  backgroundColor color 0.87 0.91 0.97 1.00
+  pathComponentCells 0 items
+  pathStyle 0
+NSPersistentStore: made
+  URL nil
+  identifier NSInvalidArgumentException
+  isReadOnly 0
+  metadata NSInvalidArgumentException
+NSPointerArray: made
+  count 0
+NSPointerFunctions: made
+  usesStrongWriteBarrier 0
+  usesWeakReadAndWriteBarriers 0
+NSPopUpButton: made
+  autoenablesItems 1
+  preferredEdge 3
+  pullsDown 0
+NSPopUpButtonCell: made
+  altersStateOfSelectedItem 1
+  arrowPosition 1
+  autoenablesItems 1
+  objectValue -1
+  preferredEdge 1
+  pullsDown 0
+  usesItemFromMenu 1
+NSPredicateEditor: made
+  rowTemplates 1 items
+NSProgressIndicator: made
+  animationDelay 0.03
+  controlSize 0
+  controlTint 0
+  doubleValue 0
+  isBezeled 1
+  isDisplayedWhenStopped 1
+  isIndeterminate 1
+  maxValue 100
+  minValue 0
+  style 0
+  usesThreadedAnimation 1
+NSPropertyDescription: made
+  isIndexed 0
+  isIndexedBySpotlight 0
+  isOptional 1
+  isStoredInExternalRecord 0
+  isTransient 0
+  name nil
+  renamingIdentifier nil
+  userInfo 0 items
+  versionHashModifier nil
+NSPropertyMapping: made
+  name nil
+  userInfo nil
+  valueExpression nil
+NSPropertySpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+NSRandomSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+NSRangeSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  endSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+  startSpecifier nil
+NSRecursiveLock: made
+  name nil
+NSRelationshipDescription: made
+  deleteRule 1
+  destinationEntity nil
+  inverseRelationship nil
+  maxCount 0
+  minCount 0
+NSRelativeSpecifier: made
+  baseSpecifier nil
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+  relativePosition 1
+NSResponder: made
+  interfaceStyle 0
+NSRuleEditor: made
+  canRemoveAllRows 1
+  criteriaKeyPath 'criteria'
+  displayValuesKeyPath 'displayValues'
+  formattingDictionary nil
+  formattingStringsFilename nil
+  isEditable 1
+  nestingMode 2
+  rowHeight 25
+  rowTypeKeyPath 'rowType'
+  subrowsKeyPath 'subrows'
+NSRulerMarker: made
+  image nil
+  imageOrigin 0 0
+  isMovable 0
+  isRemovable 0
+  markerLocation 0
+  representedObject nil
+NSRulerView: made
+  clientView nil
+  markers nil
+  measurementUnits 'Centimeters'
+  orientation 0
+  originOffset 0
+  reservedThicknessForAccessoryView 0
+  reservedThicknessForMarkers 15
+  ruleThickness 16
+  scrollView nil
+NSScanner: made
+  caseSensitive 0
+  charactersToBeSkipped nil
+  locale nil
+  scanLocation 0
+NSScriptCommand: made
+  arguments nil
+  directParameter nil
+  receiversSpecifier nil
+  scriptErrorExpectedTypeDescriptor nil
+  scriptErrorNumber 0
+  scriptErrorOffendingObjectDescriptor nil
+  scriptErrorString nil
+NSScriptExecutionContext: made
+  objectBeingTested nil
+  rangeContainerObject nil
+  topLevelObject object
+NSScrollView: made
+  autohidesScrollers 0
+  backgroundColor color controlBackgroundColor
+  borderType 0
+  documentCursor nil
+  drawsBackground 1
+  hasHorizontalRuler 0
+  hasHorizontalScroller 0
+  hasVerticalRuler 0
+  hasVerticalScroller 0
+  horizontalLineScroll 10
+  horizontalPageScroll 10
+  horizontalRulerView nil
+  horizontalScroller nil
+  lineScroll 10
+  pageScroll 10
+  rulersVisible 0
+  scrollsDynamically 1
+  verticalLineScroll 10
+  verticalPageScroll 10
+  verticalRulerView nil
+  verticalScroller nil
+NSScroller: made
+  arrowsPosition 0
+  controlSize 0
+  controlTint 0
+  knobProportion 0
+NSSearchField: made
+  recentSearches 0 items
+  recentsAutosaveName nil
+NSSearchFieldCell: made
+  cancelButtonCell object
+  maximumRecents -1
+  recentSearches 0 items
+  recentsAutosaveName nil
+  searchButtonCell object
+  searchMenuTemplate nil
+  sendsSearchStringImmediately 0
+  sendsWholeSearchString 0
+NSSecureTextFieldCell: made
+  echosBullets 1
+NSSegmentedCell: made
+  segmentCount 0
+  segmentStyle 0
+  selectedSegment -1
+  trackingMode 0
+NSSegmentedControl: made
+  segmentCount 0
+  segmentStyle 0
+  selectedSegment -1
+NSShadow: made
+  shadowBlurRadius 0
+  shadowColor color 0.00 0.00 0.00 0.33
+  shadowOffset 0 0
+NSSlider: made
+  allowsTickMarkValuesOnly 0
+  altIncrementValue 0
+  image nil
+  knobThickness 21
+  maxValue 1
+  minValue 0
+  numberOfTickMarks 0
+  tickMarkPosition 0
+  title ''
+  titleCell nil
+  titleColor nil
+  titleFont nil
+NSSliderCell: made
+  allowsTickMarkValuesOnly 0
+  altIncrementValue 0
+  knobThickness 21
+  maxValue 1
+  minValue 0
+  numberOfTickMarks 0
+  sliderType 0
+  tickMarkPosition 0
+  title ''
+  titleCell nil
+  titleColor nil
+  titleFont nil
+NSSortDescriptor: made
+  key nil
+NSSpeechRecognizer: made
+  blocksOtherRecognizers 0
+  commands nil
+  displayedCommandsTitle nil
+  listensInForegroundOnly 1
+NSSpeechSynthesizer: made
+  rate 175
+  usesFeedbackWindow 0
+  volume 1
+NSSpellChecker: made
+  automaticallyIdentifiesLanguages 1
+  language 'en_GB'
+  substitutionsPanelAccessoryViewController nil
+NSSplitView: made
+  autosaveName nil
+  dividerStyle 1
+  isVertical 0
+NSStepper: made
+  autorepeat 1
+  increment 1
+  maxValue 59
+  minValue 0
+  valueWraps 1
+NSStepperCell: made
+  autorepeat 1
+  increment 1
+  maxValue 59
+  minValue 0
+  valueWraps 1
+NSTabView: made
+  allowsTruncatedLabels 1
+  controlSize 0
+  controlTint 0
+  drawsBackground 1
+  font LucidaGrande 13
+  tabViewType 0
+NSTabViewItem: made
+  color color controlColor
+  identifier nil
+  initialFirstResponder nil
+  label ''
+  toolTip nil
+  view object
+NSTableColumn: made
+  dataCell object
+  headerCell object
+  headerToolTip nil
+  identifier nil
+  isEditable 1
+  isHidden 0
+  isResizable 1
+  maxWidth 3.40282e+38
+  minWidth 10
+  resizingMask 3
+  sortDescriptorPrototype nil
+  tableView nil
+  width 100
+NSTableHeaderView: made
+  tableView nil
+NSTableView: made
+  allowsColumnReordering 1
+  allowsColumnResizing 1
+  allowsColumnSelection 0
+  allowsEmptySelection 1
+  allowsMultipleSelection 0
+  allowsTypeSelect 1
+  autoresizesAllColumnsToFit 0
+  autosaveName nil
+  autosaveTableColumns 0
+  backgroundColor color controlBackgroundColor
+  columnAutoresizingStyle 4
+  cornerView object
+  draggingDestinationFeedbackStyle 0
+  drawsGrid 0
+  focusedColumn -1
+  gridColor color gridColor
+  gridStyleMask 0
+  headerView object
+  highlightedTableColumn nil
+  intercellSpacing 3 2
+  rowHeight 17
+  selectionHighlightStyle 0
+  sortDescriptors 0 items
+  usesAlternatingRowBackgroundColors 0
+  verticalMotionCanBeginDrag 1
+NSText: made
+  alignment 4
+  backgroundColor color 1.00 1.00 1.00 1.00
+  baseWritingDirection -1
+  drawsBackground 1
+  font Helvetica 12
+  importsGraphics 0
+  isEditable 1
+  isFieldEditor 0
+  isHorizontallyResizable 0
+  isRichText 1
+  isSelectable 1
+  isVerticallyResizable 1
+  maxSize 100 1e+07
+  minSize 100 60
+  selectedRange 0 0
+  string ''
+  textColor nil
+  usesFontPanel 1
+NSTextAttachment: made
+  attachmentCell object
+  fileWrapper nil
+NSTextBlock: made
+  backgroundColor nil
+  verticalAlignment 0
+NSTextContainer: made
+  containerSize 1e+07 1e+07
+  heightTracksTextView 0
+  layoutManager nil
+  lineFragmentPadding 5
+  textView nil
+  widthTracksTextView 0
+NSTextField: made
+  allowsEditingTextAttributes 0
+  backgroundColor color textBackgroundColor
+  bezelStyle 0
+  drawsBackground 1
+  importsGraphics 0
+  isBezeled 1
+  isBordered 0
+  isEditable 1
+  isSelectable 1
+  textColor color controlTextColor
+NSTextFieldCell: made
+  allowedInputSourceLocales nil
+  backgroundColor color textBackgroundColor
+  bezelStyle 0
+  drawsBackground 0
+  placeholderAttributedString nil
+  placeholderString nil
+  textColor color controlTextColor
+NSTextInputContext: made
+  acceptsGlyphInfo 0
+  allowedInputSourceLocales nil
+NSTextList: made
+  startingItemNumber 1
+NSTextStorage: made
+  attributeRuns 0 items
+  characters 0 items
+  font nil
+  foregroundColor nil
+  paragraphs 0 items
+  words 0 items
+NSTextTable: made
+  collapsesBorders 0
+  hidesEmptyCells 0
+  layoutAlgorithm 0
+  numberOfColumns 0
+NSTextView: made
+  acceptsGlyphInfo 1
+  allowedInputSourceLocales nil
+  allowsDocumentBackgroundColorChange 0
+  allowsImageEditing 0
+  allowsUndo 0
+  backgroundColor color 1.00 1.00 1.00 1.00
+  defaultParagraphStyle nil
+  displaysLinkToolTips 1
+  drawsBackground 1
+  importsGraphics 0
+  insertionPointColor color 0.00 0.00 0.00 1.00
+  isAutomaticDashSubstitutionEnabled 0
+  isAutomaticDataDetectionEnabled 0
+  isAutomaticLinkDetectionEnabled 0
+  isAutomaticQuoteSubstitutionEnabled 0
+  isAutomaticTextReplacementEnabled 1
+  isContinuousSpellCheckingEnabled 0
+  isEditable 1
+  isFieldEditor 0
+  isGrammarCheckingEnabled 0
+  isRichText 1
+  isRulerVisible 0
+  isSelectable 1
+  linkTextAttributes 3 items
+  markedTextAttributes 1 items
+  selectedRanges 1 items
+  selectedTextAttributes 2 items
+  selectionGranularity 0
+  smartInsertDeleteEnabled 1
+  textContainer object
+  textContainerInset 0 0
+  typingAttributes 1 items
+  usesFindPanel 0
+  usesFontPanel 1
+  usesRuler 1
+NSTimer: none
+NSTokenField: made
+  completionDelay 0
+  tokenStyle 0
+  tokenizingCharacterSet object
+NSTokenFieldCell: made
+  completionDelay 0
+  tokenStyle 0
+  tokenizingCharacterSet object
+NSToolbar: made
+  allowsUserCustomization 0
+  autosavesConfiguration 0
+  displayMode 0
+  isVisible 0
+  selectedItemIdentifier nil
+  showsBaselineSeparator 1
+  sizeMode 0
+NSToolbarItem: made
+  autovalidates 1
+  image object
+  isEnabled 1
+  label ''
+  maxSize 0 0
+  menuFormRepresentation object
+  minSize 0 0
+  paletteLabel ''
+  toolTip nil
+  view nil
+  visibilityPriority 0
+NSToolbarItemGroup: made
+  subitems 0 items
+NSTreeController: made
+  alwaysUsesMultipleValuesMarker 0
+  avoidsEmptySelection 1
+  childrenKeyPath nil
+  content nil
+  countKeyPath nil
+  leafKeyPath nil
+  preservesSelection 1
+  selectionIndexPath nil
+  selectionIndexPaths 0 items
+  selectsInsertedObjects 1
+  sortDescriptors 0 items
+NSTypesetter: made
+  attributedString nil
+  bidiProcessingEnabled 1
+  hyphenationFactor 0
+  lineFragmentPadding 0
+  typesetterBehavior 4
+  usesFontLeading 1
+NSURLCache: made
+  diskCapacity 20000000
+  memoryCapacity 512000
+NSUndoManager: made
+  groupsByEvent 1
+  levelsOfUndo 0
+  runLoopModes 1 items
+NSUniqueIDSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  evaluationErrorNumber 0
+  key nil
+  uniqueID nil
+NSUserDefaultsController: made
+  appliesImmediately 1
+  initialValues nil
+NSView: made
+  acceptsTouchEvents 0
+  alphaValue 1
+  autoresizesSubviews 1
+  autoresizingMask 0
+  backgroundFilters 0 items
+  bounds 0 0 100 60
+  boundsRotation 0
+  canDrawConcurrently 0
+  compositingFilter nil
+  contentFilters 0 items
+  focusRingType 0
+  frame 0 0 100 60
+  frameCenterRotation 0
+  frameRotation 0
+  isHidden 0
+  layerContentsPlacement 0
+  layerContentsRedrawPolicy 0
+  needsDisplay 0
+  nextKeyView nil
+  postsBoundsChangedNotifications 1
+  postsFrameChangedNotifications 1
+  shadow nil
+  subviews 0 items
+  toolTip nil
+  wantsLayer 0
+  wantsRestingTouches 0
+NSViewAnimation: made
+  viewAnimations nil
+NSViewController: made
+  representedObject nil
+  title nil
+  view NSInternalInconsistencyException
+NSWhoseSpecifier: made
+  childSpecifier nil
+  containerClassDescription nil
+  containerIsObjectBeingTested 0
+  containerIsRangeContainerObject 0
+  containerSpecifier nil
+  endSubelementIdentifier 4
+  endSubelementIndex 0
+  evaluationErrorNumber 0
+  key nil
+  startSubelementIdentifier 1
+  startSubelementIndex 0
+  test nil
+NSWindow: made
+  acceptsMouseMovedEvents 0
+  allowsConcurrentViewDrawing 1
+  allowsToolTipsWhenApplicationIsInactive 0
+  alphaValue 1
+  aspectRatio 0 0
+  autorecalculatesKeyViewLoop 0
+  backgroundColor color 0.91 0.91 0.91 1.00
+  backingType 2
+  canBeVisibleOnAllSpaces 0
+  canBecomeVisibleWithoutLogin 0
+  canHide 1
+  collectionBehavior 0
+  colorSpace object
+  contentAspectRatio 0 0
+  contentMaxSize 3.40282e+38 3.40282e+38
+  contentMinSize 0 0
+  contentResizeIncrements 1 1
+  defaultButtonCell nil
+  depthLimit 0
+  displaysWhenScreenProfileChanges 1
+  frameAutosaveName nil
+  hasShadow 1
+  hidesOnDeactivate 0
+  ignoresMouseEvents 0
+  initialFirstResponder nil
+  isAutodisplay 1
+  isDocumentEdited 0
+  isExcludedFromWindowsMenu 0
+  isMovable 1
+  isMovableByWindowBackground 0
+  isOneShot 0
+  isOpaque 1
+  isReleasedWhenClosed 1
+  level 0
+  maxSize 3.40282e+38 3.40282e+38
+  minSize 0 22
+  miniwindowImage nil
+  orderedIndex 1
+  parentWindow nil
+  preferredBackingLocation 0
+  preservesContentDuringLiveResize 1
+  preventsApplicationTerminationWhenModal 1
+  representedFilename ''
+  representedURL nil
+  resizeIncrements 1 1
+  sharingType 1
+  showsResizeIndicator 0
+  showsToolbarButton 0
+  styleMask 1
+  title nil
+  toolbar nil
+  viewsNeedDisplay 1
+  windowController nil
+NSWindowController: made
+  document nil
+  shouldCascadeWindows 1
+  shouldCloseDocument 0
+  windowFrameAutosaveName ''
+NSXMLDTD: made
+  URI nil
+  children nil
+  name nil
+  objectValue nil
+  publicID nil
+  stringValue ''
+  systemID nil
+NSXMLDTDNode: made
+  DTDKind 0
+  URI nil
+  name nil
+  notationName nil
+  objectValue nil
+  publicID nil
+  stringValue ''
+  systemID nil
+NSXMLDocument: made
+  DTD nil
+  MIMEType nil
+  URI nil
+  characterEncoding nil
+  children nil
+  documentContentKind 0
+  isStandalone 0
+  name nil
+  objectValue ''
+  rootElement nil
+  stringValue ''
+  version nil
+NSXMLElement: made
+  URI nil
+  attributes 0 items
+  children nil
+  name nil
+  namespaces 0 items
+  objectValue ''
+  stringValue ''

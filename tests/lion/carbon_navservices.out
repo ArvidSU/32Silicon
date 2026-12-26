@@ -1,0 +1,83 @@
+canrun 1
+version 03108000
+load 0 unload 0
+upp 1
+invoke filter 1 ?:-1:-1:0
+translate -4
+preview 0
+ae create 0 list put 0 0 count 2 nth 0 22 size 4 past -1701
+ae dispose null 1
+defaults 0 version 0 flags e4 location -1 -1 strings 1 modality 2 parent 1
+defaults null -50
+classic defaults 0 version 0 flags e4 location -1 -1 strings 0 0 0 0 0 0
+create errors -50 0 0 0 -50 -50
+getfile create 0 1
+retain 1 2 1
+window null 0 action 0
+reply before run 0
+save name on getfile 1 0
+default location 0 fsrf Documents
+accept before run 0
+preview before run 0 0
+[waits in NavDialogRun]
+getfile run -6666 open 0 accept action 2 terminate 2 event event event event event event event event event event event event
+getfile user action 2
+getfile reply 0 valid 1 version 2 count 0 names - replacing 0 translate 0
+[waits in NavDialogRun]
+run again -6666
+cbrec version 1 context 1 window 0 itemhit -1 action 0
+[crashes in NavDialogRun]
+cancel run -6666 event event event event event event event event event event event event customize start
+cancel user action 0
+cancel 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+[crashes in NavDialogRun]
+cancel word run -6666 customize start
+cancel word user action 0
+cancel word 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+[crashes in NavDialogRun]
+multiple run -6666 customize start
+multiple user action 0
+multiple 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+[crashes in NavDialogRun]
+filtered run -6666 customize start
+filtered user action 0
+filtered 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+filter calls (none)
+[crashes in NavDialogRun]
+all rejected run -6666 customize start
+all rejected user action 0
+all rejected 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+uti set 0
+[crashes in NavDialogRun]
+uti run -6666 customize start popup 0
+uti reply 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+uti on putfile 0
+[crashes in NavDialogRun]
+folder run -6666 customize start
+folder user action 0
+folder reply 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+[crashes in NavDialogRun]
+folder file run -6666 customize start
+put create 0 name new.txt hidden 0
+put set name 0
+[crashes in NavDialogRun]
+put run -6666 customize start
+put user action 0
+put reply 0 valid 0 count -1 names - file  replacing 0 hidden 0
+complete save -1703
+dispose reply 0 null 1
+[crashes in NavDialogRun]
+put existing replacing 0
+extension hidden 0 0 0
+[crashes in NavDialogRun]
+put ok reply valid 0 names - file  hidden 0
+[waits in NavDialogRun]
+put cancel run -6666 customize start event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event event
+complete invalid -1703
+[crashes in NavDialogRun]
+newfolder run -6666 customize start
+newfolder exists 0
+newfolder reply 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+[crashes in NavDialogRun]
+ask save save run -6666 start action 0
+ask save reply 0 valid 0 version 0 count -1 names - replacing 0 translate 0

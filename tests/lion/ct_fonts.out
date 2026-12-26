@@ -1,0 +1,55 @@
+name Helvetica
+full name Helvetica
+family Helvetica
+size 20 glyphs enough 1 leading 1 ascent 1 descent 1 units 2048
+bold Helvetica-Bold
+italic Helvetica-Oblique
+fixed 0
+traits 0 bold 2 italic 1 size 20 30
+plain again Helvetica
+described Times-Roman
+size 18 given size 40
+descriptor of the font Times-Roman
+descriptor size 18
+changed descriptor Times-Roman
+size 9
+copy with attributes Times-Roman
+size 9
+copy in a size Helvetica
+size 33
+feature 1 settings 1
+system 1 size 13 fixed 1 size 14 fixed pitch 1
+glyphs 1 different 1
+H moves 1 lines 11 curves 0 tall 1 wide 1
+o moves 2 curved 1
+doubled 1
+vertical 1 1 1 down 1
+advances add up 1 H 14.44 o 11.12
+version 1
+runs 3 glyphs 13
+run 0 at 0 length 4 count 4 width 1 first 1 index 0 bold 0
+run 1 at 4 length 3 count 3 width 1 first 1 index 4 bold 1
+run 2 at 7 length 6 count 6 width 1 first 1 index 7 bold 0
+break 8 cluster 1 everything 13
+line at 4 length 4
+right to left 1
+cg name Courier
+units 2048 ascent 1 descent 1 leading 0 x height 1 glyphs 1
+head 54 bytes magic 1 units 2048 missing table 0
+from an ATS font Courier
+no such ATS font 0
+after glyphs 29.00 10.00
+after advances 16.00 5.00
+after text 27.00 0.00
+after invisible text 34.00 5.00
+drawn 1
+quickdraw name: Helvetica 14
+quickdraw bold: Helvetica-Bold 14
+quickdraw bold italic: Helvetica-BoldOblique 14
+quickdraw underline: Helvetica 14
+quickdraw number: Times-Bold 12
+quickdraw name before number: Times-Roman 12
+quickdraw empty name: Helvetica 12
+quickdraw no size: Times-Roman 12
+quickdraw unknown name: none 0
+quickdraw unknown number: none 0

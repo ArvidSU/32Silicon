@@ -1,0 +1,35 @@
+perror: name: No such file or directory
+Permission denied
+Undefined error: 0
+odd: Unknown error: 4000
+psignal: sig: Segmentation fault
+Hangup
+far: Unknown signal
+Signal 0
+CFShow: plain
+<CFBoolean>{value = true}
+<CFNumber>{value = +7, type = kCFNumberSInt32Type}
+<CFArray>{type = immutable, count = 1, values = (
+	0 : <CFNumber>{value = +7, type = kCFNumberSInt32Type}
+)}
+<CFBasicHash>{type = immutable dict, count = 1,
+entries =>
+	0 : <CFString>{contents = "key"} = <CFNumber>{value = +7, type = kCFNumberSInt32Type}
+}
+pattern 0123456789abcdef0123456789abcdef01234 ee
+lockf 0, other 0 0, other -1 35, other -1 35, other -1 22, unlock 0
+entries 4, after rewinding 4
+ttyname_r of a file 25, of nothing 9
+root 1 / rw
+by device 1, unknown 1 1
+spec is the device 1, kind is the volume's 1, options rw, dump 0 pass 1
+setfsent 1: /, then 1, again 1 /
+confstr 30 30 /usr /usr/bin:/bin:/usr/sbin:/sbin, unknown 0 22
+temp dir 1 1
+proc_name 1 starts as this program 1, unknown 0 3
+section 1 size 4 value 77, missing 1
+bind fully 1
+symbols 1 0
+condattr 0 0 0
+inflateInit 0 1 hello hello hello 0, other version -6, other size -6
+removed 0

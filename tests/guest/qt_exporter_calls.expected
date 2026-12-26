@@ -1,0 +1,123 @@
+==== JPEG 0
+default type 0 JPEG extension 0 JPG 
+output type 0 JPEG set 0 abcd efgh
+quality 0 200 set 0 3ff
+method -2147450878 99 set -2147450878 99
+target size 0 0 set 0 5000 back 0
+resolution 0 480000 480000 set 0 900000 900000
+depth 0 0 set 0 32
+dont recompress 0 0 set 0 1 back 0
+interlace -2147450878 99 set -2147450878 99 back -2147450878
+exif 0 0 set 0 1 back 0
+thumbnail 0 0 0 0 set 0 1 50 60 back 0
+flags 0 0 set 0 1 back 0
+progress 0 0 1 5 none 0
+profile 0 0 set none 0
+meta data 0 get 0
+settings 0 1 set 0 as text 0 1 mime types 0 1
+nothing in -50
+world 0 world 0 yes pixmap -50 left image -50 left importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 raw  data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+nowhere -50
+to handle 0 get 0 1 file -50 reference 0 hndl
+export 0 same size 1
+read output 0 1 mark 0 1 set 0 4 write 0 8 1 offset 0 0 ffffffff 1
+offset set 0 100 ffffffff 0 export 0 extra 100 back 0
+to file 0 get -43 out.img reference 0 alis export 0 same size 1 type abcd efgh
+importer 0 world -50 left pixmap -50 left image -50 left importer 0 yes handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 jpeg data 0 1 may read 0 1 transcode 0 1 compressor 0 1
+export 0 1
+handle 0 world -50 left pixmap -50 left image -50 left importer -50 left handle 0 yes picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 jpeg data 0 1 may read 0 1 transcode 0 1 compressor 0 1
+limits 0 0 0 1 read 0 1 export 0 1
+pointer 0 get 0 1 1 export 0
+file 0 get 0 out.img reference 0 alis set 0 export 0
+picture 0 world -50 left pixmap -50 left image -50 left importer -50 left handle -109 left picture 0 yes
+  size 0 0,0,10,20 depth 0 24 description 0 qdrw data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+export 0 1
+image 0 world -50 left pixmap -50 left image 0 yes importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 cgim data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+bitmap context 0 get 0 1 export 0 1
+draw input 0 inside ff outside 00
+==== PNGf 0
+default type 0 PNGf extension 0 PNG 
+output type 0 PNGf set 0 abcd efgh
+quality -2147450878 63 set -2147450878 63
+method -2147450878 99 set -2147450878 99
+target size -2147450878 99 set -2147450878 99 back -2147450878
+resolution 0 480000 480000 set 0 900000 900000
+depth 0 0 set 0 32
+dont recompress -2147450878 9 set -2147450878 9 back -2147450878
+interlace 0 0 set 0 1 back 0
+exif -2147450878 9 set -2147450878 9 back -2147450878
+thumbnail -2147450878 9 99 99 set -2147450878 9 99 99 back -2147450878
+flags 0 0 set 0 1 back 0
+progress 0 0 1 5 none 0
+profile 0 0 set none 0
+meta data -2147450878 get -2147450878
+settings 0 1 set 0 as text 0 1 mime types 0 1
+nothing in -50
+world 0 world 0 yes pixmap -50 left image -50 left importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 raw  data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+nowhere -50
+to handle 0 get 0 1 file -50 reference 0 hndl
+export 0 same size 1
+read output 0 1 mark 0 1 set 0 4 write 0 8 1 offset 0 0 ffffffff 1
+offset set 0 100 ffffffff 0 export 0 extra 100 back 0
+to file 0 get -43 out.img reference 0 alis export 0 same size 1 type abcd efgh
+importer 0 world -50 left pixmap -50 left image -50 left importer 0 yes handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 32 description 0 png  data 0 1 may read 0 1 transcode 0 0 compressor 0 1
+export 0 1
+handle 0 world -50 left pixmap -50 left image -50 left importer -50 left handle 0 yes picture -50 left
+  size 0 0,0,10,20 depth 0 32 description 0 png  data 0 1 may read 0 1 transcode 0 0 compressor 0 1
+limits 0 0 0 1 read 0 1 export 0 1
+pointer 0 get 0 1 1 export 0
+file 0 get 0 out.img reference 0 alis set 0 export 0
+picture 0 world -50 left pixmap -50 left image -50 left importer -50 left handle -109 left picture 0 yes
+  size 0 0,0,10,20 depth 0 24 description 0 qdrw data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+export 0 1
+image 0 world -50 left pixmap -50 left image 0 yes importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 32 description 0 cgim data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+bitmap context 0 get 0 1 export 0 1
+draw input 0 inside ff outside 00
+==== TIFF 0
+default type 0 TIFF extension 0 TIF 
+output type 0 TIFF set 0 abcd efgh
+quality -2147450878 63 set -2147450878 63
+method 0 32773 set 0 32773
+target size -2147450878 99 set -2147450878 99 back -2147450878
+resolution 0 480000 480000 set 0 900000 900000
+depth 0 0 set 0 32
+dont recompress -2147450878 9 set -2147450878 9 back -2147450878
+interlace -2147450878 99 set -2147450878 99 back -2147450878
+exif 0 0 set 0 1 back 0
+thumbnail 0 0 0 0 set 0 1 50 60 back 0
+flags 0 0 set 0 1 back 0
+progress 0 0 1 5 none 0
+profile 0 0 set none 0
+meta data 0 get 0
+settings 0 1 set 0 as text 0 1 mime types 0 1
+nothing in -50
+world 0 world 0 yes pixmap -50 left image -50 left importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 raw  data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+nowhere -50
+to handle 0 get 0 1 file -50 reference 0 hndl
+export 0 same size 1
+read output 0 1 mark 0 1 set 0 4 write 0 8 1 offset 0 0 ffffffff 1
+offset set 0 100 ffffffff 0 export 0 extra 100 back 0
+to file 0 get -43 out.img reference 0 alis export 0 same size 1 type abcd efgh
+importer 0 world -50 left pixmap -50 left image -50 left importer 0 yes handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 tiff data 0 1 may read 0 1 transcode 0 0 compressor 0 1
+export 0 1
+handle 0 world -50 left pixmap -50 left image -50 left importer -50 left handle 0 yes picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 tiff data 0 1 may read 0 1 transcode 0 0 compressor 0 1
+limits 0 0 0 1 read 0 1 export 0 1
+pointer 0 get 0 1 1 export 0
+file 0 get 0 out.img reference 0 alis set 0 export 0
+picture 0 world -50 left pixmap -50 left image -50 left importer -50 left handle -109 left picture 0 yes
+  size 0 0,0,10,20 depth 0 24 description 0 qdrw data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+export 0 1
+image 0 world -50 left pixmap -50 left image 0 yes importer -50 left handle -109 left picture -50 left
+  size 0 0,0,10,20 depth 0 24 description 0 cgim data -50 0 may read 0 0 transcode 0 0 compressor 0 1
+bitmap context 0 get 0 1 export 0 1
+draw input 0 inside ff outside 00

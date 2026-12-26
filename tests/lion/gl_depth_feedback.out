@@ -1,0 +1,6 @@
+bound while attached 191
+attached while bound 191
+sampled from another framebuffer 128
+sampled after detaching 128
+bound again after new depth 128
+errors 0

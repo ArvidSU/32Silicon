@@ -1,0 +1,568 @@
+#include "cf.h"
+#include "directories.h"
+#include "../loader/loader.h"
+#include "../log.h"
+
+#include <dirent.h>
+#include <limits.h>
+#include <pthread.h>
+#include <stdlib.h>
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+void bridge_notify_image_added(struct gimage *image);
+
+#define ALLOC(i) cf_allocator_in(A(c, i))
+
+static CFBundleRef main_bundle;
+static pthread_once_t main_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t bundle_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+static CFMutableDictionaryRef by_identifier;
+
+static int ends_with(const char *s, size_t n, const char *suffix)
+{
+    size_t k = strlen(suffix);
+    return n >= k && !strncmp(s + n - k, suffix, k);
+}
+
+static void make_main_bundle(void)
+{
+    const char *exe = loader_process.executable_path;
+    if (!exe) return;
+    char path[PATH_MAX];
+    snprintf(path, sizeof(path), "%s", exe);
+    char *slash = strrchr(path, '/');
+    if (!slash) return;
+    *slash = '\0';
+    size_t n = strlen(path);
+    if (ends_with(path, n, "/Contents/MacOS")) path[n - strlen("/Contents/MacOS")] = '\0';
+    CFURLRef url = cf_path_url(CFURLCreateFromFileSystemRepresentation(kCFAllocatorSystemDefault, (const UInt8 *)path,
+                                                                       (CFIndex)strlen(path), true));
+    if (!url) return;
+    main_bundle = CFBundleCreate(kCFAllocatorSystemDefault, url);
+    CFRelease(url);
+    if (main_bundle) cf_make_immortal(main_bundle);
+}
+
+CFBundleRef cf_main_bundle(void)
+{
+    pthread_once(&main_once, make_main_bundle);
+    return main_bundle;
+}
+
+static CFStringRef application_name;
+static pthread_once_t application_once = PTHREAD_ONCE_INIT;
+
+static void make_application_name(void)
+{
+    CFBundleRef b = cf_main_bundle();
+    CFStringRef id = b ? CFBundleGetIdentifier(b) : NULL;
+    if (id && CFStringGetLength(id)) {
+        application_name = CFRetain(id);
+        return;
+    }
+    const char *exe = loader_process.executable_path ? loader_process.executable_path : "32silicon";
+    const char *base = strrchr(exe, '/');
+    application_name = CFStringCreateWithFileSystemRepresentation(kCFAllocatorSystemDefault, base ? base + 1 : exe);
+}
+
+CFStringRef cf_current_application(void)
+{
+    pthread_once(&application_once, make_application_name);
+    return application_name;
+}
+
+static int bundle_path(CFBundleRef b, char *out, size_t size)
+{
+    CFURLRef url = CFBundleCopyBundleURL(b);
+    if (!url) return 0;
+    Boolean ok = CFURLGetFileSystemRepresentation(url, true, (UInt8 *)out, (CFIndex)size);
+    CFRelease(url);
+    if (!ok) return 0;
+    char resolved[PATH_MAX];
+    if (realpath(out, resolved)) snprintf(out, size, "%s", resolved);
+    return 1;
+}
+
+static int system_path(const char *path)
+{
+    return !strncmp(path, "/System/", 8) || !strncmp(path, "/usr/lib/", 9);
+}
+
+static struct gimage *image_in(const char *directory)
+{
+    size_t n = strlen(directory);
+    for (struct gimage *image = loader_images; image; image = image->next) {
+        if (!image->path || image->runtime) continue;
+        if (!strncmp(image->path, directory, n) && image->path[n] == '/') return image;
+    }
+    return NULL;
+}
+
+static struct gimage *load_bundle_image(CFBundleRef b)
+{
+    char path[PATH_MAX];
+    if (!bundle_path(b, path, sizeof(path))) return NULL;
+    struct gimage *image = image_in(path);
+    if (image) return image;
+    CFURLRef exe = CFBundleCopyExecutableURL(b);
+    if (!exe) return NULL;
+    char exe_path[PATH_MAX];
+    Boolean ok = CFURLGetFileSystemRepresentation(exe, true, (UInt8 *)exe_path, sizeof(exe_path));
+    CFRelease(exe);
+    if (!ok) return NULL;
+    int created = 0;
+    image = loader_dlopen(exe_path, loader_main, &created);
+    if (image && created) {
+        loader_run_initializers(image);
+        bridge_notify_image_added(image);
+    }
+    return image;
+}
+
+static int is_system_bundle(CFBundleRef b)
+{
+    char path[PATH_MAX];
+    if (!bundle_path(b, path, sizeof(path))) return 0;
+    return system_path(path) && !image_in(path);
+}
+
+static void remember(CFStringRef identifier, CFBundleRef b)
+{
+    if (!identifier || !b) return;
+    pthread_mutex_lock(&bundle_lock);
+    if (!by_identifier)
+        by_identifier = CFDictionaryCreateMutable(kCFAllocatorSystemDefault, 0, &kCFTypeDictionaryKeyCallBacks,
+                                                  &kCFTypeDictionaryValueCallBacks);
+    CFDictionarySetValue(by_identifier, identifier, b);
+    pthread_mutex_unlock(&bundle_lock);
+    cf_make_immortal(b);
+}
+
+static CFBundleRef bundle_at(const char *path)
+{
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(kCFAllocatorSystemDefault, (const UInt8 *)path,
+                                                           (CFIndex)strlen(path), true);
+    if (!url) return NULL;
+    CFBundleRef b = CFBundleCreate(kCFAllocatorSystemDefault, url);
+    CFRelease(url);
+    return b;
+}
+
+static CFBundleRef matches(CFBundleRef b, CFStringRef identifier)
+{
+    if (!b) return NULL;
+    CFStringRef id = CFBundleGetIdentifier(b);
+    if (id && CFStringCompare(id, identifier, kCFCompareCaseInsensitive) == kCFCompareEqualTo) {
+        remember(identifier, b);
+        return b;
+    }
+    CFRelease(b);
+    return NULL;
+}
+
+static CFBundleRef guest_bundle_with_identifier(CFStringRef identifier)
+{
+    for (struct gimage *image = loader_images; image; image = image->next) {
+        if (!image->path || image->runtime) continue;
+        char path[PATH_MAX];
+        snprintf(path, sizeof(path), "%s", image->path);
+        for (char *slash = strrchr(path, '/'); slash; slash = strrchr(path, '/')) {
+            *slash = '\0';
+            size_t n = strlen(path);
+            if (ends_with(path, n, ".framework") || ends_with(path, n, ".bundle") || ends_with(path, n, ".plugin")) {
+                CFBundleRef b = matches(bundle_at(path), identifier);
+                if (b) return b;
+                break;
+            }
+        }
+    }
+    return NULL;
+}
+
+static CFBundleRef system_bundle_with_identifier(CFStringRef identifier)
+{
+    static const char *roots[] = {"/System/Library/Frameworks", "/System/Library/PrivateFrameworks"};
+    for (size_t r = 0; r < sizeof(roots) / sizeof(roots[0]); ++r) {
+        DIR *dir = opendir(roots[r]);
+        if (!dir) continue;
+        struct dirent *e;
+        while ((e = readdir(dir))) {
+            size_t n = strlen(e->d_name);
+            if (!ends_with(e->d_name, n, ".framework")) continue;
+            char name[256];
+            snprintf(name, sizeof(name), "%.*s", (int)(n - 10), e->d_name);
+            CFStringRef stem = CFStringCreateWithCString(kCFAllocatorSystemDefault, name, kCFStringEncodingUTF8);
+            CFRange found = stem ? CFStringFind(identifier, stem, kCFCompareCaseInsensitive | kCFCompareBackwards)
+                                 : CFRangeMake(kCFNotFound, 0);
+            if (stem) CFRelease(stem);
+            if (found.location == kCFNotFound) continue;
+            char path[PATH_MAX];
+            snprintf(path, sizeof(path), "%s/%s", roots[r], e->d_name);
+            CFBundleRef b = matches(bundle_at(path), identifier);
+            if (b) {
+                closedir(dir);
+                return b;
+            }
+        }
+        closedir(dir);
+    }
+    return NULL;
+}
+
+static CFBundleRef bundle_with_identifier(CFStringRef identifier)
+{
+    if (!identifier) return NULL;
+    CFBundleRef main = cf_main_bundle();
+    CFStringRef main_id = main ? CFBundleGetIdentifier(main) : NULL;
+    if (main_id && CFEqual(main_id, identifier)) return main;
+    pthread_mutex_lock(&bundle_lock);
+    CFBundleRef b = by_identifier ? (CFBundleRef)CFDictionaryGetValue(by_identifier, identifier) : NULL;
+    pthread_mutex_unlock(&bundle_lock);
+    if (b) return b;
+    b = guest_bundle_with_identifier(identifier);
+    if (b) return b;
+    b = CFBundleGetBundleWithIdentifier(identifier);
+    if (b) {
+        CFRetain(b);
+        remember(identifier, b);
+        return b;
+    }
+    return system_bundle_with_identifier(identifier);
+}
+
+static void *obj(struct gcall *c, unsigned i)
+{
+    const void *o = CFA(c, i);
+    if (!o && A(c, i)) s32_warn("%s: argument %u (0x%08x) is not a CoreFoundation object", bridge_current_name(c), i, A(c, i));
+    return (void *)(uintptr_t)o;
+}
+
+#define BUNDLE(i) ((CFBundleRef)obj(c, i))
+
+BRIDGE(b_CFBundleGetTypeID) { R32(c, (uint32_t)CFBundleGetTypeID()); }
+BRIDGE(b_CFBundleGetMainBundle) { RCF(c, cf_main_bundle()); }
+BRIDGE(b_CFBundleGetBundleWithIdentifier) { RCF(c, bundle_with_identifier(obj(c, 0))); }
+BRIDGE(b_CFBundleGetAllBundles) { RCF(c, CFBundleGetAllBundles()); }
+
+BRIDGE(b_CFBundleCreate)
+{
+    CFURLRef url = obj(c, 1);
+    RGIVE(c, url ? CFBundleCreate(ALLOC(0), url) : NULL);
+}
+
+BRIDGE(b_CFBundleCreateBundlesFromDirectory)
+{
+    CFURLRef url = obj(c, 1);
+    RGIVE(c, url ? s32_folder_order(CFBundleCreateBundlesFromDirectory(ALLOC(0), url, CFA(c, 2))) : NULL);
+}
+
+#define BUNDLE_GET(name) \
+    BRIDGE(b_##name) \
+    { \
+        CFBundleRef b = BUNDLE(0); \
+        RCF(c, b ? name(b) : NULL); \
+    }
+
+#define BUNDLE_COPY_URL(name) \
+    BRIDGE(b_##name) \
+    { \
+        CFBundleRef b = BUNDLE(0); \
+        RGIVE(c, b ? cf_path_url(name(b)) : NULL); \
+    }
+
+#define BUNDLE_COPY(name) \
+    BRIDGE(b_##name) \
+    { \
+        CFBundleRef b = BUNDLE(0); \
+        RGIVE(c, b ? name(b) : NULL); \
+    }
+
+BUNDLE_COPY_URL(CFBundleCopyBundleURL)
+
+BRIDGE(b_CFBundleCopyExecutableURL)
+{
+    CFBundleRef b = BUNDLE(0);
+    const char *exe = loader_process.executable_path;
+    if (b && b == cf_main_bundle() && exe) {
+        RGIVE(c, cf_path_url(CFURLCreateFromFileSystemRepresentation(kCFAllocatorSystemDefault, (const UInt8 *)exe,
+                                                                     (CFIndex)strlen(exe), false)));
+        return;
+    }
+    RGIVE(c, b ? cf_path_url(CFBundleCopyExecutableURL(b)) : NULL);
+}
+
+BUNDLE_COPY_URL(CFBundleCopyResourcesDirectoryURL)
+BUNDLE_COPY_URL(CFBundleCopyPrivateFrameworksURL)
+BUNDLE_COPY_URL(CFBundleCopySharedFrameworksURL)
+BUNDLE_COPY_URL(CFBundleCopySharedSupportURL)
+BUNDLE_COPY_URL(CFBundleCopyBuiltInPlugInsURL)
+BUNDLE_GET(CFBundleGetIdentifier)
+BUNDLE_GET(CFBundleGetInfoDictionary)
+BUNDLE_GET(CFBundleGetLocalInfoDictionary)
+BUNDLE_GET(CFBundleGetDevelopmentRegion)
+BUNDLE_COPY(CFBundleCopyBundleLocalizations)
+BUNDLE_COPY(CFBundleCopyExecutableArchitectures)
+
+BRIDGE(b_CFBundleCopyAuxiliaryExecutableURL)
+{
+    CFBundleRef b = BUNDLE(0);
+    CFStringRef name = obj(c, 1);
+    RGIVE(c, b && name ? cf_path_url(CFBundleCopyAuxiliaryExecutableURL(b, name)) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURL)
+{
+    CFBundleRef b = BUNDLE(0);
+    RGIVE(c, b ? cf_path_url(CFBundleCopyResourceURL(b, CFA(c, 1), CFA(c, 2), CFA(c, 3))) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURLsOfType)
+{
+    CFBundleRef b = BUNDLE(0);
+    RGIVE(c, b ? cf_path_urls(s32_folder_order(CFBundleCopyResourceURLsOfType(b, CFA(c, 1), CFA(c, 2)))) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURLForLocalization)
+{
+    CFBundleRef b = BUNDLE(0);
+    RGIVE(c, b ? cf_path_url(CFBundleCopyResourceURLForLocalization(b, CFA(c, 1), CFA(c, 2), CFA(c, 3), CFA(c, 4))) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURLsOfTypeForLocalization)
+{
+    CFBundleRef b = BUNDLE(0);
+    RGIVE(c, b ? cf_path_urls(s32_folder_order(CFBundleCopyResourceURLsOfTypeForLocalization(b, CFA(c, 1), CFA(c, 2), CFA(c, 3)))) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURLInDirectory)
+{
+    CFURLRef u = obj(c, 0);
+    RGIVE(c, u ? cf_path_url(CFBundleCopyResourceURLInDirectory(u, CFA(c, 1), CFA(c, 2), CFA(c, 3))) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyResourceURLsOfTypeInDirectory)
+{
+    CFURLRef u = obj(c, 0);
+    RGIVE(c, u ? cf_path_urls(s32_folder_order(CFBundleCopyResourceURLsOfTypeInDirectory(u, CFA(c, 1), CFA(c, 2)))) : NULL);
+}
+
+BRIDGE(b_CFBundleGetValueForInfoDictionaryKey)
+{
+    CFBundleRef b = BUNDLE(0);
+    CFStringRef key = obj(c, 1);
+    RCF(c, b && key ? CFBundleGetValueForInfoDictionaryKey(b, key) : NULL);
+}
+
+BRIDGE(b_CFBundleGetVersionNumber)
+{
+    CFBundleRef b = BUNDLE(0);
+    R32(c, b ? CFBundleGetVersionNumber(b) : 0);
+}
+
+BRIDGE(b_CFBundleGetPackageInfo)
+{
+    CFBundleRef b = BUNDLE(0);
+    UInt32 type = 0, creator = 0;
+    if (b) CFBundleGetPackageInfo(b, &type, &creator);
+    if (A(c, 1)) gw32(A(c, 1), type);
+    if (A(c, 2)) gw32(A(c, 2), creator);
+}
+
+BRIDGE(b_CFBundleGetPackageInfoInDirectory)
+{
+    CFURLRef u = obj(c, 0);
+    UInt32 type = 0, creator = 0;
+    Boolean ok = u && CFBundleGetPackageInfoInDirectory(u, &type, &creator);
+    if (A(c, 1)) gw32(A(c, 1), type);
+    if (A(c, 2)) gw32(A(c, 2), creator);
+    RBOOL(c, ok);
+}
+
+BRIDGE(b_CFBundleCopyLocalizedString)
+{
+    CFBundleRef b = BUNDLE(0);
+    CFStringRef key = CFA(c, 1), value = CFA(c, 2);
+    if (!b || !key) {
+        CFStringRef fallback = value ? value : key ? key : CFSTR("");
+        RGIVE(c, CFRetain(fallback));
+        return;
+    }
+    RGIVE(c, CFBundleCopyLocalizedString(b, key, value, CFA(c, 3)));
+}
+
+BRIDGE(b_CFBundleCopyPreferredLocalizationsFromArray)
+{
+    CFArrayRef a = obj(c, 0);
+    RGIVE(c, a ? CFBundleCopyPreferredLocalizationsFromArray(a) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyLocalizationsForPreferences)
+{
+    CFArrayRef a = obj(c, 0);
+    RGIVE(c, a ? CFBundleCopyLocalizationsForPreferences(a, CFA(c, 1)) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyInfoDictionaryInDirectory)
+{
+    CFURLRef u = obj(c, 0);
+    RGIVE(c, u ? CFBundleCopyInfoDictionaryInDirectory(u) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyInfoDictionaryForURL)
+{
+    CFURLRef u = obj(c, 0);
+    RGIVE(c, u ? CFBundleCopyInfoDictionaryForURL(u) : NULL);
+}
+
+BRIDGE(b_CFBundleCopyLocalizationsForURL)
+{
+    CFURLRef u = obj(c, 0);
+    RGIVE(c, u ? CFBundleCopyLocalizationsForURL(u) : NULL);
+}
+
+BRIDGE(b_CFBundleIsExecutableLoaded)
+{
+    CFBundleRef b = BUNDLE(0);
+    if (!b) {
+        RBOOL(c, 0);
+        return;
+    }
+    char path[PATH_MAX];
+    RBOOL(c, is_system_bundle(b) || (bundle_path(b, path, sizeof(path)) && image_in(path)));
+}
+
+BRIDGE(b_CFBundleLoadExecutable)
+{
+    CFBundleRef b = BUNDLE(0);
+    RBOOL(c, b && (is_system_bundle(b) || load_bundle_image(b)));
+}
+
+BRIDGE(b_CFBundleLoadExecutableAndReturnError)
+{
+    CFBundleRef b = BUNDLE(0);
+    int ok = b && (is_system_bundle(b) || load_bundle_image(b));
+    if (A(c, 1)) {
+        CFErrorRef error = ok ? NULL : CFErrorCreate(cf_guest_allocator(), kCFErrorDomainCocoa, 3587, NULL);
+        gw32(A(c, 1), s32_cf_to_guest(error));
+    }
+    RBOOL(c, ok);
+}
+
+BRIDGE(b_CFBundleUnloadExecutable) { (void)c; }
+
+static uint32_t symbol_in(CFBundleRef b, CFStringRef name, int data)
+{
+    if (!b || !name) return 0;
+    char symbol[1024];
+    symbol[0] = '_';
+    if (!CFStringGetCString(name, symbol + 1, sizeof(symbol) - 1, kCFStringEncodingUTF8)) return 0;
+    if (is_system_bundle(b)) {
+        uint32_t address = bridge_lookup(symbol);
+        if (address) return address;
+        void *host = data ? CFBundleGetDataPointerForName(b, name) : CFBundleGetFunctionPointerForName(b, name);
+        if (!host) return 0;
+        char path[PATH_MAX];
+        if (!bundle_path(b, path, sizeof(path))) path[0] = '\0';
+        return bridge_resolve(symbol, path, 0);
+    }
+    struct gimage *image = load_bundle_image(b);
+    return image ? loader_lookup(image, symbol) : 0;
+}
+
+static void symbols_in(struct gcall *c, int data)
+{
+    CFBundleRef b = BUNDLE(0);
+    CFArrayRef names = obj(c, 1);
+    if (!names || !A(c, 2)) return;
+    CFIndex n = CFArrayGetCount(names);
+    for (CFIndex k = 0; k < n; ++k) {
+        CFStringRef name = CFArrayGetValueAtIndex(names, k);
+        gw32(A(c, 2) + 4 * (uint32_t)k, symbol_in(b, name, data));
+    }
+}
+
+BRIDGE(b_CFBundleGetFunctionPointerForName) { R32(c, symbol_in(BUNDLE(0), obj(c, 1), 0)); }
+BRIDGE(b_CFBundleGetDataPointerForName) { R32(c, symbol_in(BUNDLE(0), obj(c, 1), 1)); }
+BRIDGE(b_CFBundleGetFunctionPointersForNames) { symbols_in(c, 0); }
+BRIDGE(b_CFBundleGetDataPointersForNames) { symbols_in(c, 1); }
+
+BRIDGE(b_CFBundleOpenBundleResourceMap) { (void)c; R32(c, (uint32_t)-1); }
+BRIDGE(b_CFBundleCloseBundleResourceMap) { (void)c; }
+
+BRIDGE(b_CFBundleOpenBundleResourceFiles)
+{
+    if (A(c, 1)) gw16(A(c, 1), (uint16_t)-1);
+    if (A(c, 2)) gw16(A(c, 2), (uint16_t)-1);
+    R32(c, (uint32_t)-193);
+}
+
+#define CONST_OBJECT(sym) \
+    static void init_##sym(uint32_t a) \
+    { \
+        cf_make_immortal(sym); \
+        gw32(a, s32_cf_to_guest(sym)); \
+    }
+#define CONST_DEF(sym) BDATA("_" #sym, 4, init_##sym),
+
+#define CONSTANTS(X) \
+    X(kCFBundleInfoDictionaryVersionKey) X(kCFBundleExecutableKey) X(kCFBundleIdentifierKey) \
+    X(kCFBundleVersionKey) X(kCFBundleDevelopmentRegionKey) X(kCFBundleNameKey) X(kCFBundleLocalizationsKey)
+
+CONSTANTS(CONST_OBJECT)
+
+static const struct bridge_def defs[] = {
+    CONSTANTS(CONST_DEF)
+    BFN("_CFBundleGetTypeID", b_CFBundleGetTypeID),
+    BFN("_CFBundleGetMainBundle", b_CFBundleGetMainBundle),
+    BFN("_CFBundleGetBundleWithIdentifier", b_CFBundleGetBundleWithIdentifier),
+    BFN("_CFBundleGetAllBundles", b_CFBundleGetAllBundles),
+    BFN("_CFBundleCreate", b_CFBundleCreate),
+    BFN("_CFBundleCreateBundlesFromDirectory", b_CFBundleCreateBundlesFromDirectory),
+    BFN("_CFBundleCopyBundleURL", b_CFBundleCopyBundleURL),
+    BFN("_CFBundleCopyExecutableURL", b_CFBundleCopyExecutableURL),
+    BFN("_CFBundleCopyResourcesDirectoryURL", b_CFBundleCopyResourcesDirectoryURL),
+    BFN("_CFBundleCopyPrivateFrameworksURL", b_CFBundleCopyPrivateFrameworksURL),
+    BFN("_CFBundleCopySharedFrameworksURL", b_CFBundleCopySharedFrameworksURL),
+    BFN("_CFBundleCopySharedSupportURL", b_CFBundleCopySharedSupportURL),
+    BFN("_CFBundleCopyBuiltInPlugInsURL", b_CFBundleCopyBuiltInPlugInsURL),
+    BFN("_CFBundleCopyAuxiliaryExecutableURL", b_CFBundleCopyAuxiliaryExecutableURL),
+    BFN("_CFBundleGetIdentifier", b_CFBundleGetIdentifier),
+    BFN("_CFBundleGetInfoDictionary", b_CFBundleGetInfoDictionary),
+    BFN("_CFBundleGetLocalInfoDictionary", b_CFBundleGetLocalInfoDictionary),
+    BFN("_CFBundleGetDevelopmentRegion", b_CFBundleGetDevelopmentRegion),
+    BFN("_CFBundleCopyBundleLocalizations", b_CFBundleCopyBundleLocalizations),
+    BFN("_CFBundleCopyExecutableArchitectures", b_CFBundleCopyExecutableArchitectures),
+    BFN("_CFBundleCopyResourceURL", b_CFBundleCopyResourceURL),
+    BFN("_CFBundleCopyResourceURLsOfType", b_CFBundleCopyResourceURLsOfType),
+    BFN("_CFBundleCopyResourceURLForLocalization", b_CFBundleCopyResourceURLForLocalization),
+    BFN("_CFBundleCopyResourceURLsOfTypeForLocalization", b_CFBundleCopyResourceURLsOfTypeForLocalization),
+    BFN("_CFBundleCopyResourceURLInDirectory", b_CFBundleCopyResourceURLInDirectory),
+    BFN("_CFBundleCopyResourceURLsOfTypeInDirectory", b_CFBundleCopyResourceURLsOfTypeInDirectory),
+    BFN("_CFBundleGetValueForInfoDictionaryKey", b_CFBundleGetValueForInfoDictionaryKey),
+    BFN("_CFBundleGetVersionNumber", b_CFBundleGetVersionNumber),
+    BFN("_CFBundleGetPackageInfo", b_CFBundleGetPackageInfo),
+    BFN("_CFBundleGetPackageInfoInDirectory", b_CFBundleGetPackageInfoInDirectory),
+    BFN("_CFBundleCopyLocalizedString", b_CFBundleCopyLocalizedString),
+    BFN("_CFBundleCopyPreferredLocalizationsFromArray", b_CFBundleCopyPreferredLocalizationsFromArray),
+    BFN("_CFBundleCopyLocalizationsForPreferences", b_CFBundleCopyLocalizationsForPreferences),
+    BFN("_CFBundleCopyInfoDictionaryInDirectory", b_CFBundleCopyInfoDictionaryInDirectory),
+    BFN("_CFBundleCopyInfoDictionaryForURL", b_CFBundleCopyInfoDictionaryForURL),
+    BFN("_CFBundleCopyLocalizationsForURL", b_CFBundleCopyLocalizationsForURL),
+    BFN("_CFBundleIsExecutableLoaded", b_CFBundleIsExecutableLoaded),
+    BFN("_CFBundleLoadExecutable", b_CFBundleLoadExecutable),
+    BFN("_CFBundleLoadExecutableAndReturnError", b_CFBundleLoadExecutableAndReturnError),
+    BFN("_CFBundleUnloadExecutable", b_CFBundleUnloadExecutable),
+    BFN("_CFBundleGetFunctionPointerForName", b_CFBundleGetFunctionPointerForName),
+    BFN("_CFBundleGetFunctionPointersForNames", b_CFBundleGetFunctionPointersForNames),
+    BFN("_CFBundleGetDataPointerForName", b_CFBundleGetDataPointerForName),
+    BFN("_CFBundleGetDataPointersForNames", b_CFBundleGetDataPointersForNames),
+    BFN("_CFBundleOpenBundleResourceMap", b_CFBundleOpenBundleResourceMap),
+    BFN("_CFBundleCloseBundleResourceMap", b_CFBundleCloseBundleResourceMap),
+    BFN("_CFBundleOpenBundleResourceFiles", b_CFBundleOpenBundleResourceFiles),
+};
+
+void cf_bundle_register(void)
+{
+    bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
+}

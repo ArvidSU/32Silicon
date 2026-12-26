@@ -1,0 +1,5 @@
+distinct ids 20 of 20
+joins 40 of 40, values 40 of 40
+detach after exit 0
+detach running 0
+join after detached thread 0 7

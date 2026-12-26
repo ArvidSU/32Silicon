@@ -1,0 +1,61 @@
+low 1
+constants 5b7b2148 1e+10 d4a697e2 cde109da -11.7188 0 6
+text constant text among the code 28 32 ant text among the code
+text a constant text among the code fffffff0 100 200 300
+text constant text among the code
+constants 5b7b2148 1e+10 d4a697e2 cde109da -11.7188 0 6
+text constant text among the code 28 32 ant text among the code
+text a constant text among the code fffffff0 100 200 300
+text constant text among the code
+null load: 1002 at 0
+load below a page: 1002 at ffc
+strlen null: 1002 at 0
+memcpy from null: 1002 at 30
+memcpy to null: 1002 at 30
+strcmp null: 1002 at 0
+sqrt then null: 1002 at 10
+memset closed: 1002 at page+0
+strlen closed: 1002 at page+100
+repaired 1 xzx
+repaired 2 hello
+repaired 3 hello 42
+timer one
+in a timer: 1002 at 8
+note Fire
+in a notification: 807
+in isEqual:: 1002 at c
+in a comparison: 1002 at 10
+sorted abcde
+in a sort: 1002 at 14
+caught NSInvalidArgumentException
+exception: no fault
+after it: 1002 at 1c
+in a sort again: 1002 at 14
+sorted abcde
+faults 2000
+faults 6000
+round returned 0
+round returned 112
+round returned 212
+round returned 312
+round returned 412
+jumped out of a callback 512
+handler 10 depth 1 blocked bus 0 fpe 1 usr1 1
+handler 10 depth 2 blocked bus 0 fpe 1 usr1 1
+handler 10 depth 3 blocked bus 0 fpe 1 usr1 1
+nested without defer: 0 at 0
+deepest 3, blocked after: bus 0 fpe 0 usr1 0
+in a child: 1002 at 20
+child constants 80000005 300
+child returned 9
+after the child: 1002 at 24
+many constants fdce046c
+store null: 1002 at 4
+patched 7
+patched 8 after 0
+constants 5b7b2148 1e+10 d4a697e2 cde109da -11.7188 0 6
+text constant text among the code 28 32 ant text among the code
+text a constant text among the code fffffff0 100 200 300
+text constant text among the code
+divide: 807
+done

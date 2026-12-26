@@ -1,0 +1,86 @@
+document: features 0 40020052 background -30568 99 availability 0 0 scale 0 0 1 depth 1 focus 0 collapsable 1
+plain document: features 0 40020052 background -30568 99 availability 0 0 scale 0 0 1 depth 1 focus 0 collapsable 0
+dialog: features 0 4002005a background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+modal: features 0 4000ea1a background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+alert: features 0 4000ea3a background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+floating: features 0 40024052 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+utility: features 0 40024052 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+plain: features 0 40004012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+overlay: features 0 40000012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+sheet: features 0 40000012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+help: features 0 40004012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+toolbar: features 0 40004012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+simple: features 0 40004012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+drawer: features 0 40000012 background -30568 99 availability 0 1 scale 0 0 1 depth 1 focus 0 collapsable 0
+latent visible 0 0 shown 1 0
+user state same pointer 1 set (230,240 200x160) ideal (210,220 300x200) 0 set ideal 0 user state (230,240 200x160) as pixels (250,260 200x160) 0 set 0 (270,280 200x100)
+standard state same pointer 1 wide 1 tall 1 set (100,100 600x400)
+in standard state 0 size 400x300 classic 0 400x300
+features added 0 40020056 removed 0 40020050 collapsable 1
+depth set 64 0 2 32 0 1 bad -50 null 0
+colour space 0 of a device -4209 null -4209 shadow 0 backing 0
+widget hilite 0 0 drag 0 0
+modality set 0 0 2 0x0 back 0 0 bad -50
+modal target 0 0x0
+content pattern 0 get 0 type 2 2 none -50
+greatest device 0 main 1 available inside 1 region 0 around the bounds 1 as pixels 0 same 1 shape 0 same top 1
+shape 33: 0 (0,22 300x200) on screen (200,200 300x200)
+shape 32: 0 (0,0 300x222) on screen (200,178 300x222)
+shape 0: 0 (0,0 300x22) on screen (200,178 300x22)
+shape 2: 0 (9,4 14x14) on screen (209,182 14x14)
+shape 6: 0 (285,207 15x15) on screen (485,385 15x15)
+shape 35: 0 (0,22 300x200) on screen (200,200 300x200)
+shape 34: 0
+shape 99: -30593
+constrain 0 left 0 below the menu bar 1 same 1 calculate only 0 still at 5000 in bounds 0 (200,178 300x222) now (200,200 300x200) partial 0 (480,358 300x222)
+left visible, partly: 200 200 200 493 491 489
+too tall, options 0: -5611 (450,390 200x400), too large -5611 (90,90 600x400)
+too tall, options 1: 0 (300,122 200x278), too large 0 (100,122 400x278)
+too tall, options 2: 0 (300,122 200x400), too large 0 (90,90 600x400)
+too tall, options 3: 0 (300,122 200x278), too large 0 (100,122 400x278)
+too tall, options 4: 0 (450,390 200x400), too large 0 (90,90 600x400)
+too tall, options 5: 0 (450,390 200x400), too large 0 (90,90 600x400)
+too tall, options 6: 0 (450,390 200x400), too large 0 (90,90 600x400)
+too tall, options 7: 0 (450,390 200x400), too large 0 (90,90 600x400)
+too tall, options 8: -5611 (450,390 200x400) would be (90,68 600x422), too large -5611 (90,90 600x400)
+too tall, options 9: 0 (450,390 200x400) would be (300,100 200x300), too large 0 (90,90 600x400)
+too tall, options 10: 0 (450,390 200x400) would be (300,100 200x422), too large 0 (90,90 600x400)
+too tall, options 11: 0 (450,390 200x400) would be (300,100 200x300), too large 0 (90,90 600x400)
+too tall, options 12: 0 (450,390 200x400) would be (450,368 200x422), too large 0 (90,90 600x400)
+too tall, options 13: 0 (450,390 200x400) would be (450,368 200x422), too large 0 (90,90 600x400)
+too tall, options 14: 0 (450,390 200x400) would be (450,368 200x422), too large 0 (90,90 600x400)
+too tall, options 15: 0 (450,390 200x400) would be (450,368 200x422), too large 0 (90,90 600x400)
+find document 0 front 1 part 3 floating -5610 0x0 part 0 any 0 back 1 part 3
+find at location 0 front 1 part 3 at 10,32 from the front window 0 front 1 none 0 0x0 0
+previous of back 1 of front 1
+floating visible 1 hide 0 0 0 show 0 1 1
+owner 0x0 with no parent -50 parents 0 0 owner 0 same 1 clear 0 of a class group -50
+next of b 1 previous of a 1 send b behind a 0 next of a 1 previous of b 1
+alerts: -50,777 0,8 0,0 0,8 -50,777 now 8
+floating: -50,777 0,3 0,0 0,3 -50,777 now 3
+documents: -50,777 0,0 0,0 0,0 -50,777 now 0
+help: -50,777 0,200 0,200 0,200 -50,777 now 200
+set inside another group -50 -50
+set 0 0
+bad types -50 -50 promoted 0
+alone: -50,777 0,11 0,12 0,13 -50,777 now 13
+scroll rectangle 0 exposed (10,10 50x10) pixels 1 1 1 region 0 exposed (55,10 5x50) by nothing 0 empty 0
+update region empty 0 invalid 0 empty 0 valid 0 empty 1
+store 0 items 1
+create 0 'Stored' refcon 1234 class 6 attributes same 0 visible 0 (210,220 300x200)
+proxy icon none -5602 set 0 get 0 some 1 resolves 0 same 0 icon 0 get 0 some 1 remove 0 alias -5602 icon -5602
+file proxy 0 get 0 same 1
+dock menu 0x0 set 0 same 1 remove 0 0x0
+window picture 1 none 0x0
+path select click without a proxy 0 without command 0
+transition hidden 0 visible 1 bad effect -50 with options 0 (250,260 200x150)
+effect 1 move 0 (100,78 200x122) resize 0 (220,200 180x150)
+effect 3 move 0 (220,200 180x150) resize 0 (220,200 180x150)
+effect 4 move 0 (100,78 200x122) resize -50 (100,78 200x122)
+effect 5 move 0 (100,78 200x122) resize -50 (100,78 200x122)
+ hide 0 visible 0
+drawer parent 0x0 state 4 preferred 0 set parent 0 same 1 offsets 0 0 0 set 0 10 20
+edges 0 2 0 4 0 0 0 99 0 8
+drawers of the parent 0 1 open 0 edge 1 (310,389 270x170) content (321,400 248x148) edge 2 (41,210 270x170) content (52,221 248x148) edge 4 (310,389 270x170) content (321,400 248x148) edge 8 (589,210 270x170) content (600,221 248x148)
+ state 2 edge 8 visible 1 right of the parent 1 height 148 listed 1
+close 0 state 4 toggle 0 state 1 not a drawer -5600 0 -5600

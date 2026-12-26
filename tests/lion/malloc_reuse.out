@@ -1,0 +1,12 @@
+as it was: 1 1
+valloc too: 1 1
+calloc is empty: 1 1
+smaller blocks are empty: 0
+valloc of 124 KB: 200704 bytes, as it was: 1 1
+malloc of 124 KB: 126976 bytes, empty: 1
+freed is not mapped: 0
+in use it is: 1
+allocated over it: 3, empty: 0
+left alone: 0
+and the blocks too: 1
+[stops: signal 11 outside a call]

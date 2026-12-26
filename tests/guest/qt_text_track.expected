@@ -1,0 +1,26 @@
+add 0 at 0
+add centred 0 at 300
+add from TextEdit 0 at 600
+add keyed 0
+add in a box 0
+add hidden 0
+box 0 0 200 60
+left: ground most ink some left top
+below: ground most ink none
+centred: ground most ink some middle top
+from TextEdit: ground most ink some right top
+keyed: ground none ink some left lower
+keyed over: ground most ink some left top
+in a box: ground most ink some left top
+beside the box: ground none ink some left lower
+beside the box: ground most ink none
+hidden: ground most ink none
+description 1: flags 0 just 0 face 1 size 12 back ffff fore ffff 0
+description 2: flags 0 just 1 face 0 size 12 back ffff fore ffff 0
+text property 0 "Hello there" 0 ""
+size 0 12
+back 0 0 0 ffff
+set size 0 0 12
+set back 0
+on white: ground most ink some left top
+sample data -50

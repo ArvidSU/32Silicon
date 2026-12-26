@@ -1,0 +1,27 @@
+image 6x4 bits 8 of 32 row 24 info 5 alpha 5 model 1 mask 0 interpolate 1
+data 96 bytes 51 85 255 255
+retained 1 type 1 intent 3
+part 3x2 bits 8 of 32 row 24 info 5 alpha 5 model 1 mask 0 interpolate 1
+part over the edge 2x2
+part outside none
+models 1 0 2 components 3 1 4
+other space 6x4 bits 8 of 32 row 24 info 5 alpha 5 model 1 mask 0 interpolate 1
+space is the one 1
+wrong space none
+based on a profile 1 model 1 components 3
+written 1
+source status 0 count 1
+properties 1 file size 1 width 6 height 4 depth 8
+read 6x4 bits 8 of 24 row 18 info 0 alpha 0 model 1 mask 0 interpolate 1
+nothing yet: status -5 count 0
+a start: status -2
+all of it: image 1 width 6 status 0 image 0 count 1
+junk: source 1 status -3 count 0 image 0
+file provider 1 same 1
+png 6x4 bits 8 of 24 row 18 info 0 alpha 0 model 1 mask 0 interpolate 1
+missing file provider 0
+gradient 1 type 1
+before 0 after 0 red first 1 green soon 1 blue last 1
+extended 255 0 0 after 0 0 255
+evenly 1
+pages 1 notes 1 at 10 20 40 60 to http://www.example.com/

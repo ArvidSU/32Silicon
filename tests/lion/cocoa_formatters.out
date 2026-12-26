@@ -1,0 +1,61 @@
+default behaviour 1040 1040
+plain: [0] [1] [-1] [0] [-0] [3] [42] [1000] [1234] [1234567] [-9876543] [10000000000] [0] [123456789012345] int [7] big [9007199254740993]
+plain parses: 0 12 -3.5 (null) 1234.5 (null) (null) (null) 7 (null) (null) 1000 (null) (null)
+none: [0] [1] [-1] [0] [-0] [3] [42] [1000] [1234] [1234567] [-9876543] [10000000000] [0] [123456789012345] int [7] big [9007199254740993]
+none parses: 0 12 -3.5 (null) 1234.5 (null) (null) (null) 7 (null) (null) 1000 (null) (null)
+  format '#' '#' integers 0-42 fraction 0-0 significant 1-6 uses 0 grouping 0 by 0 width 0 pad '*' at 0 rounding 4
+decimal: [0] [1] [-1] [0.5] [-0.25] [3.142] [42] [999.5] [1,234.5] [1,234,567] [-9,876,543.21] [10,000,000,000] [0] [123,456,789,012,345] int [7] big [9,007,199,254,740,993]
+decimal parses: 0 12 -3.5 1234.5 1234.5 (null) (null) (null) 7 (null) (null) 1000 (null) (null)
+  format '#,##0.###' '#,##0.###' integers 1-309 fraction 0-3 significant 1-6 uses 0 grouping 1 by 3 width 0 pad '*' at 0 rounding 4
+currency: [$0.00] [$1.00] [($1.00)] [$0.50] [($0.25)] [$3.14] [$42.00] [$999.50] [$1,234.50] [$1,234,567.00] [($9,876,543.21)] [$10,000,000,000.00] [$0.00] [$123,456,789,012,345.00] int [$7.00] big [$9,007,199,254,740,993.00]
+currency parses: (null) (null) (null) (null) (null) (null) (null) (null) (null) (null) 5 (null) (null) (null)
+  format '¤#,##0.00' '(¤#,##0.00)' integers 1-309 fraction 2-2 significant 1-6 uses 0 grouping 1 by 3 width 0 pad '*' at 0 rounding 4
+percent: [0%] [100%] [-100%] [50%] [-25%] [314%] [4,200%] [99,950%] [123,450%] [123,456,700%] [-987,654,321%] [1,000,000,000,000%] [0%] [12,345,678,901,234,500%] int [700%] big [900,719,925,474,099,300%]
+percent parses: (null) (null) (null) (null) (null) (null) (null) (null) (null) 0.5 (null) (null) (null) (null)
+  format '#,##0%' '#,##0%' integers 1-309 fraction 0-0 significant 1-6 uses 0 grouping 1 by 3 width 0 pad '*' at 0 rounding 4
+scientific: [0E0] [1E0] [-1E0] [5E-1] [-2.5E-1] [3.14159265E0] [4.2E1] [9.995E2] [1.2345E3] [1.234567E6] [-9.87654321E6] [1E10] [1E-7] [1.23456789012345E14] int [7E0] big [9.007199254740993E15]
+scientific parses: 0 12 -3.5 (null) 1234.5 (null) (null) (null) 7 (null) (null) 1000 (null) (null)
+  format '#E0' '#E0' integers 0-1 fraction 0-0 significant 1-6 uses 0 grouping 0 by 0 width 0 pad '*' at 0 rounding 4
+two places: [0] [1] [-1] [.5] [-.25] [3.14] [42] [999.5] [1234.5] [1234567] [-9876543.21] [10000000000] [0] [123456789012345] int [7] big [9007199254740993]
+always two: [.00] [1.00] [-1.00] [.50] [-.25] [3.14] [42.00] [999.50] [1234.50] [1234567.00] [-9876543.21] [10000000000.00] [.00] [123456789012345.00] int [7.00] big [9007199254740993.00]
+three before: [000.00] [001.00] [-001.00] [000.50] [-000.25] [003.14] [042.00] [999.50] [1234.50] [1234567.00] [-9876543.21] [10000000000.00] [000.00] [123456789012345.00] int [007.00] big [9007199254740993.00]
+pattern: [0.00] [1.00] [-1.00] [0.50] [-0.25] [3.14] [42.00] [999.50] [1,234.50] [1,234,567.00] [-9,876,543.21] [10,000,000,000.00] [0.00] [123,456,789,012,345.00] int [7.00] big [9,007,199,254,740,993.00]
+three patterns: [zero] [1.0] [(1.0)] [0.5] [(0.2)] [3.1] [42.0] [999.5] [1234.5] [1234567.0] [(9876543.2)] [10000000000.0] [0.0] [123456789012345.0] int [7.0] big [9007199254740993.0]
+positive: [zero] [+1] [(1)] [+0.5] [(0.25)] [+3.142] [+42] [+999.5] [+1234.5] [+1234567] [(9876543.21)] [+10000000000] [+0] [+123456789012345] int [+7] big [+9007199254740993]
+width: [*******0] [*******1] [******-1] [*******0] [******-0] [*******3] [******42] [****1000] [****1234] [*1234567] [-9876543] [10000000000] [*******0] [123456789012345] int [*******7] big [9007199254740993]
+zeros: [00000000] [00000001] [000000-1] [00000000] [000000-0] [00000003] [00000042] [00001000] [00001234] [01234567] [-9876543] [10000000000] [00000000] [123456789012345] int [00000007] big [9007199254740993]
+significant: [0.0] [1] [-1] [0.5] [-0.25] [3.14159] [42] [999.5] [1234.5] [1234570] [-9876540] [10000000000] [0.0000001] [123457000000000] int [7] big [9007200000000000]
+three digits: [0.0] [1] [-1] [0.5] [-0.25] [3.14] [42] [1000] [1230] [1230000] [-9880000] [10000000000] [0.0000001] [123000000000000] int [7] big [9010000000000000]
+limited parses: 0 12 (null) (null) (null) (null) (null) (null) 7 (null) (null) (null) (null) (null)
+whole parses: 0 12 (null) (null) (null) (null) (null) (null) 7 (null) (null) (null) (null) (null)
+lenient parses: 0 12 (null) (null) (null) (null) (null) (null) 7 (null) (null) (null) (null) (null)
+too big 0 (null) 1
+old behaviour 1000 format '#,##0.00;0;-#,##0.00'
+old: $1,234.50 ($3.00) 0.00
+old: 1234.500 -0.000
+old parses 1 17.25 NSDecimalNumber
+no style: [] [] [] [] [] format ''
+date style: [1/1/01] [1/1/01] [1/1/11] [4/24/69] [7/5/10] format 'M/d/yy'
+date style: [Jan 1, 2001] [Jan 1, 2001] [Jan 1, 2011] [Apr 24, 1969] [Jul 5, 2010] format 'MMM d, y'
+date style: [January 1, 2001] [January 1, 2001] [January 1, 2011] [April 24, 1969] [July 5, 2010] format 'MMMM d, y'
+date style: [Monday, January 1, 2001] [Monday, January 1, 2001] [Saturday, January 1, 2011] [Thursday, April 24, 1969] [Monday, July 5, 2010] format 'EEEE, MMMM d, y'
+time: [12:00 AM] [11:59 PM] [12:00 AM] [10:13 PM] [5:19 AM] format 'h:mm a'
+time: [12:00:00 AM] [11:59:59 PM] [12:00:00 AM] [10:13:20 PM] [5:19:59 AM] format 'h:mm:ss a'
+pattern: [2001-01-01 00:00:00] [2001-01-01 23:59:59] [2011-01-01 00:00:00] [1969-04-24 22:13:20] [2010-07-05 05:19:59] format 'yyyy-MM-dd HH:mm:ss'
+pattern: [Mon, 1 Jan 2001 12:00 AM] [Mon, 1 Jan 2001 11:59 PM] [Sat, 1 Jan 2011 12:00 AM] [Thu, 24 Apr 1969 10:13 PM] [Mon, 5 Jul 2010 5:19 AM] format 'EEE, d MMM yyyy h:mm a'
+pattern: [1 1 2 1] [1 1 2 1] [1 52 7 1] [114 17 5 2] [186 27 2 3] format 'D w e Q'
+pattern: [01.1.1 AD] [01.1.1 AD] [11.1.1 AD] [69.4.24 AD] [10.7.5 AD] format 'yy.M.d G'
+pattern: [000 0 GMT+00:00 +0000] [000 86399000 GMT+00:00 +0000] [000 0 GMT+00:00 +0000] [000 80000000 GMT+00:00 +0000] [000 19199000 GMT+00:00 +0000] format 'SSS A zzz ZZZ'
+pattern: [week 01 of 2001] [week 01 of 2001] [week 52 of 2010] [week 17 of 1969] [week 27 of 2010] format ''week' ww 'of' YYYY'
+back to none: [0] [1] [-1] [.5] [-.2] [3.1] [42] [999.5] [1234.5] [1234567] [-9876543.2] [10000000000] [0] [123456789012345] int [7] big [9007199254740993]
+digits then style: 3 1 [000.2]
+digits then style: 3 1 [000.2]
+digits then style: 3 1 [$000.2]
+digits then style: 3 1 [025%]
+xml 0 1
+shared:  5
+time parsed 1
+cf 12:01 AM 'h:mm a'
+parsed 2.89372e+08 2010-03-04 05:06:00 +0000 (null)
+old date behaviour 1000 '%Y-%m-%d %H:%M:%S' 2003-02-01 04:05:06
+old date parses 1 NSCalendarDate

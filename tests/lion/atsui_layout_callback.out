@@ -1,0 +1,44 @@
+font 1 style 0
+control 0
+  operation 20 refcon 77 extra 0 records 0 7: 0/8000402@0.0 2/8000002@14.4 4/40002@18.9 6/8000002@24.4 8/8000002@34.4 10/8000002@45.6 end10/80000@56.7
+  again: 7
+first: 0 width 57, called back 1
+second: 0 width 57, called back 0
+text moved: 0 width 57, called back 0
+  operation 20 refcon 77 extra 0 records 0 7: 0/8000402@0.0 2/8000002@14.4 4/40002@18.9 6/8000002@24.4 8/8000002@34.4 10/8000002@45.6 end10/80000@56.7
+  again: 7
+cache cleared: 0 width 57, called back 1
+control 0
+  operation 2 refcon 78 extra 0 records 0 7: 0/2@0.0 2/2@0.0 4/40002@0.0 6/2@0.0 8/2@0.0 10/2@0.0 end10/80000@0.0
+  again: 7
+  operation 4 refcon 78 extra 0 records 0 7: 0/8000002@0.0 2/8000002@0.0 4/40002@0.0 6/8000002@0.0 8/8000002@0.0 10/8000002@0.0 end10/80000@0.0
+  again: 7
+  operation 10 refcon 78 extra 0 records 0 7: 0/8000002@0.0 2/8000002@0.0 4/40002@0.0 6/8000002@0.0 8/8000002@0.0 10/8000002@0.0 end10/80000@0.0
+  again: 7
+  operation 8 refcon 78 extra 0 records 0 7: 0/8000002@0.0 2/8000002@0.0 4/40002@0.0 6/8000002@0.0 8/8000002@0.0 10/8000002@0.0 end10/80000@0.0
+  again: 7
+  operation 1 refcon 78 extra 0 records 0 7: 0/8000002@0.0 2/8000002@0.0 4/40002@0.0 6/8000002@0.0 8/8000002@0.0 10/8000002@0.0 end10/80000@0.0
+  again: 7
+  operation 20 refcon 78 extra 0 records 0 7: 0/8000402@0.0 2/8000002@14.4 4/40002@18.9 6/8000002@24.4 8/8000002@34.4 10/8000002@45.6 end10/80000@56.7
+  again: 7
+every operation: 0 width 57, called back 6
+control 0
+  operation 20 refcon 79 extra 0 records 0 7: 0/8000402@0.0 2/8000002@14.4 4/40002@18.9 6/8000002@24.4 8/8000002@34.4 10/8000002@45.6 end10/80000@56.7
+  again: 7
+positions doubled: 0 width 113, called back 1
+glyph info: called back 0, last glyph at 91.1
+control 0
+  operation 20 refcon 80 extra 0 records 0 7: 0/8000402@0.0 2/8000002@14.4 4/40002@18.9 6/8000002@24.4 8/8000002@34.4 10/8000002@45.6 end10/80000@56.7
+  again: 7
+glyphs replaced: 0 width 57, called back 1
+glyph info: 2 of 2 are the first glyph
+control 0
+  operation 20 refcon 81 extra 0 records 0 5: 0/8000402@0.0 4/802@0.0 2/802@0.0 6/8000002@0.0 end6/80000@0.0
+  again: 5
+two directions: 0 width 48, called back 1
+control 0
+  operation 20 refcon 82 extra 0 records 0 5: 0/8000402@0.0 2/8000002@11.1 4/8000002@22.2 6/40002@33.4 end6/80000@38.9
+  again: 5
+two lines: 0 width 39, called back 1
+measured: called back 0
+image measured: called back 0

@@ -1,0 +1,80 @@
+AddressingModeAttr 0x7
+AFPClient 0x70000040
+AliasMgrAttr 0x1c9
+AppearanceAttr 0x1
+AppearanceVersion 0x300
+AppleScriptAttr 0x1
+CarbonVersion 0x160
+CFMAttr 0x1
+CollectionMgrVersion 0x1108000
+ColorMatchingAttr 0x3
+ColorMatchingVersion 0x450
+ControlMgrVersion 0x400
+ControlMgrAttr 0x1
+ComponentPlatform 0x6
+ColorPickerVersion 0x300
+ComponentMgr 0x8
+NativeCPUtype is the family 1
+ProcessorCacheLineSize 0x40
+DITLExtAttr 0x1
+DialogMgrAttr 0x5
+DisplayMgrVers 0x40000
+DisplayMgrAttr 0x99
+DragMgrAttr 0x3f
+DrawSprocketVersion 0x2028000
+AppleEventsAttr 0x17
+FindFolderAttr 0x11
+FSAttr 0x3d332
+HelpMgrAttr 0x0
+CompressionMgr 0x14
+IconUtilitiesAttr 0x1f
+LogicalRAMSize 0x7ffff000
+MenuMgrAttr 0x7f
+MemoryMapAttr 0x1
+NotificationMgrAttr 0x1
+OSAttr 0xfe
+OpenTpt 0x33
+OpenTptRemoteAccess 0x52
+OpenTptRemoteAccessVersion 0x10308000
+OpenTptVersions 0x10308000
+LogicalPageSize 0x1000
+PowerMgrAttr 0x1
+PowerMgrVers 0x220
+QuickdrawVersion 0x330
+QuickdrawFeatures 0x2f
+QDTextFeatures 0x7f
+QDTextVersion 0x200
+QuickTimeFeatures 0x1
+QuickTimeStreamingFeatures 0x0
+QuickTimeThreadSafeFeaturesAttr 0x3f
+QTVRMgrAttr 0xf
+ResourceMgrBugFixesAttrs 0x11f
+ResourceMgrAttr 0x3
+ScriptCount 0x7
+ScriptMgrVersion 0x1000
+SoundAttr 0x1fff
+SoftwareVendorCode 0x4170706c
+SpeechRecognitionAttr 0x1
+SpeechRecognitionVersion 0x300
+StandardFileAttr 0x0
+SysArchitecture 0xa
+TextEditVersion 0x6
+TEAttr 0x9
+ThreadMgrAttr 0x7
+TSMTEAttr 0x1
+TSMTEVersion 0x152
+TimeMgrVersion 0xe
+TSMgrVersion 0x240
+SpeechAttr 0x3
+ATSUFeatures 0x3f
+ATSUVersion 0x80000
+Version 0x7
+VMAttr 0x11
+WindowMgrAttr 0x1ff
+TranslationAttr 0x0
+selectors this Mac does not have 121
+clock speeds agree 1
+processors as MPProcessors says 1
+machine name 0 set 1
+mmx 1 sse 1 sse2 1
+ram 0x7fffffff, over 2047 megabytes 1

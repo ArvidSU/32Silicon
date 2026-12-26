@@ -1,0 +1,99 @@
+TENew 1
+txFont 1, txSize 1, txFace 0
+lineHeight is ascent+descent+leading 1, fontAscent is ascent 1
+dest and view as given 1 1, inPort is the port 1
+teLength 0, hText size 0, just 0, active 0
+monostyled style handle NULL 1
+new selection 0 0
+set text "aaaa aaaa aaaa" length 14
+selection after set text 14 14
+TEGetText is hText 1
+wrapped at the space that fits nLines 2 starts 0 10 14
+TEGetHeight(2,1) is 2 lines 1, (1,1) is 1 line 1
+narrower after TECalText nLines 3 starts 0 5 10 14
+a word longer than the line breaks at the character nLines 3 starts 0 7 14 20
+crOnly -1 breaks at Returns only nLines 2 starts 0 15 17
+TESetSelect 0 5 0 5
+TESetSelect 3 1000 3 14
+typed over 0..4 "X aaaa aaaa" length 11
+after typing 1 1
+backspace " aaaa aaaa" length 10
+after backspace 0 0
+backspace at 0 changes nothing " aaaa aaaa" length 10
+backspace over a range " aaaaa" length 6
+after deleting the range 5 5
+forward delete (decision) "aaaaaaaa aaaa" length 13
+right arrow from 3 4 4
+left arrow twice 2 2
+up arrow on the first line 0 0
+up arrow from 12 keeps the column 2 2
+down arrow back 12 12
+down arrow on the last line 14 14
+left arrow on a range collapses to its start (decision) 2 2
+right arrow on a range collapses to its end (decision) 7 7
+Return starts a line nLines 2 starts 0 2 3
+the empty line after the last Return is not counted nLines 1 starts 0 3
+but the end of the text is on it 1
+no text nLines 0 starts 0
+TEInsert "Say Hello" length 9
+TEInsert keeps the selected characters (decision) 4 4
+TEDelete "Hello" length 5
+after TEDelete 0 0
+TECopy: scrap "this" length 4, text kept 9
+TEGetScrapHandle is TEScrapHandle 1
+TECut: scrap "copy "
+after TECut "this" length 4
+selection after TECut 0 0
+TEPaste "thiscopy " length 9
+insertion point after the pasted text 9 9
+TECopy of an insertion point empties the scrap: length 0
+TEPaste with an empty scrap changes nothing "thiscopy " length 9
+TEToScrap 0, desk scrap TEXT 0 size 4
+TEFromScrap 0, private scrap "xyz"
+TESetScrapLength 2: 2
+TESetScrapHandle: TEScrapHandle is it 1
+TEGetPoint(0).h is one pixel inside the left edge 1
+TEGetPoint(3).h - (0).h is TextWidth of 3 1
+TEGetPoint at a line end is the next line's start: h 1, one line lower 1
+TEGetPoint(0).v is the line's bottom 1
+TEGetOffset of a point one pixel above TEGetPoint: 0 0, 3 3, 10 10, 12 12
+TEGetOffset below the text is its end 14, above it its start 0
+TESetAlignment center: just 1
+TEActivate: active 1
+TEDeactivate: active 0
+TEFeatureFlag autoscroll test 0
+after TEAutoView(true) the flag is 1
+TEFeatureFlag set returns the old state (decision) 0
+outline hilite test 1
+TEFeatureFlag clear returns the old state (decision) 1
+outline hilite test 0
+TEPinScroll up stops with the last line at the view's bottom (decision) 1
+TEPinScroll down stops at the view's top (decision) 1
+TEScroll moves the destination: top 1, view kept 1
+TESelView with auto view off does nothing 0
+TESelView scrolls the selection into view 1
+TEGetHiliteRgn 0: the selection's box on line 1 1
+a line selected to its end reaches both edges of the destination 1
+hilite region of an insertion point empty 1
+click at 2 2 2
+drag from 2 to 8 2 8
+shift-click at 5 extends from 1 1 5
+double-click selects the word 0 4
+TESetClickLoop stores it in clickLoop 1
+click loop called while the button is down 1
+a click loop returning false aborts TEClick 2 2
+TECustomHook returns the default EOL hook 1
+an EOL hook ends lines at ';' nLines 2 starts 0 3 5
+EOL hook called 1
+default EOL hook restored nLines 1 starts 0 5
+draw hook called by TEUpdate 1
+default do-text hook present 1
+TESetDoTextHook round trip 1
+default recalc and find-word hooks present 1 1
+LMSetWordRedraw stores 1
+TETextBox draws inside its box 1, nothing outside 1
+TETextBox starts 1 pixel left of TEUpdate
+TETextBox breaks a line as wide as its box: 2 lines, one pixel narrower 1
+TETextBox centre 1, right 1, a space at the line's end counts 1
+TEUpdate draws inside the update rectangle 1, nothing outside 0
+TEDispose done

@@ -1,0 +1,78 @@
+character: NSRangeException: -[__NSCFString characterAtIndex:]: Range or index out of bounds
+constant character: NSRangeException: -[__NSCFConstantString characterAtIndex:]: Range or index out of bounds
+mutable character: NSRangeException: -[__NSCFString characterAtIndex:]: Range or index out of bounds
+substring: NSRangeException: -[__NSCFString substringWithRange:]: Range or index out of bounds
+constant substring: NSRangeException: -[__NSCFConstantString substringWithRange:]: Range or index out of bounds
+from: NSRangeException: *** -[__NSCFString substringFromIndex:]: Range or index out of bounds
+to: NSRangeException: *** -[__NSCFString substringToIndex:]: Range or index out of bounds
+range of: NSInvalidArgumentException: *** -[__NSCFString rangeOfString:options:range:locale:]: nil argument
+append nil: NSInvalidArgumentException: -[__NSCFString appendString:]: nil argument
+by appending nil: NSInvalidArgumentException: *** -[__NSCFString stringByAppendingString:]: nil argument
+delete: NSRangeException: -[__NSCFString deleteCharactersInRange:]: Range or index out of bounds
+replace: NSRangeException: -[__NSCFString replaceCharactersInRange:withString:]: Range or index out of bounds
+replace with nil: NSInvalidArgumentException: -[__NSCFString replaceCharactersInRange:withString:]: nil argument
+insert: NSRangeException: -[__NSCFString insertString:atIndex:]: Range or index out of bounds
+insert nil: NSInvalidArgumentException: -[__NSCFString insertString:atIndex:]: nil argument
+replace occurrences: NSRangeException: -[__NSCFString replaceOccurrencesOfString:withString:options:range:]: Range or index out of bounds
+set nil: NSInvalidArgumentException: -[__NSCFString setString:]: nil argument
+init nil: NSInvalidArgumentException: *** -[NSPlaceholderString initWithString:]: nil argument
+string with nil: NSInvalidArgumentException: *** -[NSPlaceholderString initWithString:]: nil argument
+utf8 null: NSInvalidArgumentException: *** +[NSString stringWithUTF8String:]: NULL cString
+components nil: NSInvalidArgumentException: *** -[__NSCFString rangeOfString:options:range:locale:]: nil argument
+1 compare nil: nothing
+path nil: nothing
+get characters: NSRangeException: -[__NSCFString getCharacters:range:]: Range or index out of bounds
+object: NSRangeException: *** -[__NSArrayI objectAtIndex:]: index 2 beyond bounds [0 .. 1]
+single object: NSRangeException: *** -[__NSArrayI objectAtIndex:]: index 1 beyond bounds [0 .. 0]
+empty object: NSRangeException: *** -[__NSArrayI objectAtIndex:]: index 0 beyond bounds for empty array
+mutable object: NSRangeException: *** -[__NSArrayM objectAtIndex:]: index 5 beyond bounds [0 .. 1]
+negative object: NSRangeException: *** -[__NSArrayI objectAtIndex:]: index 4294967295 beyond bounds [0 .. 1]
+add nil: NSInvalidArgumentException: *** -[__NSArrayM insertObject:atIndex:]: object cannot be nil
+insert object: NSRangeException: *** -[__NSArrayM insertObject:atIndex:]: index 9 beyond bounds [0 .. 1]
+insert nil object: NSInvalidArgumentException: *** -[__NSArrayM insertObject:atIndex:]: object cannot be nil
+remove at: NSRangeException: *** -[__NSArrayM removeObjectAtIndex:]: index 9 beyond bounds [0 .. 1]
+replace object: NSRangeException: *** -[__NSArrayM replaceObjectAtIndex:withObject:]: index 9 beyond bounds [0 .. 1]
+replace with nil object: NSInvalidArgumentException: *** -[__NSArrayM replaceObjectAtIndex:withObject:]: object cannot be nil
+exchange: NSRangeException: *** -[NSMutableArray exchangeObjectAtIndex:withObjectAtIndex:]: index 9 beyond bounds [0 .. 1]
+remove range: NSRangeException: *** -[NSMutableArray removeObjectsInRange:]: range {1, 9} extends beyond bounds [0 .. 1]
+subarray: NSRangeException: *** -[NSArray subarrayWithRange:]: range {1, 9} extends beyond bounds [0 .. 1]
+array with nil: NSInvalidArgumentException: *** -[__NSPlaceholderArray initWithObjects:count:]: attempt to insert nil object from objects[0]
+remove last: NSRangeException: *** -[__NSArrayM removeObjectAtIndex:]: index 0 beyond bounds for empty array
+change constant: NSInvalidArgumentException: -[__NSArrayI addObject:]: unrecognized selector sent to instance 0x...
+dictionary nil value: NSInvalidArgumentException: -[__NSCFDictionary setObject:forKey:]: attempt to insert nil value (key: k)
+dictionary nil key: NSInvalidArgumentException: -[__NSCFDictionary setObject:forKey:]: attempt to insert nil key
+remove nil key: NSInvalidArgumentException: -[__NSCFDictionary removeObjectForKey:]: attempt to remove nil key
+object for nil: nothing
+change constant dictionary: NSInternalInconsistencyException: -[__NSCFDictionary setObject:forKey:]: mutating method sent to immutable object
+dictionary with nil: NSInvalidArgumentException: *** -[__NSPlaceholderDictionary initWithObjects:forKeys:count:]: attempt to insert nil object from objects[0]
+counts: NSInvalidArgumentException: *** -[NSDictionary initWithObjects:forKeys:]: count of objects (2) differs from count of keys (1)
+set nil object: NSInvalidArgumentException: -[__NSCFSet addObject:]: attempt to insert nil
+set with nil: NSInvalidArgumentException: *** -[__NSPlaceholderSet initWithObjects:count:]: attempt to insert nil object from objects[0]
+subdata: NSRangeException: *** -[NSConcreteData subdataWithRange:]: range {5, 100} exceeds data length 10
+data bytes: NSRangeException: *** -[NSConcreteData getBytes:range:]: range {5, 100} exceeds data length 10
+data replace: NSRangeException: *** -[NSConcreteMutableData replaceBytesInRange:withBytes:]: location 50 exceeds data length 10
+unknown selector: NSInvalidArgumentException: -[__NSCFString notThere]: unrecognized selector sent to instance 0x...
+unknown class selector: NSInvalidArgumentException: +[NSString notThere:]: unrecognized selector sent to class 0x...
+undefined key: NSUnknownKeyException: [<__NSCFString 0x...
+set undefined key: NSUnknownKeyException: [<NSObject 0x...
+number nil compare: NSInvalidArgumentException: -[__NSCFNumber compare:]: nil argument
+raise: Mine: 5 x
+parse: NSParseErrorException: y
+task: NSInvalidArgumentException: launch path not accessible
+task no path: NSInvalidArgumentException: need a dictionary
+task status: NSInvalidArgumentException: *** -[NSConcreteTask terminationStatus]: task not launched
+handle closed: NSFileHandleOperationException: *** -[NSConcreteFileHandle readDataOfLength:]: No such file or directory
+invocation index: NSInvalidArgumentException: -[NSInvocation setArgument:atIndex:]: index (7) out of bounds [-1, 1]
+signature nil: NSInvalidArgumentException: +[NSInvocation invocationWithMethodSignature:]: method signature argument cannot be nil
+predicate: NSInvalidArgumentException: Unable to parse the format string "a === b c"
+unarchive: NSInvalidArgumentException: *** -[NSKeyedUnarchiver initForReadingWithData:]: incomprehensible archive (0x...
+old unarchive: nothing
+menu item: NSInternalInconsistencyException: Invalid parameter not satisfying: (index >= 0) && (index < [_itemArray count])
+menu insert: NSInternalInconsistencyException: Invalid parameter not satisfying: (index >= 0) && (index <= [_itemArray count])
+menu nil: NSInvalidArgumentException: *** -[__NSArrayM insertObject:atIndex:]: object cannot be nil
+menu item twice: NSInternalInconsistencyException: Item to be inserted into menu already is in another menu
+color space: NSInvalidArgumentException: *** -redComponent not valid for the NSColor NSCalibratedWhiteColorSpace 1 1; need to first convert colorspace.
+unlock: nothing
+url nil: nothing
+file url nil: NSInvalidArgumentException: *** -[NSURL initFileURLWithPath:]: nil string parameter
+index past: NSRangeException: *** -[NSIndexSet initWithIndexesInRange:]: Range {2147483647, 1} exceeds maximum index value of NSNotFound - 1

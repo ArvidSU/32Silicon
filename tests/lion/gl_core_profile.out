@@ -1,0 +1,18 @@
+choose 0
+core profile 1
+create 0
+version 3 or later 1
+extensions listed 1
+framebuffer complete 1
+cleared ff0000ff
+unmap 1
+shader 1
+shader 1
+linked 1
+drawn 00ff00ff
+read range 3 -1
+flushed -1 5
+sampler nearest 1
+blend 0 1
+masked clear ffff00ff
+errors 0

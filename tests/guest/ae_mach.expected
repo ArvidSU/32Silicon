@@ -1,0 +1,4 @@
+decode -50 1 1
+process -50
+resolver 1
+processes 0 domain 2 error -50

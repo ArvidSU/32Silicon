@@ -1,0 +1,170 @@
+load, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  x87 control 37f status 3800 tags 80 mxcsr 1f80 st0 3fff 80
+  context onstack 0 link 0 stack size 0 flags 0
+  result 875dc362
+load_byte, unmapped
+  signal 11 code 1 errno 0 addr gone+4003 | trap 14 error 4 address gone+4003 | eip at+0 of 4 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load_sse, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 3 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load_x87, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+push_from, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+copy_up, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+13 of 15 cf 0 ebx 11223344 ecx 10 edx 21222324 esi 0 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+store, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+add_to, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+fill_up, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 6 address target | eip at+10 of 12 cf 1 ebx 11223344 ecx 10 edx 21222324 esi 31323334 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+call_to, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 14 address target | eip target cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+jump_to, unmapped
+  signal 11 code 1 errno 0 addr target | trap 14 error 14 address target | eip target cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+call_through, unmapped
+  signal 11 code 1 errno 0 addr gone+4004 | trap 14 error 4 address gone+4004 | eip at+0 of 3 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+store, read-only
+  signal 10 code 2 errno 0 addr target | trap 14 error 7 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+add_to, read-only
+  signal 10 code 2 errno 0 addr target | trap 14 error 7 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+fill_up, read-only
+  signal 10 code 2 errno 0 addr target | trap 14 error 7 address target | eip at+10 of 12 cf 1 ebx 11223344 ecx 10 edx 21222324 esi 31323334 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+load, read-only is readable
+  result 8739e789
+load, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load_byte, no access
+  signal 10 code 2 errno 0 addr page+103 | trap 14 error 4 address page+103 | eip at+0 of 4 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load_sse, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 3 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load_x87, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+push_from, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+copy_up, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+13 of 15 cf 0 ebx 11223344 ecx 10 edx 21222324 esi 0 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+store, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+add_to, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+fill_up, no access
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+10 of 12 cf 1 ebx 11223344 ecx 10 edx 21222324 esi 31323334 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+store, null
+  signal 10 code 2 errno 0 addr 0 | trap 14 error 6 address 0 | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+add_to, null
+  signal 10 code 2 errno 0 addr 0 | trap 14 error 4 address 0 | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+fill_up, null
+  signal 10 code 2 errno 0 addr 0 | trap 14 error 6 address 0 | eip at+10 of 12 cf 1 ebx 11223344 ecx 10 edx 21222324 esi 31323334 edi 0 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result b2019f91
+call_to, null
+  signal 10 code 2 errno 0 addr 0 | trap 14 error 14 address 0 | eip target cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+jump_to, null
+  signal 10 code 2 errno 0 addr 0 | trap 14 error 14 address 0 | eip target cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+divide, zero
+  signal 8 code 7 errno 0 addr at+5 of 7 | trap 0 error 0 address - | eip at+5 of 7 cf 1 ebx 11223344 ecx 304 edx 0 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result a56f8170
+divide_signed, zero
+  signal 8 code 7 errno 0 addr at+5 of 7 | trap 0 error 0 address - | eip at+5 of 7 cf 1 ebx 11223344 ecx 304 edx 0 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result a56f8170
+divide_overflow, zero
+  signal 8 code 7 errno 0 addr at+15 of 17 | trap 0 error 0 address - | eip at+15 of 17 cf 1 ebx 11223344 ecx ffff edx ffffffff esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result a3ec11f1
+undefined, zero
+  signal 4 code 1 errno 0 addr at+0 of 2 | trap 6 error 0 address - | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+breakpoint, zero
+  signal 5 code 1 errno 0 addr at+1 of 1 | trap 3 error 0 address - | eip at+1 of 1 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+halt, zero
+  signal 11 code 0 errno 0 addr 0 | trap 13 error 0 address - | eip at+0 of 1 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+privileged, zero
+  signal 11 code 0 errno 0 addr 0 | trap 13 error 0 address - | eip at+0 of 1 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+store, jump out
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+store, jump out
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+store, jump out
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+store, jump out
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+jumped out 4 times
+store, nested
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  signal 8 code 7 errno 0 addr at+5 of 7 | trap 0 error 0 address - | eip at+5 of 7 cf 1 ebx 11223344 ecx 304 edx 0 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  signal 4 code 1 errno 0 addr at+0 of 2 | trap 6 error 0 address - | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  signal 5 code 1 errno 0 addr at+1 of 1 | trap 3 error 0 address - | eip at+1 of 1 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  inner result 875dc362
+  inner result 875dc362
+  inner result a56f8170
+  result 875dc362
+store, repaired
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 8739e789
+stored 1020304 after 1
+add_to, plain handler repairs
+  plain handler for 10
+  result 873de789
+stored 1020304 after 1
+divide, plain handler jumps
+  plain handler for 8 jumps
+store, in a comparison
+  signal 10 code 2 errno 0 addr target | trap 14 error 6 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+sorted 012345
+load, on a second thread
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+load, second thread jumps
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  back on the second thread
+second thread returned 17
+load, once
+  signal 10 code 2 errno 0 addr target | trap 14 error 4 address target | eip at+0 of 2 cf 1 ebx 11223344 ecx 304 edx 21222324 esi 31323334 edi 41424344 ebp 51525354 xmm3 3.14159 size 600 segments 1
+  result 875dc362
+after once: default 1
+alternate stack 0
+  overflow: signal 11 code 2 trap 14 onstack 0 in it 1 fault near esp 1
+  setting it now -1 error 1
+  stack now: same 1 flags 1, context stack size 65536 flags 0
+back from the overflow 1
+  overflow: signal 11 code 2 trap 14 onstack 0 in it 1 fault near esp 1
+  setting it now -1 error 1
+  stack now: same 1 flags 1, context stack size 65536 flags 0
+back from the overflow 1
+  overflow: signal 10 code 2 trap 14 onstack 0 in it 1 fault near esp 1
+  setting it now -1 error 1
+  stack now: same 1 flags 1, context stack size 65536 flags 0
+back from the second thread's overflow 1
+stack flags 0
+removed 1

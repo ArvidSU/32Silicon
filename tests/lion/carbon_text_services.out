@@ -1,0 +1,25 @@
+initiate 42 selector 2 bytes 0
+activate 44 selector 4 bytes 0
+event 46 selector 6 bytes 4
+the event 1
+menu 47 selector 7 bytes 4
+fix 49 selector 9 bytes 0
+hide palettes 51 selector 11 bytes 0
+languages 41 selector 1 bytes 4
+set property 53 selector 13 bytes 8
+get property 52 selector 12 bytes 8
+input modes 55 selector 15 bytes 4
+palette item 56 selector 16 bytes 8
+palette menu 57 selector 17 bytes 8
+deactivate 45 selector 5 bytes 0
+terminate 43 selector 3 bytes 0
+no service -2147450879 -2147450879 -2147450879
+selected 0 none 0
+enabled input modes 0 nothing 1
+default input method -2524 none 1
+source for english 1 is a layout 1 for klingon 1 for nothing 0
+override 0
+document 0 inline region 0 no region 0 no window 0 no document -2505
+object class 0 made 1 remove 0 the name is free 0
+translate the scrap -50 progress 0 advertisement 0
+font descriptor 1

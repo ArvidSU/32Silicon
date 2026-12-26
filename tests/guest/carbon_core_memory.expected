@@ -1,0 +1,40 @@
+sizes: large 1, maxmem same 1 grow 0, maxblock same 1, compact same 0
+purge space same 1 1, total same 1, contiguous same 1
+temp: free same 1, max same 1 grow 0, top 0x0, top mem 0x0
+purge mem 0
+reserve mem 0
+more masters 0
+more master pointers 0
+check all heaps 1
+stack space positive 1, deeper call has at least 8 KB less 1
+grow zone initially NULL
+grow zone kept 1, save handle 0x0
+invoke grow zone 0 calls 1
+grow zone cleared 1
+upps are the procs 1 1
+invoked purge 1 user 1 0x55
+vm calls 0 0 0 0 0 0
+new handle state 0
+locked state 0x80 err 0
+locked purgeable 0x80
+purgeable 0x00
+plain 0x00
+set state locked 0x80
+lock high 0x80 err 0
+move high err 0 state 0x00
+temp lock 0 state 0x80
+temp unlock 0 state 0x00
+temp dispose 0
+temp new handle 0: 0 handle size 0
+temp new handle -1: NULL result nonzero 1
+memerror after bad call -109, then -109
+lmgetmemerr keeps it -109 -109, memerror -109
+lmsetmemerr -> memerror -108
+empty handle size 0 err -109
+dispose err 0
+dispose NULL err -109
+hgetstate NULL 0 err -109
+hlock NULL err -109
+zones set 1 1
+appl zone stored 1
+sys zone stored 1

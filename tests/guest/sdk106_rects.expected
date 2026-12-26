@@ -1,0 +1,10 @@
+set 20 10 70 110
+offset 15 15 65 115
+sect 1 -> 30 50 65 115
+union 15 15 100 200
+disjoint sect 0 -> 0 0 0 0
+point in 1, on the bottom right edge 0
+inset 25 25 55 105
+equal 1, empty 0
+zero width empty 1
+pascal bool size 1, Point size 4, enum noErr 0 paramErr -50

@@ -1,0 +1,36 @@
+pb create file 0 result 0
+pb create directory 0 dir id set 1
+pb catalog directory 1
+pb set catalog 0 type ok 1
+pb compare same 0 different -1420
+create resource fork 0 again 0 data 0 bad -1402
+resource fork written 4
+iterate forks 0 data 1 0 resource 1 end -1417
+pb iterate forks 2 end -1417
+doc delete resource fork 0 again 0 bad name -1402
+doc create and open 0 allocate 0 1 lock -1426 99 unlock -1426
+fork info 0 same 1 eof 10 position 10 volume -100 name b.dat
+fork info iterate found 1
+pb fork size 10 4 position 2 flush 0
+move 0 name b.dat into itself -122 not folder -1407 duplicate -48
+doc exchange 0 a beta b alpha
+doc temporary directory 0 TemporaryItems
+replace 0 result a.txt content beta replacement gone 1
+replace with backup 0 result c.txt backup beta
+path follow 0 c.txt nofollow 0 link dir 0
+unlink 0 valid after 0
+resolve node 0 sub bad -43
+[crashes in FSCatalogSearch]
+doc catalog search -6666 found 0 changed 9
+hfs string 0 length 5 round trip 1
+volume parms 0 version 5
+volume url 0 root 1
+disk id 0 back 0 -100 bad -35
+doc flush 0 mount info -36 unmount -47 eject -47 mount -36
+doc enclosed 1 0 path 1 release 0 invalidate 0
+subscribe 0 directory 0 same 1 notify 0 delivered 1
+display 0 c.txt kind 0 1
+hide 0 attribute 0 1 display c
+attributes 0 extension 1
+doc ls init 0 term 0
+type ids 1 1

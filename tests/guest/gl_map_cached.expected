@@ -1,0 +1,9 @@
+first map ff0000ff
+second map of the same storage 00ff00ff
+rewritten region 0000ffff
+read back 0 1 0 1
+after invalidating the buffer ffff00ff
+after invalidating, a cached map again 00ffffff
+after respecifying the storage ff00ffff
+and a cached map of the new storage ffffffff
+errors 0

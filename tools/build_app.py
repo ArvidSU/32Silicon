@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Build build/32Silicon.app for this Mac's processor, or with --universal for both (arm64 for macOS 11+, x86_64 for 10.15+).
+
+The Command Line Tools for Apple silicon have no Swift libraries for x86_64, so --universal needs Xcode there.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUILD = os.path.join(ROOT, 'build')
+TARGETS = {'arm64': 'arm64-apple-macos11.0', 'x86_64': 'x86_64-apple-macos10.15'}
+
+
+def run(*command, **kwargs):
+    subprocess.run(command, check=True, **kwargs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--universal', action='store_true', help='build for Apple silicon and Intel')
+    parser.add_argument('--arch', choices=TARGETS, help='build for this processor only')
+    options = parser.parse_args()
+    apple = subprocess.run(['sysctl', '-n', 'hw.optional.arm64'], capture_output=True, text=True).stdout.strip() == '1'
+    archs = list(TARGETS) if options.universal else [options.arch or ('arm64' if apple else 'x86_64')]
+    os.chdir(ROOT)
+    run('make', '-j%d' % min(8, os.cpu_count() or 4), *archs)
+    if not all(os.path.exists(os.path.join(BUILD, 'runtime', 'i386', name)) for name in ('libs32.dylib', 'liboldcodecs.dylib')):
+        run('make', 'runtime')
+    work = os.path.join(BUILD, 'app')
+    os.makedirs(work, exist_ok=True)
+    runtime = os.path.join(work, '32silicon')
+    run('lipo', '-create', *[os.path.join(BUILD, arch, '32silicon') for arch in archs], '-output', runtime)
+
+    sdk = subprocess.run(['xcrun', '--sdk', 'macosx', '--show-sdk-path'], check=True, capture_output=True,
+                         text=True).stdout.strip()
+    sources = sorted(os.path.join('app', 'Sources', name) for name in os.listdir('app/Sources') if name.endswith('.swift'))
+    slices = []
+    for arch in archs:
+        output = os.path.join(work, '32Silicon-' + arch)
+        run('xcrun', 'swiftc', '-target', TARGETS[arch], '-sdk', sdk, '-O', *sources, '-o', output)
+        slices.append(output)
+
+    bundle = os.path.join(BUILD, '32Silicon.app')
+    if os.path.exists(bundle):
+        shutil.rmtree(bundle)
+    contents = os.path.join(bundle, 'Contents')
+    os.makedirs(os.path.join(contents, 'MacOS'))
+    resources = os.path.join(contents, 'Resources')
+    os.makedirs(os.path.join(resources, 'Runtime'))
+    run('lipo', '-create', *slices, '-output', os.path.join(contents, 'MacOS', '32Silicon'))
+    shutil.copy2('app/Info.plist', os.path.join(contents, 'Info.plist'))
+    shutil.copy2('app/AppIcon.icns', os.path.join(resources, 'AppIcon.icns'))
+    shutil.copy2(runtime, os.path.join(resources, 'Runtime', '32silicon'))
+    shutil.copytree(os.path.join(BUILD, 'runtime', 'i386'), os.path.join(resources, 'Runtime', 'i386'))
+    if 'arm64' in archs:
+        shutil.copy2(os.path.join(BUILD, 'arm64', 'libs32host.dylib'), os.path.join(resources, 'Runtime', 'i386'))
+    run('codesign', '--force', '--sign', '-', os.path.join(resources, 'Runtime', '32silicon'))
+    run('codesign', '--force', '--deep', '--sign', '-', bundle)
+    print(bundle)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,8 @@
+start
+will finish launching, active 1
+did finish launching, active 1
+performed on the main thread, active 1
+will become active, active 1
+did become active, active 1
+performed after no delay, active 1
+timer, active 1

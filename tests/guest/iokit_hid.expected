@@ -1,0 +1,36 @@
+element ok typeid 1
+cookie 0 type 0 coll 0 page 0 usage 0
+logical 0 0 physical 0 0
+report size 0 count 0 id 0 unit 0 exp 0
+flags rel 0 wrap 0 nonlin 0 null 0 pref 1 array 1 virt 0
+name (null)
+device 0x0 parent 0x0 children 0x0
+setprop 1
+getprop S32Value
+attached 1 same 1
+detached 0
+value ok typeid 1
+int 0 len 0 ts 123456789000 elem 1
+scaled nan 1
+bytes ts 125 len 0 pointer 1 copy 1 stable 1
+nocopy same 1
+manager ok typeid 1
+devices -1
+devices multiple -1
+setprop 1
+getprop S32Value
+callbacks during run 0
+open headless 00000000 close 00000000
+open before matching 00000000 devices -1 close 00000000
+device create 0 0x0
+queue null device 0x0 transaction null device 0x0
+null device report e00002c2 length 8
+saved S32Value
+type ids distinct 1
+plain calls 1 context 0x5555 result 0 sender 1
+value context 0x6666 result e00002d6 sender 1 value 1
+device context 0x7777 sender 1 device 0x0
+multiple context 0x8888 dictionary 1 lookup 1
+report in guest context 0x9999 type 0 id 3 same 1 length 6 first 9
+report copied context 0xaaaa copy 1 length 6 bytes 1
+total calls 6

@@ -1,0 +1,43 @@
+ivars 4 legs:i:4 name:@"NSString":8 weight:d:12 tag:c:20 end 1
+dog barks size 24
+class variable 0
+properties 5: extra=T@,R legs=Ti,Vlegs level=Ti,?,R name=T@"NSString",C,N,Vname weight=Td,R,Gheavy,Vweight
+inherited T@"NSString",C,N,Vname none 1
+dog properties 0 1
+protocols 2: Extended Late
+conforms 1 1 0 1
+protocol conforms 1 0 equal 1 0
+inner 1 Base
+methods required 1 instance 0 count 1 factory:v8@0:4
+methods required 1 instance 1 count 1 must:v8@0:4
+methods required 0 instance 0 count 0
+methods required 0 instance 1 count 2 maybe:with::d16@0:4f8@12 level:i8@0:4
+description must v8@0:4 inherited 1 optional 0
+protocol property Ti,?,R
+system protocol 1
+add protocol 1 again 0 now 1
+scale 4 returns d @/64 :/58 d/100 f/102 null/0 d bytes 20
+description of method d20@0:4d8f16
+invoke 42 7.5 1 4 5 10
+ivar Rex copy 1 4 1 separate 4 5 dispose 1
+NSCopyObject 4 1
+extra bytes 24
+allocate 1 found early 0 ivars 1 1 1 twice 0 size 20 offsets 4 8 12
+methods 1 1 0 protocol 1 responds 1
+registered 1 super NSObject name Made late ivar 0
+second pair 0
+<made Made 12> initialized 1 add 42 class made conforms 1
+    "<made Made 12>" kind 1 member 1
+sub <made MadeSub 0> size 24 Made
+puppy 3 2 Puppy
+replaced 0 1
+disposed 1
+allocate no name 1
+names /Foundation own
+classes 2: Animal Dog
+own image 1
+collecting 0 finalized 0
+swap 1 0 1
+hash insert 1 again one absent four count 4 member 1 0 get 1 remove two left 3
+items 3: four one three
+unique 0 1

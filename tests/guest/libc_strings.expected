@@ -1,0 +1,212 @@
+C isalnum eof 0 00 00 00 00 00 00 ff 03 fe ff ff 07 fe ff ff 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isalpha eof 0 00 00 00 00 00 00 00 00 fe ff ff 07 fe ff ff 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C iscntrl eof 0 ff ff ff ff 00 00 00 00 00 00 00 00 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isdigit eof 0 00 00 00 00 00 00 ff 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isgraph eof 0 00 00 00 00 fe ff ff ff ff ff ff ff ff ff ff 7f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C islower eof 0 00 00 00 00 00 00 00 00 00 00 00 00 fe ff ff 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isprint eof 0 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff 7f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C ispunct eof 0 00 00 00 00 fe ff 00 fc 01 00 00 f8 01 00 00 78 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isspace eof 0 00 3e 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isupper eof 0 00 00 00 00 00 00 00 00 fe ff ff 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isxdigit eof 0 00 00 00 00 00 00 ff 03 7e 00 00 00 7e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C isblank eof 0 00 02 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+C toupper 0090b480 tolower 093d4c80 233 201 -1
+setlocale C mb_cur_max 1
+setlocale set
+en_US.UTF-8 en_US.UTF-8 mb_cur_max 6
+utf8 isalnum eof 0 00 00 00 00 00 00 ff 03 fe ff ff 07 fe ff ff 07 00 00 00 00 00 04 20 04 ff ff 7f ff ff ff 7f ff
+utf8 isalpha eof 0 00 00 00 00 00 00 00 00 fe ff ff 07 fe ff ff 07 00 00 00 00 00 04 20 04 ff ff 7f ff ff ff 7f ff
+utf8 iscntrl eof 0 ff ff ff ff 00 00 00 00 00 00 00 00 00 00 00 80 ff ff ff ff 00 00 00 00 00 00 00 00 00 00 00 00
+utf8 isdigit eof 0 00 00 00 00 00 00 ff 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+utf8 isgraph eof 0 00 00 00 00 fe ff ff ff ff ff ff ff ff ff ff 7f 00 00 00 00 fe ff ff ff ff ff ff ff ff ff ff ff
+utf8 islower eof 0 00 00 00 00 00 00 00 00 00 00 00 00 fe ff ff 07 00 00 00 00 00 04 20 04 00 00 00 80 ff ff 7f ff
+utf8 isprint eof 0 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff 7f 00 00 00 00 ff ff ff ff ff ff ff ff ff ff ff ff
+utf8 ispunct eof 0 00 00 00 00 fe ff 00 fc 01 00 00 f8 01 00 00 78 00 00 00 00 fe fb d3 89 00 00 80 00 00 00 80 00
+utf8 isspace eof 0 00 3e 00 00 01 00 00 00 00 00 00 00 00 00 00 00 20 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00
+utf8 isupper eof 0 00 00 00 00 00 00 00 00 fe ff ff 07 00 00 00 00 00 00 00 00 00 00 00 00 ff ff 7f 7f 00 00 00 00
+utf8 isxdigit eof 0 00 00 00 00 00 00 ff 03 7e 00 00 00 7e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+utf8 isblank eof 0 00 02 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00
+utf8 toupper 34946b60 tolower dc48ac40 201 233 -1
+wide: 1 1 201 1078 1
+lconv '.' ',' 'USD ' '$' '.' ',' 2 1
+grouping 03 03
+strcoll 1 -1 -1
+strxfrm order -1
+mbstowcs 3 61 e9 20ac 0
+mbstowcs bad -1 count 2
+wcstombs 6 61 c3 a9 e2 82 ac 00 55 55
+wctob 97 -1 btowc 61 ffffffff
+mblen 2 0 -1 0
+mbrtowc -2 1 e9
+swprintf 42 wide narrow  3.14 len 20
+swprintf too small -1
+wcs -1 0 1 llo lo
+wcstol -31 wcstod 2500
+setlocale back C
+bad locale null
+'42': strtol 42 at 2 errno 0 strtoul 42 at 2 errno 0 strtoll 42 at 2 errno 0 atoi 42 atol 42 atoll 42
+' -17abc': strtol -17 at 4 errno 0 strtoul 4294967279 at 4 errno 0 strtoll -17 at 4 errno 0 atoi -17 atol -17 atoll -17
+'0x1F': strtol 31 at 4 errno 0 strtoul 31 at 4 errno 0 strtoll 0 at 1 errno 0 atoi 0 atol 0 atoll 0
+'077': strtol 63 at 3 errno 0 strtoul 63 at 3 errno 0 strtoll 77 at 3 errno 0 atoi 77 atol 77 atoll 77
+'2147483648': strtol 2147483647 at 10 errno 34 strtoul 2147483648 at 10 errno 0 strtoll 2147483648 at 10 errno 0 atoi 2147483647 atol 2147483647 atoll 2147483648
+'-2147483649': strtol -2147483648 at 11 errno 34 strtoul 2147483647 at 11 errno 0 strtoll -2147483649 at 11 errno 0 atoi -2147483648 atol -2147483648 atoll -2147483649
+'4294967296': strtol 2147483647 at 10 errno 34 strtoul 4294967295 at 10 errno 34 strtoll 4294967296 at 10 errno 0 atoi 2147483647 atol 2147483647 atoll 4294967296
+'99999999999999999999': strtol 2147483647 at 20 errno 34 strtoul 4294967295 at 20 errno 34 strtoll 9223372036854775807 at 20 errno 34 atoi 2147483647 atol 2147483647 atoll 9223372036854775807
+'': strtol 0 at 0 errno 22 strtoul 0 at 0 errno 22 strtoll 0 at 0 errno 22 atoi 0 atol 0 atoll 0
+'+': strtol 0 at 0 errno 22 strtoul 0 at 0 errno 22 strtoll 0 at 0 errno 22 atoi 0 atol 0 atoll 0
+'0x': strtol 0 at 1 errno 0 strtoul 0 at 1 errno 0 strtoll 0 at 1 errno 0 atoi 0 atol 0 atoll 0
+'1e3': strtol 1 at 1 errno 0 strtoul 1 at 1 errno 0 strtoll 1 at 1 errno 0 atoi 1 atol 1 atoll 1
+' 12 34': strtol 12 at 3 errno 0 strtoul 12 at 3 errno 0 strtoll 12 at 3 errno 0 atoi 12 atol 12 atoll 12
+'1.5': strtod 1.5 at 3 errno 0 strtof 1.5 errno 0 atof 1.5
+'  -2.25e2x': strtod -225 at 9 errno 0 strtof -225 errno 0 atof -225
+'.5': strtod 0.5 at 2 errno 0 strtof 0.5 errno 0 atof 0.5
+'5.': strtod 5 at 2 errno 0 strtof 5 errno 0 atof 5
+'1e': strtod 1 at 1 errno 0 strtof 1 errno 0 atof 1
+'0x1.8p1': strtod 3 at 7 errno 0 strtof 3 errno 0 atof 3
+'inf': strtod inf at 3 errno 0 strtof inf errno 0 atof inf
+'INFINITYx': strtod inf at 8 errno 0 strtof inf errno 0 atof inf
+'nan': strtod nan at 3 errno 0 strtof nan errno 0 atof nan
+'1e400': strtod inf at 5 errno 34 strtof inf errno 34 atof inf
+'1e-400': strtod 0 at 6 errno 34 strtof 0 errno 34 atof 0
+'3.4028236e38': strtod 3.4028235999999999e+38 at 12 errno 0 strtof inf errno 34 atof 3.40282e+38
+'0.1': strtod 0.10000000000000001 at 3 errno 0 strtof 0.100000001 errno 0 atof 0.1
+'': strtod 0 at 0 errno 0 strtof 0 errno 0 atof 0
+'-': strtod 0 at 0 errno 0 strtof 0 errno 0 atof 0
+'1,5': strtod 1 at 1 errno 0 strtof 1 errno 0 atof 1
+'4.9406564584124654e-324': strtod 4.9406564584124654e-324 at 23 errno 34 strtof 0 errno 34 atof 4.94066e-324
+-42|   42|42   |00042|+42| 42|ff|FF|0xff|10|010|4000000000|c|%|   ab|ab   |ab
+3.141590|2|0.2|1.234568e+04|1.200000E-04|1e-05|1E+20|     3.142|3.142     |+1.00|3.|0x1.8p+0
+1000000000000000.000000 0.000000e+00 100000 1.23e+06 0.1  -0.0
+inf -inf nan INF   inf
+4464 44 1 1099511627776 5 9 -3 4
+0x0 0x1234 (null) (nu     42 42    | 1.23
+two one one
+005|     005|005     |+005||
+x wide y WIDE
+snprintf 6 '123' va 9 'abcdef-'
+sscanf 6: 12 31 3.5 2.25 word abc
+sscanf 2: 12 2 abc, empty -1, mismatch 0, skip 1
+strcasecmp 0 -1 strncasecmp 0
+strcasestr World strnstr me here strpbrk =value strspn 5 strcspn 3
+strnstr short null
+strlcpy 8 'abcd' strlcat 8 'abcdWX' full 4
+strncpy pads 61 62 00 00 00 78 78
+strtok_r 'a' 'b' 'c' strsep 'a' 'b' '' 'c'
+swab badcfe bcopy overlap 0101234567 rindex /c
+-1 Unknown error: -1
+0 Undefined error: 0
+1 Operation not permitted
+2 No such file or directory
+3 No such process
+4 Interrupted system call
+5 Input/output error
+6 Device not configured
+7 Argument list too long
+8 Exec format error
+9 Bad file descriptor
+10 No child processes
+11 Resource deadlock avoided
+12 Cannot allocate memory
+13 Permission denied
+14 Bad address
+15 Block device required
+16 Resource busy
+17 File exists
+18 Cross-device link
+19 Operation not supported by device
+20 Not a directory
+21 Is a directory
+22 Invalid argument
+23 Too many open files in system
+24 Too many open files
+25 Inappropriate ioctl for device
+26 Text file busy
+27 File too large
+28 No space left on device
+29 Illegal seek
+30 Read-only file system
+31 Too many links
+32 Broken pipe
+33 Numerical argument out of domain
+34 Result too large
+35 Resource temporarily unavailable
+36 Operation now in progress
+37 Operation already in progress
+38 Socket operation on non-socket
+39 Destination address required
+40 Message too long
+41 Protocol wrong type for socket
+42 Protocol not available
+43 Protocol not supported
+44 Socket type not supported
+45 Operation not supported
+46 Protocol family not supported
+47 Address family not supported by protocol family
+48 Address already in use
+49 Can't assign requested address
+50 Network is down
+51 Network is unreachable
+52 Network dropped connection on reset
+53 Software caused connection abort
+54 Connection reset by peer
+55 No buffer space available
+56 Socket is already connected
+57 Socket is not connected
+58 Can't send after socket shutdown
+59 Too many references: can't splice
+60 Operation timed out
+61 Connection refused
+62 Too many levels of symbolic links
+63 File name too long
+64 Host is down
+65 No route to host
+66 Directory not empty
+67 Too many processes
+68 Too many users
+69 Disc quota exceeded
+70 Stale NFS file handle
+71 Too many levels of remote in path
+72 RPC struct is bad
+73 RPC version wrong
+74 RPC prog. not avail
+75 Program version wrong
+76 Bad procedure for program
+77 No locks available
+78 Function not implemented
+79 Inappropriate file type or format
+80 Authentication error
+81 Need authenticator
+82 Device power is off
+83 Device error
+84 Value too large to be stored in data type
+85 Bad executable (or shared library)
+86 Bad CPU type in executable
+87 Shared library version mismatch
+88 Malformed Mach-o file
+89 Operation canceled
+90 Identifier removed
+91 No message of desired type
+92 Illegal byte sequence
+93 Attribute not found
+94 Bad message
+95 EMULTIHOP (Reserved)
+96 No message available on STREAM
+97 ENOLINK (Reserved)
+98 No STREAM resources
+99 Not a STREAM
+100 Protocol error
+101 STREAM ioctl timeout
+102 Operation not supported on socket
+103 Policy not found
+104 State not recoverable
+105 Previous owner died
+106 Unknown error: 106
+107 Unknown error: 107
+108 Unknown error: 108
+109 Unknown error: 109
+strerror_r 34 'No such'
+bsearch 3 missing 1
+div -3 -1 ldiv -3 -1 abs 5 1
+ecvt 12346 3 1 fcvt 12 -2 0 gcvt 1.2346e+06
+rand 16807 282475249 random 1804289383 846930886 drand48 0.041630344771878214 lrand48 976015093 RAND_MAX 2147483647
+rand_r 84035 84035

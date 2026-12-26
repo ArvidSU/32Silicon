@@ -1,0 +1,3 @@
+prologues 0 0
+patched 1 1
+[stops: signal 11 outside a call]

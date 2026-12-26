@@ -1,0 +1,264 @@
+context 1
+glColor3b -1.000 0.000 0.504 1.000
+glColor3bv -1.000 0.000 0.504 1.000
+glColor3s -1.000 0.500 0.000 1.000
+glColor3sv -1.000 0.500 0.000 1.000
+glColor3i -1.000 0.500 0.000 1.000
+glColor3iv -1.000 0.500 0.000 1.000
+glColor3f -0.500 0.250 1.500 1.000
+glColor3fv -0.500 0.250 1.500 1.000
+glColor3d -0.500 0.100 1.500 1.000
+glColor3dv -0.500 0.100 1.500 1.000
+glColor3ub 0.000 0.502 1.000 1.000
+glColor3ubv 0.000 0.502 1.000 1.000
+glColor3us 0.000 0.500 1.000 1.000
+glColor3usv 0.000 0.500 1.000 1.000
+glColor3ui 0.000 0.500 1.000 1.000
+glColor3uiv 0.000 0.500 1.000 1.000
+glColor4b -1.000 0.000 0.504 1.000
+glColor4bv -1.000 0.000 0.504 1.000
+glColor4s -1.000 0.500 0.000 1.000
+glColor4sv -1.000 0.500 0.000 1.000
+glColor4i -1.000 0.500 0.000 1.000
+glColor4iv -1.000 0.500 0.000 1.000
+glColor4f -0.500 0.250 1.500 0.750
+glColor4fv -0.500 0.250 1.500 0.750
+glColor4d -0.500 0.100 1.500 0.750
+glColor4dv -0.500 0.100 1.500 0.750
+glColor4ub 0.000 0.502 1.000 0.200
+glColor4ubv 0.000 0.502 1.000 0.200
+glColor4us 0.000 0.500 1.000 0.200
+glColor4usv 0.000 0.500 1.000 0.200
+glColor4ui 0.000 0.500 1.000 0.200
+glColor4uiv 0.000 0.500 1.000 0.200
+glSecondaryColor3b -1.000 0.000 0.504
+glSecondaryColor3bv -1.000 0.000 0.504
+glSecondaryColor3s -1.000 0.500 0.000
+glSecondaryColor3sv -1.000 0.500 0.000
+glSecondaryColor3i -1.000 0.500 0.000
+glSecondaryColor3iv -1.000 0.500 0.000
+glSecondaryColor3f -0.500 0.250 1.500
+glSecondaryColor3fv -0.500 0.250 1.500
+glSecondaryColor3d -0.500 0.100 1.500
+glSecondaryColor3dv -0.500 0.100 1.500
+glSecondaryColor3ub 0.000 0.502 1.000
+glSecondaryColor3ubv 0.000 0.502 1.000
+glSecondaryColor3us 0.000 0.500 1.000
+glSecondaryColor3usv 0.000 0.500 1.000
+glSecondaryColor3ui 0.000 0.500 1.000
+glSecondaryColor3uiv 0.000 0.500 1.000
+glSecondaryColor3bEXT -1.000 0.000 0.504
+glSecondaryColor3bvEXT -1.000 0.000 0.504
+glSecondaryColor3sEXT -1.000 0.500 0.000
+glSecondaryColor3svEXT -1.000 0.500 0.000
+glSecondaryColor3iEXT -1.000 0.500 0.000
+glSecondaryColor3ivEXT -1.000 0.500 0.000
+glSecondaryColor3fEXT -0.500 0.250 1.500
+glSecondaryColor3fvEXT -0.500 0.250 1.500
+glSecondaryColor3dEXT -0.500 0.100 1.500
+glSecondaryColor3dvEXT -0.500 0.100 1.500
+glSecondaryColor3ubEXT 0.000 0.502 1.000
+glSecondaryColor3ubvEXT 0.000 0.502 1.000
+glSecondaryColor3usEXT 0.000 0.500 1.000
+glSecondaryColor3usvEXT 0.000 0.500 1.000
+glSecondaryColor3uiEXT 0.000 0.500 1.000
+glSecondaryColor3uivEXT 0.000 0.500 1.000
+glNormal3b -1.000 0.000 0.504
+glNormal3bv -1.000 0.000 0.504
+glNormal3s -1.000 0.500 0.000
+glNormal3sv -1.000 0.500 0.000
+glNormal3i -1.000 0.500 0.000
+glNormal3iv -1.000 0.500 0.000
+glNormal3f -0.500 0.250 1.500
+glNormal3fv -0.500 0.250 1.500
+glNormal3d -0.500 0.100 1.500
+glNormal3dv -0.500 0.100 1.500
+glFogCoordf -0.500
+glFogCoordfv -0.500
+glFogCoordd -0.500
+glFogCoorddv -0.500
+glFogCoordfEXT -0.500
+glFogCoordfvEXT -0.500
+glFogCoorddEXT -0.500
+glFogCoorddvEXT -0.500
+glIndexs -300.000
+glIndexsv -300.000
+glIndexi -70000.000
+glIndexiv -70000.000
+glIndexf -0.500
+glIndexfv -0.500
+glIndexd -0.500
+glIndexdv -0.500
+glIndexub 7.000
+glIndexubv 7.000
+glEdgeFlag 0.000
+glEdgeFlagv 0.000
+glEdgeFlag 1.000
+glTexCoord1s -300.000 0.000 0.000 1.000
+glTexCoord1sv -300.000 0.000 0.000 1.000
+glTexCoord1i -70000.000 0.000 0.000 1.000
+glTexCoord1iv -70000.000 0.000 0.000 1.000
+glTexCoord1f -0.500 0.000 0.000 1.000
+glTexCoord1fv -0.500 0.000 0.000 1.000
+glTexCoord1d -0.500 0.000 0.000 1.000
+glTexCoord1dv -0.500 0.000 0.000 1.000
+glTexCoord2s -300.000 20.000 0.000 1.000
+glTexCoord2sv -300.000 20.000 0.000 1.000
+glTexCoord2i -70000.000 20.000 0.000 1.000
+glTexCoord2iv -70000.000 20.000 0.000 1.000
+glTexCoord2f -0.500 20.250 0.000 1.000
+glTexCoord2fv -0.500 20.250 0.000 1.000
+glTexCoord2d -0.500 20.100 0.000 1.000
+glTexCoord2dv -0.500 20.100 0.000 1.000
+glTexCoord3s -300.000 20.000 1000.000 1.000
+glTexCoord3sv -300.000 20.000 1000.000 1.000
+glTexCoord3i -70000.000 20.000 100000.000 1.000
+glTexCoord3iv -70000.000 20.000 100000.000 1.000
+glTexCoord3f -0.500 20.250 1.500 1.000
+glTexCoord3fv -0.500 20.250 1.500 1.000
+glTexCoord3d -0.500 20.100 1.500 1.000
+glTexCoord3dv -0.500 20.100 1.500 1.000
+glTexCoord4s -300.000 20.000 1000.000 2.000
+glTexCoord4sv -300.000 20.000 1000.000 2.000
+glTexCoord4i -70000.000 20.000 100000.000 2.000
+glTexCoord4iv -70000.000 20.000 100000.000 2.000
+glTexCoord4f -0.500 20.250 1.500 2.500
+glTexCoord4fv -0.500 20.250 1.500 2.500
+glTexCoord4d -0.500 20.100 1.500 2.500
+glTexCoord4dv -0.500 20.100 1.500 2.500
+glMultiTexCoord1s -300.000 0.000 0.000 1.000
+glMultiTexCoord1sv -300.000 0.000 0.000 1.000
+glMultiTexCoord1i -70000.000 0.000 0.000 1.000
+glMultiTexCoord1iv -70000.000 0.000 0.000 1.000
+glMultiTexCoord1f -0.500 0.000 0.000 1.000
+glMultiTexCoord1fv -0.500 0.000 0.000 1.000
+glMultiTexCoord1d -0.500 0.000 0.000 1.000
+glMultiTexCoord1dv -0.500 0.000 0.000 1.000
+glMultiTexCoord2s -300.000 20.000 0.000 1.000
+glMultiTexCoord2sv -300.000 20.000 0.000 1.000
+glMultiTexCoord2i -70000.000 20.000 0.000 1.000
+glMultiTexCoord2iv -70000.000 20.000 0.000 1.000
+glMultiTexCoord2f -0.500 20.250 0.000 1.000
+glMultiTexCoord2fv -0.500 20.250 0.000 1.000
+glMultiTexCoord2d -0.500 20.100 0.000 1.000
+glMultiTexCoord2dv -0.500 20.100 0.000 1.000
+glMultiTexCoord3s -300.000 20.000 1000.000 1.000
+glMultiTexCoord3sv -300.000 20.000 1000.000 1.000
+glMultiTexCoord3i -70000.000 20.000 100000.000 1.000
+glMultiTexCoord3iv -70000.000 20.000 100000.000 1.000
+glMultiTexCoord3f -0.500 20.250 1.500 1.000
+glMultiTexCoord3fv -0.500 20.250 1.500 1.000
+glMultiTexCoord3d -0.500 20.100 1.500 1.000
+glMultiTexCoord3dv -0.500 20.100 1.500 1.000
+glMultiTexCoord4s -300.000 20.000 1000.000 2.000
+glMultiTexCoord4sv -300.000 20.000 1000.000 2.000
+glMultiTexCoord4i -70000.000 20.000 100000.000 2.000
+glMultiTexCoord4iv -70000.000 20.000 100000.000 2.000
+glMultiTexCoord4f -0.500 20.250 1.500 2.500
+glMultiTexCoord4fv -0.500 20.250 1.500 2.500
+glMultiTexCoord4d -0.500 20.100 1.500 2.500
+glMultiTexCoord4dv -0.500 20.100 1.500 2.500
+glMultiTexCoord1sARB -300.000 0.000 0.000 1.000
+glMultiTexCoord1svARB -300.000 0.000 0.000 1.000
+glMultiTexCoord1iARB -70000.000 0.000 0.000 1.000
+glMultiTexCoord1ivARB -70000.000 0.000 0.000 1.000
+glMultiTexCoord1fARB -0.500 0.000 0.000 1.000
+glMultiTexCoord1fvARB -0.500 0.000 0.000 1.000
+glMultiTexCoord1dARB -0.500 0.000 0.000 1.000
+glMultiTexCoord1dvARB -0.500 0.000 0.000 1.000
+glMultiTexCoord2sARB -300.000 20.000 0.000 1.000
+glMultiTexCoord2svARB -300.000 20.000 0.000 1.000
+glMultiTexCoord2iARB -70000.000 20.000 0.000 1.000
+glMultiTexCoord2ivARB -70000.000 20.000 0.000 1.000
+glMultiTexCoord2fARB -0.500 20.250 0.000 1.000
+glMultiTexCoord2fvARB -0.500 20.250 0.000 1.000
+glMultiTexCoord2dARB -0.500 20.100 0.000 1.000
+glMultiTexCoord2dvARB -0.500 20.100 0.000 1.000
+glMultiTexCoord3sARB -300.000 20.000 1000.000 1.000
+glMultiTexCoord3svARB -300.000 20.000 1000.000 1.000
+glMultiTexCoord3iARB -70000.000 20.000 100000.000 1.000
+glMultiTexCoord3ivARB -70000.000 20.000 100000.000 1.000
+glMultiTexCoord3fARB -0.500 20.250 1.500 1.000
+glMultiTexCoord3fvARB -0.500 20.250 1.500 1.000
+glMultiTexCoord3dARB -0.500 20.100 1.500 1.000
+glMultiTexCoord3dvARB -0.500 20.100 1.500 1.000
+glMultiTexCoord4sARB -300.000 20.000 1000.000 2.000
+glMultiTexCoord4svARB -300.000 20.000 1000.000 2.000
+glMultiTexCoord4iARB -70000.000 20.000 100000.000 2.000
+glMultiTexCoord4ivARB -70000.000 20.000 100000.000 2.000
+glMultiTexCoord4fARB -0.500 20.250 1.500 2.500
+glMultiTexCoord4fvARB -0.500 20.250 1.500 2.500
+glMultiTexCoord4dARB -0.500 20.100 1.500 2.500
+glMultiTexCoord4dvARB -0.500 20.100 1.500 2.500
+glVertexAttrib1s -300.000 0.000 0.000 1.000
+glVertexAttrib1sv -300.000 0.000 0.000 1.000
+glVertexAttrib1f -0.500 0.000 0.000 1.000
+glVertexAttrib1fv -0.500 0.000 0.000 1.000
+glVertexAttrib1d -0.500 0.000 0.000 1.000
+glVertexAttrib1dv -0.500 0.000 0.000 1.000
+glVertexAttrib2s -300.000 20.000 0.000 1.000
+glVertexAttrib2sv -300.000 20.000 0.000 1.000
+glVertexAttrib2f -0.500 20.250 0.000 1.000
+glVertexAttrib2fv -0.500 20.250 0.000 1.000
+glVertexAttrib2d -0.500 20.100 0.000 1.000
+glVertexAttrib2dv -0.500 20.100 0.000 1.000
+glVertexAttrib3s -300.000 20.000 1000.000 1.000
+glVertexAttrib3sv -300.000 20.000 1000.000 1.000
+glVertexAttrib3f -0.500 20.250 1.500 1.000
+glVertexAttrib3fv -0.500 20.250 1.500 1.000
+glVertexAttrib3d -0.500 20.100 1.500 1.000
+glVertexAttrib3dv -0.500 20.100 1.500 1.000
+glVertexAttrib4s -300.000 20.000 1000.000 2.000
+glVertexAttrib4sv -300.000 20.000 1000.000 2.000
+glVertexAttrib4f -0.500 20.250 1.500 2.500
+glVertexAttrib4fv -0.500 20.250 1.500 2.500
+glVertexAttrib4d -0.500 20.100 1.500 2.500
+glVertexAttrib4dv -0.500 20.100 1.500 2.500
+glVertexAttrib1sARB -300.000 0.000 0.000 1.000
+glVertexAttrib1svARB -300.000 0.000 0.000 1.000
+glVertexAttrib1fARB -0.500 0.000 0.000 1.000
+glVertexAttrib1fvARB -0.500 0.000 0.000 1.000
+glVertexAttrib1dARB -0.500 0.000 0.000 1.000
+glVertexAttrib1dvARB -0.500 0.000 0.000 1.000
+glVertexAttrib2sARB -300.000 20.000 0.000 1.000
+glVertexAttrib2svARB -300.000 20.000 0.000 1.000
+glVertexAttrib2fARB -0.500 20.250 0.000 1.000
+glVertexAttrib2fvARB -0.500 20.250 0.000 1.000
+glVertexAttrib2dARB -0.500 20.100 0.000 1.000
+glVertexAttrib2dvARB -0.500 20.100 0.000 1.000
+glVertexAttrib3sARB -300.000 20.000 1000.000 1.000
+glVertexAttrib3svARB -300.000 20.000 1000.000 1.000
+glVertexAttrib3fARB -0.500 20.250 1.500 1.000
+glVertexAttrib3fvARB -0.500 20.250 1.500 1.000
+glVertexAttrib3dARB -0.500 20.100 1.500 1.000
+glVertexAttrib3dvARB -0.500 20.100 1.500 1.000
+glVertexAttrib4sARB -300.000 20.000 1000.000 2.000
+glVertexAttrib4svARB -300.000 20.000 1000.000 2.000
+glVertexAttrib4fARB -0.500 20.250 1.500 2.500
+glVertexAttrib4fvARB -0.500 20.250 1.500 2.500
+glVertexAttrib4dARB -0.500 20.100 1.500 2.500
+glVertexAttrib4dvARB -0.500 20.100 1.500 2.500
+glVertexAttrib4bv -7.000 20.000 127.000 3.000
+glVertexAttrib4iv -70000.000 20.000 100000.000 2.000
+glVertexAttrib4ubv 7.000 200.000 255.000 3.000
+glVertexAttrib4usv 7.000 300.000 65535.000 2.000
+glVertexAttrib4uiv 7.000 300.000 70000.000 2.000
+glVertexAttrib4Nbv -1.000 0.000 0.504 1.000
+glVertexAttrib4Nsv -1.000 0.500 0.000 1.000
+glVertexAttrib4Niv -1.000 0.500 0.000 1.000
+glVertexAttrib4Nubv 0.000 0.502 1.000 0.200
+glVertexAttrib4Nusv 0.000 0.500 1.000 0.200
+glVertexAttrib4Nuiv 0.000 0.500 1.000 0.200
+glVertexAttrib4Nub 0.000 0.502 1.000 0.200
+glVertexAttrib4bvARB -7.000 20.000 127.000 3.000
+glVertexAttrib4ivARB -70000.000 20.000 100000.000 2.000
+glVertexAttrib4ubvARB 7.000 200.000 255.000 3.000
+glVertexAttrib4usvARB 7.000 300.000 65535.000 2.000
+glVertexAttrib4uivARB 7.000 300.000 70000.000 2.000
+glVertexAttrib4NbvARB -1.000 0.000 0.504 1.000
+glVertexAttrib4NsvARB -1.000 0.500 0.000 1.000
+glVertexAttrib4NivARB -1.000 0.500 0.000 1.000
+glVertexAttrib4NubvARB 0.000 0.502 1.000 0.200
+glVertexAttrib4NusvARB 0.000 0.500 1.000 0.200
+glVertexAttrib4NuivARB 0.000 0.500 1.000 0.200
+glVertexAttrib4NubARB 0.000 0.502 1.000 0.200

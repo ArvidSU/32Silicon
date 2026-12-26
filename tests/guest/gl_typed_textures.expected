@@ -1,0 +1,47 @@
+000102036465666768696a6b0c0d0e0f  glTexSubImage1D
+484800ff584800ff684800ff784800ff874800ff974800ffa74800ffb74800ff  glCopyTexImage1D
+484800ff584800ff08c700ff18c700ff28c700ff974800ffa74800ffb74800ff  glCopyTexSubImage1D
+8  glGetTexLevelParameterfv
+000102030405060708090a0b0c0d0e0f10111213c8c9cacb18191a1bcccdcecf20212223d0d1d2d328292a2bd4d5d6d7303132333435363738393a3b3c3d3e3f  glTexSubImage3D
+1  glGenerateMipmap
+1  glGenerateMipmapEXT
+1  glPixelStoref
+000102030405060708090a0b0c0d0e0f1011  rows of nine bytes
+1 2 3 4000000000  glTexParameterIuivEXT
+ff0000ff  glCompressedTexImage2DARB
+32  its size
+ff0000ff0000ffff  glCompressedTexSubImage2DARB
+ error 500  glCompressedTexImage3DARB, no such format
+1  glCompressedTexSubImage3DARB, no such format
+1  glCompressedTexSubImage3D, no such format
+1  glCompressedTexSubImage1DARB, no such format
+  glColorTableEXT
+000102034041424380818283fcfdfeff  glGetColorTableEXT
+00010203fcfdfeff80818283fcfdfeff  glColorSubTableEXT
+4  glGetColorTableParameterivEXT
+6408  glGetColorTableParameterfvEXT
+1 2 3 4  glColorTableParameteriv
+0 1 0 1  glConvolutionParameteriv
+ff3300ffff3300ffff3300ff  glCopyConvolutionFilter1D
+64  glGetHistogramParameterfv
+1  glGetMinmaxParameterfv
+2147483647 1073741823 0 -2147483647  glGetLightiv, a colour
+1 2 3 1  glGetLightiv, a place
+45  glGetLightiv, an angle
+2147483647 536870911 0 2147483647  glGetMaterialiv, a colour
+12  glGetMaterialiv, shininess
+1 2 3 4  glGetTexGeniv, a plane
+2400  glGetTexGeniv, the mode
+  glPNTrianglesiATIX
+  glPNTrianglesfATIX
+  glSamplePassARB
+ffd9ccff  glNormalPointer
+ff00ffff  glSecondaryColorPointer
+ff00ffff  glSecondaryColorPointerEXT
+3800c7ff  glFogCoordPointer
+800080ff  glFogCoordPointerEXT
+00ff00ff  glClientActiveTexture, glTexCoordPointer
+84c0 0  glClientActiveTextureARB
+00ffffff 00ffffff  glMultiDrawElementsEXT
+0  glMapVertexAttrib1dAPPLE
+  glMapVertexAttrib2fAPPLE

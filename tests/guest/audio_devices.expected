@@ -1,0 +1,27 @@
+unknown procedure: start 'nope' stop 'nope' remove 'nope'
+add 0 again 'nope' none 'nope', to no device '!dev'
+time of a stopped device: 'stop'
+start 0 running 1, again 0, stop 0 running 0, again 0
+both run 1, buffers start silent 1, input buffers 0, times in order 1
+time: 0 flags 7
+translate a sample time: 0 flags 2 later 1
+stop one 0, it goes on 0, the other 1, running 1
+remove the running one 0 running 0, the other 0
+procedure id: 0 set 1, the same again 'nope'
+start 0 stop 0 destroy 0, again 'nope'
+the device alone: start 0 running 1 stop 0 running 0
+hardware listener: add 0 again 'nope' unknown 0, remove 0 again 0
+device listener: add 0 again 'nope' another 0 input 0, no device '!dev'
+two device listeners: 0 took 1, heard a(1) b(3 input) b(3)
+remove a: 0 again 0
+b is left: 0 took 1, heard b(3 input) b(3)
+none is left: 0 took 1, heard nothing
+object listener: add 0 again 'nope' other client 0 output scope 0 everything 0, no object '!obj'
+object listeners: 0 took 1, heard o(1) o(2) o(4)
+remove: 0 wrong client 0
+client 1 is gone: 0 took 1, heard o(2) o(4)
+set the devices 'nope', an unknown property 'who?', half an id '!siz'
+set the buffer size of an object: 0 to 512
+device: one byte '!siz', unknown 'who?', the latency 'nope', no device '!dev'
+get: one byte '!siz' leaves 0, unknown 'who?' leaves 0
+put back: 0

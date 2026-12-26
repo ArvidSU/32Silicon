@@ -1,0 +1,30 @@
+SaveFore 1234 5678 9abc
+SaveBack ffff 8000 0000
+values 0 0
+RestoreFore 1234 5678 9abc
+RestoreBack ffff 8000 0000
+PmForeColor without a palette 1234 5678 9abc
+PmBackColor without a palette ffff 8000 0000
+NewGDevice 1 type 0 attributes 0
+map 1 table 1 id 0 ref 0 mode 2147483647 next 0 search 0
+noDriver 1 screenActive 0
+screenActive 1
+device number 1
+GetCCursor of nothing 0
+QDGetCursorData works 1
+QDSaveRegionBits 1
+QDRestoreRegionBits 0 inside ffff 0000 0000
+outside 0000 0000 ffff
+QDDisposeRegionBits 0
+QDGetDirtyRegion 0
+dirty empty 1 bounds 0 0 0 0
+QDSetDirtyRegion -50
+QDGetDirtyRegion 0
+dirty empty 1 bounds 0 0 0 0
+QDAddRectToDirtyRegion 0
+QDAddRegionToDirtyRegion 0
+dirty empty 1 bounds 0 0 0 0
+SetPortBits row c000 base 0 bounds 0 -32768
+SetPortPix 1
+QDPictCreateWithURL of nothing 0
+QDPictCreateWithURL 1 bounds 0 0 16 16 drawn 0 1 255

@@ -1,0 +1,49 @@
+set ICN# 0 size 288 header 288
+after ICN# elements: TOC  ICN#
+element size 16
+get ICN# 0 size 256 equal 1
+get icl8 -50 size 0
+replace ICN# 0 size 288
+set il32 0
+get il32 0 size 4096 rgb equal 1 alpha byte 00
+set ic05 0
+after ic05 elements: TOC  ICN# il32 l8mk
+get l8mk 0 size 1024 equal 1
+get ic05 0 size 4096 equal 1
+to suite 0 suite 1
+suite ICN# 256 il32 4096 l8mk 1024 icl8 0
+suite il32 raw 1
+to suite large1 0 ICN# 1 il32 0
+to suite small 0 null 0
+to family 0
+to family elements: TOC  ICN# il32 l8mk
+to family mask 0
+to family mask elements: TOC  l8mk
+write 0 file size equal 1
+read 0 size equal 1 bytes equal 1
+read not icns -50
+read missing -43
+cache 0 1
+cache data 0 1
+cache proc 0 1
+cache data set 0 now 1
+suite as cache -50 -50
+cache plot 0 asked for ICN# yes
+cache  2 ########........GGGG
+cache plot again 0 asked for ICN# no
+load small 0 asked for ICN# no
+load right 0 asked for ICN# no
+cache right  2 GGGG########........
+cache to family 0
+cache to family elements: TOC  ICN#
+method plot 0 asked for ICN# yes
+method  2 ########........GGGG
+method again asked for ICN# yes
+method region 0 asked for ICN# yes bounds 0 0 16 16
+method pt 1 0 asked for ICN# yes
+icon mask pt 1 0
+icon mask rect 1 0
+method nothing -1000 asked for ICN# yes
+upp action same 1 invoke 7 called 1
+upp getter same 1 invoke 1 called 1
+done

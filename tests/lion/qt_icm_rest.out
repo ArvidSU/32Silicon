@@ -1,0 +1,82 @@
+add 100000000
+sub 7
+neg -7
+shift left 0 right 0
+mul 100000000 -15
+div 10000000 rem 0; -3 rem -1
+fixmul 3
+muldiv 3 trunc 2 rem 3
+compare 1 1 1
+sqrt 10000 4
+fixmuldiv 18000 unsigned e0000000
+exp2 1 1 log2 1 1 pow 1
+sincos 90: sine 1 cosine 1
+default quality err 0 200
+defaults: delay -1 depth 24 max limits 2 limit count 0 stretch 10000
+set quality err 0 now 300 temporal 1 used 1
+quality info err 0 size 4 get 1 set 1
+read-only -2191 small -2184 unknown -2195 wrong class -2195
+session err 0 time scale 600 pool err 0 pool 1 same 1
+session set read-only -2191
+frame options without a session -50
+frame options set 0 key 1 getter 1 type P size 2
+multipass 0 first flags 1
+decompression defaults: order 1 accuracy 200 aperture clea
+accuracy now 300
+decompression session err 0 direction set 0 get 0 ffff0000 shared pool 1
+tracking result 0 flags f pixels 1 valid 0 source 5
+visual context 0 session 0 decode 0 available 1 copy 0 image 1 size 4x4
+storage err 0 storage 1 type id 1
+time stamps first 100 next 200 after last -1 last 200 previous 100
+copy at 100 "abc" at 150 1
+after delete first 200 retain same 1
+compression sequence err 0 frames 0 then 2
+data rate set 0 get 0: 1000 33 10 100 200
+max size matches 0
+sequence info set 0 get 0 weight 7 name 1 unknown -50
+chain ultimate parent self 1 child 0
+decompression sequence err 0 equivalent same 1 wider 0 after replace 0 (-2041)
+sequence memory err -50 ptr 0 dispose -1
+data source new 0 found 1 set 0 changed 0 dispose 0
+after dispose get 0 source 0
+hit inside 7 outside 7
+non-scheduled set 0 time 300/600 direction ffff0000
+screen buffer -50 1
+field sequence err -8961 combine -50 size 64 rows 0 0 0 0 end -50
+transcode err -2003 sequence 1 end of none -50
+description err 0 type raw  4x4 depth 32
+image gworld err 0 6x3 depth 32
+depths: argb 32 bgra 32 gray8 40 be555 16 rgb24 24 2vuy 24
+argb info err 0 size 1 bits 32 alpha 1 indexed 0 planes 0
+indexed info bits 8 indexed 1
+unknown format -157
+custom format set 0 again -50 bits 12
+quad err 0 scale 1 1 offset 1 1 zero 1 1 w 1
+degenerate quad 0
+quad to a line 0: 65536 0 32768 0
+row bytes 1 gamma set 0 get 20000 requested set 0 get 23333
+codec manager err 0 version 15 gestalt 14
+update gworld realloc 1 bounds 8x8
+similarity err 0 identical above 0.9 1 different below 1
+trim err 0 size 2x2 data 16 rect 0 0 2 2
+convert err 0 type png 1 decompress 0 same 1
+compressed pixmap set 0 get 0 same 1 1 1 normal pixmap -50
+compressed pixmap data 1 rows 8000 size 4x4 depth 32 packing -1
+stdpix drew 1
+extensions 0 'MOV ' 0 '' 0 '' 0 'JPEG' 0 ''
+effect description 0 type 1 size 102 depth 24 frames 1 tail 0c idfmfxat
+compress picture err 0 grew 1 drawn 1 1
+trimmed draw err 0 left 1 right 1
+thumbnail err 0 frame 8x8
+pixmap thumbnail err 0 frame 8x8
+thumbnail sizes 0 80x60 0 26x80 0 70x80 0 80x80 -50 0x0
+collection err 0 empty 1
+after add empty 0 has prop 1 has other 0
+notify for no component -50
+listener prop refcon 5
+after remove empty 1
+filter refcon 9 data 8
+best device err 0 main 1 below menu bar 1 same bottom 1
+scale has 0 10000 get 0 10000 flags 0 set normal 0
+aligned rect 3 5 41 67
+done

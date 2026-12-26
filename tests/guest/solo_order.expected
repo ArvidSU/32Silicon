@@ -1,0 +1,7 @@
+alone: 0 stale
+read by a process: 0 stale
+alone: 0 stale
+tables read by a thread: 0 stale
+alone: 0 stale
+read by a thread: 0 stale
+written by a thread: 0 stale

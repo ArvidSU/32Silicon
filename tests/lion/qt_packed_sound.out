@@ -1,0 +1,36 @@
+-- ima4, one channel: added 0
+built: 8192 samples 8192 sync, length 8192, 4352 bytes, 640 from 64 are 340, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 34 bytes at 2944, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 4352 bytes, 640 from 64 are 340, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 34 bytes at 2944, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+-- ima4, two channels: added 0
+built: 8192 samples 8192 sync, length 8192, 8704 bytes, 640 from 64 are 680, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 68 bytes at 2944, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 8704 bytes, 640 from 64 are 680, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 68 bytes at 2944, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3
+-- ima4, old description: added 0
+built: 8192 samples 8192 sync, length 8192, 4352 bytes, 640 from 64 are 340, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 34 bytes at 2944, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 4352 bytes, 640 from 64 are 340, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 34 bytes at 2944, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+-- ima4, old description, two channels: added 0
+built: 8192 samples 8192 sync, length 8192, 8704 bytes, 640 from 64 are 680, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 68 bytes at 2944, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 8704 bytes, 640 from 64 are 680, 1000 is sample 961 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 68 bytes at 2944, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3
+-- u-law, old description: added 0
+built: 8192 samples 8192 sync, length 8192, 8192 bytes, 640 from 64 are 640, 1000 is sample 1001 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 64 bytes at 3000, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 8192 bytes, 640 from 64 are 640, 1000 is sample 1001 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 64 bytes at 3000, 64 for 1
+  plays 8192 frames in 1 channels, levels 0.2 0.6 0.2 0.6
+-- u-law, old description, two channels: added 0
+built: 8192 samples 8192 sync, length 8192, 16384 bytes, 640 from 64 are 1280, 1000 is sample 1001 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 128 bytes at 3000, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3
+reopened 0
+reopened: 8192 samples 8192 sync, length 8192, 16384 bytes, 640 from 64 are 1280, 1000 is sample 1001 at 1000 for 1, sample 3000 at 2999 for 1, sample at 3000: 0 128 bytes at 3000, 64 for 1
+  plays 8192 frames in 2 channels, levels 0.2/0.1 0.6/0.3 0.2/0.1 0.6/0.3

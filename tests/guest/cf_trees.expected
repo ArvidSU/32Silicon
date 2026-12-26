@@ -1,0 +1,86 @@
+count 4 first n1 second n2 next n3 none none parent n3 root n0 of root none
+children n1 n2 n3 n4
+apply: n1 n2 n3 n4 visits 4
+sorted, compared 1: n4 n3 n2 n1
+removed: count 3 parent none its child n5 retain 1
+empty: count 0 parent none
+context changed type CFTree
+skip whitespace:
+  type 1 string '' version 1 encoding 8000100
+    type 4 string 'xml' version 1 data 'version="1.0" encoding="UTF-8"'
+    type 5 string ' note ' version 1
+    type 4 string 'go' version 1 data 'fast now'
+    type 2 string 'list' version 1 attributes 2 empty 0 kind='a&amp;b' n='2'
+      type 2 string 'item' version 1 attributes -1 empty 0
+        type 6 string 'one ' version 1
+        type 10 string 'lt' version 1 entity 1
+        type 6 string ' two' version 1
+      type 2 string 'item' version 1 attributes -1 empty 1
+      type 7 string 'raw <x> &' version 1
+      type 6 string '
+  tail' version 1
+      type 10 string '#65' version 1 entity 4
+all options:
+  type 1 string '' version 1 encoding 8000100
+    type 4 string 'xml' version 1 data 'version="1.0" encoding="UTF-8"'
+    type 4 string 'go' version 1 data 'fast now'
+    type 2 string 'list' version 1 attributes 2 empty 0 kind='a&amp;b' n='2'
+      type 2 string 'item' version 1 attributes -1 empty 0
+        type 6 string 'one ' version 1
+        type 10 string 'lt' version 1 entity 1
+        type 6 string ' two' version 1
+      type 2 string 'item' version 1 attributes -1 empty 1
+      type 7 string 'raw <x> &' version 1
+      type 6 string '
+  tail' version 1
+      type 10 string '#65' version 1 entity 4
+no options:
+  type 1 string '' version 1 encoding 8000100
+    type 4 string 'xml' version 1 data 'version="1.0" encoding="UTF-8"'
+    type 12 string '
+' version 1
+    type 5 string ' note ' version 1
+    type 12 string '
+' version 1
+    type 4 string 'go' version 1 data 'fast now'
+    type 12 string '
+' version 1
+    type 2 string 'list' version 1 attributes 2 empty 0 kind='a&amp;b' n='2'
+      type 12 string '
+  ' version 1
+      type 2 string 'item' version 1 attributes -1 empty 0
+        type 6 string 'one ' version 1
+        type 10 string 'lt' version 1 entity 1
+        type 6 string ' two' version 1
+      type 12 string '
+  ' version 1
+      type 2 string 'item' version 1 attributes -1 empty 1
+      type 12 string '
+  ' version 1
+      type 7 string 'raw <x> &' version 1
+      type 6 string '
+  tail' version 1
+      type 10 string '#65' version 1 entity 4
+      type 12 string '
+' version 1
+    type 12 string '
+' version 1
+written 165:
+<?xml version="1.0" encoding="UTF-8"?><!-- note --><?go fast now?><list kind="a&amp;b" n="2"><item>one &lt; two</item><item/><![CDATA[raw <x> &]]>
+  tail&#65;</list>
+written plain 179:
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- note -->
+<?go fast now?>
+<list kind="a&amp;b" n="2">
+  <item>one &lt; two</item>
+  <item/>
+  <![CDATA[raw <x> &]]>
+  tail&#65;
+</list>
+
+bad tree 0 errors 4 description 'Encountered malformed close tag for <b>' line 2 location 11 status 8
+parser without callbacks 1
+made: <made k='v"&<'>a < b</made> copy 1
+unescape <a> &"' AB myself &nope; plain <&me; escape &lt;a b=&quot;c&quot; d=&apos;e&apos;&gt; &amp;
+collectable 1 1

@@ -1,0 +1,16 @@
+create 0
+red ff0000ff
+red again ff0000ff
+green 00ff00ff
+unit 0 keeps green 00ff00ff
+deleting the bound texture unbinds it 0
+a new texture reusing the old name: 0000ffff
+compiling does not bind 1
+still blue 0000ffff
+the list binds red ff0000ff
+blue after the list 0000ffff
+red inside the attribute push ff0000ff
+the pop restores blue 1
+red after the pop ff0000ff
+active unit after the pop 0, blue 0000ffff
+errors 0

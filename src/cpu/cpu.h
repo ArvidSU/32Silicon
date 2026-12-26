@@ -1,0 +1,121 @@
+#ifndef S32_CPU_H
+#define S32_CPU_H
+
+#include <stdint.h>
+
+struct gcall {
+    uint32_t *args;
+    uint32_t sp;
+    uint32_t ret;
+    uint32_t id;
+    uint32_t eax;
+    uint32_t edx;
+    uint32_t pop;
+    int fp;
+    double fpv;
+    uint8_t fpx[10];
+};
+
+typedef void (*bridge_fn)(struct gcall *c);
+
+enum cpu_kind {
+    CPU_COMPAT32 = 1,
+    CPU_INTERP = 2,
+};
+
+enum {
+    STUB_SIZE = 16,
+    STUB_CAPACITY = 0x10000,
+    STUB_BASE = 0xff000000u,
+    STUB_END = STUB_BASE + STUB_SIZE * STUB_CAPACITY,
+    RUNTIME_CODE = STUB_END,
+    RUNTIME_CODE_SIZE = 0x10000,
+    RUNTIME_DATA = RUNTIME_CODE + RUNTIME_CODE_SIZE,
+    RUNTIME_DATA_SIZE = 0x00100000,
+    EXIT_STUB = RUNTIME_CODE,
+};
+
+struct gthread {
+    uint32_t stack_low;
+    uint32_t stack_high;
+    uint32_t sp;
+    uint32_t errno_cell;
+    uint32_t tsd;
+    uint32_t pthread_self;
+    int keep_tsd;
+    int depth;
+    void *backend;
+    uintptr_t host_thread;
+    uint32_t sig_pending;
+    uint32_t sig_mask;
+    uint32_t sig_wait;
+    uint32_t sig_force;
+    int sig_sleep;
+    int sched_policy;
+    int sched_priority;
+};
+
+int cpu_init(enum cpu_kind kind);
+enum cpu_kind cpu_current_kind(void);
+const char *cpu_name(void);
+int cpu_available(enum cpu_kind kind);
+
+void cpu_write_stub(uint32_t address, uint32_t id);
+void cpu_stubs_changed(uint32_t address, uint32_t size);
+
+struct gthread *gthread_current(void);
+struct gthread *gthread_attach(void);
+struct gthread *gthread_attach_sized(uint32_t stack_size);
+void gthread_detach(void);
+struct gthread *gthread_signal_current(void);
+void s32_signals_thread_added(struct gthread *t);
+void s32_signals_thread_removed(struct gthread *t);
+void s32_signal_inject(struct gthread *t, uint32_t regs[8], uint32_t *eip, uint32_t eflags);
+void s32_signal_deliver_nested(struct gthread *t);
+
+struct cpu_state {
+    uint32_t regs[8];
+    uint32_t eip;
+    uint32_t eflags;
+    uint8_t fx[288];
+};
+
+/* a hardware exception as a signal: its number and code, and what the exception state shows */
+struct cpu_fault {
+    int sig;
+    int code;
+    uint32_t addr;
+    int trapno;
+    uint32_t err;
+    uint32_t vaddr;
+};
+
+/* Sends a fault to the guest's handler: s becomes the state that runs it. 0 when no handler takes it. */
+int s32_signal_fault(struct gthread *t, struct cpu_fault *f, struct cpu_state *s);
+/* Runs the handler for a fault inside a host function: 0 when none takes it, 2 when it changed s. */
+int s32_signal_fault_nested(struct gthread *t, struct cpu_fault *f, struct cpu_state *s);
+extern int s32_fault_handlers;
+/* Leaves the innermost host calls and goes on with s in the innermost run of guest code. */
+__attribute__((noreturn)) void cpu_resume(const struct cpu_state *s);
+
+void cpu_report_current(const char *what);
+uint64_t cpu_call(uint32_t function, const uint32_t *args, unsigned count);
+double cpu_call_fp(uint32_t function, const uint32_t *args, unsigned count);
+__attribute__((noreturn)) void cpu_start(uint32_t eip, uint32_t esp);
+
+void cpu_flush_code(uint32_t address, uint32_t size);
+void cpu_code_static(uint32_t address, uint32_t size);
+
+struct cpu_fpu {
+    uint16_t cw;
+    uint16_t sw;
+    uint32_t mxcsr;
+};
+
+int cpu_fpu_get(struct cpu_fpu *fpu);
+int cpu_fpu_set(const struct cpu_fpu *fpu);
+int cpu_thread_state(struct gthread *t, uint32_t regs[16], uint8_t fx[288]);
+
+void bridge_dispatch(uint32_t id, struct gcall *c);
+
+#endif

@@ -1,0 +1,14 @@
+registered 1
+device init
+device add source 1
+first channel 0
+device add source 2
+second channel 0
+mixed 1500 2500 32767 -32768, silence after 1, pulls 4 0
+device stop source
+device remove source
+dispose first 0
+device stop source
+device remove source
+device close, mixer closed 0
+dispose second 0

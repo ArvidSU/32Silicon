@@ -1,0 +1,98 @@
+create 0 1 kind appl datb style lstv
+create unknown style 0
+defaults flags 9 target 0 sort 0 1 row 19 width 80 header 17 hilite 0 scroll 1 1 active 1 plain 0 geometry 1 0 attributes 0 metric 0 1 12
+metric errors -50 -50
+metric set 0 6 reset 1 12
+column version 1 -50 property 5 0
+columns 0 0 count 2 index1 CHEK position 0 width 225
+widths between the limits 0 60 100 500 75
+missing: set width 0 get width -4972 remove -4972
+width over the maximum 1000
+named width 0 120
+header 0 Name min 50 max 400
+column index -4972
+init callbacks bad -50
+init callbacks 0 null 1
+callbacks set 0 get 0 same 1
+upp 1
+invoke compare 1
+add 0 n1:1
+drawn g1:1 g1:NAME g1:CHEK
+itemdata property -4974 0 rgb -4974 -4974 unchanged 1
+count 4 items 1 4 3 2
+dup 0 (none) count 4
+drawn g2:1 g2:NAME g2:CHEK g3:1 g3:NAME g3:CHEK g4:1 g4:NAME g4:CHEK g1:1
+drawn again g2:1 g3:1 g4:1 g1:1
+rows 2 3 4 1
+assign n1:5 n3:5 n0:14
+toggle n1:6 n2:5 n0:14
+selected 0 1 1 count 2
+anchor 0 2 3
+remove unknown (none)
+assign same n3:6 n2:6 n2:5 n3:5 n0:14
+foreach 3 2
+state 2 1 unknown -4971
+clear n4:5 n1:5 n0:14
+bad operation -30580
+assign no items n4:6 n3:6 n2:6 n1:6 n0:14
+toggle all n1:5 n4:5 n3:5 n2:5 n0:14
+remove all n4:6 n3:6 n2:6 n1:6 n0:14
+only one g2:1 g2:2 n2:5 n0:14
+never empty g2:1
+sort 0 n0:1001 g0:7 n0:11 n0:12
+rows 2 3 4 1
+decreasing 0 (none)
+rows 1 4 3 2
+sort state NAME 2
+order undefined 0 1
+sort missing 0 ZZZZ
+row 0 3 item 99 -50
+disclosure 0 NAME 0
+open item -4979 g1:4
+open 0 g3:4 g3:4 g3:5 n3:8 g3:4 n31:1 n32:1 g3:7 n3:11 n3:12
+rows 2 3 32 31 4 1
+state 3 2 count recurse 6 top 4
+items recurse 1 4 3 2 31 32
+bounds name 0 125 13 143 186 content 0 125 42 143 174 triangle 0 52 21 65 38 child 0 87 66 105 174
+close 0 g3:4 n3:9 n32:2 n31:2 n3:10 after 4
+add to item -4979 g1:4
+add to unknown -4979 g77:4
+count in item -4979 g1:4
+remove 0 n4:6 n4:2 n0:14 count 3 again -4971
+update 0 (none)
+drawn g2:1 g2:NAME g2:4
+target 0 g3:4 n3:2 n2:2 n1:2 n3:8 n31:1 n32:1 g3:7 n3:11 n3:12 n3:15
+target now 3 count 2 2
+back to root 0 n3:9 n32:2 n31:2 n3:10 n0:15
+rows
+target item 0 g1:4 g1:11 n1:1 now 0
+add 0 n2:1 n5:1 g0:7 n0:11 n0:12
+unsorted 2 1 5
+bounds name 0 68 13 86 133 content 0 68 25 86 121 chek 0 49 133 67 218
+bounds errors -4972 -50 -4971
+other parts triangle 0 68 25 86 121 check box 0 68 166 86 184
+scroll 0 10 0
+tall hidden 0 20 13 119 133 visible 0 120 13 219 133
+scrolled past the end 200 0 scrolled -4971
+reveal 0 0 selected 0
+reveal select 0 138 selected 1
+no header name 0 51 13 69 133
+autosize 0 225 85, without horizontal scroll bar 0 225 69
+autosize 0 225 85, without horizontal scroll bar 0 400 94
+itemdata null -4974
+fill highlight reaches past the columns, height 18
+ax 1 0 item 1
+edit 0 n1:3, editable property 0 NAME
+edit item 0 1 NAME
+edit text 0 pear
+edit get 0 [4]
+edit enable 1
+edit end 0 s1:NAME=plum n1:4
+select all without editing 0 n2:5 n1:5 n5:5 n0:14
+edit none 0 0 enable 1 copy 0 delete 0 copy -30581
+userstate 0 dict 1 columns 1 set null -50 set 0
+custom -50 0 null 1 set 0 get 0 1
+column view 0 clmv columns 1 display ticn set 0 text
+path 0 length 1 n3:8 n31:1 n32:1 n3:11 n3:12 n3:15
+path n3:9 n32:2 n31:2 n3:10 n0:15 n3:1 n3:8 n31:1 n32:1 n3:11 n3:12
+path 0 length 2 items 0 3

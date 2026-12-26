@@ -1,0 +1,52 @@
+create 0
+data 0 length 597 same 1
+subject 0
+subject rdns 2 3:S32 Test 10:32Silicon
+issuer 0
+issuer rdns 2 3:S32 Test 10:32Silicon
+algorithm 0
+algorithm oid 9 2a864886f70d010101
+cl 0 1
+fields 0 count 20 free 0
+field 0 count 1
+field subject rdns 2 3:S32 Test 10:32Silicon
+free value 0
+public key 0
+cssm key 0 alg 42 class 0 bits 1024 data 1
+key csp 0 1
+key size 0 1024
+digest 0
+sha1 20 a9993e364706816aba3e25717850c26c9cd0d89d
+verify bogus 1
+credentials 0 samples 3
+policy search 0 found 1
+oid 0
+ssl oid 9 2a864886f763640103
+tp 0 1
+set value 0
+get value 0 length 16 
+user trust 0 setting 4
+set user trust -60007
+policy search 0 found 1
+trust 0
+evaluate 0 type 4
+result 0 type 4 chain 1 status 1c codes 0 index 0
+cssm result 0 evidences 3 0 1 2
+trust tp 0 1
+anchors 0 some 1 first 1
+message The specified item could not be found in the keychain.
+access 0
+owner and acl 0 count 1 owner type 0 word 123 tag set 1 tags 1
+from owner and acl 0
+trust settings -60007 -25263 -60007
+system identity -25293
+class constant 1
+keychain 0 listed 1
+keychain csp 0 1
+keychain dldb 0 1 1
+add 0
+item dldb 0 same 1
+record 0 id 1 type 0
+dl get 0 type 80000000 account alice
+delete 0 listed 0
+gone 1

@@ -1,0 +1,53 @@
+init: first packet at 4
+note on: ok, 1 packets: [100: 3 bytes, 90]
+same time: ok, 1 packets: [100: 6 bytes, 90]
+later: ok, 2 packets: [100: 6 bytes, 90] [200: 3 bytes, 90]
+sysex: ok, 3 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0]
+after a finished sysex: ok, 4 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0] [200: 3 bytes, 90]
+clock: ok, 5 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0] [200: 3 bytes, 90] [200: 1 bytes, f8]
+sysex start: ok, 6 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0] [200: 3 bytes, 90] [200: 1 bytes, f8] [300: 3 bytes, f0]
+sysex rest: ok, 7 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0] [200: 3 bytes, 90] [200: 1 bytes, f8] [300: 3 bytes, f0] [300: 3 bytes, 03]
+no bytes: ok, 8 packets: [100: 6 bytes, 90] [200: 3 bytes, 90] [200: 5 bytes, f0] [200: 3 bytes, 90] [200: 1 bytes, f8] [300: 3 bytes, f0] [300: 3 bytes, 03] [50: 0 bytes, 00]
+exact room: ok, 1 packets: [1: 3 bytes, 90]
+same time without room: no room, 1 packets: [1: 3 bytes, 90]
+same time with room: ok, 1 packets: [1: 6 bytes, 90]
+300-byte sysex: ok, 1 packets: [5: 300 bytes, f0]
+clock, note: ok, 2 packets: [7: 1 bytes, f8] [7: 3 bytes, 90]
+note, song position, note: ok, 3 packets: [7: 3 bytes, 90] [7: 3 bytes, f2] [7: 3 bytes, 80]
+note, running status: ok, 2 packets: [7: 3 bytes, 90] [7: 2 bytes, 03]
+two notes, note: ok, 1 packets: [7: 9 bytes, 90]
+program, pressure, bend: ok, 1 packets: [7: 7 bytes, c0]
+sysex start, clock, rest: ok, 3 packets: [7: 3 bytes, f0] [7: 1 bytes, f8] [7: 2 bytes, 03]
+nothing, note: ok, 1 packets: [7: 3 bytes, 90]
+note, nothing, note: ok, 2 packets: [7: 3 bytes, 90] [7: 3 bytes, 90]
+client: 0
+virtual destination: 0
+virtual source: 0
+notified of new endpoints: yes, setup changed: yes
+property set: 0, notified with its name: yes
+set refcons: -50
+get refcons: -50 different
+input port: 0
+connect source: 0
+output port: 0
+send: 0
+destination read: wrong 0 bytes 306 first 90 3c 64 sysex complete yes
+send sysex: 0
+sysex completion: yes complete 1 left 0, destination got 600 bytes, ended yes
+device create: -50 zero
+contiguous packet in exactly enough room: ok, 2 packets: [1: 3 bytes, 90] [2: 3 bytes, 80]
+second packet follows the first directly: yes
+one byte short: no room, 2 packets: [1: 3 bytes, 90] [2: 3 bytes, 80]
+received (muted): 0, input port reads 0
+input port reads after a muted MIDIReceived: 0
+restart: 0
+serial port owner: -4
+setup add device: -50
+setup add external device: -50
+setup install: -4
+setup remove device: -50
+setup remove external device: -50
+device create with a driver: -50
+driver monitoring: -50
+driver device list: 0
+dispose: 0

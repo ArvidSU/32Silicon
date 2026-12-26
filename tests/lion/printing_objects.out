@@ -1,0 +1,42 @@
+session: 0 made, error 0
+generic printer: 0 made
+custom paper: 0 400 by 300
+deprecated paper: 0 612 by 792 margins 10 20 30 40
+page format: 0 made
+adjusted page: 0 0 0 260 340
+adjusted paper: 0 -10 -20 290 380
+unadjusted page: 0 0 0 260 340
+physical page size: 0 0 0 260 340
+physical paper size: 0 -10 -20 290 380
+drawing resolution: 0 72 72
+page at 144 dpi: 0 0 0 520 680
+page at 50 percent: 0 0 0 520 680
+landscape page: 0 260 by 340
+print settings: 0 made
+job name: 0 "SCP Job"
+job name as a Pascal string: 0 "SCP Job"
+job name set from Pascal: 0 "Pascal Job"
+copies 3 pages 2 to 5
+color mode: -9589 3
+set color mode: 0 2
+destination: 0 type 0 url NULL
+extended data: set 0 size 0 6, same yes
+missing extended data: -9589
+page format through a handle: 0 0
+unflattened paper: 0 -10 -20 290 380
+print settings through data: 0 0 copies 3
+unflattened job name: 0 "Pascal Job"
+page format through a file: 0 0
+page from the file: 0 0 0 260 340
+unflatten garbage: -50 none
+old print record: 0
+record: 120 bytes version 3 vres 72 hres 72 page 0 0 260 340 paper -10 -20 290 380 first 2 last 5 copies 1
+converted back: 0 copies 3
+converted page: 0 0 0 260 340
+document formats: 0 1
+first document format: 0 "application/pdf"
+PDF supported: 0 1
+generate PDF through Core Graphics: 0
+end page outside a document: -30871, session error 0
+error after reset: 0
+release: 0

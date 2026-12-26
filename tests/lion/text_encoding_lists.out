@@ -1,0 +1,92 @@
+00000 base 0 variant 0 format 0 resolve 20000 name 0 0 20000 'Western (Mac OS Roman)' short 0 4 script 0 0 -128 nearest 0 20000 ffff
+00001 base 1 variant 0 format 0 resolve 1 name 0 0 20000 'Japanese (Mac OS)' short 0 4 script 0 1 11 nearest 0 1 ffff
+00007 base 7 variant 0 format 0 resolve 30007 name 0 0 20000 'Cyrillic (Mac OS)' short 0 4 script 0 7 -128 nearest 0 30007 ffff
+00100 base 100 variant 0 format 0 resolve 10d name 0 0 20000 'Unicode 6.0' short 0 4 script -50 -7 -7 nearest -50 ffff ffff
+00600 base 600 variant 0 format 0 resolve 600 name 0 0 20000 'Western (ASCII)' short 0 4 script -50 -7 -7 nearest 0 0 ffff
+00201 base 201 variant 0 format 0 resolve 201 name 0 0 20000 'Western (ISO Latin 1)' short 0 4 script -50 -7 -7 nearest 0 fc 0
+00500 base 500 variant 0 format 0 resolve 500 name 0 0 20000 'Western (Windows Latin 1)' short 0 4 script -50 -7 -7 nearest 0 0 ffff
+00a01 base a01 variant 0 format 0 resolve a01 name 0 0 20000 'Japanese (Shift JIS)' short 0 4 script -50 -7 -7 nearest 0 1 ffff
+00820 base 820 variant 0 format 0 resolve 820 name 0 0 20000 'Japanese (ISO 2022-JP)' short 0 4 script -50 -7 -7 nearest 0 1 ffff
+00103 base 103 variant 0 format 0 resolve 103 name 0 0 20000 'Unicode 2.1' short 0 4 script -50 -7 -7 nearest -50 ffff ffff
+8000100 base 100 variant 0 format 2 resolve 800010d name 0 0 20000 'Unicode 6.0 UTF-8' short 0 4 script -50 -7 -7 nearest -50 ffff ffff
+00a02 base a02 variant 0 format 0 resolve a02 name 0 0 20000 'Russian (KOI8-R)' short 0 4 script -50 -7 -7 nearest 0 7 ffff
+000ff base ff variant 0 format 0 resolve 20000 name 0 0 20000 'Western (Mac OS Roman)' short 0 4 script 0 0 -128 nearest 0 20000 ffff
+12345 base 2345 variant 1 format 0 resolve 12345 name -8738 -7 0 '' short -8738 -1 script -50 -7 -7 nearest -8738 ffff ffff
+000ff base ff variant 0 format 0 resolve 20000 name 0 0 20000 'Western (Mac OS Roman)' short 0 4 script 0 0 -128 nearest 0 20000 ffff
+script info 0,0,0: 0 20000 upgrade 0 20000 for Symbol 0 21
+script info 1,11,14: 0 1 upgrade 0 1 for Symbol 0 21
+script info 1,-128,-128: 0 1 upgrade 0 1 for Symbol 0 21
+script info -128,17,-128: 0 23 upgrade 0 23 for Symbol 0 21
+script info 0,15,-128: 0 40025 upgrade 0 40025 for Symbol 0 21
+script info 0,18,-128: 0 20024 upgrade 0 20024 for Symbol 0 21
+script info -128,-128,20: 0 20006 upgrade 0 20006 for Symbol 0 21
+script info 7,45,62: 0 30007 upgrade 0 30007 for Symbol 0 21
+script info 200,0,0: -50 77 upgrade -50 77 for Symbol -50 77
+script info -128,-128,-128: -50 77 upgrade -50 77 for Symbol 0 21
+script info 0,37,-128: 0 20026 upgrade 0 20026 for Symbol 0 21
+script info 4,31,-128: 0 8c upgrade 0 8c for Symbol 0 21
+internet name of 0 0 'macintosh' 0 0 'macintosh' 2027 1 0 'macintosh' 2027 2 0 'macintosh' 2027
+internet name of 1 0 'Shift_JIS' 0 0 'Shift_JIS' 17 1 0 'X-MAC-JAPANESE' 0 2 0 'Shift_JIS' 17
+internet name of 7 0 'X-MAC-CYRILLIC' 0 0 'X-MAC-CYRILLIC' 0 1 0 'X-MAC-CYRILLIC' 0 2 0 'X-MAC-CYRILLIC' 0
+internet name of 100 0 'UTF-16' 0 0 'UTF-16' 1015 1 0 'UTF-16' 1015 2 0 'UTF-16' 1015
+internet name of 600 0 'US-ASCII' 0 0 'US-ASCII' 3 1 0 'US-ASCII' 3 2 0 'US-ASCII' 3
+internet name of 201 0 'ISO-8859-1' 0 0 'ISO-8859-1' 4 1 0 'ISO-8859-1' 4 2 0 'ISO-8859-1' 4
+internet name of 500 0 'windows-1252' 0 0 'windows-1252' 2252 1 0 'windows-1252' 2252 2 0 'windows-1252' 2252
+internet name of a01 0 'Shift_JIS' 0 0 'Shift_JIS' 17 1 0 'Shift_JIS' 17 2 0 'Shift_JIS' 17
+internet name of 820 0 'ISO-2022-JP' 0 0 'ISO-2022-JP' 39 1 0 'ISO-2022-JP' 39 2 0 'ISO-2022-JP' 39
+internet name of 103 0 'UTF-16' 0 0 'UTF-16' 1015 1 0 'UTF-16' 1015 2 0 'UTF-16' 1015
+internet name of 8000100 0 'UTF-8' 0 0 'UTF-8' 106 1 0 'UTF-8' 106 2 0 'UTF-8' 106
+internet name of a02 0 'KOI8-R' 0 0 'KOI8-R' 2084 1 0 'KOI8-R' 2084 2 0 'KOI8-R' 2084
+internet name of ff 0 'macintosh' 0 0 'macintosh' 2027 1 0 'macintosh' 2027 2 0 'macintosh' 2027
+internet name of 12345 -8738 '' 0 -8738 '' 0 1 -8738 '' 0 2 -8738 '' 0
+internet name of ff 0 'macintosh' 0 0 'macintosh' 2027 1 0 'macintosh' 2027 2 0 'macintosh' 2027
+'utf-8' 0 8000100 0 8000100
+'ISO-8859-1' 0 500 0 500
+'shift_jis' 0 10a01 0 10a01
+'X-MAC-ROMAN' 0 20000 0 20000
+'macintosh' 0 20000 0 20000
+'windows-1251' 0 502 0 502
+'nothing' -8738 ffff -8738 ffff
+'' -8738 ffff -8738 ffff
+'us-ascii' 0 600 0 600
+mib 106 0 8000100
+destinations of MacRoman 0 1, 0 same 1
+destinations of nothing -8738 0, -8738 0
+direct conversions 0 many 1, 0 same 0
+from MacRoman 0
+sub encodings of iso-2022-jp 0 3, 0 3: 600 622 620
+sub encodings of MacRoman 0 0, 0 0:
+region 0 web 0 4, 0 4: 201 500 0 8000100
+region 0 mail 0 6, 0 6: 600 201 500 0 a04 8000100
+region 14 web 0 5, 0 5: a01 420 920 820 8000100
+region 14 mail 0 5, 0 5: 820 920 8000100 420 821
+region 49 web 0 4, 0 4: 502 205 a02 8000100
+region 49 mail 0 4, 0 4: a02 205 502 8000100
+region 999 web -8771 0, -8771 0:
+region 999 mail -8771 0, -8771 0:
+sniffers 0 1, 0 same 1
+room for two 0 2
+create from path 0 1
+options 0 convert 0 6 9 01c79a9f flush 0 0 clear 0 dispose 0
+to iso-2022-jp 0 convert 0 7 8 77d5df90 flush 0 3 0b872b2a
+empty path -50 impossible path -8749
+to a Pascal string 0 4 087f5601, with a missing character -8783 7 a00e31e8, too long -8785 255
+sniffer 0 clear 0 sniff 0 first a01 clear 0 dispose 0
+byte types 0/0 -1/0 1/0 0/0 korean -1/-1/-1 1/0/1 -1/-1/-1 0/0/0 -1/-1/-1 1/1/1 -1/-1/-1
+font scripts 0 0 0
+locale 'en_US' 0 codes 0 0 0 all 0 'en_US' language 0 'en' region 0 '_US' name 0 'English (United States)'
+locale 'ja_JP' 0 codes 0 11 14 all 0 'ja_JP' language 0 'ja' region 0 '_JP' name 0 'Japanese (Japan)'
+locale 'de' 0 codes 0 2 3 all 0 'de' language 0 'de' region 0 '' name 0 'German'
+locale 'fr_CA' 0 codes 0 1 11 all 0 'fr_CA' language 0 'fr' region 0 '_CA' name 0 'French (Canada)'
+locale 'zz_ZZ' 0 codes -50 -128 -128 all 0 'zz_ZZ' language 0 'zz' region 0 '_ZZ' name 0 'zz (Unknown Region)'
+locale '' 0 codes -50 -128 -128 all 0 '' language 0 '' region 0 '' name 0 ''
+locale 'zh-Hant' 0 codes 0 19 53 all 0 'zh.Ha-T' language 0 'zh' region 0 '' name 0 'Chinese'
+locale 'pt_BR' 0 codes 0 8 71 all 0 'pt_BR' language 0 'pt' region 0 '_BR' name 0 'Portuguese (Brazil)'
+codes 0 0: 0 0 'en_US'
+codes 11 14: 0 0 'ja_JP'
+codes 2 -128: 0 0 'de'
+codes -128 1: 0 0 'fr_FR'
+codes -128 -128: -50 0 ''
+codes 999 999: -50 0 ''
+short buffer -30001 names 0 some 1 first 0 some 1 past the end -50
+operation names 0 some 1 in English 0 'Text sort order' first 0 some 1

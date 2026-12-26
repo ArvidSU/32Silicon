@@ -1,0 +1,15 @@
+  viewport 0x0 red 0 view other error 506
+attach: done while the main thread waits
+  viewport 0x0 red 0 view other error 506
+update: done while the main thread waits
+  view gone
+detach: done while the main thread waits
+  viewport 0x0 red 0 view other error 506
+attach again: done while the main thread waits
+detached by the main thread before it looked: view gone
+  viewport 320x200 red 255 view ours error 0
+attach a third time: done while the main thread waits
+  viewport 320x200 red 0 view ours error 0
+update after the run loop: done while the main thread waits
+  view gone
+detach after the run loop: done while the main thread waits

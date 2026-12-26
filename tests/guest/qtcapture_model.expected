@@ -1,0 +1,46 @@
+devices 2 video 1 sound 1 muxed 0
+default muxed 0 unknown id 0
+video output: attributes 0 interval 0.0 drops 0 connections 0
+session: running 0 add output 1 error 0 connections 0 outputs 1
+empty session runs 1
+stopped 0
+compression: has 240 h264 1 object 1 media 1 named 1 equal 1 unknown 0 text 0
+idle file output: url 0 paused 0 max size 0 duration limit 0
+idle view: session 0 aspect 1 connection 0 previews 0 fill 1
+idle layer: session 1
+audio preview: volume 0.0 device 0
+twice: 1 outputs 2
+removed: outputs 1
+camera 32Silicon Test Camera id S32TestCamera model S32TestCameraModel video 1 sound 0 same by id 1
+microphone 32Silicon Test Microphone id S32TestMicrophone sound 1
+camera state: connected 1 open 0 in use 0
+camera format: count 1 media 1 type '2vuy' pixels 320x240 summary 1 equal 1
+microphone format: type 'lpcm' rate 44100 channels 2
+suspended 0 read-only 1 set unsupported NSInvalidArgumentException
+input before open: NSInvalidArgumentException
+open 1 1 open 1
+nested close keeps it open 1
+camera input: device 1 connections 1 owner 1 media 1 enabled 1 format 1 attributes 0
+microphone input: media 1 volume 1.0 levels read-only 1 volume writable 1
+volume set 0.5
+add camera 1 error 0 video connections 1
+add camera again 1 inputs 1
+add camera elsewhere NSInvalidArgumentException
+connections: video 1 audio 1 file 2 owner 1 media 1
+file output: url 0 paused 0 compression 0 max size 0 duration limit 1
+running 1 frames 1 audio 1 off the main thread 1 size 320x240 samples 1 increasing 1
+audio buffers 1 silent 1
+kept buffer: use 2 now 1 bytes 1
+released buffer: use 0 bytes NSInternalInconsistencyException
+scaled frames 160x120
+record to a web url: NSInvalidArgumentException
+recording: started 3 url 1 wrote 1 duration 1 size 1
+finished 1 same url 1 error 0 url now 0
+stopped 0
+movie 1 duration 1 video tracks 1 sound tracks 1
+compression set 1
+view: session 1 outputs +1 previews 1 chosen 1 aspect 1 inside 1
+view: foreign connection NSInvalidArgumentException
+layer session 1
+removed camera: inputs 1 video connections 0
+closed 0 0

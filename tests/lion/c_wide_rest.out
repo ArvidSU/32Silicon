@@ -1,0 +1,76 @@
+vfprintf_l 6 1,50|7
+vsprintf_l 6 2,25 x
+vasprintf_l 5   3,5
+asprintf 21 a-5-1099511627776-0.5
+vprintf_l 4,5 13
+printf_l 4,5 12
+vfscanf 3 12 word 3.5
+vfscanf_l 2 12 3.5
+fscanf_l 1 1.25
+vsscanf_l 2 31 9.5
+scanf at the end -1 -1 -1 -1
+getc_unlocked l eof 0 error 0 getchar_unlocked -1
+p
+vfwprintf 10 7 wide 1.5
+vfwprintf_l 9 7 été 1,5
+fwprintf_l 12 1,500 narrow
+swprintf_l 7 2,5 S c
+vswprintf_l 11 00002,50 ff
+vswprintf_l too long -1
+vfwscanf 3 12 word 3.5
+vfwscanf_l 2 12 3
+fwscanf_l 1 8 word
+vswscanf 1 5 word
+vswscanf_l 1 6
+swscanf_l 1 7 5
+wscanf at the end -1 -1 -1 -1
+getwchar -1 -1
+getwc_l e9 fgetwc_l 62 ungetwc_l 62 fgetws_l b{a} ne
+fputwc_l e9 putwc_l 78 fputws_l 1 éx text €
+mbrlen 2 -2 0 mbrlen_l 3 C locale 1
+mbtowc 2 e9 bad -1
+wctomb 2 c3 a9
+mbsrtowcs 3 a{e9}{20ac} 1
+mbsrtowcs_l 2 a{e9} rest 3
+mbsnrtowcs_l 2 a{e9} rest 3
+wcsrtombs 6 1 wcsrtombs_l 3 rest 1 wcsnrtombs_l 3 rest 1
+wcscspn 4 wcsspn 4 wcswidth 3 -1
+wcstold_l 1.5 x wcstoimax_l -16 z wcstoumax_l 511
+strtoimax -9223372036854775808 errno 34 rest x strtoumax 511 strtouq 18446744073709551615
+wcsxfrm_l 1 1
+iswalnum(c)     000111100011100000
+iswcntrl(c)     110000001000000000
+iswgraph(c)     000111110011111110
+iswlower(c)     000001100001100000
+iswupper(c)     000010000010000000
+iswxdigit(c)    000111000000000000
+iswphonogram(c) 000000000000000100
+iswrune(c)      111111111111111110
+iswspecial(c)   000000000000000000
+iswhexnumber_l(c, utf8)000111000000000000
+iswrune_l(c, utf8)111111111111111110
+iswspecial_l(c, utf8)000000000000000000
+isrune(c)       111111111111111110
+isrune_l(c, utf8)111111111111111110
+iswctype(c, wctype("alpha"))000011100011100000
+iswctype(c, wctype("nothing"))000000000000000000
+__istype(c, _CTYPE_P)000000010000010000
+__istype_l(c, _CTYPE_U, utf8)000010000010000000
+__isctype(c, _CTYPE_D)000100000000000000
+__maskrune_l(c, _CTYPE_A, utf8)000011100011100000
+isascii(c)      111111111000000000
+towctrans 41 e9 0
+nextwctype ffffffff c0
+digittoint 7 15 0 toascii 97
+runetype 0 0 mb_cur_max 6 1
+rune locale RuneMagA 1
+bcmp 0 1 bzero 12000120
+ffs 0 4 32 ffsl 9 fls 9 flsl 32
+memset_pattern4 abcdabcdab memset_pattern8 1234567812345678123
+strvis 15 a\tb\n\\\^A�\sz strunvis 9 20 strunvisx 4 a bA unvis 0 1 a end 3
+strmode -rwxr-xr-x  drwxrwxrwt  -rws--s--x 
+a64l 16383 l64a 5Oh2
+vwprintf 5 w 12
+vwprintf_l 5,5 14
+wprintf_l 5,5 13
+pé

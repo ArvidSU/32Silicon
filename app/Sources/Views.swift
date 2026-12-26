@@ -1,0 +1,488 @@
+import AppKit
+import SwiftUI
+
+struct RootView: View {
+    @ObservedObject var apps: AppsModel
+    @ObservedObject var steam: SteamModel
+    @ObservedObject var installers: InstallersModel
+
+    var body: some View {
+        TabView {
+            AppsView(model: apps)
+                .padding(20)
+                .tabItem { Text("Apps") }
+            SteamView(model: steam)
+                .padding(20)
+                .tabItem { Text("Steam Games") }
+            InstallersView(model: installers, apps: apps)
+                .padding(20)
+                .tabItem { Text("Installers") }
+        }
+        .padding(12)
+        .frame(minWidth: 640, minHeight: 520)
+    }
+}
+
+// In newer SDKs @State is a macro that needs Xcode; through this name it stays the property wrapper.
+typealias LocalState = SwiftUI.State
+
+struct AppIcon: View {
+    let url: URL
+    let size: CGFloat
+
+    var body: some View {
+        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+            .resizable()
+            .frame(width: size, height: size)
+    }
+}
+
+struct AppsView: View {
+    @ObservedObject var model: AppsModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Run an older Mac app")
+                .font(.compatTitle2)
+            Text("Drop a 32-bit Intel app to make a copy that runs on this Mac.")
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if model.package != nil {
+                PackageCard(model: model)
+            } else {
+                AppDropZone(model: model)
+            }
+
+            Spacer(minLength: 0)
+
+            if let progress = model.progress {
+                HStack(spacing: 8) {
+                    CompatSpinner()
+                    Text(progress).foregroundColor(.secondary)
+                }
+            }
+            if let error = model.error {
+                CompatLabel(error, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundColor(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let exported = model.exported {
+                HStack(spacing: 10) {
+                    CompatLabel("Saved \(exported.lastPathComponent)", systemImage: "checkmark.circle.fill")
+                        .foregroundColor(.green)
+                    Spacer()
+                    Button("Show in Finder") { model.revealExport() }
+                    Button("Open") { model.openExport() }
+                }
+            }
+
+            HStack {
+                if model.package != nil {
+                    Button("Start Over") { model.clear() }
+                        .disabled(model.working)
+                }
+                Spacer()
+                Button("Choose…") { model.choose() }
+                    .disabled(model.working)
+                Button("Export…") { model.export() }
+                    .disabled(!model.canExport)
+                    .compatLargeControlSize()
+            }
+        }
+        .compatFileDrop(isTargeted: $model.isTargeted, perform: model.acceptDrop(providers:))
+    }
+}
+
+struct AppDropZone: View {
+    @ObservedObject var model: AppsModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SymbolImage("arrow.down.app", size: 36)
+                .font(.system(size: 36))
+                .foregroundColor(.accentColor)
+            Text("Drop an app, .zip or .dmg here")
+                .font(.headline)
+            Text("Or click Choose… to pick one.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 190)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(model.isTargeted ? Color.accentColor.opacity(0.12) : Color.gray.opacity(0.08))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(model.isTargeted ? Color.accentColor : Color.gray.opacity(0.35),
+                              style: StrokeStyle(lineWidth: 2, dash: [8]))
+        )
+        .contentShape(Rectangle())
+        .compatAccessibilityLabel("App drop area")
+    }
+}
+
+struct PackageCard: View {
+    @ObservedObject var model: AppsModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let package = model.package {
+                HStack(alignment: .top, spacing: 14) {
+                    AppIcon(url: package.main, size: 56)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.mainName).font(.headline)
+                        if let version = package.mainInfo?.version {
+                            Text(version).font(.caption).foregroundColor(.secondary).lineLimit(1)
+                        }
+                        Text(model.verdictText)
+                            .font(.callout)
+                            .foregroundColor(readyColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                }
+                if model.checkingImports {
+                    HStack(spacing: 8) {
+                        CompatSpinner()
+                        Text("Checking what it needs from macOS…").font(.callout).foregroundColor(.secondary)
+                    }
+                } else if let report = model.imports {
+                    ImportSummary(report: report)
+                        .id(report.programs.joined(separator: "\n"))
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.08)))
+    }
+
+    private var readyColor: Color {
+        if case .ready? = model.verdict { return .secondary }
+        return .orange
+    }
+}
+
+struct ImportSummary: View {
+    let report: ImportReport
+    @LocalState private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            CompatLabel(report.headline, systemImage: icon)
+                .font(.callout)
+                .foregroundColor(color)
+                .fixedSize(horizontal: false, vertical: true)
+            if report.checked && !report.missing.isEmpty {
+                Text(note)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                CompatDisclosureGroup(expanded ? "Hide names" : "Show names", isExpanded: $expanded) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(report.missing) { item in
+                                HStack(spacing: 8) {
+                                    Text(item.name + (item.kind == "class" ? " (class)" : ""))
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .lineLimit(1)
+                                    Spacer(minLength: 8)
+                                    Text(item.weak ? "optional · " + item.libraryName : item.libraryName)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                        .padding(.trailing, 6)
+                    }
+                    .frame(maxHeight: 110)
+                }
+                .font(.caption)
+            }
+        }
+    }
+
+    private var icon: String {
+        if !report.checked || !report.strong.isEmpty { return "exclamationmark.triangle.fill" }
+        return "checkmark.circle.fill"
+    }
+
+    private var color: Color {
+        if !report.checked { return .secondary }
+        return report.strong.isEmpty ? .green : .orange
+    }
+
+    private var note: String {
+        let strong = report.strong.count, weak = report.weak.count
+        if strong == 0 {
+            return "\(ImportReport.count(weak, "optional function")) \(weak == 1 ? "isn't" : "aren't") available. Apps check for these before using them."
+        }
+        var text = "32Silicon doesn't provide \(strong == 1 ? "this one" : "these") yet. The app may still run if it never calls \(strong == 1 ? "it" : "them")."
+        if weak > 0 { text += " \(ImportReport.count(weak, "optional function")) \(weak == 1 ? "is" : "are") also missing." }
+        return text
+    }
+}
+
+struct SteamView: View {
+    @ObservedObject var model: SteamModel
+    @LocalState private var showAll = false
+
+    private var visible: [SteamGame] {
+        let games = showAll ? model.games : model.games.filter { game in
+            switch game.state {
+            case .native, .unsupported: return false
+            default: return true
+            }
+        }
+        return games.sorted { rank($0) < rank($1) || (rank($0) == rank($1) && $0.title < $1.title) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Patch Steam games")
+                .font(.compatTitle2)
+            Text("Choose the 32-bit games to patch. They keep starting from Steam's Play button, and each original is saved beside it.")
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !model.steamInstalled {
+                emptyState("Steam isn't installed on this Mac, or hasn't downloaded any games yet.")
+            } else if model.games.isEmpty {
+                if model.scanning {
+                    HStack(spacing: 8) {
+                        CompatSpinner()
+                        Text("Looking through your Steam library…").foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 200)
+                } else {
+                    emptyState("No Mac games were found in your Steam library.")
+                }
+            } else if visible.isEmpty {
+                emptyState("None of your installed Steam games need 32Silicon.")
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(visible) { game in
+                            GameRow(model: model, game: game)
+                            Divider()
+                        }
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.gray.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray.opacity(0.25)))
+            }
+
+            HStack {
+                Toggle("Show all games", isOn: $showAll)
+                    .toggleStyle(CheckboxToggleStyle())
+                Button("Rescan") { model.rescan() }
+                    .disabled(model.scanning || model.busy != nil)
+                Spacer()
+                Button(model.selectedCount == 1 ? "Patch 1 Game" : "Patch \(model.selectedCount) Games") {
+                    model.patchSelected()
+                }
+                .disabled(model.selectedCount == 0 || model.busy != nil)
+                .compatLargeControlSize()
+            }
+        }
+        .onAppear { if model.games.isEmpty { model.rescan() } }
+    }
+
+    private func emptyState(_ text: String) -> some View {
+        Text(text)
+            .foregroundColor(.secondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 200)
+    }
+
+    private func rank(_ game: SteamGame) -> Int {
+        switch game.state {
+        case .ready, .popSilicon: return 0
+        case .patched: return 1
+        case .powerPC: return 2
+        default: return 3
+        }
+    }
+}
+
+struct GameRow: View {
+    @ObservedObject var model: SteamModel
+    let game: SteamGame
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Group {
+                if game.canPatch {
+                    Toggle("", isOn: model.binding(for: game))
+                        .toggleStyle(CheckboxToggleStyle())
+                        .labelsHidden()
+                        .disabled(model.busy != nil)
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: 18)
+            AppIcon(url: game.app, size: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(game.title).font(.headline).lineLimit(1)
+                if let failure = model.failures[game.id] {
+                    Text(failure)
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(model.notes[game.id] ?? game.status)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+            }
+            Spacer()
+            if model.busy == game.id {
+                CompatSpinner()
+            } else if game.state == .patched && (game.hasBackup || game.hasPopSiliconCopy) {
+                Button("Restore") { model.restore(game) }
+                    .disabled(model.busy != nil)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Show in Finder") { model.reveal(game) }
+        }
+    }
+}
+
+struct InstallersView: View {
+    @ObservedObject var model: InstallersModel
+    @ObservedObject var apps: AppsModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Install an older package")
+                .font(.compatTitle2)
+            Text("Drop an installer package or a disk image. 32Silicon puts its files in place without the installer's version checks or scripts, for packages that refuse to install on this Mac.")
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let package = model.package {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(package.title + (package.version.map { " " + $0 } ?? "")).font(.headline)
+                    Text(model.items.count == 1 ? "It adds 1 item. Untick anything you don't want."
+                                                : "It adds \(model.items.count) items. Untick anything you don't want.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(model.items) { item in
+                            InstallerItemRow(model: model, item: item)
+                            Divider()
+                        }
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.gray.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray.opacity(0.25)))
+            } else {
+                InstallerDropZone(model: model)
+            }
+
+            Spacer(minLength: 0)
+
+            if let progress = model.progress {
+                HStack(spacing: 8) {
+                    CompatSpinner()
+                    Text(progress).foregroundColor(.secondary)
+                }
+            }
+            if let error = model.error {
+                CompatLabel(error, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundColor(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !model.installed.isEmpty {
+                HStack(spacing: 10) {
+                    CompatLabel("Installed", systemImage: "checkmark.circle.fill")
+                        .foregroundColor(.green)
+                    Spacer()
+                    Button("Show in Finder") { model.reveal() }
+                    if let app = model.installedApps.first {
+                        Button("Run with 32Silicon…") { apps.load(app) }
+                    }
+                }
+            }
+
+            HStack {
+                if model.package != nil {
+                    Button("Start Over") { model.clear() }
+                        .disabled(model.working)
+                }
+                Spacer()
+                Button("Choose…") { model.choose() }
+                    .disabled(model.working)
+                Button(model.needsPassword ? "Install…" : "Install") { model.install() }
+                    .disabled(model.package == nil || model.working || model.chosen.isEmpty || !model.installed.isEmpty)
+                    .compatLargeControlSize()
+            }
+        }
+        .compatFileDrop(isTargeted: $model.isTargeted, perform: model.acceptDrop(providers:))
+    }
+}
+
+struct InstallerDropZone: View {
+    @ObservedObject var model: InstallersModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SymbolImage("arrow.down.circle", size: 36)
+                .font(.system(size: 36))
+                .foregroundColor(.accentColor)
+            Text("Drop a .pkg, .mpkg or .dmg here")
+                .font(.headline)
+            Text("Or click Choose… to pick one.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 190)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(model.isTargeted ? Color.accentColor.opacity(0.12) : Color.gray.opacity(0.08))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(model.isTargeted ? Color.accentColor : Color.gray.opacity(0.35),
+                              style: StrokeStyle(lineWidth: 2, dash: [8]))
+        )
+        .contentShape(Rectangle())
+        .compatAccessibilityLabel("Installer drop area")
+    }
+}
+
+struct InstallerItemRow: View {
+    @ObservedObject var model: InstallersModel
+    let item: InstalledItem
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Toggle("", isOn: model.binding(for: item))
+                .toggleStyle(CheckboxToggleStyle())
+                .labelsHidden()
+                .disabled(model.working || !model.installed.isEmpty)
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.name).font(.headline).lineLimit(1)
+                Text(item.replaces ? "Replaces " + item.destination : item.destination)
+                    .font(.caption)
+                    .foregroundColor(item.replaces ? .orange : .secondary)
+                    .lineLimit(2)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+}

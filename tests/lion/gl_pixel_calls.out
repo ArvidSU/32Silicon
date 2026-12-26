@@ -1,0 +1,32 @@
+context 1
+rgba rectangle: 16 pixels x 4 to 7 y 5 to 8 first 1080ff last 1f80ff error 0
+rgb rectangle: 16 pixels x 4 to 7 y 5 to 8 first 1080ff last 1f80ff error 0
+bgra words: 2 pixels x 0 to 1 y 0 to 0 first 102030 last 405060 error 0
+zoomed: 96 pixels x 1 to 8 y 1 to 12 first 1080ff last 1f80ff error 0
+upside down: 16 pixels x 3 to 6 y 16 to 19 first 1c80ff last 1380ff error 0
+culling and lighting on: 16 pixels x 4 to 7 y 5 to 8 first 1080ff last 1f80ff error 0
+scissored: 4 pixels x 5 to 6 y 5 to 6 first 1180ff last 1680ff error 0
+raster position outside is valid 0
+outside: 0 pixels error 0
+part of an image: 4 pixels x 4 to 5 y 5 to 6 first 1980ff last 1e80ff error 0
+raster moved to 19.0 11.0
+bitmap: 16 pixels x 10 to 17 y 10 to 17 first ff8000 last ff8000 error 0
+bitmap with an origin: 16 pixels x 8 to 15 y 7 to 14 first ff8000 last ff8000 error 0
+raster moved to 7.0 15.0
+bitmap keeps the raster color: 16 pixels x 10 to 17 y 10 to 17 first 00ff00 last 00ff00 error 0
+two from a list: 32 pixels x 2 to 19 y 2 to 9 first ffffff last ffffff error 0
+a rectangle from a list: 16 pixels x 2 to 5 y 2 to 5 first 1080ff last 1f80ff error 0
+list base restored 1
+raster at 1 1 then 6 7 from a list
+copied: 16 pixels x 10 to 13 y 12 to 15 first 1080ff last 1f80ff error 0
+two arrays: 25 pixels x 0 to 12 y 0 to 12 first 0000ff last 0000ff error 0
+two element lists: 25 pixels x 0 to 12 y 0 to 12 first 0000ff last 0000ff error 0
+two arrays, ext: 25 pixels x 0 to 12 y 0 to 12 first 0000ff last 0000ff error 0
+a range, ext: 9 pixels x 10 to 12 y 10 to 12 first 0000ff last 0000ff error 0
+bound 1 is a texture 1
+blend equation 800b
+blend color 0.25 0.50 0.75
+vertex array 1 is one 1
+attribute from bytes 1.0 0.0 0.2 1.0
+attribute from doubles 1.5 -2.0 0.0 1.0
+resident error 0

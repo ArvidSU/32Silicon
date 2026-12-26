@@ -1,0 +1,37 @@
+fix2small 8000 0000 ffff ffff
+small2fix 0000ffff 00001234
+cmy 0 65535 61439 back 65535 0 4096
+hsv red 0 65535 65535
+hsv green 21845 65535 65535
+hsv blue 43690 65535 65535
+hsv figure 7281 56174 57344
+hsv black 0 0 0
+hsv gray 0 0 32768
+rgb red 65535 1 1
+rgb green 3 65535 1
+rgb blue 1 5 65535
+rgb gray 40000 40000 40000
+hsl red 0 65535 32767
+hsl blue 43690 65535 32767
+hsl white 0 0 65535
+hsl gray 0 0 30000
+hsl black 0 0 0
+rgb from hsl gray 30000 30000 30000
+rgb from hsl white 65535 65534 65534
+rgb from hsl black 0 0 0
+pick color 0 chosen 1 color 1000 2000 3000 proc 1 77 1000 2000 3000
+pick cancel 0 chosen 0 color 100 200 300 proc 0 0 0 0 0
+pick none 0 chosen 0 color 100 200 300 proc 0 0 0 0 0
+pick ok 0 chosen 1 color 100 200 300 proc 1 77 100 200 300
+pick hex 0 chosen 1 color 65535 0 32768 proc 1 77 65535 0 32768
+pick path 0 chosen 0 color 100 200 300 proc 0 0 0 0 0
+pick first 0 chosen 1 color 1 2 3 proc 1 77 1 2 3
+pick left cancel
+pick null -50
+npick reserved -50 npick 0 chosen 1 color 5 6 7 proc 1 88
+getcolor ok 1 color 4000 5000 6000
+getcolor cancel 0 color 1 2 3
+getcolor input 1 color 10 20 30
+upp 1 1 1
+invoke 1 color proc 1 5 42
+answers left (none)

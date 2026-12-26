@@ -1,0 +1,27 @@
+context 0 1
+connection before 0 0x0
+io funcs 0
+set connection 0
+get connection 0 same
+supported 0 same count 1 has aes128 1 has aes256 1
+supported too small -9817
+set enabled 0
+enabled 0 count 2 002f 0035
+number enabled 2
+peer id before 0 0 0
+set peer id 0
+peer id 0 9 peer-id-1
+peer id stable 1
+set dh 0
+get dh 0 8 match 1
+peer name 0
+write early -909 processed 0
+handshake -9824 writes 1 record 16 enough 1 reads 1 served 7 bad 0
+negotiated -909 1234
+read after -9806 processed 0
+write after -9806 processed 0
+peer certificates 0 null
+second connection 0 0x0
+add dn 0
+close 0
+dispose 0

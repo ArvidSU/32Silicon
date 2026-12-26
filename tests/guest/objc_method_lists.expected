@@ -1,0 +1,11 @@
+Listed 3: base derived third terminated 1
+Listed meta 1: classSide terminated 1
+nil class 1 0
+NSException own: category 1 host 1 inherited 0
+category imp 7 types yes
+host method name initWithName:reason:userInfo:
+instance conforms derived 1 base 1 copying 0
+class conforms derived 1 base 1
+runtime conforms derived 1 base 1
+plain object conforms 0
+protocol name GuestDerived

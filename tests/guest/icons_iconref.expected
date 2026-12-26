@@ -1,0 +1,74 @@
+register 0 valid 1 owners 1
+register again 0 same 0 owners 1
+get registered 0 same 1 owners 2
+released two owners 1
+acquire 0 owners 2 release 0 owners 1
+plot 0
+plot  2 ########........GGGG
+plot 20 GGGGGGGGGGGGGGGGGGGG
+same pixels as the suite 1
+selected 000000 7f7f7f
+pt 1 0
+rect 1 0
+region 0 bounds 0 16 16 32
+cg point 1 0
+cg rect 1 0
+shape 1 bounds 0 0 16 16
+context 0
+ black 000000/ff
+ white ffffff/ff
+ outside 000000/00
+ flipped black 000000/00
+ flipped below ffffff/ff
+ no image white 000000/ff
+ no mask outside 000000/ff
+ label colour 000000/ff
+from family ptr valid 1 owners 1
+from short family -2582
+composite 0 owners 1 2 2
+is composite 0 1 1 owners 2 2
+not composite 0 1 1
+composite  2 ########........####
+composite released owners 1 1
+override 0
+overridden  2 ####################
+remove override 0
+restored  2 ########........GGGG
+open variant same 1 transform 3
+drop variant same 1 transform 16384
+tile variant same 1 transform 0 owners 4
+own open variant other 1 transform 0 valid 1
+open variant  2 ####################
+variant again same 1
+available 1 0 0
+sizes 0 00000001
+to family 0
+to family elements: TOC  ICN#
+to family small -108 null 1
+mask empty 0
+update -2581
+from file 0 registered 1 label 0 owners 5
+from file info 0 registered 1
+plain file 0 valid 1 label 0
+folder 0 valid 1
+missing file -43
+custom icons 0 enabled 1
+custom icons off 0 enabled 0
+custom icons bad volume -35
+flush 0 0
+caution 0 valid 1 owners 1
+caution again same 1 owners 2
+caution drew 1 mask empty 0
+caution family elements: TOC  ICN# il32 l8mk
+no type info 0 is the document icon 1
+bad component -3000
+icon file 0 valid 1
+icon file  2 ########........GGGG
+system zero type new each time 1
+fsref 0 valid 1
+read fsref 0 size 272
+unregister 0 still found while in use 1
+last release valid 0 acquire -2580 owners -2580
+null 0 -2580 -2580
+null owners -2580 5
+done

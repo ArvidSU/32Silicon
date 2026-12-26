@@ -1,0 +1,101 @@
+a.aif: create 0, write 0 1000, close 0, open 0
+  ffmt: 0 4 bytes, get 0 AIFF
+  dfmt: 0 40 bytes writable, get 0 0 40d58880 6c70636d e 4 1 4 2 10 0
+  optm: 0 4 bytes, get 0 1
+  mgic: 0 0 bytes writable, get chk?
+  bcnt: 0 8 bytes writable, get 0 fa0 0
+  pcnt: 0 8 bytes writable, get 0 3e8 0
+  psze: 0 4 bytes, get 0 4
+  doff: 0 8 bytes, get 0 1000 0
+  cmap: chk? 0 bytes writable, get chk?
+  mkls: 0 0 bytes writable, get 0
+  rgls: pty? 0 bytes, get pty?
+  pkfr: 0 20 bytes, get 0 0 0 0 0 0
+  frpk: 0 20 bytes, get 0 0 0 0 0 0
+  pkby: 0 24 bytes, get 0 0 0 0 0 0 0
+  bypk: 0 24 bytes, get 0 0 0 0 0 0 0
+  chid: 0 12 bytes, get 0 434f4d4d 464c4c52 53534e44
+  pkub: 0 4 bytes, get 0 4
+  edur: 0 8 bytes, get 0 0.0454
+  brat: 0 4 bytes, get 0 ac440
+  info: 0 4 bytes, get 0 given
+  zzzz: pty? 77 bytes, get pty?
+a.wav: create 0, write 0 1000, close 0, open 0
+  ffmt: 0 4 bytes, get 0 WAVE
+  dfmt: 0 40 bytes writable, get 0 0 40d58880 6c70636d c 4 1 4 2 10 0
+  optm: 0 4 bytes, get 0 1
+  mgic: pty? 77 bytes, get !siz
+  bcnt: 0 8 bytes writable, get 0 fa0 0
+  pcnt: 0 8 bytes writable, get 0 3e8 0
+  psze: 0 4 bytes, get 0 4
+  doff: 0 8 bytes, get 0 1000 0
+  cmap: chk? 0 bytes writable, get chk?
+  mkls: 0 0 bytes writable, get 0
+  rgls: pty? 0 bytes, get pty?
+  pkfr: 0 20 bytes, get 0 0 0 0 0 0
+  frpk: 0 20 bytes, get 0 0 0 0 0 0
+  pkby: 0 24 bytes, get 0 0 0 0 0 0 0
+  bypk: 0 24 bytes, get 0 0 0 0 0 0 0
+  chid: 0 12 bytes, get 0 464c4c52 64617461 666d7420
+  pkub: 0 4 bytes, get 0 4
+  edur: 0 8 bytes, get 0 0.0454
+  brat: 0 4 bytes, get 0 ac440
+  info: 0 4 bytes, get 0 given
+  zzzz: pty? 77 bytes, get pty?
+a.caf: create 0, write 0 1000, close 0, open 0
+  ffmt: 0 4 bytes, get 0 caff
+  dfmt: 0 40 bytes writable, get 0 0 40d58880 6c70636d c 4 1 4 2 10 0
+  optm: 0 4 bytes, get 0 1
+  mgic: 0 0 bytes writable, get chk?
+  bcnt: 0 8 bytes writable, get 0 fa0 0
+  pcnt: 0 8 bytes writable, get 0 3e8 0
+  psze: 0 4 bytes, get 0 4
+  doff: 0 8 bytes, get 0 1000 0
+  cmap: chk? 0 bytes writable, get chk?
+  mkls: 0 0 bytes writable, get 0
+  rgls: 0 0 bytes writable, get 0
+  pkfr: 0 20 bytes, get 0 0 0 0 0 0
+  frpk: 0 20 bytes, get 0 0 0 0 0 0
+  pkby: 0 24 bytes, get 0 0 0 0 0 0 0
+  bypk: 0 24 bytes, get 0 0 0 0 0 0 0
+  chid: 0 12 bytes, get 0 64617461 64657363 66726565
+  pkub: 0 4 bytes, get 0 4
+  edur: 0 8 bytes, get 0 0.0454
+  brat: 0 4 bytes, get 0 ac440
+  info: 0 4 bytes writable, get 0 given
+  zzzz: pty? 77 bytes, get pty?
+a.au: create 0, write 0 1000, close 0, open 0
+  ffmt: 0 4 bytes, get 0 NeXT
+  dfmt: 0 40 bytes writable, get 0 0 40d58880 6c70636d e 4 1 4 2 10 0
+  optm: 0 4 bytes, get 0 1
+  mgic: pty? 0 bytes, get pty?
+  bcnt: 0 8 bytes writable, get 0 fa0 0
+  pcnt: 0 8 bytes writable, get 0 3e8 0
+  psze: 0 4 bytes, get 0 4
+  doff: 0 8 bytes, get 0 1c 0
+  cmap: pty? 0 bytes, get pty?
+  mkls: pty? 0 bytes, get pty?
+  rgls: pty? 0 bytes, get pty?
+  pkfr: 0 20 bytes, get 0 0 0 0 0 0
+  frpk: 0 20 bytes, get 0 0 0 0 0 0
+  pkby: 0 24 bytes, get 0 0 0 0 0 0 0
+  bypk: 0 24 bytes, get 0 0 0 0 0 0 0
+  chid: pty? 77 bytes, get pty?
+  pkub: 0 4 bytes, get 0 4
+  edur: 0 8 bytes, get 0 0.0454
+  brat: 0 4 bytes, get 0 ac440
+  info: 0 4 bytes, get 0 given
+  zzzz: pty? 77 bytes, get pty?
+big.wav: create fmt?
+open to read: 0, read 0 4 bytes 60, write prm?, set prm?, close 0
+open to change: 0, write 0, read back 0 102, close 0
+the wrong type as a hint: 0, a file
+no permission: prm?, no file
+text: typ?, no file
+text called AIFF: typ?, no file
+an empty file: wht?, no file
+no such file: -43, no file
+a file deleted since: -43
+the URL of no file: -43
+create in no folder: prm?, over a file: -48, of an unknown type: typ?
+nothing open: info -50, close -38

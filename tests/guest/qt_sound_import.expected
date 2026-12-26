@@ -1,0 +1,43 @@
+sound-import-16.wav: 0 id 0
+    1 tracks, 81 at 600, media 3000 at 22050, 3000 samples, 6000 bytes of sowt in a file
+    version 1, 1 channels, 16 bits, compression -1, rate 56220000, 1 samples and 2 bytes a packet, 2 a frame
+  from memory: 0 id 0
+    1 tracks, 81 at 600, media 3000 at 22050, 3000 samples, 6000 bytes of sowt in memory
+    version 1, 1 channels, 16 bits, compression -1, rate 56220000, 1 samples and 2 bytes a packet, 2 a frame
+sound-import-8.wav: 0 id 0
+    1 tracks, 13 at 600, media 500 at 22050, 500 samples, 1000 bytes of raw  in a file
+    version 1, 2 channels, 8 bits, compression -1, rate 56220000, 1 samples and 1 bytes a packet, 2 a frame
+  from memory: 0 id 0
+    1 tracks, 13 at 600, media 500 at 22050, 500 samples, 1000 bytes of raw  in memory
+    version 1, 2 channels, 8 bits, compression -1, rate 56220000, 1 samples and 1 bytes a packet, 2 a frame
+sound-import.aif: 0 id 0
+    1 tracks, 120 at 600, media 4410 at 22050, 4410 samples, 17640 bytes of twos in a file
+    version 1, 2 channels, 16 bits, compression -1, rate 56220000, 1 samples and 2 bytes a packet, 4 a frame
+  from memory: 0 id 0
+    1 tracks, 120 at 600, media 4410 at 22050, 4410 samples, 17640 bytes of twos in memory
+    version 1, 2 channels, 16 bits, compression -1, rate 56220000, 1 samples and 2 bytes a packet, 4 a frame
+sound-import.aifc: 0 id 0
+    1 tracks, 174 at 600, media 6400 at 22050, 6400 samples, 6800 bytes of ima4 in a file
+    version 1, 2 channels, 16 bits, compression -1, rate 56220000, 64 samples and 34 bytes a packet, 68 a frame
+  from memory: 0 id 0
+    1 tracks, 174 at 600, media 6400 at 22050, 6400 samples, 6800 bytes of ima4 in memory
+    version 1, 2 channels, 16 bits, compression -1, rate 56220000, 64 samples and 34 bytes a packet, 68 a frame
+sound-import-constant.mp3: 0 id 0
+    1 tracks, 576 at 600, media 46080 at 48000, 46080 samples, 15360 bytes of ms.U in a file
+    version 1, 2 channels, 16 bits, compression -1, rate bb800000, 2304 samples and 384 bytes a packet, 768 a frame
+  from memory: 0 id 0
+    1 tracks, 576 at 600, media 46080 at 48000, 46080 samples, 15360 bytes of ms.U in memory
+    version 1, 2 channels, 16 bits, compression -1, rate bb800000, 2304 samples and 384 bytes a packet, 768 a frame
+sound-import-variable.mp3: 0 id 0
+    1 tracks, 626 at 600, media 46080 at 44100, 40 samples, 12510 bytes of .mp3 in a file
+    version 1, 2 channels, 16 bits, compression -2, rate ac440000
+  from memory: 0 id 0
+    1 tracks, 626 at 600, media 46080 at 44100, 40 samples, 12510 bytes of .mp3 in memory
+    version 1, 2 channels, 16 bits, compression -2, rate ac440000
+sound-import.aac: 0 id 0
+    1 tracks, 334 at 600, media 24576 at 44100, 24 samples, 144 bytes of mp4a in a file
+    version 1, 2 channels, 16 bits, compression -2, rate ac440000
+  from memory: 0 id 0
+    1 tracks, 334 at 600, media 24576 at 44100, 24 samples, 144 bytes of mp4a in memory
+    version 1, 2 channels, 16 bits, compression -2, rate ac440000
+movie in memory: 0 id 77

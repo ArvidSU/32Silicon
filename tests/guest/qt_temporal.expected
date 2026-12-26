@@ -1,0 +1,15 @@
+hvc1: find 0, decompressor 1
+hev1: find 0, decompressor 1
+avc1: 3 key frames in 30
+avc1: forward 30/30, backward 30/30, jumps 12/12
+avc1 avc1
+avc1 from the file: forward 30/30, backward 30/30, jumps 12/12
+hvc1: 3 key frames in 30
+hvc1: forward 30/30, backward 30/30, jumps 12/12
+hvc1 hvc1
+hvc1 from the file: forward 30/30, backward 30/30, jumps 12/12
+png: 30 key frames in 30
+png: forward 30/30, backward 30/30, jumps 12/12
+png png 
+png from the file: forward 30/30, backward 30/30, jumps 12/12
+display offsets: samples 0, movie times 0 1 2 show red blue green

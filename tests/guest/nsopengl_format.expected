@@ -1,0 +1,8 @@
+windowed: format yes, context yes
+  legacy cgl ivar set, current 0
+fullscreen: format yes, context yes
+  legacy cgl ivar set, current 0
+zero value: format yes, context yes
+  legacy cgl ivar set, current 0
+captured display: format yes, context yes
+  legacy cgl ivar set, current 0

@@ -1,0 +1,54 @@
+_host_page_size: 0 4096
+host_info: 0 count 12 cpus 1 type 7
+host_statistics64: 0 count 24 free 1
+host_processor_info: 0 cpus 1 count matches 1
+vm_deallocate info: 0
+host_get_io_master: 0 1
+mach_error_type: (os/kern)
+slot_name: i386 Intel 80x86
+mach_port_names: 0 found 1 counts 1
+mach_port_set_context: 0
+mach_port_get_context: 0 12345678
+mach_msg_send: 0
+mach_msg_receive: 0 id 4242 value 31
+mach_msg_overwrite: 0 value 77
+mach_msg_server_once: 0 served 99
+mig_reply_setup: id 4342 size 36 retcode 0
+mig_allocate: 1
+vm_read: 0 64 mach memory
+vm_write: 0
+written: mach memory
+vm_copy: 0
+vm_read_overwrite: 0 12 mach memory
+vm_read_list: 0 mach 
+vm_read bad: 1
+vm_inherit: 0
+vm_behavior_set: 0
+vm_msync: 0
+vm_region_recurse_64: 0 count 16 start 1 prot 3
+vm_remap copy: 0 mach memory
+vm_map: 0 1
+mach_make_memory_entry: 0 1
+vm_map entry: 0 shares 1
+vm_map upper page entry: 0 shares 1 aligned 1
+task_threads: 0 self 1 other 1
+thread_get_state self: 0 count 16 esp near 1
+thread_get_state other: 0 esp set 1
+thread_set_state other: 46
+float state: 0 count 131 fcw 37f
+short count: 4
+semaphore_timedwait_signal: 49
+signalled b: 0
+semaphore_wait_signal: 0
+b again: 0
+clock_sleep: 0 woke 1
+clock_set_time: 4
+kmod_get_info: 46
+task_set_ras_pc: 46
+thread_create: 46
+task_for_pid self: 0 1
+task_self_trap: 1
+task_get_special_port: 0 1
+thread_switch: 0
+task_policy_get: 0
+task_get_exception_ports: 0

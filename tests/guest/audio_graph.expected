@@ -1,0 +1,46 @@
+new graph: 0
+new node: 0
+add node: 0
+node count: 2
+open: 0
+get node info: 0 mixer class data 99
+node info: 0 unit
+bus count: 0
+mixer format: 0
+node input callback: 0
+connect: 0
+graph notify: 0
+interactions: 2
+initialize: 0
+set volume: 0
+get volume: 0 0.50
+set output volume: 0
+start: 0
+running: 1
+stop: 0
+graph rendered: yes, notifies: yes, bad 0
+remove graph notify: 0
+dispose graph: 0
+converter unit: 0
+converter initialize: 0
+offline render: 0 frames 512 exact yes
+make connection: 0
+get connection: -10879
+add listener: 0
+output initialize: 0
+output start: 0, listener called: 1
+output stop: 0, connected source rendered: yes
+listener called: 2 with the unit: yes scope 0
+remove listener: 0
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.15: yes
+tap 1: captured frequency near 550 Hz: yes
+tap 1: second channel inverted: yes
+tap 2: buffers reached the device: yes
+tap 2: device output silent: yes
+tap 2: captured a quarter second: yes
+tap 2: captured peak near 0.20: yes
+tap 2: captured frequency near 330 Hz: yes
+tap 2: second channel inverted: yes

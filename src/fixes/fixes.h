@@ -1,0 +1,28 @@
+#ifndef S32_FIXES_H
+#define S32_FIXES_H
+
+#include <stdint.h>
+
+struct gimage;
+
+/* A fix for a bug in one game's own code, applied when an image with that file name loads and its code
+   matches the broken build exactly. Each fix lives in its own file; S32_GAME_FIXES=0 turns them all off. */
+struct game_fix {
+    const char *game;
+    const char *image;
+    void (*apply)(struct gimage *image);
+};
+
+void fixes_init(void);
+uint32_t fixes_code_hash(uint32_t address, uint32_t length);
+int fixes_patch(uint32_t address, const void *bytes, uint32_t length);
+int fixes_jump(uint32_t from, uint32_t to);
+int fixes_call(uint32_t from, uint32_t to);
+
+extern const struct game_fix fix_portal_fonts;
+extern const struct game_fix fix_zuma_revenge_capture;
+extern const struct game_fix fix_zuma_revenge_aspect;
+extern const struct game_fix fix_bioshock_infinite_displays;
+extern const struct game_fix fix_bioshock_infinite_physics;
+
+#endif

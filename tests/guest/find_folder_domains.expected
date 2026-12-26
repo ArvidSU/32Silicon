@@ -1,0 +1,11 @@
+local application support: 0 /Library/Application Support
+local preferences: 0 /Library/Preferences
+local library: 0 /Library
+system library: 0 /System/Library
+system fonts: 0 /System/Library/Fonts
+local documents: -43
+network application support: -43
+user application support: 0, under HOME 1
+system disk application support: 0, under HOME 1
+system disk preferences: 0, under HOME 1
+local temporary items: 0, under TMPDIR 1

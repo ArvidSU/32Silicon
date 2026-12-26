@@ -1,0 +1,9 @@
+mode 1280x1024
+full screen context: drawable 0
+set full screen: error 0, drawable 1
+clear drawable: drawable 0
+full screen again: error 0, drawable 1
+cgl clear drawable: drawable 0
+full screen of no context: error 10004
+window view: drawable 1
+window cleared: drawable 0

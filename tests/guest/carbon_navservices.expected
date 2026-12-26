@@ -1,0 +1,96 @@
+canrun 1
+version 03108000
+load 0 unload 0
+upp 1
+invoke filter 1 ?:-1:-1:0
+translate 0
+preview 0
+ae create 0 list put 0 0 count 2 nth 0 22 size 4 past -1701
+ae dispose null 1
+defaults 0 version 0 flags e4 location -1 -1 strings 1 modality 2 parent 1
+defaults null -50
+classic defaults 0 version 0 flags e4 location -1 -1 strings 0 0 0 0 0 0
+create errors -50 0 0 0 -50 -50
+getfile create 0 1
+retain 1 2 1
+window null 1 action 0
+reply before run 0
+save name on getfile 1 0
+default location 0 fsrf Documents
+accept before run 0
+preview before run 0 0
+cbrec version 1 context 1 window 1 itemhit -1 action 0
+getfile run 0 customize start popup 0 select 1 open 1 accept action 2 terminate 2
+getfile user action 2
+getfile reply 0 valid 1 version 2 count 1 names a.txt replacing 0 translate 0
+run again -5694
+cancel run -128 customize start popup 0 cancel action 1 terminate 1
+cancel user action 1
+cancel 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+cancel word run -128 customize start popup 0 cancel action 1 terminate 1
+cancel word user action 1
+cancel word 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+multiple run 0 customize start popup 0 select 2 open 2 accept action 2 terminate 2
+multiple user action 2
+multiple 0 valid 1 version 2 count 2 names a.txt,b.zzq replacing 0 translate 0
+filtered run 0 customize start popup 0 select 1 open 1 accept action 2 terminate 2
+filtered user action 2
+filtered 0 valid 1 version 2 count 1 names a.txt replacing 0 translate 0
+filter calls a.txt:1:0:0 b.zzq:1:0:0
+all rejected run -128 customize start popup 0 cancel action 1 terminate 1
+all rejected user action 1
+all rejected 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+uti set 0
+uti run 0 customize start popup 0 select 1 open 1 accept action 2 terminate 2
+uti reply 0 valid 1 version 2 count 1 names a.txt replacing 0 translate 0
+uti on putfile 0
+folder run 0 customize start select 1 open 1 accept action 4 terminate 4
+folder user action 4
+folder reply 0 valid 1 version 2 count 1 names sub replacing 0 translate 0
+folder file run -128 customize start cancel action 1 terminate 1
+put create 0 name new.txt hidden 0
+put set name 0
+put run 0 customize start popup TEXT open 1 accept action 3 terminate 3
+put user action 3
+put reply 0 valid 1 count 1 names navtest file out.txt replacing 0 hidden 0
+complete save 0
+dispose reply 0 null 1
+put existing replacing 1
+extension hidden 1 0 1
+put ok reply valid 1 names Documents file doc.txt hidden 1
+put cancel run -128 customize start popup TEXT cancel action 1 terminate 1
+complete invalid -1703
+newfolder run 0 customize start open 1 accept action 5 terminate 5
+newfolder exists 1
+newfolder reply 0 valid 1 version 2 count 1 names made replacing 0 translate 0
+ask save save run 0 start action 6 terminate 6 action 6
+ask save reply 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+ask save dontsave run 0 start action 7 terminate 7 action 7
+ask save cancel run -128 start action 1 terminate 1 action 1
+ask discard run 0 start action 8 terminate 8 action 8
+ask review review run 0 start action 9 terminate 9 action 9
+ask review discard run 0 start action 10 terminate 10 action 10
+negotiate run -128 customize 0 0 0 0 customize 0 0 40 200 start popup 0 cancel action 1 terminate 1
+control accept run 0 customize start select 0 select 1 open 1 accept action 2 terminate 2 result 0
+control accept reply 0 valid 1 version 2 count 1 names a.txt replacing 0 translate 0
+control accept answers cancel
+control terminate run 0 customize start terminate 0 result 0 action 0
+control terminate reply 0 valid 0 version 2 count -1 names - replacing 0 translate 0
+control accept empty run -128 customize start popup 0 cancel action 1 terminate 1 result -5697
+blocked open run 0 customize start popup 0 select 1 open 1 select 1 open 1 accept action 2 terminate 2
+blocked open reply 0 valid 1 version 2 count 1 names b.zzq replacing 0 translate 0
+unknown selector -50
+after end -5694
+dispose in callback run -128 customize start popup 0 cancel action 1 terminate 1
+sheet create 0 1
+sheet run 0 customize start popup 0 action 0
+sheet loop select 1 open 1 accept action 2 terminate 2 action 2
+sheet reply 0 valid 1 version 2 count 1 names a.txt replacing 0 translate 0
+classic getfile 0 customize start popup 0 select 1 open 1 accept action 2 terminate 2 count 1 type fss  name a.txt
+classic folder 0 customize start select 1 open 1 accept action 4 terminate 4 type fss  namelen 0 folder sub
+classic cancel -128 customize start popup 0 cancel action 1 terminate 1 valid 0
+classic put no resolve -50 (none)
+classic put 0 customize start popup TEXT open 1 accept action 3 terminate 3 type fss  name classic.txt file 1
+classic ask save 0 start action 7 terminate 7 result 3
+classic ask discard 0 start action 1 terminate 1 result 2
+answers left (none)

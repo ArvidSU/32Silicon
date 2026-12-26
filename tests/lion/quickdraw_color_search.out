@@ -1,0 +1,29 @@
+entries 255 flags 8000 seed is the standard one 1
+Index2Color 0 is ffff ffff ffff back 0 Entry2Index 0
+Index2Color 51 is cccc 9999 6666 back 51 Entry2Index 0
+Index2Color 102 is 9999 0000 ffff back 102 Entry2Index 0
+Index2Color 153 is 3333 cccc 6666 back 153 Entry2Index 0
+Index2Color 204 is 0000 3333 ffff back 204 Entry2Index 0
+Index2Color 255 is 0000 0000 0000 back 255 Entry2Index 0
+search procedure: 77, a colour it declines gives the usual one 1, was called 1
+removed: as before 1 not called 1
+InvertColor 7fff bfff ffff with a procedure 2222 4444 6666 removed 7fff bfff ffff called 1
+QDError 0
+GetGray 1 1 middle near half 1
+GetGray of black and nearly black 0 0100 0100 0100 red and black 1 8888 0000 0000 red and pink 0 ffff 2000 0000
+GetGray of equal colours 0
+MakeITable error 0 resolution 4 size 1 white 0 black 255 red 35
+MakeITable with 9 bits: error 0 resolution 5
+MakeITable with 1 bit: error 0 resolution 3
+SetEntries error 0 10 is 1000 2000 3000 21 is 4000 5000 6000
+ProtectEntry 1: 0 value 8300 1: -154 value 8300 0: -154 value 0300 1: -154 value 8300 0: -154 value 0300 0: -154 value 0300
+SetEntries of a protected entry: 0 22 is ffff 6666 3333 unprotected SetEntries 0 22 is 1000 2000 3000
+ReserveEntry 1: 0 value 0300 1: 0 value 0300 0: 0 value 0300 1: 0 value 0300 0: 0 value 0300 0: 0 value 0300 300: -153
+reserved entry: Color2Index 24 for its own colour
+as another client 24 SetEntries 0 ReserveEntry 0 as the first 0
+SaveEntries error 0 size 1 second 0000 0000 0000 RestoreEntries error 0 33 is ffff 0000 6666
+ColorBit error 0
+GetMaskTable 1 right 0000 f000 ff00 fff0 ffff left 7fff 03ff 001f 8000 one 4000 0200 0010 0000
+SeedCFill error 0 0000 0000 1fe0 1be0 1fe0 1fe0 0000 0000
+CalcCMask error 0 ffff ffff ffff ffff ffff ffff ffff ffff
+HasDepth 32 1 16 0 3 0

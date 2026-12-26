@@ -1,0 +1,49 @@
+ForeColor black 0000 0000 0000
+ForeColor white ffff ffff ffff
+ForeColor red dd6b 08c2 06a2
+ForeColor green 0000 8000 11b0
+ForeColor blue 0000 0000 d400
+ForeColor cyan 0241 ab54 eaff
+ForeColor magenta f2d7 0856 84ec
+ForeColor yellow fc00 f37d 052f
+BackColor blue 0000 0000 d400
+32-bit pixel 32 90 01
+GetCPixel 32-bit 3232 9090 0101
+16-bit pixel 1a 40
+GetCPixel 16-bit 318c 94a5 0000
+SetCPixel red 16-bit 7c 00
+patCopy RRRRBBBB
+patOr RRRRGGGG
+patXor MMMMGGGG
+patBic BBBBGGGG
+notPatCopy BBBBRRRR
+notPatOr GGGGRRRR
+notPatXor GGGGMMMM
+notPatBic GGGGBBBB
+srcCopy RBRB
+srcOr RGRG
+srcXor MGMG
+srcBic BGBG
+notSrcCopy BRBR
+notSrcOr GRGR
+notSrcXor GMGM
+notSrcBic GBGB
+srcCopy black on white #.#.
+srcCopy colorized black white red blue GRYG
+blend default a0b0c0
+blend FFFF 0000 8000 10b040
+addPin white 70ffff
+addPin 6000 FFFF FFFF 60ffff
+addOver 703030
+subPin 2000 202020
+subOver 000000
+addMax 2080f0
+adMin 1070f0
+port op color 2000 2000 2000
+transparent GRGB
+port hilite color ffff ffff 0000
+CopyBits hilite Y.G.
+hilite bit before 1
+InvertRect highlighted Y.G#
+hilite bit after 1
+InvertRect plain B#M.

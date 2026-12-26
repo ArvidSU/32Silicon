@@ -1,0 +1,17 @@
+no input configured: extension 1, name 1, opens 1
+format 1100: 1, error 0, writes no more than asked 1, closes 1
+format 1101: 1, error 0, writes no more than asked 1, closes 1
+format 1102: 1, error 0, writes no more than asked 1, closes 1
+format 1103: 1, error 0, writes no more than asked 1, closes 1
+format 10010: 1, error 0, writes no more than asked 1, closes 1
+format 10011: 1, error 0, writes no more than asked 1, closes 1
+format 7777: 0
+name: 1, listed 1, list ends 1
+opened: error 0, same name 1, waiting 0, before the start 0
+started: error 0, a tenth of a second arrives 1, taken 0
+heard: peak near 8000 0, near 441 Hz 0
+more than there is: error 0, nothing given 1, nothing lost 1
+left alone: 8191 of 8192
+stopped: error 0, stands still 1, started again keeps them 1
+reading after the stop: 0
+version 1, unknown value -7, closes 1

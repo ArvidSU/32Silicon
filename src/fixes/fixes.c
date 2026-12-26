@@ -1,0 +1,67 @@
+#include "fixes.h"
+#include "../cpu/cpu.h"
+#include "../gmem.h"
+#include "../loader/loader.h"
+#include "../log.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+static const struct game_fix *const fixes[] = {&fix_portal_fonts, &fix_zuma_revenge_capture, &fix_zuma_revenge_aspect,
+                                               &fix_bioshock_infinite_displays, &fix_bioshock_infinite_physics};
+
+uint32_t fixes_code_hash(uint32_t address, uint32_t length)
+{
+    if (!gmem_is_mapped(address, length)) return 0;
+    const uint8_t *code = g2h(address);
+    uint32_t hash = 2166136261u;
+    for (uint32_t k = 0; k < length; ++k) hash = (hash ^ code[k]) * 16777619u;
+    return hash;
+}
+
+int fixes_patch(uint32_t address, const void *bytes, uint32_t length)
+{
+    if (!length || !gmem_is_mapped(address, length)) return -1;
+    uint32_t end = address + length - 1;
+    int first = gmem_page_prot(address), last = gmem_page_prot(end);
+    if (gmem_protect(address, length, (first | last | GPROT_RWX)) != 0) return -1;
+    memcpy(g2h(address), bytes, length);
+    gmem_protect(address, 1, first);
+    gmem_protect(end, 1, last);
+    cpu_flush_code(address, length);
+    return 0;
+}
+
+static int write_branch(uint8_t opcode, uint32_t from, uint32_t to)
+{
+    uint8_t code[5] = {opcode};
+    int32_t relative = (int32_t)(to - (from + 5));
+    memcpy(code + 1, &relative, 4);
+    return fixes_patch(from, code, sizeof(code));
+}
+
+int fixes_jump(uint32_t from, uint32_t to)
+{
+    return write_branch(0xe9, from, to);
+}
+
+int fixes_call(uint32_t from, uint32_t to)
+{
+    return write_branch(0xe8, from, to);
+}
+
+static void observe(struct gimage *image)
+{
+    const char *base = strrchr(image->path, '/');
+    base = base ? base + 1 : image->path;
+    for (size_t k = 0; k < sizeof(fixes) / sizeof(fixes[0]); ++k) {
+        if (!strcmp(base, fixes[k]->image)) fixes[k]->apply(image);
+    }
+}
+
+void fixes_init(void)
+{
+    const char *setting = getenv("S32_GAME_FIXES");
+    if (setting && !strcmp(setting, "0")) return;
+    loader_add_image_observer(observe);
+}

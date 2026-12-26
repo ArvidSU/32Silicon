@@ -1,0 +1,11 @@
+libdemo constructor
+dylib constructor ran: 1
+name: libdemo / libdemo
+libdemo: add(6, 7)
+apply direct: 13
+libdemo: mul(6, 7)
+apply via data pointer: 42
+callback: 16
+div: 142857142857
+counter: 111 111
+libdemo says hi (counter 111)

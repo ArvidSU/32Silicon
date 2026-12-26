@@ -1,0 +1,34 @@
+objects: made
+begin page outside a document: -30871
+context outside a page: -30871
+file destination: 0 type 2
+begin Core Graphics document: 0
+page 1: 0, context 0 given
+end page 1: 0
+page 2 with a page frame: 0, graphics context 0, the Core Graphics context yes
+end page 2: 0, end document: 0, session error 0
+end document again: -30871
+Core Graphics PDF: 2 pages
+Core Graphics PDF: page 1 media box 0 0 400 300
+Core Graphics PDF: page 2 media box 0 0 400 300
+Core Graphics PDF: page 1 at 125,125 red
+Core Graphics PDF: page 1 at 300,250 white
+Core Graphics PDF: page 1 at 60,200 white
+Core Graphics PDF: 2 pages
+Core Graphics PDF: page 1 media box 0 0 400 300
+Core Graphics PDF: page 2 media box 0 0 400 300
+Core Graphics PDF: page 2 at 220,170 blue
+Core Graphics PDF: page 2 at 125,125 white
+begin QuickDraw document: 0
+QuickDraw port: 0 given bounds 0 0 260 340
+Core Graphics context in a QuickDraw document: -30870
+end QuickDraw document: 0
+QuickDraw PDF: 1 pages
+QuickDraw PDF: page 1 media box 0 0 400 300
+QuickDraw PDF: page 1 at 45,265 red
+QuickDraw PDF: page 1 at 100,100 white
+QuickDraw PDF: page 1 at 75,265 white
+QuickDraw PDF: page 1 at 10,295 white
+headless printer job: 0 0
+headless printer job: 1 pages
+headless printer job: page 1 media box 0 0 400 300

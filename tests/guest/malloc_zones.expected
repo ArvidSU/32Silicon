@@ -1,0 +1,22 @@
+default DefaultMallocZone version 6 or later
+malloc in default 1 size ok 1
+stack in no zone 1
+hooked zone malloc 1 free 0
+hooked zone free 1
+purgeable DefaultPurgeableMallocZone distinct 1
+purgeable owns 0
+nonpurgeable 0
+created name null 1 listed 1
+created name guest zone
+created owns 1 size ok 1
+realloc stays 1 text kept
+batch ok 1
+memalign 1
+destroyed listed 0
+arena block 1 from_ptr 1 size 64
+arena frees 1
+arena listed 0
+calloc zero 1
+posix_memalign 0 aligned 1
+check 1
+done

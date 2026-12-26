@@ -1,0 +1,33 @@
+insert 1 1 1 1 1 1 1
+empty array 0 set 1 1 1 1 count 4 hole 0 beyond 0
+all type 1 8 entries
+  integer type 4 -5000000000
+  Bool type 6 1
+  real type 5 2.500
+  string type 7 text
+  opaque type 8 9 raw bytes
+  fd type 3 7
+  port type 10 77
+  array type 2 4 items
+    - type 7 first
+    - type 7 second again
+    - type 0
+    - type 4 3
+other case 1 missing 0
+replace 1 remove 1 again 0 0 set 1 a much longer text than before 1 12 1 2
+copy type 1 6 entries
+  integer type 4 -5000000000
+  Bool type 6 1
+  real type 5 2.500
+  STRING type 7 changed
+  opaque type 8 9 raw bytes
+  array type 2 4 items
+    - type 7 first
+    - type 7 second again
+    - type 0
+    - type 4 3
+fresh integer 0 string 0 fd 0 set 1 4 real 0.0 set 1 1.5
+check in 0 1
+no job 1 error 3
+nonsense 1 error 78
+jobs 1 type 1 some 1

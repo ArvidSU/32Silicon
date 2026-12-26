@@ -1,0 +1,19 @@
+format 1 error 0
+double 1 red 8 fullscreen 1 depth>=16 1
+bad attribute 1 error 1 "invalid pixel format attribute"
+context 1 current before 1
+offscreen 0
+make current 1 is current 1
+viewport 0 0 0 0 draw back 1
+swapped eeeeeeee eeeeeeee
+cgl context 1 matches current 1
+dispatch eeeeeeee
+swap interval set 1 get 1
+buffer rect 0 0 20 10 enabled 1
+update 1 error 0
+[crashes in aglSetCurrentContext]
+bad context 0 error 0
+renderers>0 1 accelerated 1 memory 2147483647
+version 2.0
+detach 1 clear current 1 destroy 1
+done error 0

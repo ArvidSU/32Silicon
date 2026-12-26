@@ -1,0 +1,36 @@
+PBHOpenDFAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBWriteAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBReadAsync returns 0 result -39 completions 1 on main 0 saw -39 same thread 1
+PBReadAsync returns 0 result -39 completions 1 on main 0 saw -39 same thread 1
+PBReadAsync returns 0 result -39 completions 1 on main 0 saw -39 same thread 1
+act 500 pos 4000000
+PBReadAsync returns -38 result -39 completions 0 on main 0 saw -39 same thread 1
+PBGetEOFAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBFlushFileAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBAllocateAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBAllocContigAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBSetEOFAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBGetFPosAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBSetFPosAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBLockRangeAsync returns 0 result -50 completions 1 on main 0 saw -50 same thread 1
+PBUnlockRangeAsync returns 0 result -50 completions 1 on main 0 saw -50 same thread 1
+PBGetCatInfoAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBGetCatInfoAsync returns 0 result -43 completions 1 on main 0 saw -43 same thread 1
+PBHGetVolParmsAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHGetVInfoAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHGetVInfoAsync returns 0 result -35 completions 1 on main 0 saw -35 same thread 1
+PBFlushVolAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHSetVolAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHGetVolAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBGetCatalogInfoAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBOpenForkAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBReadForkAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBGetForkSizeAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBCloseForkAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBCloseForkAsync returns 0 result -38 completions 1 on main 0 saw -38 same thread 1
+some still running 1
+order 0 1 0 1 0 1 0 1
+PBCloseAsync returns 0 result -38 completions 1 on main 0 saw -38 same thread 1
+PBCloseAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHDeleteAsync returns 0 result 0 completions 1 on main 0 saw 0 same thread 1
+PBHDeleteAsync returns 0 result -43 completions 1 on main 0 saw -43 same thread 1

@@ -1,0 +1,58 @@
+size 0 context 1
+format 0
+start: bits 0 0 0 0 clear value 0.00 0.00 0.00 0.00 error 0
+clear value set: bits 0 0 0 0 clear value 1.00 -1.00 0.50 0.25 error 0
+cleared error 0
+return 1 error 502; cleared: 0 0 0 0 | 0 0 0 0 error 0
+return 0.5 error 502; half of it: 0 0 0 0 | 0 0 0 0 error 0
+load 0.5 error 502; return 1 error 502; loaded: 51 102 153 204 | 51 102 153 204 error 0
+accum 0.5 error 502; return 1 error 502; accumulated: 51 102 153 204 | 51 102 153 204 error 0
+mult 0.5 error 502; return 1 error 502; multiplied: 51 102 153 204 | 51 102 153 204 error 0
+add 0.25 error 502; return 1 error 502; added: 51 102 153 204 | 51 102 153 204 error 0
+add -0.5 error 502; return 1 error 502; below zero: 51 102 153 204 | 51 102 153 204 error 0
+return -1 error 502; negated: 51 102 153 204 | 51 102 153 204 error 0
+load 4 error 502; mult 4 error 502; return 0.0625 error 502; beyond one: 51 102 153 204 | 51 102 153 204 error 0
+return 1 error 502; color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; no color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; clear with a scissor: 255 255 255 255 | 255 255 255 255 error 0
+add 0.25 error 502; mult 0.5 error 502; accum 0.25 error 502; return 1 error 502; everything with a scissor: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; without it: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; blending does not count: 255 0 0 255 | 255 255 255 255 error 0
+popped: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+compiled: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+called: 255 0 0 255 | 255 255 255 255 error 502
+inside glBegin error 502
+a framebuffer object: bits 0 0 0 0 clear value 0.00 1.00 0.00 1.00 error 0
+accum 1 error 502; clear error 0
+add while selecting 0.1 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+add while discarding 0.2 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+four moving pictures: 0 0 0 0 0 0 255 255 255 255 0 0 0 0 0 0 error 502
+size 64 context 1
+format 128
+start: bits 0 0 0 0 clear value 0.00 0.00 0.00 0.00 error 0
+clear value set: bits 0 0 0 0 clear value 1.00 -1.00 0.50 0.25 error 0
+cleared error 0
+return 1 error 502; cleared: 0 0 0 0 | 0 0 0 0 error 0
+return 0.5 error 502; half of it: 0 0 0 0 | 0 0 0 0 error 0
+load 0.5 error 502; return 1 error 502; loaded: 51 102 153 204 | 51 102 153 204 error 0
+accum 0.5 error 502; return 1 error 502; accumulated: 51 102 153 204 | 51 102 153 204 error 0
+mult 0.5 error 502; return 1 error 502; multiplied: 51 102 153 204 | 51 102 153 204 error 0
+add 0.25 error 502; return 1 error 502; added: 51 102 153 204 | 51 102 153 204 error 0
+add -0.5 error 502; return 1 error 502; below zero: 51 102 153 204 | 51 102 153 204 error 0
+return -1 error 502; negated: 51 102 153 204 | 51 102 153 204 error 0
+load 4 error 502; mult 4 error 502; return 0.0625 error 502; beyond one: 51 102 153 204 | 51 102 153 204 error 0
+return 1 error 502; color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; no color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; clear with a scissor: 255 255 255 255 | 255 255 255 255 error 0
+add 0.25 error 502; mult 0.5 error 502; accum 0.25 error 502; return 1 error 502; everything with a scissor: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; without it: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; blending does not count: 255 0 0 255 | 255 255 255 255 error 0
+popped: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+compiled: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+called: 255 0 0 255 | 255 255 255 255 error 502
+inside glBegin error 502
+a framebuffer object: bits 0 0 0 0 clear value 0.00 1.00 0.00 1.00 error 0
+accum 1 error 502; clear error 0
+add while selecting 0.1 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+add while discarding 0.2 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+four moving pictures: 0 0 0 0 0 0 255 255 255 255 0 0 0 0 0 0 error 502

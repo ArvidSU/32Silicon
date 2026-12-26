@@ -1,0 +1,63 @@
+8-bit mono header: 0 length 42
+resource: format 1 modifiers 1 synth 5 init 00000080 commands 1
+command: 8051 0 20
+standard header: samples NULL length 1000 rate 56220000 loop 0 0 encode 0 base 60
+offset of the 8-bit header: 0 offset 20
+parse 8-bit: 0 flags 0 format 'raw ' channels 1 size 8 rate 56220000 count 1000 buffer NULL reserved 0 frames 1000 offset 42
+16-bit mono header: 0 length 84
+extended header: channels 1 rate 56220000 encode ff base 60 frames 500 size 16 aiff rate 400dac44000000000000 init 00000080
+parse 16-bit: 0 flags 0 format 'twos' channels 1 size 16 rate 56220000 count 500 buffer NULL reserved 0 frames 500 offset 84
+8-bit stereo header: 0 length 84 encode ff channels 2 frames 500 init 000000c0
+parse 8-bit stereo: 0 flags 0 format 'raw ' channels 2 size 8 rate ac440000 count 500 buffer NULL reserved 0 frames 500 offset 84
+MACE header: 0 length 84 encode fe channels 1 frames 600 format '' id 3 packet 16 size 8
+MACE header: synth 11 init 00000380
+parse MACE: 0 flags 0 format 'MAC3' channels 1 size 8 rate 56ee8ba3 count 3600 buffer NULL reserved 0 frames 600 offset 84
+offset of the MACE header: 0 offset 20
+unknown compression: -223 length 84
+'raw ' 16-bit, not compressed: 0 flags 0 format 'twos' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+'raw ' 16-bit: 0 flags 0 format 'raw ' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+'NONE' 16-bit: 0 flags 0 format 'sowt' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+'sowt' 8-bit: 0 flags 0 format 'sowt' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+'ima4': 0 flags 0 format 'ima4' channels 2 size 16 rate 56220000 count 640 buffer NULL reserved 0 frames 10 offset 84
+'ima4', not compressed: 0 flags 0 format 'sowt' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+MACE 6:1 by ID: 0 flags 0 format 'MAC6' channels 2 size 16 rate 56220000 count 60 buffer NULL reserved 0 frames 10 offset 84
+'zzzz': -223 flags 0 format 'zzzz' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+compression 7: -223 flags 0 format 'ima4' channels 2 size 16 rate 56220000 count 10 buffer NULL reserved 0 frames 10 offset 84
+no sound command: -206 offset 0
+format 3: -206 offset 0
+parse format 3: -206 flags 0 format '' channels 0 size 0 rate 00000000 count 0 buffer NULL reserved 0 frames 99 offset 99
+MACE 3:1: 0 format 'MAC3' id 3 spp 6 bpp 2 bpf 2 bps 1
+MACE 3:1 by ID: 0 format 'MAC3' id 3 spp 6 bpp 2 bpf 2 bps 1
+MACE 6:1 stereo: 0 format 'MAC6' id 4 spp 6 bpp 1 bpf 2 bps 1
+IMA 4:1 stereo: 0 format 'ima4' id -1 spp 64 bpp 34 bpf 68 bps 2
+uLaw: 0 format 'ulaw' id -1 spp 1 bpp 1 bpf 1 bps 2
+uncompressed 16-bit stereo: 0 format 'sowt' id -1 spp 1 bpp 2 bpf 4 bps 2
+uncompressed 8-bit: 0 format 'raw ' id 0 spp 1 bpp 1 bpf 1 bps 1
+'twos' 8-bit: 0 format 'twos' id 0 spp 1 bpp 1 bpf 1 bps 1
+'twos' 16-bit: 0 format 'twos' id -1 spp 1 bpp 2 bpf 2 bps 2
+'sowt' 8-bit: 0 format 'sowt' id 0 spp 1 bpp 1 bpf 1 bps 1
+'sowt' 16-bit: 0 format 'sowt' id -1 spp 1 bpp 2 bpf 2 bps 2
+'raw ' 8-bit: 0 format 'raw ' id 0 spp 1 bpp 1 bpf 1 bps 1
+'raw ' 16-bit: 0 format 'raw ' id 0 spp 1 bpp 2 bpf 2 bps 2
+'fl32' 8-bit: 0 format 'fl32' id -1 spp 1 bpp 4 bpf 4 bps 2
+'fl32' 16-bit: 0 format 'fl32' id -1 spp 1 bpp 4 bpf 4 bps 2
+'fl64' 8-bit: 0 format 'fl64' id -1 spp 1 bpp 8 bpf 8 bps 2
+'fl64' 16-bit: 0 format 'fl64' id -1 spp 1 bpp 8 bpf 8 bps 2
+'in24' 8-bit: 0 format 'in24' id -1 spp 1 bpp 3 bpf 3 bps 2
+'in24' 16-bit: 0 format 'in24' id -1 spp 1 bpp 3 bpf 3 bps 2
+'in32' 8-bit: 0 format 'in32' id -1 spp 1 bpp 4 bpf 4 bps 2
+'in32' 16-bit: 0 format 'in32' id -1 spp 1 bpp 4 bpf 4 bps 2
+'ima4', not compressed: 0 format 'sowt' id -1 spp 1 bpp 2 bpf 2 bps 2
+unknown format: -223, compression 7: -223
+name of 'NONE': -223 ""
+name of 'MAC3': 0 "MACE 3:1"
+name of 'MAC6': 0 "MACE 6:1"
+name of 'ima4': 0 "IMA 4:1"
+name of 'ulaw': 0 "\xb5Law 2:1"
+name of 'alaw': 0 "ALaw 2:1"
+name of 'twos': 0 "16-bit Big Endian"
+name of 'sowt': 0 "16-bit Little Endian"
+name of 'raw ': 0 ""
+name of 'fl32': 0 "32-bit Floating Point"
+name of 'in24': 0 "24-bit Integer"
+name of 'zzzz': -223 ""

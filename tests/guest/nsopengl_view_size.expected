@@ -1,0 +1,3 @@
+context yes, view attached 1
+320x200: inside green 1, beyond 480x360 green 0
+640x480: inside green 1, beyond 480x360 green 1

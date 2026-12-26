@@ -1,0 +1,58 @@
+size 0 context 1
+format 0
+start: bits 0 0 0 0 clear value 0.00 0.00 0.00 0.00 error 0
+clear value set: bits 0 0 0 0 clear value 1.00 -1.00 0.50 0.25 error 0
+cleared error 0
+return 1 error 502; cleared: 0 0 0 0 | 0 0 0 0 error 0
+return 0.5 error 502; half of it: 0 0 0 0 | 0 0 0 0 error 0
+load 0.5 error 502; return 1 error 502; loaded: 51 102 153 204 | 51 102 153 204 error 0
+accum 0.5 error 502; return 1 error 502; accumulated: 51 102 153 204 | 51 102 153 204 error 0
+mult 0.5 error 502; return 1 error 502; multiplied: 51 102 153 204 | 51 102 153 204 error 0
+add 0.25 error 502; return 1 error 502; added: 51 102 153 204 | 51 102 153 204 error 0
+add -0.5 error 502; return 1 error 502; below zero: 51 102 153 204 | 51 102 153 204 error 0
+return -1 error 502; negated: 51 102 153 204 | 51 102 153 204 error 0
+load 4 error 502; mult 4 error 502; return 0.0625 error 502; beyond one: 51 102 153 204 | 51 102 153 204 error 0
+return 1 error 502; color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; no color mask: 255 255 255 255 | 255 255 255 255 error 0
+return 1 error 502; clear with a scissor: 255 255 255 255 | 255 255 255 255 error 0
+add 0.25 error 502; mult 0.5 error 502; accum 0.25 error 502; return 1 error 502; everything with a scissor: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; without it: 255 0 0 255 | 255 255 255 255 error 0
+return 1 error 502; blending does not count: 255 0 0 255 | 255 255 255 255 error 0
+popped: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+compiled: bits 0 0 0 0 clear value 0.25 0.25 0.25 0.25 error 0
+called: 255 0 0 255 | 255 255 255 255 error 502
+inside glBegin error 502
+a framebuffer object: bits 0 0 0 0 clear value 0.00 1.00 0.00 1.00 error 0
+accum 1 error 502; clear error 0
+add while selecting 0.1 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+add while discarding 0.2 error 502; return 1 error 502; after that: 255 0 0 255 error 0
+four moving pictures: 0 0 0 0 0 0 255 255 255 255 0 0 0 0 0 0 error 502
+size 64 context 1
+format 128
+start: bits 32 32 32 32 clear value 0.00 0.00 0.00 0.00 error 0
+clear value set: bits 32 32 32 32 clear value 1.00 -1.00 0.50 0.25 error 0
+cleared error 0
+return 1 error 0; cleared: 255 0 128 64 | 255 0 128 64 error 0
+return 0.5 error 0; half of it: 128 0 64 32 | 128 0 64 32 error 0
+load 0.5 error 0; return 1 error 0; loaded: 26 51 77 102 | 26 51 77 102 error 0
+accum 0.5 error 0; return 1 error 0; accumulated: 51 102 153 204 | 51 102 153 204 error 0
+mult 0.5 error 0; return 1 error 0; multiplied: 26 51 77 102 | 26 51 77 102 error 0
+add 0.25 error 0; return 1 error 0; added: 89 115 140 166 | 89 115 140 166 error 0
+add -0.5 error 0; return 1 error 0; below zero: 0 0 13 38 | 0 0 13 38 error 0
+return -1 error 0; negated: 38 13 0 0 | 38 13 0 0 error 0
+load 4 error 0; mult 4 error 0; return 0.0625 error 0; beyond one: 38 13 0 0 | 38 13 0 0 error 0
+return 1 error 0; color mask: 128 255 128 255 | 128 255 128 255 error 0
+return 1 error 0; no color mask: 128 128 128 128 | 128 128 128 128 error 0
+return 1 error 0; clear with a scissor: 64 64 64 64 | 128 128 128 128 error 0
+add 0.25 error 0; mult 0.5 error 0; accum 0.25 error 0; return 1 error 0; everything with a scissor: 128 64 64 128 | 128 128 128 128 error 0
+return 1 error 0; without it: 128 64 64 128 | 128 128 128 128 error 0
+return 1 error 0; blending does not count: 128 64 64 128 | 128 128 128 128 error 0
+popped: bits 32 32 32 32 clear value 0.25 0.25 0.25 0.25 error 0
+compiled: bits 32 32 32 32 clear value 0.25 0.25 0.25 0.25 error 0
+called: 0 255 0 255 | 0 255 0 255 error 0
+inside glBegin error 502
+a framebuffer object: bits 0 0 0 0 clear value 0.00 1.00 0.00 1.00 error 0
+accum 1 error 502; clear error 0
+add while selecting 0.1 error 0; return 1 error 0; after that: 0 255 0 255 error 0
+add while discarding 0.2 error 0; return 1 error 0; after that: 0 255 0 255 error 0
+four moving pictures: 64 64 128 128 128 128 128 128 64 64 0 0 0 0 0 0 error 0

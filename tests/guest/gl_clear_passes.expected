@@ -1,0 +1,18 @@
+mid-pass clear then nearer test: 0 255 0
+clear after depth writes is kept: 255 255 0
+repeated clear with untouched depth: 255 0 255
+clear carried to the next pass (behind): 255 0 255
+clear carried to the next pass (in front): 0 0 255
+carried depth 0.25
+drawn over carried depth 0.05
+stencil cleared mid-pass: 0 255 0
+stencil clear carried to the next pass: 255 0 255
+masked depth survives a carried clear: 0 0 255
+stencil from that clear: 0 255 0
+frame 0: older 0, just drawn 0
+frame 1: older 0, just drawn 40
+frame 2: older 0, just drawn 80
+frame 3: older 40, just drawn 120
+frame 4: older 80, just drawn 160
+frame 5: older 120, just drawn 200
+errors 0

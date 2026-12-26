@@ -1,0 +1,84 @@
+below everything
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+on top
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+left out
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view no, in the window no, 200 x 100
+  larger window: content view the same, in a view no, in the window no, 300 x 200
+  smaller content: content view the same, in a view no, in the window no, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+below its own window's content
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+without a title bar
+below everything
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+on top
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+left out
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view no, in the window no, 200 x 100
+  larger window: content view the same, in a view no, in the window no, 300 x 200
+  smaller content: content view the same, in a view no, in the window no, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+below its own window's content
+  new: content view the same, in a view yes, in the window yes, 200 x 100
+  taken out: content view the same, in a view no, in the window no, 200 x 100
+  put back: content view the same, in a view yes, in the window yes, 200 x 100
+  larger window: content view the same, in a view yes, in the window yes, 300 x 200
+  smaller content: content view the same, in a view yes, in the window yes, 120 x 90
+  replaced: content view another, in a view no, in the window no, 120 x 90
+  the next one: content view the same, in a view yes, in the window yes, 120 x 90
+  no content: none
+moved to another window
+  first window: content view the same, in a view yes, in the window no, 200 x 100
+  second window: content view another, in a view yes, in the window yes, 200 x 100
+  first window: content view the same, in a view no, in the window no, 200 x 100
+  first window: content view the same, in a view yes, in the window no, 200 x 100
+  second window: content view the same, in a view yes, in the window yes, 200 x 100
+a window that moves it itself
+  content view: yes
+  view added in the window: yes
+  drawn: yes
+  300 x 200

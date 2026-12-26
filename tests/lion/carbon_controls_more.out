@@ -1,0 +1,35 @@
+check group 0 kind 6170706c 63677270 bounds 20,20 200x100 value 0..1..2 view 0 hilite 0
+secondary 0 kind 6170706c 63677270 bounds 20,20 200x100 value 0..0..2 view 0 hilite 0
+popup group 0 kind 6170706c 70677270 bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+popup arrow 0 kind 6170706c 70617272 bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+image well 0 kind 6170706c 77656c6c bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+well content 0 type 0 id 0
+set well 0 transform 0
+well content 0 type 1 id 128
+picture 0 kind 6170706c 70696374 bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+list box 0 kind 6170706c 6c626f78 bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+list handle 0 size 4 indent 4 1 cells 2,5
+scrolling text 0 kind 6170706c 73746278 bounds 20,20 200x100 value 0..0..0 view 0 hilite 0
+bevel with a menu 0 kind 6170706c 6265766c bounds 20,20 200x100 value 0..0..2 view 0 hilite 0
+menu handle 0 same 1 value 0 0 set 0 get 0 2 beyond 0 get 0 2
+below 0 get 0 1
+no menu: handle 0 null 1 value 0 0 set -30581
+content 0 type 0 id 0
+set content 0 transform 0 graphic 0 text 0 place 0
+content 0 type 1 id 200
+ transform 0 1,-1 size 2; graphic align 0 1,-1 size 2; graphic offset 0 5,4 size 4; text align 0 1,-1 size 2; text offset 0 0,-1 size 2; text place 0 3,-1 size 2;
+place 0 text 1,0; 1 text -2,0; 2 text -1,0; 3 text 1,0; 4 text 1,0;
+of a push button -30581 -30581 -30581
+data handle null 1 same 1 cleared 1
+supervisor 0 none 0 self 0
+colour proc 0 null 0
+triangle 0 kind 6170706c 64697374 bounds 20,20 200x100 value 0..0..1 view 0 hilite 0
+last value 0 of a button -30581 shows title 0 of a button 0
+popup menu id 301 then 0 of a button 0
+contextual click 0 shown 0
+drawn in another port 1
+control background 0 text colour -5604 fore 0000 0000 0000
+no root advance -30586 reverse -30586
+advance 0 one;advance 0 two;advance 0 one; reverse 0 two; reverse 0 one; reverse 0 two;
+embed 0 again 0
+focused window 1 1

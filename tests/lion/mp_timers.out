@@ -1,0 +1,7 @@
+rearm: 0 [0 after 100] 0 [0 after 100] late 0 [0 after 0] late 300 0 [0 after 200]
+cancelled: 0 0 [0 after 1100]
+armed longer: 0 0 [0 after 700] [-29296 after 1000]
+armed shorter: 0 0 [0 after 1000] [-29296 after 1000]
+durations: 0 [0 after 300] 0 [0 after 100]
+first arm late: 0 [0 after 200]
+absolute then delta: 0 [0 after 300] 0 [0 after 200] 0 [0 after 300]

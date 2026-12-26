@@ -1,0 +1,67 @@
+window 1
+root is an HIView 1
+content view found 0, is the root control 1
+create root control -30587
+content view frame matches the content region 1
+register 0
+A frame 20 10 100 50
+new view visible 0, window NULL 1
+features of a new view 0, adding a subview -30590
+a view without a window: visible 0, latently 1, point 0 6 6
+adding a subview 0
+A in the content view 1
+first B 1, last A 1, next of B is A 1, previous of A is B 1
+count 2, indexed 1 is A 1
+after raising A: first A 1
+C visible 1, window right 1
+C 1 1 in the content view 26 16
+after A's bounds origin 3 4: 23 12, A bounds 3 4 100 50
+C to window matches 1
+HIPointConvert from C to window matches 1
+HIRectConvert from C to window matches 1
+C rect in the content view 22 11 10 10
+subview hit: deep C 1, shallow A 1, outside NULL 1
+part hit 1
+A hidden: C visible 0, latently 1
+draw order BAC
+draw has a context 1, a region 1, a port parameter 0, clip inside the view 1
+the current port starts at the view 1, clipped to 0 0 20 20
+red fill lands at C 1, the pixel beside it is not red 1
+needs display after rendering 0
+B needs display 1
+partial render draws B
+drawing disabled: enabled 0, drawn ''
+set frame attributes 4, move by attributes 8, placed at 0 0
+bound view after the window grew by 100 100: 400 350 50 20
+centred in NULL, the parent: 0 200 100 20
+centred in the content view 0: 200 200 100 20
+scaled to half the width of NULL, the parent: 0 230 10 20
+scaled to half the width of the content view: 0 230 250 20
+suspended: active 0, latently 1
+bound view while suspended: 400 350 50 20
+resumed: active 1
+bound view after resuming: 400 350 50 20
+layout info version 99 -50
+focus order 1 2 3 1, back 3
+next focus wired to 2
+focus at 3, part 1, subtree contains focus 1, shows focus 1
+without wrapping -30585, stays at 0
+focus removed NULL 1
+tracking area: id 42, events EX, event id 42
+click: CKH, command hitA 1
+simulated click: SH, command 1, part 1
+intercepted by the container 1
+push button text is its title 1
+opaque feature 1, attributes 1
+structure shape is the bounds 1
+content meta-part -30588
+opaque shape of an opaque view, which the system never asks: empty 1
+offscreen image 100 50
+transformed image same size 1
+compositing 1, event target 1, valid 1
+optimal size of a view that does not say 0 0
+NULL view -30599 -30599 -30599 -5600
+size constraints 0 0 0 0
+non-compositing control: compositing 0
+its coordinates are the port's: bounds 10 10, 1 1 in the window 1 1
+window disposed: view valid 0

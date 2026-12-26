@@ -1,0 +1,13 @@
+[chars 1,3]string: BCD[chars 0,5] | ABCDE[chars 0,5] | 1[chars 0,5] | <ABCDE
+data: six--- sub ix equal 1 base 6
+array: 0,10,20 plus z set 3 index 2 sum 30 sorted a<bb<ccc 1
+dictionary: ex,why copy why format x
+storage: glyphs 0,16 laid 1 end 1 asked 1 longest v 6,4
+formatter: *one*[parse two object 1 error 0] value TWO[parse bad one object 1 error 0] bad (null) valid 0
+stream: list format 1 error 0
+[decoded 3 abc]archive: {{1, 2}, {3.5, 4}} 0.25 1099511627776
+[copy zone 1] keyed value in set 1[copy zone 1] sorted 2 copies 1
+[start a urn:x a 0 line 1][text 
+][start b urn:x b 2 line 2][text t][start c urn:x c 0 line 2][error 76]xml: 0 line 2
+table: rows 4 row 2 25 high cell c3 row at 2
+protocol: hello length 5 type text/plain

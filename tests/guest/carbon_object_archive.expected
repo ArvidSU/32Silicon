@@ -1,0 +1,32 @@
+no data yet 0 nothing 1
+set 0 get 0 value
+the same object 1
+set again 0 get 0 changed
+archive ignored 1 make 0 encode -50 finish 0 1
+open 0 decode -50 made 0
+data from the archive -1 -
+remove 0 get 0 nothing 1
+no object -50 -50
+button: button
+close button: close button
+window: standard window
+dialog: dialog
+check box: checkbox
+unknown role: What
+press: press
+show menu: show menu
+increment: increment
+unknown action: What
+containment 0 removed 0 no object -50
+attribute 0 removed 0 no object -50
+from a bundle -2802 nothing 1
+mouse parameters 0: 0 0.333 6.0 6.0
+mouse parameters 1: 0 0.000 4.0 4.0
+mouse parameters 2: -50 9.000 9.0 9.0
+track location 0 result 8 event 0
+no view -30599
+track shape 0 result 3 in 0
+track shape at the mouse 0 result 4 in 1
+track region at the mouse 0 result 4 in 1
+track region elsewhere 0 result 3 in 0
+no shape -50 no view -30599

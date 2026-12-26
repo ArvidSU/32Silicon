@@ -1,0 +1,19 @@
+type ids 1 1
+user writing mode 1852798824
+phrase in progress 0
+after terminate 0
+(ink_manager): InkInstanceTextCreateFromCFData: [/SourceCache/InkFramework/InkFramework-114/InkAPI.m/1099] Cannot create InkTextRef from CFData written by version of the flattening code (110) later than we are running (3)
+from junk 1
+[crashes in InkTextFlatten]
+flatten null -6666 length 1
+bounds 0 0 0 0
+(ink_manager):             InkInstanceTextCopy: [/SourceCache/InkFramework/InkFramework-114/InkAPI.m/ 790] FailNullTextRef, err = -50
+[crashes in InkTextAlternatesCount]
+[crashes in InkTextCreateCFString]
+[crashes in InkTextGetStrokeCount]
+[crashes in InkTextGetStroke]
+null text 1 -6666 0 -6666 0
+[crashes in InkTextKeyModifiers]
+[crashes in InkStrokeGetPointCount]
+modifiers 4294960630 stroke points -6666 buffer 0
+draw null ok

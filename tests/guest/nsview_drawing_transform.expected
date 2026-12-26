@@ -1,0 +1,14 @@
+plain view
+ transform 1 0 0 1 0 0
+ moved and scaled 2 0 0 3 10 20
+ put back the same
+ bitmap 1 0 0 1 0 0
+ turned bitmap 1 0 0 -1 0 8
+drawn yes
+flipped view
+ transform 1 0 0 -1 0 150
+ moved and scaled 2 0 0 -3 10 130
+ put back the same
+ bitmap 1 0 0 1 0 0
+ turned bitmap 1 0 0 -1 0 8
+drawn yes

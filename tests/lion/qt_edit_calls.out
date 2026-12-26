@@ -1,0 +1,71 @@
+start: duration 600 selection 0+0 time 0 | 600: 0=0 600=-1 | 600: 0=0 600=-1
+empty segment 0
+gap: duration 650 selection 0+0 time 0 | 650: 0=0 200=-1 250=200 650=-1 | 650: 0=0 200=-1 250=2000 650=-1
+at the end -2015
+gap at the end: duration 650 selection 0+0 time 0 | 650: 0=0 200=-1 250=200 650=-1 | 650: 0=0 200=-1 250=2000 650=-1
+past the end -2015
+gap past the end: duration 650 selection 0+0 time 0 | 650: 0=0 200=-1 250=200 650=-1 | 650: 0=0 200=-1 250=2000 650=-1
+empty track segment 0
+track gap: duration 680 selection 0+0 time 0 | 680: 0=-1 30=0 230=-1 280=200 680=-1 | 650: 0=0 200=-1 250=2000 650=-1
+delete 0
+deleted: duration 480 selection 0+0 time 0 | 480: 0=-1 30=0 100=220 480=-1 | 450: 0=0 100=2500 450=-1
+delete past the end 0 nothing 0 negative -2015
+still: duration 480 selection 0+0 time 0 | 480: 0=-1 30=0 100=220 480=-1 | 450: 0=0 100=2500 450=-1
+insert 0
+inserted: duration 680 selection 0+0 time 0 | 680: 0=-1 30=0 50=600 250=20 300=220 680=-1 | 650: 0=0 50=-1 250=500 300=2500 650=-1
+source: duration 200 selection 0+0 time 0 | 200: 0=0 200=-1
+insert part at the end 0
+inserted at the end: duration 730 selection 0+0 time 0 | 730: 0=-1 30=0 50=600 250=20 300=220 680=700 730=-1 | 650: 0=0 50=-1 250=500 300=2500 650=-1
+into itself 0
+doubled: duration 300 selection 0+0 time 0 | 300: 0=0 200=0 300=-1
+copy made 1 err 0 changed 1
+copy: duration 200 selection 0+0 time 0 | 200: 0=0 200=-1 | 200: 0=0 200=-1
+after copying: duration 600 selection 100+200 time 400 | 600: 0=0 600=-1 | 600: 0=0 600=-1
+added err 0 changed 1
+added: duration 600 selection 100+200 time 400 | 600: 0=0 600=-1 | 600: 0=0 600=-1 | 300: 0=-1 100=0 300=-1
+cleared err 0
+cleared: duration 400 selection 100+0 time 200 | 400: 0=0 100=300 400=-1 | 400: 0=0 100=3000 400=-1
+empty selection copied 1 err 0 duration 0
+nothing cleared: duration 400 selection 50+0 time 200 | 400: 0=0 100=300 400=-1 | 400: 0=0 100=3000 400=-1
+added at a point err 0
+added at a point: duration 400 selection 50+0 time 200 | 400: 0=0 100=300 400=-1 | 400: 0=0 100=3000 400=-1 | 250: 0=-1 50=0 250=-1 | 250: 0=-1 50=0 250=-1
+pasted: duration 600 selection 50+200 time 200 | 600: 0=0 50=100 250=50 300=300 600=-1 | 600: 0=0 50=1000 250=500 300=3000 600=-1 | 450: 0=-1 250=0 450=-1 | 450: 0=-1 250=0 450=-1
+cut: duration 400 selection 50+0 time 50 | 400: 0=0 100=300 400=-1 | 400: 0=0 100=3000 400=-1 | 250: 0=-1 50=0 250=-1 | 250: 0=-1 50=0 250=-1
+cut out: duration 200 selection 0+0 time 0 | 200: 0=0 200=-1 | 200: 0=0 200=-1 | 0: 0=-1 | 0: 0=-1
+put on scrap 0
+from scrap 1 err 0
+scrap: duration 200 selection 0+0 time 0 | 200: 0=0 200=-1 | 200: 0=0 200=-1 | 0: 0=-1 | 0: 0=-1
+empty at the end of a track 0 past it 0
+unchanged: duration 600 selection 0+0 time 0 | 600: 0=0 600=-1 | 600: 0=0 600=-1
+gap: duration 700 selection 0+0 time 0 | 700: 0=0 300=-1 400=300 700=-1 | 600: 0=0 600=-1
+delete behind the gap 0
+gap at the end: duration 600 selection 0+0 time 0 | 300: 0=0 300=-1 | 600: 0=0 600=-1
+time behind a deleted part: duration 500 selection 0+0 time 500 | 200: 0=0 100=200 200=-1 | 500: 0=0 100=2000 500=-1
+time in a deleted part: duration 400 selection 0+0 time 150 | 100: 0=0 100=-1 | 400: 0=0 100=3000 400=-1
+time behind a gap: duration 440 selection 0+0 time 150 | 140: 0=-1 40=0 140=-1 | 440: 0=-1 40=0 140=3000 440=-1
+delete all sound 0
+only a gap left: duration 140 selection 0+0 time 140 | 140: 0=-1 40=0 140=-1 | 0: 0=-1
+nothing left: duration 0 selection 0+0 time 0 | 0: 0=-1 | 0: 0=-1
+cut behind the video: duration 500 selection 400+0 time 400 | 300: 0=0 300=-1 | 500: 0=0 400=5000 500=-1
+cut out: duration 100 selection 0+0 time 0 | 0: 0=-1 | 100: 0=0 100=-1
+pasted again: duration 600 selection 400+100 time 400 | 300: 0=0 300=-1 | 600: 0=0 400=6000 500=5000 600=-1
+pasted over itself: duration 600 selection 400+100 time 550 | 300: 0=0 300=-1 | 600: 0=0 600=-1
+all cleared: duration 0 selection 0+0 time 0
+samples in the copy 1 after pasting it back 4 pasted twice elsewhere 3
+pasted twice elsewhere: duration 300 selection 0+100 time 0 | 300: 0=200 100=0 300=-1
+clone sharing 0 duration 500 samples 4 layer 0
+clone without edits 0 duration 0 samples 4 layer 0
+copy settings 0 matrix 9 volume 100 preferred 60 rate 8000 poster 0 selection 0 clip 1 data 0:one
+copy track settings 0 scale 3 layer 0 volume 33 clip 1 size 16 enabled 0 usage 2 mode 36 2 data 0:track
+clone in another movie -2010 made 0 tracks 2
+new user data 0 0
+types: 61616161 62626262 0 after one that is missing 0
+copy replace 0: aaaa 0:a1 0:a2 bbbb 0:b1 cccc
+copy merge 0: aaaa 0:old 0:a1 0:a2 bbbb 0:b1 cccc 0:c1
+copy none 0: aaaa 0:old bbbb cccc 0:c1
+into a handle 0 size 30 first 0000000a
+from the handle 0 aaaa 0:a1 0:a2 bbbb 0:b1
+from three bytes 0 1
+missing index -2026 type -2026
+text 0 0 removed 0 gone -2026 still 0 size 5 again -2026 last 0 count 1
+copy movie 0 track 0 media 0: mmmm 0:movie tttt 0:track dddd 0:media

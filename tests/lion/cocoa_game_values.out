@@ -1,0 +1,36 @@
+characters hé中z hé中 4 3
+encoding 4 bytes 7 most 12 get 1 c 1 can 1 68 c3 a9 e4 b8 ad 7a 00 23 23 23 23 lossy 7 back hé中z
+encoding 1 bytes 0 most 4 get 0 c 0 can 0 lossy 4 back he?z
+encoding 5 bytes 0 most 4 get 0 c 0 can 0 lossy 4 back hé?z
+encoding 1e bytes 0 most 4 get 0 c 0 can 0 lossy 4 back hé?z
+encoding a bytes 8 most 8 get 1 c 1 can 1 68 00 e9 00 2d 4e 7a 00 00 23 23 23 lossy 10 back hé中z
+encoding 94000100 bytes 8 most 8 get 1 c 1 can 1 68 00 e9 00 2d 4e 7a 00 00 23 23 23 lossy 8 back hé中z
+encoding 8c000100 bytes 16 most 16 get 0 c 1 can 1 lossy 20 back hé中z
+encoding 8 bytes 0 most 8 get 0 c 0 can 0 lossy 5 back h?中z
+most 0 get 0 ########|most 1 get 0 -|most 2 get 0 -|most 3 get 0 -|most 4 get 0 -|most 5 get 1 abcd|most 6 get 1 abcd|
+two byte letter cut 0 00 62 23 23
+utf8 bad (null) good aé cstring plain other
+deleted 'one three' '[yy]one three' replaced 3 '[yy]onEE thrEEEE'
+delete too much: NSRangeException
+capacity length 0 Jello there 12 grown 0 got Jello## range thelo## replaced XY there 17
+no copy same 1 1 seen Fixed copy same 1 equal 1 <46697865 64>
+array a,b,c,a without a b,c copy c,Q,b count 0
+insert past: NSRangeException
+nil: NSInvalidArgumentException
+keys one,three,two for 2 two started 2
+numbers 4294967295 3 4000000000 3000000000
+timer valid 1 interval 0.01 due 1 [tick valid 1 interval 0.010 info info] ticks 3 valid 0
+zero interval 0 other mode 0 [tick valid 1 interval 0.000 info (null)]its mode 1 valid 0
+[once] invocation timer valid 0
+signature 5 frame 24 return i 4 arg 3 s 4 d same 1 sum 10
+past -63114076800 future 63113904000 1970 978307212.5 -978307200
+start 1 shallow 0 NSCocoaErrorDomain 4 under NSPOSIXErrorDomain deep 1 again 1 existing 0 NSCocoaErrorDomain 516
+change 1 now there missing 0 still there
+write 1 contents <74657874> missing (null) folder (null)
+folder type NSFileTypeDirectory permissions 700
+file size 4 type NSFileTypeRegular created 1 hidden extension 0 code 0
+removed 1
+app id (null) info 1 executable yes key (null)
+kit id com.apple.AppKit path AppKit.framework executable AppKit key AppKit class 1 none 0 plugins 1
+text fallback key 
+system 1 process 1 named 1

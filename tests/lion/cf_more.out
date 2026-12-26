@@ -1,0 +1,52 @@
+bag count 3 apple 2 banana 1 cherry 0
+bag present 1 same 1 contains 1
+bag copy count 3 apple 1
+raw bag count 3 of 33 2 value 4
+raw bag sum 30 total 30 after replace 24
+raw bag retains 3 releases 3
+heap minimum fig
+heap present 1 contains pear 1 count kiwi 1
+heap next kiwi
+heap context retained 0
+mod heap minimum 15 count 4
+mod heap values 15 30 9 20
+mod heap applied 4 copy minimum 30 contains 23 1
+heap context after release 0
+compose 1 273159015.0
+decompose 1 2009-8-28 13:30:15 weekday 6
+add 1 2010-2-7
+difference 1 5 months 10 days 0 hours
+tree applied 3 sorted 1 2 3 first 1
+token 0+3 subtokens 1 0+3
+token 4+4 subtokens 1 4+4
+token 9+5 subtokens 1 9+5
+token 15+9 subtokens 1 15+9
+plugin registered 1 typed 1 instance 42 type 1
+instance found 1 table 7 missing 0
+instance deallocated 99
+xml element a attributes 1 empty 0
+xml attribute id one
+xml add 102 to 101
+xml element b attributes 2 empty 1
+xml attribute id 
+xml add 103 to 102
+xml text hi
+xml add 104 to 102
+xml parsed 1 nodes 4 ended 3 document 101 callbacks 1 context 1
+xml instruction version="1.0"
+xml document encoding 0x8000100
+xml entity type 1
+xml entity text replacement
+xml attribute list 2
+xml attribute 2 name
+xml default 2 #REQUIRED
+port free 0 retained 1 context 1
+port invalidation 1
+port send 0
+port message id 1234 size 28 info 77
+port messages 1 invalidated 77 retained 0
+perform block ran 1
+notification created 1 error 0
+[waits in CFUserNotificationReceiveResponse]
+notification response -6666 flags 99
+notification cancel 0 callout -1

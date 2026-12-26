@@ -1,0 +1,9 @@
+unknown format fails 1 decoder 0
+create 0 decoder 1
+decode 0
+decode 0
+decode 0
+decode 0
+flush 0
+emitted 4 images 4 in order 1 size 64 48 brighter 1 refcon 1
+destroy 0

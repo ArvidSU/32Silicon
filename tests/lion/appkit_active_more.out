@@ -1,0 +1,9 @@
+activate: nothing | active 1 hidden 0 first key 0 main 0 visible 0 mini 0 second key 0 main 0 visible 0
+first in front: DidBecomeKey DidBecomeMain | active 1 hidden 0 first key 1 main 1 visible 1 mini 0 second key 0 main 0 visible 0
+second in front: DidResignKey DidBecomeKey(2) DidResignMain DidBecomeMain(2) | active 1 hidden 0 first key 0 main 0 visible 1 mini 0 second key 1 main 1 visible 1
+first main: DidResignMain(2) DidBecomeMain | active 1 hidden 0 first key 0 main 1 visible 1 mini 0 second key 1 main 0 visible 1
+first key: DidResignKey(2) DidBecomeKey | active 1 hidden 0 first key 1 main 1 visible 1 mini 0 second key 0 main 0 visible 1
+miniaturize: WillMiniaturize DidResignMain DidResignKey DidBecomeKey(2) DidBecomeMain(2) DidMiniaturize | active 1 hidden 0 first key 0 main 0 visible 0 mini 1 second key 1 main 1 visible 1
+deminiaturize: DidResignKey(2) DidBecomeKey DidResignMain(2) DidBecomeMain DidDeminiaturize | active 1 hidden 0 first key 1 main 1 visible 1 mini 0 second key 0 main 0 visible 1
+hide: ApplicationWillHide ApplicationDidHide DidResignKey DidResignMain | active 0 hidden 1 first key 0 main 0 visible 0 mini 0 second key 0 main 0 visible 0
+unhide: ApplicationWillUnhide ApplicationDidUnhide | active 0 hidden 0 first key 0 main 0 visible 1 mini 0 second key 0 main 0 visible 1

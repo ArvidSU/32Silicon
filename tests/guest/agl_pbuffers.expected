@@ -1,0 +1,8 @@
+agl format 1 displays 1 main 1
+agl devices 1 main 1
+agl renderers 1
+agl pbuffer 1 32x32 84f5 1907 0
+agl set 1 got 1
+agl teximage 1 texel 255 0 0 255
+agl hiview 1 1
+agl destroy 1

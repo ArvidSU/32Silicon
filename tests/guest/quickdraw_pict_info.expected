@@ -1,0 +1,20 @@
+picture 0 frame 6144 8192
+GetPictInfo 0 colour table 1 palette 1
+picture version 0 resolution 72 72 source 0 0 24 32 text 1 bitmap 0 pixmap 0 lines 2 ovals 1 arcs 1 polys 0 regions 0 comments 2 unique comments 1 fonts 1
+comment 100 count 2
+font 1
+GetPixMapInfo 0 depth 32 colour table 1
+pixel map version 0 resolution 72 72 source 0 0 24 32 text 0 bitmap 0 pixmap 1 lines 0 ovals 0 arcs 0 polys 0 regions 0 comments 0 unique comments 0 fonts 0
+NewPictInfo 0 RecordPictInfo 0 RecordPixMapInfo 0 RetrievePictInfo 0 DisposePictInfo 0
+palette 1 table 1
+both version 0 resolution 72 72 source 0 0 24 32 text 1 bitmap 0 pixmap 1 lines 2 ovals 1 arcs 1 polys 0 regions 0 comments 2 unique comments 0 fonts 0
+spooled through a procedure: bytes 1 even 1 handle 10 ends with ff 1
+read back 1 of the bytes, green 00ff00 outside ffffff
+GetPicture of a missing one 0 error 0
+GetPixPat of a missing one 0 GetPattern 0 GetIndPattern leaves 1 8
+system patterns 9999999999999999 ffffffffffffffff ddff77ffddff77ff dd77dd77dd77dd77 aa55aa55aa55aa55 55ff55ff55ff55ff aaaaaaaaaaaaaaaa eeddbb77eeddbb77 8888888888888888 b130031bd8c00c8d 8010022001084004 ff888888ff888888 ff808080ff080808 8000000000000000 8040200002040800 8244394482010101 f87422478f172271 55a04040550a0404 2050888888880502 bf00bfbfb0b0b0b0 0000000000000000 8000080080000800 8800220088002200 8822882288228822 aa00aa00aa00aa00 ff00ff00ff00ff00 1122448811224488 ff000000ff000000 0102040810204080 aa00800088008000 ff80808080808080 081c22c180010204 881422418800aa00 40a00000040a0000 038448300c020101 8080413e080814e3 102054aaff020408 77898f8f7798f8f8 0008142a552a1408 9999999999999999
+GetNewPalette 0
+NewScreenBuffer 0 bounds 20 40 depth 32 device 1 NewTempScreenBuffer 0
+NewGWorldFromPtr 0 pixel ffff00ff base is ours 1 row bytes 32 lock 1
+pixels state 0 after 0
+CreateNewPortForCGDisplayID 1 covers the display 1 display 1

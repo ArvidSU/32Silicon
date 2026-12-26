@@ -1,0 +1,76 @@
+new bbox 0 0 0 0 rect 1 empty 1
+one framed rect bbox 1 1 5 6 rect 1 empty 0
+region size 10 handle 10
+two framed rects bbox 1 1 5 9 rect 0 empty 0
+bigger than 10 1, size is the handle size 1
+two framed rects at 1 1 0 1 1 0
+line loop bbox 1 10 5 14 rect 1 empty 0
+unchanged by the open region  1 ................
+union bbox 0 0 12 12 rect 0 empty 0
+union at 1 1 1 0 0 1
+sect bbox 4 4 8 8 rect 1 empty 0
+diff bbox 0 0 8 8 rect 0 empty 0
+diff at 1 0 0 0 0 1
+xor bbox 0 0 12 12 rect 0 empty 0
+xor at 1 0 1 0 0 1
+disjoint sect bbox 0 0 0 0 rect 1 empty 1
+two halves bbox 0 0 8 8 rect 1 empty 0
+halves equal the square 1, square equals the union 1
+offset union bbox 1 2 13 14 rect 0 empty 0
+inset square bbox 1 2 7 6 rect 1 empty 0
+outset bbox 1 1 7 7 rect 1 empty 0
+mapped bbox 10 10 14 14 rect 1 empty 0
+set empty bbox 0 0 0 0 rect 1 empty 1
+inset L bbox 1 1 7 7 rect 0 empty 0
+inset L at 1 0 1 0 1 0
+RectInRgn inside 1 far 0
+RectInRgn in the notch 0 touching it 1 empty 0 along the edge 0 one pixel 1
+draw  0 ######..######..
+draw  1 ######..#....#..
+draw  2 ######..#.####..
+draw  3 ###.....#.#.....
+draw  4 ###.....#.#.....
+draw  5 ###.....###.....
+draw  6 #.#.#...........
+draw  7 #.#.#...........
+draw  8 #.#.#...........
+draw  9 #.#.............
+draw 10 #.#.............
+draw 11 #.#.............
+erase  0 ......##
+erase  1 ......##
+erase  2 ......##
+erase  3 ...#####
+erase  4 ...#####
+erase  5 ...#####
+initial clip bbox -32767 -32767 32767 32767 rect 1 empty 0
+clip empty 0
+clipped  0 ........
+clipped  1 ........
+clipped  2 ..####..
+clipped  3 ..####..
+clipped  4 ..####..
+clipped  5 ..####..
+clipped  6 ........
+initial vis bbox 0 0 12 16 rect 1 empty 0
+clip and vis  1 ..........
+clip and vis  2 ....####..
+clip and vis  3 ....####..
+clip and vis  4 ....####..
+clip and vis  5 ....####..
+clip and vis  6 ..........
+sect with clip bbox 2 2 4 4 rect 1 empty 0
+port rect  0 ########
+empty clip 1
+BitMapToRegion 0
+from bits bbox 0 0 3 16 rect 0 empty 0
+from bits at 1 1 0 0 1 1
+BitMapToRegion 32-bit -50
+through a handle equal 1
+HandToHand copy at 1 0 1
+copy equal 1
+rects init
+rects parse 0 0 4 8
+rects parse 4 0 8 4
+rects terminate
+QDRegionToRects 0

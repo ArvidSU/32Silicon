@@ -1,0 +1,16 @@
+low 1
+constants 0
+strlen: fault at 0 fault at 0 fault at 800
+strcmp: fault at 0 fault at 1 fault at 800
+strcmp second: fault at 0 fault at 1 fault at 800
+memcmp: fault at 0 fault at 1 fault at 800
+memcpy from: fault at 0 fault at 1 fault at 800
+memcpy to: fault at 0 fault at 1 fault at 800
+memset: fault at 0 fault at 1 fault at 800
+strchr: 1 1 1
+strcpy: 0 0 0
+strcat: 2 2 2
+strncmp: fault at 0 0 0
+strcasecmp: fault at 0 0 0
+strstr: 1 1 1
+strncpy: fault at 0 0 0

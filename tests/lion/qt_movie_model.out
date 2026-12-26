@@ -1,0 +1,31 @@
+enter 0
+movie active 1 scale 600 duration 0 tracks 0
+video id 1 tracks 1 size 320 240
+video scale 30
+begin 0
+sample 1 err 0 at 0
+sample 2 at 1
+sample 3 at 2
+end 0
+samples 3 duration 4
+insert 0
+track duration 80 movie duration 80
+get sample 0 size 32 time 2 duration 2 count 1 flags 0 byte 3
+time 3 is sample 3 at 2 lasting 2
+next sync 2 lasting 2
+sound err 0 at 0 samples 22050 duration 22050
+sound id 2 track duration 600 movie duration 600
+by type 1, by characteristic 1, no second 1
+index 2 1, media of video 1
+reference 0 index 1 count 1 same 1
+delete reference 0 count 0
+delete segment 0 duration 40
+scale segment 0 duration 80 movie 600
+selection 60 300
+user data 0 count 1
+item 0 text hello
+remove 0 count 0
+identity 10000 10000 40000000
+rect matrix 40000 20000 40000000
+movie box 0 0 240 320
+done

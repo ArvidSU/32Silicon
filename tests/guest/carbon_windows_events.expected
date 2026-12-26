@@ -1,0 +1,22 @@
+show: showing before draw content 1, draw content before shown 1, activated 1
+draw content: visible 1, current port is the window's 1
+handled draw content leaves no update 1
+unhandled draw content leaves an update 1
+showing V deactivates W 1, activates V 1
+select W: V deactivated 1, W activated 1, deactivation first 1
+focus to V: relinquish W 1, acquire V 1
+activate window V sends activated 1
+set bounds: WbWB, changing first 1
+changing attributes: size 1 origin 1 user drag 0
+move: WbWB, size 0 origin 1
+size changed by the changing handler 80 70 380 270
+collapse and expand: WcWCWeVDVfWFWAWE
+hide V: hiding before hidden 1, deactivated 0
+dispose a visible window: hidden before closed 1
+close without the standard handler -9874, still valid 1
+standard update: Td
+visible region during the update 10 10 30 40
+visible region after the update 0 0 200 300
+update pending afterwards 0
+close with the standard handler 0, still valid 0, closed sent 1
+run application event loop returned

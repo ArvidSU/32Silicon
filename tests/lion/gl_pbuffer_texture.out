@@ -1,0 +1,7 @@
+cgl pbuffer 0
+cgl: ff0000 right 00ff00 up 0000ff error 0
+surface 0
+surface: 801020 right 8010e0 up 80f020 error 0
+surface changed: 301020 right 3010e0 up 30f020 error 0
+agl pbuffer 1
+agl: ff0000 right 00ff00 up 0000ff error 0

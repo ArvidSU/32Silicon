@@ -1,0 +1,25 @@
+start: tracks 1 duration 1800 selection 0+0 box 20x20
+new state 1 err 0
+after cut: tracks 1 duration 1200
+undo cut: tracks 1 duration 1800 selection 0+0 box 40x40
+use err 0 changed 1
+after paste: tracks 1 duration 2400
+undo paste: tracks 1 duration 1800 selection 0+0 box 40x40
+after new track: tracks 2 duration 3000
+undo new track: tracks 1 duration 1800 selection 0+0 box 40x40
+undo new track err 0
+after dispose track: tracks 0 duration 0
+undo dispose track: tracks 1 duration 1800 selection 0+0 box 40x40
+undo dispose err 0 same id 1 track duration 1800
+errors: use null -2023 other movie -2024 dispose null -2023
+new for null movie 1 err -2010
+stale dispose -2025
+new track state 1 err 0
+after delete: track duration 1200
+undo delete err 0 track duration 1800
+track errors: other track -2024 null state -2023
+new for null track 1 err -2009
+dispose track state 0
+stale track state 0
+dispose states 0 0 0 0
+done

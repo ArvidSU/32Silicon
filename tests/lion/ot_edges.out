@@ -1,0 +1,77 @@
+connect unbound -3155
+bind 0 twice -3155
+port in use 0 the same 0 unbind 0 to listen 0 the same 0 unbind 0
+listening port: 0 again -3247 the same 0 unbind -3155 not to listen -3247 the same 0
+other machine's address -3248 unbind -3155 low port -3212 unbind -3155
+bind to another family 0 unbind 0 short address -3248 unbind -3155 no address 0 state 2 unbind 0 small answer -3160 length 0 state 1
+refused: connect -3158 state 3 look 16
+rcvdisconnect 0 reason 61 state 2 again -3155
+connect nowhere -3248
+asynchronous connect -3162
+  refused: event 10 result 0 cookie 0
+look 16 state 3
+rcvconnect -3158 rcvdisconnect 0 reason 61 state 2
+close 0 nothing -3208
+connect to a name 0 state 5
+resolve a host and port -3170 length 0 type 0 host 00000000 port 0
+resolve a host 0 length 16 type 2 host 7f000001 port 1
+resolve a host 0 length 16 type 2 host 7f000001 port 1
+resolve a host and port -3170 length 0 type 0 host 00000000 port 0
+listen 0
+reject 0 state 2
+client look 128 rcv -3158 rcvdisconnect -3163 reason 0 state 5
+orderly 0 0 state 2
+connect again 0
+listen 0 accept on itself 0 state 5
+snd 6
+rcv 6
+disconnect 0 state 2 look 16 rcv 0 reason 54 state 2
+pair 1
+look 4 rcv 4 look 0 count 0 6 rcv 6 look 0 count -3162
+rcv exactly 2 look 0 rcv part 1 look 0 rcv 3 -3162
+blocking rcv 4 'late'
+snd pieces 11
+rcv buffers 11 size 11 read 1 11 'hello world'
+until full: -3161, sent 1
+go ahead 1 100
+received all 1, look 256, snd 5
+rcv 5
+expedited 1 look 8 rcv 1 flags 2
+snd nothing -3159
+close the peer 0
+look 128
+blocking 0 1 0 0 async 0 0 0 1 acks -3152 0 0 0
+idle events 0 cancel 0 ioctl -3221
+enter with no notifier 1
+acks 0 1 0 0
+enter 1 again 0
+bind inside 0 events 0
+leave
+  modes: event 20000001 result 0 cookie 0
+events 1
+unbind without a notifier 0 events 0 state 1
+endpoint info 0 16
+pair 1
+acks 0
+  worker: event 2000000c result 5 cookie 1
+snd 5
+  client: event 4 result 0 cookie 0
+events 2
+rcv 5 -3162
+enter 1
+events 0 look 4
+  client: event 4 result 0 cookie 0
+events 1
+rcv 4 -3162
+rcv 4 idle events 1
+deferred 1 schedule 1
+ran 1 destroy 0
+timer 1 cancel 0 schedule 1 early 0 ran 2 cancel 0
+cancelled 1 ran 0
+  services: event 20000007 result 0 cookie 1
+open services 0
+events 1
+look up 0
+  names: event 10000001 result 0 cookie 1
+events 1 10000001 result 0 name 'localhost' 7f000001
+ethernet: 040a0000 flags 1 info 0 caps 3 kids 0 name 'en' module '' slot '' resource ''

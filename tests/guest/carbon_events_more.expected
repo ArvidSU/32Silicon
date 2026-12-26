@@ -1,0 +1,17 @@
+key 0 class 6b657962 kind 1 code 0 0
+back 1 type 10 code 0
+mouse 0 class 6d6f7573 kind 1 at 120,130 button 1
+of a made event 0 null -50
+flush 0
+first kind -9875 third kind 0
+run loop 1
+idle timer 0 started 1 idling 1 timer 1 remove 0
+window menu 0 made 1 flashed
+colours 1 missing 1 set 1 1234 deleted 1 put back 1
+attributed 0 0 missing item -50
+symbolic keys 0 1 services 0
+type string TEXT
+paint proc 0 called 1
+image 0 8x8 without a mask 0 1
+tracking 0 id 0 5 move 0 change 0 clip 0 retain 0 release 0
+all: clip 0 move 0 disable 0 enable 0 release 0

@@ -1,0 +1,18 @@
+no load empty 1 load again same 1 empty 0 state 20
+emptied 1 attrs 0 size disk 10 get same 1 filled 1
+modified in memory kept 99
+after release 0
+detach 0 state 0 size 10 new handle 1 add 0 2
+dispose resource handle memerr 0 get again 1 err 0
+nopurge state 20 purge 20 lock ffffffa0 size set 30
+attrs 34 err 0 state 20 reloaded attrs 34 state ffffffa0 size 30
+copy is resource 0 -192 state 0
+info 131 1 4 0
+set info 0 attrs 0 file 20 300 3
+nil name 0 3 empty name 5 0
+unique 1 1 1
+after close count 5 128/4/0 129/4/16 130/4/32 5/0/48 200/0/0
+data fork 0 rsrc size 459
+header 00 00 01 00 00 00 01 5a 00 00 00 5a 00 00 00 71 00 00 00 00
+created 65666768 61626364 flags 0 empty size 286
+bytes 2:01 6:01 15:1e 258:01 262:01 271:1e 281:1c 283:1e 284:ff 285:ff

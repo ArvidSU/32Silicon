@@ -1,0 +1,30 @@
+ostype string TEXT
+ostype from string 8BIM
+status fnfErr
+bits 5 first 3 last 11 at9 1 at4 0 contains0 1
+cleared 0
+windows code 1033
+from windows code de_DE
+from script codes fr_FR
+language de
+rebuilt de_CH
+calendar gregorian
+tec 0 converter 1 read 5 wrote 6: 63 61 66 c3 a9 21
+tec dispose 0
+script info 0 1 11
+collate 0 equivalent 0 order -1
+collator disposed 0 cleared 1
+sc global State:/Network/Global/IPv4
+sc interface Setup:/Network/Interface/en0/AirPort
+sc computer name key Setup:/System
+sc error No such key
+root 1 name 0 Root same 1
+platform class IOPlatformExpertDevice
+children 0 first is platform 1
+disk disk0
+disk media name disk0
+whole disk0 type ok 1
+random 0 nonzero 1
+midi devices consistent 1
+surface 1 64 x 32, 4 bytes per element, row covers 1
+surface value 1

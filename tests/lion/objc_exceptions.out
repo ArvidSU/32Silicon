@@ -1,0 +1,12 @@
+host exception NSRangeException
+custom MyError: custom 7 kind 1
+guarded caught NSRangeException
+guarded finally
+guarded result -1
+inner finally
+outer Deep: depth reached 3
+rethrowing first
+rethrown first
+synchronized
+unrecognized NSInvalidArgumentException
+done

@@ -1,0 +1,22 @@
+a context 0
+clEnqueueTask 0 clEnqueueWaitForEvents 0 clEnqueueMarker 0 clFlush 0 42
+clEnqueueWriteImage 0 clEnqueueCopyImage 0 100 0 4
+clEnqueueCopyBufferToImage 0 10 73
+clCreateImage3D 0 4 252 255
+clGetSamplerInfo 0 1133 4
+MemObject 0 1
+Sampler 0 1
+Program 0 1
+Kernel 0 1
+Event 0 1
+CommandQueue 0 1
+clSetCommandQueueProperty 1
+clEnqueueNativeKernel 1
+clUnloadCompiler 0
+to stdout
+clCreateFromGLBuffer 0 clGetGLObjectInfo 0 2000 1
+clEnqueueAcquireGLObjects 0 clEnqueueReleaseGLObjects 0 2 4 6 8
+clCreateFromGLTexture2D 0 clGetGLTextureInfo 0 de1
+clCreateFromGLRenderbuffer 0
+clCreateFromGLTexture3D of nothing 1
+clGetGLContextInfoAPPLE 0 1

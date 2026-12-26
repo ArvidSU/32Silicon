@@ -1,0 +1,40 @@
+enter on this thread 0 exit 0
+flags 0 3 0
+at 0 value 600 status 1 unpinned 0:0 scale 1000000 base 1
+at 600 value 600 status 0 unpinned 0:1000000 scale 1000000 base 1
+at 1200 value 1200 status 0 unpinned 0:2000000 scale 1000000 base 1
+at 6000 value 6000 status 2 unpinned 0:10000000 scale 1000000 base 1
+at 7000 value 6000 status 2 unpinned 0:11666667 scale 1000000 base 1
+rate 0 effective 0
+rate 8000 effective 8000 status 0 stopped at the end 2 effective 8000
+master 0 clock 1 set 1 clock 0 err 0 value 0
+follows 20000 effective 0 value 0 master runs: effective 20000 master moved: 12
+converted 0:3250000 scale 1000000 base 1 to the master 1 err 0
+scaled 0:250 scale 100 base 1
+zero moved err 0 value 11
+zero with a master 500 with a clock 500
+without a base 0:700 scale 600 base 1 to itself 0:700 scale 600 base 1
+clock 1 master 0 err 0
+first 0 before arming 0 arm 0 0 0
+walk 3 seen 111 err 0 time base 1
+execute
+  called 1 type 1
+  called 2 type 2
+calls 2
+left 1
+cancel then remove
+remove 0 again 0 add 0 again 0
+rate change
+  called 4 type 2
+calls 1
+jump
+  called 3 type 3
+calls 1
+disposed, first 0
+attached 0 1 1 again -50 detached 0 0 0 again -50
+from another thread 0 0 0 attached 0 1 1 detached 0 0 0
+leave 0 again -2020
+back 0
+clock time 0 scale 1000000 passed 1
+clock rate -2147450878 ffffffff
+clock tells: base 0

@@ -1,0 +1,3 @@
+qsort ints sorted 1, stray pointers 0, compared 1
+qsort pointer array sorted 1, stray pointers 0
+mergesort: 0, sorted and stable 1, comparator saw only guest memory 1

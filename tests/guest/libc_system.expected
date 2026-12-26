@@ -1,0 +1,79 @@
+tzname EST EDT timezone 18000 daylight 1
+gm 70-0-1 0:0:0 wday 4 yday 0 dst 0 UTC 0
+  timegm 0 asctime Thu Jan  1 00:00:00 1970
+local 69-11-31 19:0:0 wday 3 yday 364 dst 0 EST -18000
+  mktime 0 ctime Wed Dec 31 19:00:00 1969
+gm 70-0-1 23:59:59 wday 4 yday 0 dst 0 UTC 0
+  timegm 86399 asctime Thu Jan  1 23:59:59 1970
+local 70-0-1 18:59:59 wday 4 yday 0 dst 0 EST -18000
+  mktime 86399 ctime Thu Jan  1 18:59:59 1970
+gm 100-1-29 0:0:0 wday 2 yday 59 dst 0 UTC 0
+  timegm 951782400 asctime Tue Feb 29 00:00:00 2000
+local 100-1-28 19:0:0 wday 1 yday 58 dst 0 EST -18000
+  mktime 951782400 ctime Mon Feb 28 19:00:00 2000
+gm 109-1-13 23:31:30 wday 5 yday 43 dst 0 UTC 0
+  timegm 1234567890 asctime Fri Feb 13 23:31:30 2009
+local 109-1-13 18:31:30 wday 5 yday 43 dst 0 EST -18000
+  mktime 1234567890 ctime Fri Feb 13 18:31:30 2009
+gm 110-6-1 0:0:0 wday 4 yday 181 dst 0 UTC 0
+  timegm 1277942400 asctime Thu Jul  1 00:00:00 2010
+local 110-5-30 20:0:0 wday 3 yday 180 dst 1 EDT -14400
+  mktime 1277942400 ctime Wed Jun 30 20:00:00 2010
+gm 138-0-19 3:14:7 wday 2 yday 18 dst 0 UTC 0
+  timegm 2147483647 asctime Tue Jan 19 03:14:07 2038
+local 138-0-18 22:14:7 wday 1 yday 17 dst 0 EST -18000
+  mktime 2147483647 ctime Mon Jan 18 22:14:07 2038
+gm 69-11-31 23:59:59 wday 3 yday 364 dst 0 UTC 0
+  timegm -1 asctime Wed Dec 31 23:59:59 1969
+local 69-11-31 18:59:59 wday 3 yday 364 dst 0 EST -18000
+  mktime -1 ctime Wed Dec 31 18:59:59 1969
+gm 69-0-1 0:0:0 wday 3 yday 0 dst 0 UTC 0
+  timegm -31536000 asctime Wed Jan  1 00:00:00 1969
+local 68-11-31 19:0:0 wday 2 yday 365 dst 0 EST -18000
+  mktime -31536000 ctime Tue Dec 31 19:00:00 1968
+mktime normalises 1268031721 110-2-8 2:2:1 wday 1 yday 66 dst 0 EST -18000
+strftime 19 '2009-02-13 18:31:30'
+strftime 23 'Fri Friday Feb February'
+strftime 24 'Fri Feb 13 18:31:30 2009'
+strftime 20 '02/13/09 18:31:30 PM'
+strftime 16 '09 044 06 06 5 5'
+strftime 9 'EST -0500'
+strftime 35 '02/13/09 18:31:30 18:31 06:31:30 PM'
+strftime 11 '13|18| 6|06'
+strftime 13 '20 2009 09 07'
+strftime 14 '1234567890 
+	%'
+strftime 6 'Feb  Q'
+strftime 28 'Fri Feb 13 18:31:30 EST 2009'
+strftime 22 '2009-02-13 13-Feb-2009'
+strftime too small 0
+strptime ' rest' 109 1 30 difftime 5 clock 1
+a9993e364706816aba3e25717850c26c9cd0d89d a9993e364706816aba3e25717850c26c9cd0d89d 900150983cd24fb0d6963f7d28e17f72
+inet_addr 0201a8c0 bad ffffffff inet_aton 1 10.0.0.1 inet_net_pton 16 10.20 ntop 10.0.0.1 pton 0 htons 3412 ntohl 78563412
+localhost localhost type 2 len 4 127.0.0.1 by address localhost numeric 10.0.0.7
+setsockopt 0 getsockopt 0 on 1 len 4 type 1 bind 0 listen 0 name 1 len 16 port 1 family 2
+connect 0 accept 1 len 16 family 2 peername 0 same port 1 send 4 recv 4 poll 1 4 nonblock recv -1 errno 35 shutdown 0 eof 0 refused -1 errno 61
+sendto 4 recvfrom 4 'udp!' len 16 from loopback 1
+uname Darwin
+hostname 0 same 1 pid 1 ppid 1 pgrp 1 sid 1
+getpwuid 1 same 1 dir 1 shell 1 root 0 0 /var/root missing 1
+getgrgid wheel ids 1 1 setuid self 0 setuid root -1 errno 1 setgid 0 seteuid 0
+getrlimit 0 nofile 1 set 0 dtable 512 stack 8 rusage 0 1 priority 0 set 0 now 3
+loadavg 3
+shm 1 shared stat 0 size 4096 attached 2 detach 0 0 remove 0 bad 1 errno 22
+dlopen self 1 lib 1 dlsym 1 missing 1 dlerror 1 then 0 dladdr 1 1 base 1 dlclose 0 dlopen missing 1
+images 1 first 1 slide 0 header feedface name null 1 add callback 1
+executable 0 1 small -1 1 argc 1 argv 1 environ 1
+getsectdata 1 1
+host_page_size 0 4096 vm_page_size 4096 task_info 0 8 1 suspend 0 thread_info 0 10 state 1
+host_statistics 0 15 1 policy 0 allocate 0 type 0 20000 refs 0 dealloc 15
+timebase 1/1
+valloc aligned 1 size 512 good 112 memalign 0 1 bad 22 mstats 1 madvise 0 posix 0
+sizes 16 32 1024 1048576 realloc keeps 1 calloc zero 1 malloc0 1 aligned 1 huge 0 errno 12
+uuid 36 parse 0 same 1 version 4 null 0
+waitpid 1 exited 1 status 5 again -1 errno 10
+abort signalled 1 6 system 700 none 1
+spawned
+posix_spawn 0 status 0 missing 2
+execle 9 missing -1 errno 2
+arc4random 1 random seeded 1

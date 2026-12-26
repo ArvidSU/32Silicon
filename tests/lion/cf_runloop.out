@@ -1,0 +1,17 @@
+current is main: 1 type 1
+timer created retained 1 valid 1 interval 0.01
+contains timer: 1
+timer context info matches: 1 repeats 1
+timer fired 3 times
+observer saw entry 1 exit 1
+timer valid after invalidate: 0
+timer context released: 4
+run with nothing to do: 1
+scheduled 1 contains source 1
+source performed with info the source
+performed 1 result handled 1
+source context info: the source
+cancelled 1
+notification Ping observer watcher object 7 info -1
+notification Ping observer watcher object 0 info 1
+notifications delivered: 2

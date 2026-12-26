@@ -1,0 +1,7 @@
+normal path 1
+caught S32Test: raised 7
+exception path 2
+caught S32Test: raised 3
+inner 2
+outer caught S32Outer
+@try still works S32Modern

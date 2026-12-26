@@ -1,0 +1,151 @@
+compositing window
+ embed 0 0
+  embedded: outer:window outer:added inner:window | nothing
+  visible 0 1
+  show window: outer:visibility inner:visibility outer:draw inner:draw | nothing
+  visible 1 1
+  hide window: inner:visibility outer:visibility outer:deactivate inner:deactivate | nothing
+  show window: outer:visibility inner:visibility outer:draw inner:draw outer:activate inner:activate | nothing
+ a view whose first handler handles them
+  maximum: inner:value(handled) inner:value | nothing
+  value: inner:value(handled) inner:value | nothing
+  the same value: nothing | nothing
+  hilite: inner:hilite(handled) inner:hilite | nothing
+  no hilite: inner:hilite(handled) inner:hilite | nothing
+  title: inner:title(handled) inner:title | nothing
+  disable: inner:enabled(handled) | nothing
+  enable: inner:enabled(handled) | nothing
+  deactivate: inner:deactivate(handled) | nothing
+  activate: inner:activate(handled) | nothing
+  hide: inner:visibility(handled) inner:visibility | outer:draw
+  show: inner:visibility(handled) inner:visibility | outer:draw inner:draw
+  move: inner:bounds(handled) inner:bounds | outer:draw inner:draw
+  size: inner:bounds(handled) inner:bounds inner:size | outer:draw inner:draw
+ a view
+  maximum: nothing | nothing
+  value: inner:value | nothing
+  the same value: nothing | nothing
+  hilite: inner:hilite | nothing
+  no hilite: inner:hilite | nothing
+  title: inner:title | nothing
+  disable: inner:enabled | nothing
+  enable: inner:enabled | nothing
+  deactivate: inner:deactivate | nothing
+  activate: inner:activate | nothing
+  hide: inner:visibility | outer:draw
+  show: inner:visibility | outer:draw inner:draw
+  move: nothing | nothing
+  size: nothing | nothing
+  text: inner:set data inner:title | nothing
+  copy text: inner:get data | nothing
+  the title
+  a and b, c in a: a:visibility outer:added a:window b:visibility outer:added b:window c:visibility a:added c:window | outer:draw a:draw c:draw b:draw
+  hide outer: b:visibility c:visibility a:visibility inner:visibility outer:visibility | nothing
+  show outer: outer:visibility b:visibility a:visibility c:visibility inner:visibility | outer:draw inner:draw a:draw c:draw b:draw
+  disable outer: outer:enabled b:enabled a:enabled c:enabled inner:enabled | nothing
+  deactivate outer: outer:deactivate b:deactivate a:deactivate c:deactivate inner:deactivate | nothing
+  remove outer: outer:window b:window a:window c:window inner:window | nothing
+  put back: outer:window b:window a:window c:window inner:window | outer:draw inner:draw a:draw c:draw b:draw
+  hide a: c:visibility a:visibility | outer:draw
+  hide outer: b:visibility inner:visibility outer:visibility | nothing
+  show a in it: nothing | nothing
+  show outer: outer:visibility b:visibility a:visibility c:visibility inner:visibility | outer:draw inner:draw a:draw c:draw b:draw
+  dispose outer: b:visibility c:visibility a:visibility inner:visibility outer:visibility outer:removing b:window outer:removing a:window c:window a:removing outer:removing inner:window | nothing
+  pane: nothing | pane:draw
+ a user pane
+  maximum: pane:value | nothing
+  value: pane:value | nothing
+  the same value: nothing | nothing
+  hilite: pane:hilite | nothing
+  no hilite: pane:hilite | nothing
+  title: pane:title | nothing
+  disable: pane:enabled | pane:draw
+  enable: pane:enabled | pane:draw
+  deactivate: pane:deactivate | nothing
+  activate: pane:activate | nothing
+  hide: pane:visibility | nothing
+  show: pane:visibility | pane:draw
+  move: pane:bounds | pane:draw
+  size: pane:bounds pane:size | pane:draw
+  box: nothing | box:draw
+ a check box
+  maximum: box:value | box:draw
+  value: box:value | box:draw
+  the same value: nothing | nothing
+  hilite: box:hilite | box:draw
+  no hilite: box:hilite | box:draw
+  title: box:title | box:draw
+  disable: box:enabled | box:draw
+  enable: box:enabled | box:draw
+  deactivate: box:deactivate | box:draw
+  activate: box:activate | box:draw
+  hide: box:visibility | nothing
+  show: box:visibility | box:draw
+  move: box:bounds | box:draw
+  size: box:bounds box:size | box:draw
+other window
+ embed 0 0
+  embedded: outer:visibility outer:window inner:visibility outer:added inner:window
+  visible 1 1
+  show window: nothing
+ a view whose first handler handles them
+  maximum: inner:value(handled) inner:value
+  value: inner:value(handled) inner:value
+  the same value: nothing
+  hilite: nothing
+  no hilite: nothing
+  title: inner:visibility(handled) inner:visibility inner:title(handled) inner:title inner:visibility(handled) inner:visibility
+  disable: inner:enabled(handled)
+  enable: inner:enabled(handled)
+  deactivate: inner:deactivate(handled)
+  activate: inner:activate(handled)
+  hide: inner:visibility(handled) inner:visibility
+  show: inner:visibility(handled) inner:visibility
+  move: inner:visibility(handled) inner:visibility inner:bounds(handled) inner:bounds inner:visibility(handled) inner:visibility
+  size: inner:visibility(handled) inner:visibility inner:bounds(handled) inner:bounds inner:visibility(handled) inner:visibility
+ a view
+  maximum: nothing
+  value: inner:value
+  the same value: nothing
+  hilite: nothing
+  no hilite: nothing
+  title: inner:visibility inner:title inner:visibility
+  disable: inner:enabled
+  enable: inner:enabled
+  deactivate: inner:deactivate
+  activate: inner:activate
+  hide: inner:visibility
+  show: inner:visibility
+  move: inner:visibility inner:visibility
+  size: inner:visibility inner:visibility
+  dispose outer: inner:visibility outer:visibility outer:removing inner:window
+ a user pane
+  maximum: pane:value
+  value: pane:value
+  the same value: nothing
+  hilite: nothing
+  no hilite: nothing
+  title: pane:visibility pane:title pane:visibility
+  disable: pane:enabled
+  enable: pane:enabled
+  deactivate: pane:deactivate
+  activate: pane:activate
+  hide: pane:visibility
+  show: pane:visibility
+  move: pane:visibility pane:bounds pane:visibility
+  size: pane:visibility pane:bounds pane:visibility
+ a check box
+  maximum: box:value
+  value: box:value
+  the same value: nothing
+  hilite: nothing
+  no hilite: nothing
+  title: box:visibility box:title box:visibility
+  disable: box:enabled
+  enable: box:enabled
+  deactivate: box:deactivate
+  activate: box:activate
+  hide: box:visibility
+  show: box:visibility
+  move: box:visibility box:bounds box:visibility
+  size: box:visibility box:bounds box:visibility

@@ -1,0 +1,4 @@
+grabber 1 initialize 0
+video channel -9405
+sound channel -9405
+close 0

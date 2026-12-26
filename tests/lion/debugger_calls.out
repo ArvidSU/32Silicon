@@ -1,0 +1,5 @@
+component 1 instance 1 version 50003 can do 7 1 8 0 asked 8 fffc fffb get version 50003 close 0
+debugger signal 0
+debug string signal 0
+break signal 0
+first handler 0 replaced 1 removed 1 none 1

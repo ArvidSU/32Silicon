@@ -1,0 +1,48 @@
+increment 5 6 decrement 6 5 add 5 -5 16 bits 32767 -32768 -32768 32767 8 bits -1 0 0 -1
+or f0f0 f0ff and f0ff ff xor ff f0
+swap 1 9 0 9
+open transport 42 42
+set 80 40 00 01 test 1 0 1 clear 80 00 00 01
+and f00 or fff0 xor f0f0 not ffffff00 shift 10 10 hi 1234 lo 5678
+fixed 0: long 0 frac 0 double 0.000000 round 0
+fixed 10000: long 1 frac 40000000 double 1.000000 round 1
+fixed 18000: long 2 frac 60000000 double 1.500000 round 2
+fixed fffe8000: long -1 frac a0000000 double -1.500000 round -1
+fixed 8000: long 1 frac 20000000 double 0.500000 round 1
+fixed 7fff: long 0 frac 1fffc000 double 0.499985 round 0
+fixed ffff8000: long 0 frac e0000000 double -0.500000 round 0
+fixed 7fffffff: long 32768 frac 7fffffff double 32767.999985 round 32767
+fixed 80000000: long -32768 frac 80000000 double -32768.000000 round -32768
+long 0: 0
+long 1: 10000
+long -1: ffff0000
+long 32767: 7fff0000
+long 32768: 7fffffff
+long -32768: 80000000
+long -32769: 80000000
+long 100000: 7fffffff
+double 0: fixed 0 frac 0
+double 1.5: fixed 18000 frac 60000000
+double -1.5: fixed fffe8000 frac a0000000
+double 1e-05: fixed 1 frac 29f1
+double 32768: fixed 7fffffff frac 7fffffff
+double 32768: fixed 7fffffff frac 7fffffff
+double -32768: fixed 80000000 frac 80000000
+double -40000: fixed 80000000 frac 80000000
+double 1e+10: fixed 7fffffff frac 7fffffff
+multiply 30000 7fffffff divide 18000 7fffffff 80000000 ratio 5555 7fffffff 80000000
+empty -1 order 1 ends 1 middle 0 1 again -1 last 0 tail 1 first 0 gone 1 flags 0
+delay 1 ticks 1
+nanoseconds 5000000000 123456789012
+long date 0 438848000 0 -3061152000 back 0 3061152060
+seconds 0 3061152060 back 0 60 too early 0 0 too late 0 4294967295
+pascal 5 hello c hello long 255 empty 0 8 in place in place
+routine pointers 1 1 1
+a5 1 1
+clear pointer 1 size 100 error 0 empty 1 0 negative 0 -116
+collection 1 add 0 0 0 count 3 tags 2 tagged 2
+second 0 size 3 abc third -5752 none -5752 short buffer 0 3 missing -5751
+info 0 id 5 size 3 attributes 40000000
+remove 0 again -5751 count 2 emptied 0 copy 2 owners 1 2 1
+item 0 type 1 key 1 value 1234567 as text 0 1234567 past the end -1701 zero -1701 not a list -1703 no conversion -1700
+activity 0 idle 0 unknown -50 accepted 5

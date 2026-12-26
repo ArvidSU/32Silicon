@@ -1,0 +1,33 @@
+load 0 unload 0
+clipboard by name 0 0 same 1
+clear scrap 0 new ref 1
+current is the new one 1
+old ref -4990
+empty count 0 0
+put text 0
+put it again -4989
+put flags 0
+put no data 0
+put reserved type -4998
+flags 0 1
+short read 0 available 5 copied he
+no data flavor 0 size 0
+missing flavor -102
+count 3
+info list 0 got 2: TEXT 0, S32f 1
+all 3
+set keeper 0
+promise 0
+promised size 0 6, keeper calls 1 type ok 1 data 0x31
+promised data 0 6 kept!!, keeper calls 1
+sized promise 0
+sized promise size without the keeper -102 6, keeper calls 2
+unkept promise -102, keeper calls 3
+call in promises 0, keeper calls 2
+kept by call in 0 6, no further calls 2
+remove keeper ok
+find scrap 0 different 1
+find scrap kept 1 size 4, clipboard text size 5
+private scrap 0 empty 0
+clear current 0 changes the ref 1
+old ref after ClearCurrentScrap -4990

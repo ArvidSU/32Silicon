@@ -1,0 +1,96 @@
+reshape 240 180
+visible 1
+-- 1
+title events resizable 1 content 240 180 key 1
+key 97 modifiers 0
+key up 97
+key 65 modifiers 1
+key up 65
+key 1 modifiers 2
+key up 1
+key 13 modifiers 0
+key up 13
+key 127 modifiers 0
+key up 127
+key 27 modifiers 0
+key up 27
+key 9 modifiers 0
+key up 9
+key 97 modifiers 4
+key up 97
+key 195 modifiers 4
+key 165 modifiers 4
+key up 195
+key up 165
+key 226 modifiers 0
+key 130 modifiers 0
+key 172 modifiers 0
+key up 226
+key up 130
+key up 172
+-- 2
+special 101 modifiers 0
+special up 101
+special 100 modifiers 1
+special up 100
+special 1 modifiers 0
+special up 1
+special 12 modifiers 0
+special up 12
+special 106 modifiers 0
+special up 106
+special 105 modifiers 0
+special up 105
+special 108 modifiers 0
+special up 108
+key 8 modifiers 0
+key up 8
+key 3 modifiers 0
+key up 3
+-- 3
+key 114 modifiers 0
+key 114 modifiers 0
+key up 114
+-- 4
+key 114 modifiers 0
+key up 114
+-- 5
+mouse 0 down at 20 150 modifiers 0 window 1
+motion 25 145
+mouse 0 up at 25 145 modifiers 0 window 1
+-- 6
+mouse 2 down at 0 0 modifiers 0 window 1
+mouse 2 up at 0 0 modifiers 0 window 1
+-- 7
+mouse 1 down at 0 0 modifiers 0 window 1
+mouse 1 up at 0 0 modifiers 0 window 1
+-- 8
+mouse 0 down at 20 150 modifiers 2 window 1
+motion 25 145
+mouse 0 up at 25 145 modifiers 2 window 1
+-- 9
+mouse 0 down at 20 150 modifiers 4 window 1
+mouse 0 up at 25 145 modifiers 0 window 1
+-- 10
+passive 40 130
+-- 11
+close box, window 1
+-- 12
+position 50 160
+-- 13
+position 100 180 window 100 180
+title renamed
+reshape 260 170
+-- 14
+visible 0
+-- 15
+shown 0
+visible 1
+-- 16
+shown 1
+reshape to the whole screen
+-- 17
+covers 1
+reshape 200 150
+-- 18
+size 200 150

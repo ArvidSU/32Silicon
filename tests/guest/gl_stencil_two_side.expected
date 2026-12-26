@@ -1,0 +1,16 @@
+context 1
+face 404 two sides 0
+both faces error 500
+start: 207 0 1e00 ffffffff 207 0 1e00 ffffffff error 0
+back set, back active: 207 5 0 7f 207 0 1e00 ffffffff error 0
+front active: 207 0 1e00 ffffffff 207 0 1e00 ffffffff error 0
+front set: 207 3 1e00 3f 207 3 1e00 3f error 0
+one side: left 3 right 3 error 0
+two sides: left 3 right 5 error 0
+two sides, clockwise in front: left 5 right 3 error 0
+set separately: 207 7 1e00 3f 207 9 1e00 3f error 0
+two sides: left 7 right 5 error 0
+one side: left 7 right 9 error 0
+face 404 two sides 1
+set for the front, two sides: left 1 right 5 error 0
+set for the front, one side: left 1 right 1 error 0

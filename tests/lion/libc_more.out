@@ -1,0 +1,68 @@
+getopt: a=- b=value c=value2 optind 5 next rest
+getsubopt: 0/- 1/100 -1/-
+getprogname: libc_more_test
+runetype alpha 0 digit 0
+tolower3 q toupper3 Q
+crypt: abJnggxhB/yWI
+getusershell: 1
+l64a: .7S
+asctime_r: Fri Aug 28 12:34:56 2009
+ctime_r: Fri Aug 28 12:34:56 2009
+timelocal: 1254918896 mon 9 mday 7
+strptime: 2009-8-28 12:34:56 rest [ tail]
+wcsftime: 2009/08/28
+getdate: 1 2010-1-2
+imaxabs: 123456789012
+lldiv: -10000000000 -7
+imaxdiv: 1000000000 123
+memccpy: copy; offset 5
+initstate: 1 1 same 1
+seed48: 1 2 3
+wcsncat: alphabeta
+wcspbrk: o world
+wcstok: one two three
+wcstoll: -9000000000 rest x
+wcstoull: 18000000000000000000
+wcstoul: 4294967295 4294967295 overflow 4294967295 1
+wcstoimax: -77 wcstoumax 16
+mbsnrtowcs: 3 next l
+wcsnrtombs: 4 wide next !
+cgetent: 0
+cgetnum: 0 42
+cgetstr: 11 hello	world
+cgetustr: 12
+cgetcap flag: 1 missing 1
+cgetfirst/next: 2
+sysctlnametomib: 0 length 2
+dlopen_preflight: 1 0
+syscall write
+syscall: 1 14
+qsort_b: 9 7 5 3 3 1
+mergesort_b: 1 3 3 5 7 9
+heapsort_b: 8 6 4 2
+psort: 2 4 6 8
+psort_r: 8 6 4 2
+psort_b: 2 4 6 8
+bsearch_b: 4
+radixsort: apple banana fig pear
+sradixsort: pear fig banana apple
+fgetln: first line length 11
+fgetln: second length 7
+getw: 12345678
+ftrylockfile: 0
+fpurge: 0
+setbuffer holds: 1
+funopen: [cookie 99] stored 9
+closed with length 9
+fwide: 1
+fwprintf: 14
+fgetws: key=42 narrow
+fgetwc: Z ungetwc Z getwc Z
+fwscanf: 1 42
+tempnam: 1 1
+mktemp: 1
+ctermid: /dev/tty
+ttyname: 1 1
+ptsname: 1
+nl_langinfo: US-ASCII, %a %b %e %H:%M:%S %Y, same pointer 1
+atexit_b ran

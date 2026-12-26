@@ -1,0 +1,16 @@
+dlopen game libbassmod: yes
+symbols: all
+bassmod version: 2.1
+BASSMOD_Init: ok (error 0)
+set volume: ok, volume 100
+music load: ok (error 0)
+music name: 32silicon test
+music play: ok
+music active: yes, at order 0: yes
+music stop: ok
+BASSMOD_Free: done
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured audible output: yes
+tap 1: captured frequency near 259 Hz: yes

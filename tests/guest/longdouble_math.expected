@@ -1,0 +1,75 @@
+acoshl     1.31695789692
+acosl      1.0471975512
+asinhl     1.44363547518
+asinl      0.523598775598
+atanhl     0.549306144334
+atanl      1.10714871779
+cbrtl      3
+ceill      -2
+coshl      1.54308063482
+cosl       0.540302305868
+erfcl      0.479500122187
+erfl       0.520499877813
+exp2l      1024
+expl       2.71828182846
+expm1l     1.00000000005e-10
+fabsl      3.25
+floorl     -3
+log10l     3
+log1pl     0.916290731874
+log2l      10
+logbl      9
+logl       2.30258509299
+roundl     3
+sinhl      1.17520119364
+sinl       0.841470984808
+sqrtl      1.41421356237
+tanhl      0.46211715726
+tanl       1.55740772465
+tgammal    52.3427777846
+truncl     -2
+atan2l     0.463647609001
+copysignl  -3
+fdiml      3
+fmaxl      2
+fminl      1
+fmodl      1
+hypotl     5
+powl       1.41421356237
+remainderl 1
+fmal       7
+ldexpl     48
+scalbnl    0.75
+scalblnl   24
+ilogbl     9
+frexpl     0.75 6
+modfl      -0.25 -7
+remquol    -1 2
+lgammal    -0.0562437164977 sign -1
+lgammal    1.79175946923 sign 1
+nanl       1
+lroundl    3 -3
+llroundl   -12345678902
+lrintl big -2147483648
+rounding default: 2.0 -4.0 2 4
+rounding up: 1 3.0 -3.0 -2 4
+rounding down: 1 2.0 -3
+rounding zero: 1 -2.0 2
+bad mode: 1
+after default env: 1
+restored env: 1
+flags clear: 0
+raised: overflow 1 inexact 1 invalid 0
+cleared: 0
+restored flag: 1
+held clears: 0
+update merges: overflow 1 divbyzero 1
+nexttoward up 1
+nexttoward same 1
+nexttowardf down 1
+nexttowardl up 1
+nextafterl down 1
+nextafterl zero 1
+wcstold    -1250 rest xyz
+third      1
+math_errhandling 2

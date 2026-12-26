@@ -1,0 +1,18 @@
+constants 1 1 1 1 1
+attributes 5 opened 1 error 0
+video 1 audio 0 duration 1 linear 1 tracks 1 type 1
+natural 64 x 48 scale 600 load 100000
+data size 24576 rate 368640 fps 30.0
+video track 1 same 1 sound track 0
+media type vide codec None format None, 64 × 48, Millions+ mpeg 0
+contains vide 1 soun 0
+ctyp 4 controller QuickTime Xstd comment hello
+subtitles 0 0 alternates 1 drm 0 streaming 0 vr 0 saveable 1
+source qtkit-player.mov
+aperture clean 1
+aperture after clas 0
+aperture after clea 1
+loops 1 attribute 1
+copy 0 then 0 selection 10+5/600
+strings vide std []
+types 1 1 1

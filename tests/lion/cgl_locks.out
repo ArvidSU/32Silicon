@@ -1,0 +1,27 @@
+format cache size 0 is 5
+retain renderers: get 0 is 1, set 0 is 1, back to 1
+use build cache: get 0 is 0, set 0 is 1, back to 0
+unknown option: get 10010 set 10010
+contexts 1 1 1
+share group 1, same when shared 1, same when not 0, of no context 0
+lock 0 again 0 unlock 0 again 0
+second thread waits, gets the lock 0 after the first let go 1
+second thread lets go 0
+lock no context 10004 unlock 10004
+swap rectangle: 10010 is 0, enable 10010 is 0, disable 10010 is 0
+swap limit: 0 is 1, enable 0 is 1, disable 0 is 0
+rasterization: 10010 is 0, enable 10010 is 0, disable 10010 is 0
+state validation: 0 is 0, enable 0 is 1, disable 0 is 0
+surface backing size: 10010 is 0, enable 10010 is 0, disable 10010 is 0
+display list optimization: 10010 is 0, enable 10010 is 0, disable 10010 is 0
+threaded engine: 0 is 0, enable 10007 is 0, disable 0 is 0
+unknown: 10010 is 0, enable 10010 is 0, disable 10010 is 0
+no context: enable 10004 disable 10004 ask 10004
+full screen without a context 10004 10004
+agl contexts 1 1
+agl full screen: no context 0 error 10004
+a windowed format 1 error 0
+the texture of a context without a surface: error 1002 gl 0
+of no context: error 1002
+full screen with a windowed format 10004
+on a display 0

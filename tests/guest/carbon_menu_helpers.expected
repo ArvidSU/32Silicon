@@ -1,0 +1,21 @@
+update before create -5604
+create 0 some fonts 1 no submenus 0
+update 0 the same 1 submenus 0
+update after a change 0 missing 1 submenus 0
+no menu -5623 no count 0
+font names inserted 1 the last is still second 1
+not more than appended 1
+roman fonts 1
+no such resources 0
+text item: 0 class - none event 0
+separator: 0 class - none event 0
+no such item: -50 class - event 1
+no menu: -5623 class - event 1
+content view 0 made 1
+item views 0
+select 1 0 3 0 none 0 9 -50 no menu -5623
+cancel tracking: no view -50 content view -50
+erase 0 inside 0 outside 0 no menu -5623 scroll 0 no menu -5623
+zoomed bigger 1
+back 300x200
+text 0,0 300x200

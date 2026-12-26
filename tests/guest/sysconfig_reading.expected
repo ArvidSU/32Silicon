@@ -1,0 +1,45 @@
+store 1 type 1
+computer name 1
+host name 1 without spaces 1
+console user 1 me 1 group 1
+location key Setup:
+host names key Setup:/Network/HostNames
+computer name key Setup:/System
+console user key State:/Users/ConsoleUser
+proxies key State:/Network/Global/Proxies
+interface key State:/Network/Interface
+interface entity State:/Network/Interface/en0/IPv4
+service entity Setup:/Network/Service/ABC/DNS
+global entity State:/Network/Global/IPv6
+value 1 local host name 1
+interfaces 1 with lo0 1
+no value 0 error No such key
+error domain com.apple.SystemConfiguration
+error code 1004
+several 2
+by pattern 1
+key list 1
+watch 1 told 0 source 1 calls 0
+interfaces 1 of the type 1 names 1 addresses 1 bsd 1
+under it 0 configuration 0 extended 0
+protocols: ipv4 1 ipv6 1 dns 1 proxies 1
+over it: ppp 1
+mtu 1 1 in range 1
+proxies 1
+preferences 1 type 1 signature 1
+set 1 type 1 id 1 name 1
+services 1 order 1 all 1
+service: type 1 id 1 name 1 interface 1 ipv4 1 type 1 the type's name 1 enabled 1
+by id 1 equal 1
+no such service 0 no such set 0
+0 Success!
+1001 Failed!
+1002 Invalid argument
+1003 Permission denied
+1004 No such key
+1005 Key already defined
+1006 Lock already held
+2001 Configuration daemon session not active
+2002 Configuration daemon not (no longer) available
+4001 Network reachability cannot be determined
+77777 (operating system/?) unknown subsystem error

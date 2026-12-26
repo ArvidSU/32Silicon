@@ -1,0 +1,17 @@
+add absolute: 0 4
+bit and: ff00ff00 -> 0f000000
+cas: 0 1 00000007
+test and set: 0 1 00 40
+fix: 00018000 7fffffff ffffc000
+seconds since 1904 at 2001, less the local offset: 3061152000, back 60.0
+utc: 0 3061152001 32768, back 1.50
+geneva: 3
+missing font: 0
+union bounds: 0 0 40 30, contains 0 0
+open: 0 0
+classic read: 0 4 abcd
+eof: 20
+async: 0
+async done: 0 5 23456, completions 1
+sync past eof: -39 5 fghij
+close: 0 -38

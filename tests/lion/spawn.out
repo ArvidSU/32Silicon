@@ -1,0 +1,8 @@
+attributes 0 flags 1 group 1 signals 1 arch 1
+actions 0 spawn 0 child 17 output 5 hello
+search child 23
+native child 13
+current environment 15 shared 1
+missing 1 errno unchanged 1
+permission denied 1
+exec child 23

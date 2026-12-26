@@ -1,0 +1,19 @@
+FFmpeg n9.1 rounds the size of Sorenson Video 1's colour planes down. In a movie whose height is 1 to 3 above a
+multiple of 64 (450, say) it leaves out the last row of colour blocks, and the second colour plane is then read from
+the wrong place. Found by comparing with QuickTime on Mac OS X 10.7.5. This patch is under FFmpeg's LGPL 2.1.
+
+diff --git a/libavcodec/svq1dec.c b/libavcodec/svq1dec.c
+index 9a78c34..e7de324 100644
+--- a/libavcodec/svq1dec.c
++++ b/libavcodec/svq1dec.c
+@@ -720,8 +720,8 @@ static int svq1_decode_frame(AVCodecContext *avctx, AVFrame *cur,
+         } else {
+             if (avctx->flags & AV_CODEC_FLAG_GRAY)
+                 break;
+-            width    = FFALIGN(s->width  / 4, 16);
+-            height   = FFALIGN(s->height / 4, 16);
++            width    = FFALIGN(AV_CEIL_RSHIFT(s->width, 2), 16);
++            height   = FFALIGN(AV_CEIL_RSHIFT(s->height, 2), 16);
+         }
+ 
+         current = cur->data[i];

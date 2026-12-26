@@ -1,0 +1,18 @@
+context 1
+matrices 8 error 0
+ninth error 500
+mode 88c3 depth 2 matrix 2 0.5 2 0.5 error 0
+third error 503
+too many error 504
+third: loaded error 0 (28,16) error 0
+fifth: loaded error 0 (15,24) error 0
+transposed: loaded error 0 (16,13) error 0
+inverse: loaded error 0 (16,7) error 0
+inverse transposed: loaded error 0 (15,18) error 0
+untouched: loaded error 0 (20,16) error 0
+modelview: loaded error 0 (20,8) error 0
+modelview 0: loaded error 0 (20,8) error 0
+modelview 1: loaded error 0 (20,24) error 0
+inverse modelview 1: loaded error 0 (20,8) error 0
+ninth: refused error 502 error 0
+palette: refused error 502 error 0

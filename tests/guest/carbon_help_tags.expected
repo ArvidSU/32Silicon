@@ -1,0 +1,16 @@
+displayed 1, off 0, on 1, delay 1500, set 50
+window content 0, retain 2, get 0, version 3, side 5, type 63667374, same string 1, retain 2
+removed 0, retain 1, get -5604, version -1, types ffffffff ffffffff
+illegal minimum 0, illegal maximum 0, retain 2
+menu item content 0 0, bad item -50, get 0 type 70737472 text Help text, item 2 type ffffffff
+callbacks 0: window 1, title 1, item 1, removed 1
+display empty 0, display 0, hide 0 0, hide with options 0, NULL -50
+balloon calls 0 0
+new UPP same 1, invoke 0 requests D
+help menu 0, id -16490, items 0, first 1, same 1, found by id 1
+menus 1, other first 1
+mouse 250 200
+still over the window: requests S
+moved inside the window: requests (none)
+hidden: requests D
+tags off: requests (none)

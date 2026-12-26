@@ -1,0 +1,38 @@
+0: good 16 size enough 1 aligned 1
+1: good 16 size enough 1 aligned 1
+15: good 16 size enough 1 aligned 1
+16: good 16 size enough 1 aligned 1
+17: good 32 size enough 1 aligned 1
+100: good 112 size enough 1 aligned 1
+255: good 256 size enough 1 aligned 1
+256: good 256 size enough 1 aligned 1
+257: good 272 size enough 1 aligned 1
+495: good 496 size enough 1 aligned 1
+496: good 496 size enough 1 aligned 1
+497: good 512 size enough 1 aligned 1
+512: good 512 size enough 1 aligned 1
+513: good 1024 size enough 1 aligned 1
+1000: good 1024 size enough 1 aligned 1
+1024: good 1024 size enough 1 aligned 1
+1025: good 1536 size enough 1 aligned 1
+2047: good 2048 size enough 1 aligned 1
+4096: good 4096 size enough 1 aligned 1
+4097: good 4608 size enough 1 aligned 1
+10000: good 10240 size enough 1 aligned 1
+15360: good 15360 size enough 1 aligned 1
+15361: good 15872 size enough 1 aligned 1
+16384: good 16384 size enough 1 aligned 1
+20000: good 20480 size enough 1 aligned 1
+65536: good 65536 size enough 1 aligned 1
+65537: good 66048 size enough 1 aligned 1
+100000: good 100352 size enough 1 aligned 1
+130048: good 130048 size enough 1 aligned 1
+130049: good 131072 size enough 1 aligned 1
+1000000: good 1003520 size enough 1 aligned 1
+sum to 255 34576
+realloc to 0: 1 some size 1
+size of null 0, of the stack 0
+calloc of nothing 1
+valloc page aligned 1 size enough 1
+host_statistics 0 count 15 page 4096
+pages cover at least a third of memory 1 and no more than all 1

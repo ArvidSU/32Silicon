@@ -1,0 +1,24 @@
+varyings cc669999
+built-in program: uniforms 1 attributes 1 vertex at 0
+  uniform gl_ModelViewProjectionMatrix 8b5c at -1
+  attribute gl_Vertex 8b52
+state 33cc9966
+texture low 33664d66
+texture right cc993366
+texture top 11222266
+active uniforms 2
+shadow pass ffffffff
+shadow fail 000000ff
+rect low 99b3ccff
+rect high eef7ffff
+data 0 336699cc
+data 1 cc996633
+arb shader compiled 1 type 8b48 subtype 8b30
+arb program linked 1 type 8b40
+attached 2 first is vs 1
+handle matches 1
+uniform 0.40 0.20 0.80 0.60
+active tint size 1 type 8b52
+arb objects 6633cc99
+delete status 1
+error 0

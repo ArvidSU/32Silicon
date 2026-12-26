@@ -1,0 +1,20 @@
+QDesign Music 2
+  movie: 20433 frames, same as QuickTime's
+  from 20: 18963 frames, same as in one go
+  from 200: 5733 frames, same as in one go
+  from 380: 0 frames, same as in one go
+  with a damaged packet: 20433 frames, same before it
+  converter in one go: open 0, settings 0, sizes 0 2 556 32776, begin 0, end 0 0 0: 20480 frames, same as QuickTime's
+  converter packet by packet: open 0, settings 0, sizes 0 2 556 32776, begin 0, end 0 0 0: 20480 frames, same as QuickTime's
+  converter with the other's settings: open 0, settings -206, sizes 0 2 556 32776, begin 0, end 0 0 0: 20480 frames
+  converter without settings: open 0, sizes 0 2 556 32776, begin 0, end 0 0 0: 20480 frames
+QDesign Music 1
+  movie: 16354 frames, same as QuickTime's
+  from 20: 15619 frames, same as in one go
+  from 200: 9004 frames, same as in one go
+  from 380: 2389 frames, same as in one go
+  with a damaged packet: 16354 frames, same before it
+  converter in one go: open 0, settings 0, sizes 0 2 320 16388, begin 0, end 0 0 0: 16384 frames, same as QuickTime's
+  converter packet by packet: open 0, settings 0, sizes 0 2 320 16388, begin 0, end 0 0 0: 16384 frames, same as QuickTime's
+  converter with the other's settings: open 0, settings -206, sizes 0 1 278 16388, begin 0, end 0 0 0: 32768 frames
+  converter without settings: open 0, sizes 0 1 278 16388, begin 0, end 0 0 0: 32768 frames

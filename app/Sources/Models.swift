@@ -1,0 +1,394 @@
+import AppKit
+import Combine
+import SwiftUI
+
+final class AppsModel: ObservableObject {
+    @Published var package: GuestPackage?
+    @Published var verdict: Verdict?
+    @Published var imports: ImportReport?
+    @Published var checkingImports = false
+    @Published var isTargeted = false
+    @Published var working = false
+    @Published var progress: String?
+    @Published var error: String?
+    @Published var exported: URL?
+    private var archive: OpenedSource?
+    private var checkToken = UUID()
+
+    var mainName: String { package?.mainInfo?.name ?? "" }
+
+    var canExport: Bool {
+        guard package != nil, !working, case .ready = verdict else { return false }
+        return true
+    }
+
+    var verdictText: String {
+        switch verdict {
+        case .ready(let treatment)?: return treatment.summary
+        case .native?: return "This app already runs on your Mac, so it doesn't need 32Silicon."
+        case .powerPC?: return "This is a PowerPC app. 32Silicon runs 32-bit Intel apps only."
+        case .unreadable(let reason)?: return reason
+        case nil: return ""
+        }
+    }
+
+    func load(_ url: URL) {
+        guard !working else { return }
+        clear()
+        guard AppSource.isArchive(url) else { return show(url) }
+        working = true
+        progress = "Opening \(url.lastPathComponent)…"
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let source = try AppSource.open(url)
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    guard let app = self.pick(from: source) else { return source.close() }
+                    self.archive = source
+                    self.show(app)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    private func show(_ url: URL) {
+        do {
+            let package = try PackageScanner.scan(url)
+            self.package = package
+            verdict = Guest.verdict(for: package.main)
+            checkImports()
+        } catch {
+            package = nil
+            verdict = nil
+            closeArchive()
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func pick(from source: OpenedSource) -> URL? {
+        guard source.apps.count > 1 else { return source.apps.first }
+        let alert = NSAlert()
+        alert.messageText = "\(source.source.lastPathComponent) has \(source.apps.count) apps in it."
+        alert.informativeText = "Choose the one to run with 32Silicon."
+        let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 26), pullsDown: false)
+        popup.addItems(withTitles: source.apps.map { source.name(of: $0) })
+        alert.accessoryView = popup
+        alert.addButton(withTitle: "Choose")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        return source.apps[max(0, popup.indexOfSelectedItem)]
+    }
+
+    private func checkImports() {
+        guard let package = package, case .ready(let treatment)? = verdict else { return }
+        let token = UUID()
+        checkToken = token
+        checkingImports = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let report = ImportChecker.report(for: package.main, treatment: treatment)
+            DispatchQueue.main.async {
+                guard self.checkToken == token else { return }
+                self.imports = report
+                self.checkingImports = false
+            }
+        }
+    }
+
+    private func closeArchive() {
+        archive?.close()
+        archive = nil
+    }
+
+    func clear() {
+        package = nil
+        verdict = nil
+        imports = nil
+        checkingImports = false
+        checkToken = UUID()
+        error = nil
+        progress = nil
+        exported = nil
+        closeArchive()
+    }
+
+    func acceptDrop(providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(fileURLTypeIdentifier) }) else {
+            return false
+        }
+        provider.loadItem(forTypeIdentifier: fileURLTypeIdentifier, options: nil) { item, _ in
+            var url: URL?
+            if let data = item as? Data { url = URL(dataRepresentation: data, relativeTo: nil) }
+            if let item = item as? URL { url = item }
+            guard let dropped = url else { return }
+            DispatchQueue.main.async { self.load(dropped) }
+        }
+        return true
+    }
+
+    func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.treatsFilePackagesAsDirectories = false
+        panel.message = "Choose a 32-bit app, or a .zip or .dmg with one inside."
+        if panel.runModal() == .OK, let url = panel.url { load(url) }
+    }
+
+    func export() {
+        guard let package = package, canExport else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(package.mainInfo?.fileName ?? "App").app"
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.message = "Choose where to save the 32Silicon version of \(mainName)."
+        guard panel.runModal() == .OK, var output = panel.url else { return }
+        if output.pathExtension != "app" { output.appendPathExtension("app") }
+        working = true
+        error = nil
+        exported = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try Exporter.export(package, to: output) { message in
+                    DispatchQueue.main.async { self.progress = message }
+                }
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.exported = output
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func revealExport() {
+        if let url = exported { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+    }
+
+    func openExport() {
+        if let url = exported { NSWorkspace.shared.open(url) }
+    }
+}
+
+final class SteamModel: ObservableObject {
+    @Published var games: [SteamGame] = []
+    @Published var selected: Set<String> = []
+    @Published var scanning = false
+    @Published var busy: String?
+    @Published var notes: [String: String] = [:]
+    @Published var failures: [String: String] = [:]
+    @Published var steamInstalled = SteamLibrary.isInstalled
+
+    var patchable: [SteamGame] { games.filter { $0.canPatch } }
+    var selectedCount: Int { patchable.filter { selected.contains($0.id) }.count }
+
+    func rescan() {
+        scanning = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let games = SteamLibrary.scan()
+            DispatchQueue.main.async {
+                self.steamInstalled = SteamLibrary.isInstalled
+                self.games = games
+                self.selected = self.selected.intersection(games.filter { $0.canPatch }.map { $0.id })
+                self.scanning = false
+            }
+        }
+    }
+
+    func binding(for game: SteamGame) -> Binding<Bool> {
+        Binding(get: { self.selected.contains(game.id) },
+                set: { on in
+                    if on { self.selected.insert(game.id) } else { self.selected.remove(game.id) }
+                })
+    }
+
+    func patchSelected() {
+        let queue = patchable.filter { selected.contains($0.id) }
+        guard !queue.isEmpty, busy == nil else { return }
+        run(queue)
+    }
+
+    private func run(_ queue: [SteamGame]) {
+        guard let game = queue.first else {
+            busy = nil
+            rescan()
+            return
+        }
+        busy = game.id
+        failures[game.id] = nil
+        notes[game.id] = "Starting…"
+        DispatchQueue.global(qos: .userInitiated).async {
+            var failure: String?
+            do {
+                try SteamPatcher.patch(game) { message in
+                    DispatchQueue.main.async { self.notes[game.id] = message }
+                }
+            } catch {
+                failure = error.localizedDescription
+            }
+            DispatchQueue.main.async {
+                self.notes[game.id] = failure == nil ? "Patched" : nil
+                self.failures[game.id] = failure
+                self.selected.remove(game.id)
+                self.run(Array(queue.dropFirst()))
+            }
+        }
+    }
+
+    func restore(_ game: SteamGame) {
+        guard busy == nil else { return }
+        let alert = NSAlert()
+        alert.messageText = game.hasPopSiliconCopy ? "Put back the PopSilicon \(game.title)?" : "Put back the original \(game.title)?"
+        alert.informativeText = game.hasPopSiliconCopy
+            ? "The 32Silicon version moves to the Trash and your PopSilicon copy goes back in place."
+            : "The 32Silicon version moves to the Trash and Steam's original copy goes back in place."
+        alert.addButton(withTitle: "Restore")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try SteamPatcher.restore(game)
+            notes[game.id] = "Original restored"
+            failures[game.id] = nil
+        } catch {
+            failures[game.id] = error.localizedDescription
+        }
+        rescan()
+    }
+
+    func reveal(_ game: SteamGame) {
+        NSWorkspace.shared.activateFileViewerSelecting([game.app])
+    }
+}
+
+final class InstallersModel: ObservableObject {
+    @Published var package: InstallerPackage?
+    @Published var items: [InstalledItem] = []
+    @Published var chosen: Set<String> = []
+    @Published var isTargeted = false
+    @Published var working = false
+    @Published var progress: String?
+    @Published var error: String?
+    @Published var installed: [String] = []
+
+    var selectedItems: [InstalledItem] { items.filter { chosen.contains($0.id) } }
+    var needsPassword: Bool { PackageInstaller.needsAdministrator(selectedItems) }
+    var installedApps: [URL] {
+        installed.flatMap { path -> [URL] in
+            if path.hasSuffix(".app") { return [URL(fileURLWithPath: path)] }
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+            return names.sorted().filter { $0.hasSuffix(".app") }.map { URL(fileURLWithPath: path).appendingPathComponent($0) }
+        }
+    }
+
+    func load(_ url: URL) {
+        clear()
+        working = true
+        progress = "Opening \(url.lastPathComponent)…"
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let package = try InstallerReader.open(url)
+                try PackageInstaller.stage(package) { message in
+                    DispatchQueue.main.async { self.progress = message }
+                }
+                DispatchQueue.main.async {
+                    self.package = package
+                    self.items = package.items
+                    self.chosen = Set(package.items.map { $0.id })
+                    self.working = false
+                    self.progress = nil
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func clear() {
+        package?.close()
+        package = nil
+        items = []
+        chosen = []
+        error = nil
+        progress = nil
+        installed = []
+    }
+
+    func binding(for item: InstalledItem) -> Binding<Bool> {
+        Binding(get: { self.chosen.contains(item.id) },
+                set: { on in
+                    if on { self.chosen.insert(item.id) } else { self.chosen.remove(item.id) }
+                })
+    }
+
+    func acceptDrop(providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(fileURLTypeIdentifier) }) else {
+            return false
+        }
+        provider.loadItem(forTypeIdentifier: fileURLTypeIdentifier, options: nil) { item, _ in
+            var url: URL?
+            if let data = item as? Data { url = URL(dataRepresentation: data, relativeTo: nil) }
+            if let item = item as? URL { url = item }
+            guard let dropped = url else { return }
+            DispatchQueue.main.async { self.load(dropped) }
+        }
+        return true
+    }
+
+    func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.treatsFilePackagesAsDirectories = false
+        panel.allowedFileTypes = ["pkg", "mpkg", "dmg"]
+        panel.message = "Choose an installer package or a disk image with one inside."
+        if panel.runModal() == .OK, let url = panel.url { load(url) }
+    }
+
+    func install() {
+        guard let package = package, !working else { return }
+        let selected = selectedItems
+        guard !selected.isEmpty else { return }
+        working = true
+        error = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try PackageInstaller.install(package, items: selected) { message in
+                    DispatchQueue.main.async { self.progress = message }
+                }
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.installed = selected.map { $0.destination }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.working = false
+                    self.progress = nil
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func reveal() {
+        let urls = installed.map { URL(fileURLWithPath: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) }
+        if !urls.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+    }
+}

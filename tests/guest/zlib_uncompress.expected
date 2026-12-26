@@ -1,0 +1,57 @@
+level 0: 0, length 70000, same 1, beyond cc
+  room to spare: 0, length 70000, same 1, beyond cc
+  one byte short: -5, length 69999, same 1, beyond cc
+  half the room: -5, length 35000, same 1, beyond cc
+  no room: -3, length 0
+  bytes after it: 0, length 70000, same 1, beyond cc
+  sum cut: -5, length 70000, same 1, beyond cc
+  sum missing: -5, length 70000, same 1, beyond cc
+  half the input: -3, length 35001
+  header only: -3, length 0
+  wrong sum: -3, length 70000
+  wrong header: -3, length 0
+  wrong block type: -3, length 0
+level 1: 0, length 70000, same 1, beyond cc
+  room to spare: 0, length 70000, same 1, beyond cc
+  one byte short: -5, length 69999, same 1, beyond cc
+  half the room: -5, length 35000, same 1, beyond cc
+  no room: -3, length 0
+  bytes after it: 0, length 70000, same 1, beyond cc
+  sum cut: -5, length 70000, same 1, beyond cc
+  sum missing: -5, length 70000, same 1, beyond cc
+  half the input: -3, length 35328
+  header only: -3, length 0
+  wrong sum: -3, length 70000
+  wrong header: -3, length 0
+  wrong block type: -3, length 0
+level 6: 0, length 70000, same 1, beyond cc
+  room to spare: 0, length 70000, same 1, beyond cc
+  one byte short: -5, length 69999, same 1, beyond cc
+  half the room: -5, length 35000, same 1, beyond cc
+  no room: -3, length 0
+  bytes after it: 0, length 70000, same 1, beyond cc
+  sum cut: -5, length 70000, same 1, beyond cc
+  sum missing: -5, length 70000, same 1, beyond cc
+  half the input: -3, length 31080
+  header only: -3, length 0
+  wrong sum: -3, length 70000
+  wrong header: -3, length 0
+  wrong block type: -3, length 0
+level 9: 0, length 70000, same 1, beyond cc
+  room to spare: 0, length 70000, same 1, beyond cc
+  one byte short: -5, length 69999, same 1, beyond cc
+  half the room: -5, length 35000, same 1, beyond cc
+  no room: -3, length 0
+  bytes after it: 0, length 70000, same 1, beyond cc
+  sum cut: -5, length 70000, same 1, beyond cc
+  sum missing: -5, length 70000, same 1, beyond cc
+  half the input: -3, length 31033
+  header only: -3, length 0
+  wrong sum: -3, length 70000
+  wrong header: -3, length 0
+  wrong block type: -3, length 0
+nothing: 0, length 0, same 1, beyond cc
+small window: 0, length 70000, same 1, beyond cc
+dictionary: -3, length 0
+input at the end of the output: 0, length 70000, same 1
+adler32: bad 0, of nothing 1

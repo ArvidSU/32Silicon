@@ -1,0 +1,29 @@
+bundle 1 id org.s32.test type 4150504c 74737431 version 1236004 region English
+executable Test.app/Contents/MacOS/Test helper Test.app/Contents/MacOS/helper no helper (null)
+frameworks Test.app/Contents/Frameworks shared Test.app/Contents/SharedFrameworks support Test.app/Contents/SharedSupport plugins Test.app/Contents/PlugIns files Test.app/Contents
+resource Test.app/Contents/Resources/a.txt sub Test.app/Contents/Resources/sub/b.txt missing (null) french Test.app/Contents/Resources/fr.lproj/c.txt italian (null)
+localizations English,de,fr for French fr for Italian English of three pt_BR preferred English
+string Hello there missing none info English Name plain Plain
+executable key Test
+loaded 0 preflight 0 error NSCocoaErrorDomain 3587
+load 0 error NSCocoaErrorDomain 3587 architectures (null)
+function 0
+resource map -1 files -193 -1 -1
+listed 1 main 1 by id 1
+direct tst1
+dictionary key 1 value 2 none 0 copy equal 1
+set 2 1 0 value one
+error It broke | a reason | try again
+NSPOSIXErrorDomain: The operation couldn’t be completed. No such file or directory | No such file or directory
+NSOSStatusErrorDomain: The operation couldn’t be completed. (OSStatus error -43.) | (null)
+NSMachErrorDomain: The operation couldn’t be completed. (Mach error 5 - (os/kern) failure) | (null)
+NSCocoaErrorDomain: The file doesn’t exist. | The file doesn’t exist.
+bare: The operation couldn’t be completed. (own.domain error 12.) | (null) user info 0
+note ping observer 5 object other info 3
+note pong observer 6 object thing info -1
+notes 2 distributed 1 same 1
+binary list 1 same length 1 back 1 format 200 error 0
+xml list 294 error 0 broken 0 error NSCocoaErrorDomain 3840
+types CFData CFDate CFBundle CFError
+malloc zone 1 preferred 112
+use context without allocate 0

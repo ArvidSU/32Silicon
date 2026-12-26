@@ -1,0 +1,32 @@
+new menu valid 1, id 130, title Edit, returned the buffer 1
+append: 5 items Undo,-,Cut,Copy,Paste
+append keys 90 0 88 67 86
+insert: 5 items Undo,-,Cut,Copy,Paste
+insert keys 90 0 88 67 86
+everything: text Everything, enabled 0, icon 2, mark 61, style 1, key 69
+styled: text StyledIU, style 1
+items First,<Lit,Everything,StyledIU,Two,Lines,End,(Literal/X
+literal enabled 1, key 0
+pascal text Café/Q, length 6, last byte 51, key 0
+unconvertible text A��
+title Edits
+hier id 200, mark 200, cmd 27, menu 0 NULL 1
+inserted submenu found 1, new mark sets id 201
+key replaces submenu: id 0, cmd 75
+hierarchical id: cmd 75, removed cmd 75
+icon 5, handle type 8 value 68656c70, icon number after 5, bad type -50
+encoding through 0x1C 1, icon 1
+set encoding: cmd 0, icon 0, encoding 0
+invalid 0, after insert 1, after draw 0
+menu bar: 3 menus, titles A B C, retain 2
+root item text B
+handle 2 is B 0, handle 99 NULL 1, hierarchical retain 2
+delete 2: B still there 1, hierarchical retain 1; again: 2 menus, handle 2 NULL 1
+menu bar handle size 30, last menu 12, first A 1, left 0, last hierarchical 6, hierarchical Edits 1
+retain with handle 3
+cleared: 0 menus, handle 1 NULL 1, retain 2
+restored: 2 menus, handle 1 is A 1, handle 130 is Edits 1, retain 3, invalid 1
+duplicate 0 retain 4, dispose 0 retain 3, dispose 0 retain 2, NULL -50
+acquired root retained 1 more, new root 1, menus 0, handle 1 NULL 1, handle 130 NULL 1
+old root: menus 2, handle 1 is A 1, handle 130 is Edits 1, new root retain 1
+menu bar height 22

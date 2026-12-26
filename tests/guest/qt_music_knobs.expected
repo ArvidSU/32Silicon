@@ -1,0 +1,22 @@
+drum knob 1 -2147420189
+global knob 0 set -2147420190
+part knob at first -2147420189
+part knob set -2147420189 -2147420189
+unknown part knob -2147420189
+set name 0 ""
+atomic instrument 0 1
+  tone atoms 1 knob lists 0
+set atomic instrument 0
+store -2147450878
+info text -2147450878 0 0
+send midi -2147450878
+device connection -2147450878
+offline time 0
+channel 0
+set knob -2147420189 get -2147420189 -1
+control packet 0
+volume 0 0
+program packet 0 part 1
+note packet 0 0
+allocator atomic instrument 0
+channel from it 0 1

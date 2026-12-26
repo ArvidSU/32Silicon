@@ -1,0 +1,47 @@
+gzopen: 1
+gzputs: 9
+gzprintf: 11
+gzputc: 120
+gzwrite: 5
+gzflush: 0
+gzsetparams: 0
+gzclose: 0
+gzdirect: 0
+gzgets: line one
+gztell: 9
+gzgetc: l
+gzungetc: L
+gzgets: Line two 2
+gzread: 6
+rest: [x
+end
+]
+gzeof: 1
+gzrewind: 0
+gzseek: 5
+gzgets after seek: one
+gzerror code: 0
+gzclose: 0
+adler32_combine: 1
+crc32_combine: 1 0d4a1185
+crc table: 77073096 2d02ef8d
+compile flags sizes: 55
+deflateTune: 0
+deflateCopy: 0
+copies agree: 1 1
+deflateSetHeader: 0
+deflate: 1
+inflateGetHeader: 0
+inflate: 1
+header: done 1 text 1 time 1234567 os 3 name payload.txt comment a comment
+round trip: 1
+inflateCopy: 0
+inflate copy: 1 same 1
+inflateSyncPoint: 0
+inflateBackInit: 0
+inflateBack: 1
+inflateBack output: 89 1
+inflateBackEnd: 0
+deflatePrime: 0
+inflatePrime: 0
+inflateSync: -3

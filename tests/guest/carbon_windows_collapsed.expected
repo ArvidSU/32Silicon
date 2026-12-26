@@ -1,0 +1,10 @@
+
+shown: collapsed 0, visible 1, active 1, front W, active window W, at 120 120 320 420
+tile of an expanded window -5615 0, of no window -5600
+ collapsedcollapse 0
+collapsed: collapsed 1, visible 1, active 0, front U, active window U, at 120 120 320 420
+tile 0, 0 0 128 128, the window's own port 0, painted 1, released 0
+ expandedexpand 0
+expanded: collapsed 0, visible 1, active 0, front U, active window U, at 120 120 320 420
+expand again 0
+again: collapsed 0, visible 1, active 0, front U, active window U, at 120 120 320 420

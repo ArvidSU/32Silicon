@@ -1,0 +1,7 @@
+open: ok
+convert: 0 in 6 left 0 out 10 left 22
+6800e9006c006c006f00 ee
+short: -1 errno E2BIG 1 in 3 left 3
+reset: 0
+close: 0
+bad open: failed

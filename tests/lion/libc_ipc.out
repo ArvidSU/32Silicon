@@ -1,0 +1,50 @@
+getgrgid wheel '*' 0 members 1 first root
+getgrnam staff '*' 20 members 1 first root
+getgrnam missing none
+getgrgid_r staff '*' 20 members 1 first root
+small 34 1
+getgrnam_r wheel '*' 0 members 1 first root
+getpwuid_r 0 root 0 /var/root /bin/sh ''
+getpwnam_r 0 daemon 1 /var/root
+getpwnam_r missing 0 1
+user_from_uid root 54321 null
+group_from_gid wheel 54321
+libc_ipc: file 7: No such file or directory
+status 3
+libc_ipc: plain text
+status 4
+libc_ipc: code: Permission denied
+status 5
+libc_ipc: 
+exit handler 6
+status 6
+libc_ipc: warning one: No such file or directory
+libc_ipc: warning two
+libc_ipc: warning three: Operation not permitted
+libc_ipc: No such file or directory
+status 9
+inet_aton 127.0.0.1 1 7f000001 network 7f000001
+inet_aton 10.1 1 0a000001 network 00000a01
+inet_aton 0x7f000001 1 7f000001 network ffffffff
+inet_aton 1.2.3.4.5 0 00000000 network ffffffff
+inet_aton abc 0 00000000 network ffffffff
+inet_aton 255.255.255.255 1 ffffffff network ffffffff
+parts 10203 a 10.1.2.3
+if 1 lo0 0 errno 6
+if_nameindex 1 lo0
+ether 0:1b:63:a:b:ff 1
+link en0:0.1b.63.a.b.c 3 6
+semget 1 setall 0 semop 0 getall 0 5 2 0 nowait -1 35
+sem stat 0 count 3 mode 600 owner 1 times 1 1 setval 0 8 remove 0
+msgsnd 0 stat 0 count 2 mode 600 sender 1 msgrcv 5 9 nine 6 5 hello empty -1 91 remove 0
+ftok 3 missing -1
+openpty 0 tcgetattr 0 2b02 3 4b00 5cb cc 3 4 speed 9600 9600
+tcsetattr 0 echo 0 min 3 speed 38400 19200
+raw 801 2 4b00 41
+not a terminal -1 19
+backtrace 0 2
+symbols 0 1
+clock 0 later 1
+mach_vm_allocate 0 1 read 0 5 data deallocate 0
+segments 0 1
+ulimit 1

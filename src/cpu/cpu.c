@@ -1,0 +1,268 @@
+#include "../record.h"
+#include "backend.h"
+#include "../bridge/bridge.h"
+#include "../gmem.h"
+#include "../loader/loader.h"
+#include "../log.h"
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const struct cpu_backend *backend;
+static enum cpu_kind current_kind;
+static _Thread_local struct gthread *self;
+static pthread_key_t thread_key;
+static int thread_key_ready;
+static uint32_t main_stack_size = 8u << 20;
+
+static void thread_destructor(void *opaque)
+{
+    struct gthread *t = opaque;
+    if (!t) return;
+    s32_signals_thread_removed(t);
+    if (backend && backend->thread_free) backend->thread_free(t);
+    if (t->stack_low) gmem_unmap(t->stack_low - 0x10000, t->stack_high - t->stack_low + 0x10000);
+    if (t->tsd && !t->keep_tsd) gfree(t->tsd);
+    if (t->errno_cell) gfree(t->errno_cell);
+    if (self == t) self = NULL;
+    free(t);
+}
+
+int cpu_available(enum cpu_kind kind)
+{
+#if defined(__x86_64__)
+    if (kind == CPU_COMPAT32) return gmem_identity();
+#endif
+    return kind == CPU_INTERP;
+}
+
+int cpu_init(enum cpu_kind kind)
+{
+    if (!cpu_available(kind)) {
+        s32_error("CPU backend %d is not available in this build", kind);
+        return -1;
+    }
+#if defined(__x86_64__)
+    backend = kind == CPU_COMPAT32 ? &compat32_backend : &interp_backend;
+#else
+    backend = &interp_backend;
+#endif
+    current_kind = kind;
+    pthread_key_create(&thread_key, thread_destructor);
+    thread_key_ready = 1;
+    const char *stack_text = getenv("S32_STACK_MB");
+    if (stack_text && atoi(stack_text) > 0) main_stack_size = (uint32_t)atoi(stack_text) << 20;
+    if (!gmem_map(STUB_BASE, RUNTIME_DATA - STUB_BASE, GPROT_RW, 1)) {
+        s32_error("could not map the runtime code region");
+        return -1;
+    }
+    if (!gmem_map(RUNTIME_DATA, RUNTIME_DATA_SIZE, GPROT_RW, 1)) {
+        s32_error("could not map the runtime data region");
+        return -1;
+    }
+    if (backend->init() != 0) return -1;
+    if (gmem_protect(STUB_BASE, RUNTIME_DATA - STUB_BASE, GPROT_R | GPROT_X) != 0) {
+        s32_log_errno("protect runtime code");
+        return -1;
+    }
+    s32_debug("cpu: %s backend", backend->name);
+    return 0;
+}
+
+enum cpu_kind cpu_current_kind(void)
+{
+    return current_kind;
+}
+
+const char *cpu_name(void)
+{
+    return backend ? backend->name : "none";
+}
+
+void cpu_write_stub(uint32_t address, uint32_t id)
+{
+    if (backend) backend->write_stub(address, id);
+}
+
+void cpu_stubs_changed(uint32_t address, uint32_t size)
+{
+    if (backend && backend->flush) backend->flush(address, size);
+}
+
+struct gthread *gthread_current(void)
+{
+    return self;
+}
+
+static struct gthread *attach_with_stack(uint32_t stack_size)
+{
+    struct gthread *t = calloc(1, sizeof(*t));
+    if (!t) s32_fatal("out of host memory for a guest thread");
+    stack_size = (stack_size + 0xffff) & ~0xffffu;
+    uint32_t region = gmem_map_top_down(stack_size + 0x10000, GMEM_STACK_TOP, GPROT_RW);
+    if (!region) s32_fatal("out of guest address space for a thread stack");
+    gmem_protect(region, 0x10000, GPROT_NONE);
+    t->stack_low = region + 0x10000;
+    t->stack_high = region + 0x10000 + stack_size;
+    t->tsd = gcalloc(1, 0x400);
+    t->errno_cell = gcalloc(1, 16);
+    if (!t->tsd || !t->errno_cell) s32_fatal("out of guest memory for thread state");
+    gw32(t->tsd, t->tsd);
+    t->pthread_self = t->tsd;
+    self = t;
+    if (backend->thread_init(t) != 0) s32_fatal("could not set up guest thread state");
+    pthread_setspecific(thread_key, t);
+    t->host_thread = (uintptr_t)pthread_self();
+    s32_signals_thread_added(t);
+    return t;
+}
+
+struct gthread *gthread_attach(void)
+{
+    if (self) return self;
+    return attach_with_stack(main_stack_size);
+}
+
+struct gthread *gthread_attach_sized(uint32_t stack_size)
+{
+    if (self) return self;
+    if (stack_size < 0x40000) stack_size = 0x40000;
+    return attach_with_stack(stack_size);
+}
+
+struct gthread *gthread_signal_current(void)
+{
+    return thread_key_ready ? pthread_getspecific(thread_key) : NULL;
+}
+
+void gthread_detach(void)
+{
+    struct gthread *t = self;
+    if (!t) return;
+    pthread_setspecific(thread_key, NULL);
+    thread_destructor(t);
+}
+
+void cpu_report_current(const char *what)
+{
+    if (backend && backend->report_current) backend->report_current(what);
+}
+
+uint64_t cpu_call(uint32_t function, const uint32_t *args, unsigned count)
+{
+    struct gthread *t = gthread_attach();
+    return backend->call(t, function, args, count, NULL);
+}
+
+double cpu_call_fp(uint32_t function, const uint32_t *args, unsigned count)
+{
+    struct gthread *t = gthread_attach();
+    double value = 0;
+    backend->call(t, function, args, count, &value);
+    return value;
+}
+
+void cpu_start(uint32_t eip, uint32_t esp)
+{
+    struct gthread *t = gthread_attach();
+    backend->start(t, eip, esp);
+}
+
+int cpu_fpu_get(struct cpu_fpu *fpu)
+{
+    struct gthread *t = gthread_current();
+    return t && backend && backend->fpu ? backend->fpu(t, fpu, 0) : -1;
+}
+
+int cpu_fpu_set(const struct cpu_fpu *fpu)
+{
+    struct gthread *t = gthread_current();
+    struct cpu_fpu copy = *fpu;
+    return t && backend && backend->fpu ? backend->fpu(t, &copy, 1) : -1;
+}
+
+int cpu_thread_state(struct gthread *t, uint32_t regs[16], uint8_t fx[288])
+{
+    return t && backend && backend->thread_state ? backend->thread_state(t, regs, fx) : -1;
+}
+
+void cpu_resume(const struct cpu_state *s)
+{
+    struct gthread *t = gthread_attach();
+    if (!backend->resume) s32_fatal("the %s backend cannot resume a guest state", backend->name);
+    backend->resume(t, s);
+}
+
+void cpu_flush_code(uint32_t address, uint32_t size)
+{
+    if (backend && backend->flush) backend->flush(address, size);
+}
+
+void cpu_code_static(uint32_t address, uint32_t size)
+{
+    if (backend && backend->code_static) backend->code_static(address, size);
+}
+
+static void describe(char *out, size_t size, uint32_t address)
+{
+    uint32_t offset = 0;
+    const char *symbol = loader_symbol_for(address, &offset);
+    struct gimage *image = loader_image_at(address);
+    const char *name = image ? strrchr(image->path, '/') : NULL;
+    name = name ? name + 1 : image ? image->path : NULL;
+    if (address >= STUB_BASE && address < STUB_END) {
+        snprintf(out, size, "bridge stub %s", bridge_name((address - STUB_BASE) / STUB_SIZE));
+    } else if (symbol && name) {
+        snprintf(out, size, "%s+0x%x (%s)", symbol, offset, name);
+    } else if (name) {
+        snprintf(out, size, "%s+0x%x", name, address - image->low);
+    } else {
+        snprintf(out, size, "?");
+    }
+}
+
+static void report_state(const char *title, const char *what, uint32_t eip, const uint32_t regs[8],
+                         uint32_t eflags, uint32_t fault_address);
+
+void cpu_report_crash(const char *what, uint32_t eip, const uint32_t regs[8],
+                      uint32_t eflags, uint32_t fault_address)
+{
+    report_state("guest crash", what, eip, regs, eflags, fault_address);
+}
+
+void cpu_report_sample(const char *what, uint32_t eip, const uint32_t regs[8], uint32_t eflags)
+{
+    report_state("guest sample", what, eip, regs, eflags, 0);
+}
+
+static void report_state(const char *title, const char *what, uint32_t eip, const uint32_t regs[8],
+                         uint32_t eflags, uint32_t fault_address)
+{
+    char where[512];
+    describe(where, sizeof(where), eip);
+    if (!strcmp(title, "guest crash")) s32_record_crash(what, where);
+    fflush(stdout);
+    fprintf(stderr, "32silicon: %s: %s\n", title, what);
+    fprintf(stderr, "  eip=%08x %s\n", eip, where);
+    if (fault_address) fprintf(stderr, "  fault address=%08x\n", fault_address);
+    fprintf(stderr, "  eax=%08x ebx=%08x ecx=%08x edx=%08x eflags=%08x\n",
+            regs[0], regs[3], regs[1], regs[2], eflags);
+    fprintf(stderr, "  esi=%08x edi=%08x ebp=%08x esp=%08x\n", regs[6], regs[7], regs[5], regs[4]);
+    if (gmem_is_mapped(regs[4], 16)) {
+        uint32_t ret = gr32(regs[4]);
+        describe(where, sizeof(where), ret);
+        fprintf(stderr, "  [esp]=%08x %s\n", ret, where);
+    }
+    uint32_t frame = regs[5];
+    for (int depth = 0; depth < 32 && frame && gmem_is_mapped(frame, 8); ++depth) {
+        uint32_t ret = gr32(frame + 4);
+        describe(where, sizeof(where), ret);
+        fprintf(stderr, "  #%-2d %08x %s\n", depth, ret, where);
+        uint32_t next = gr32(frame);
+        if (next <= frame) break;
+        frame = next;
+    }
+    fprintf(stderr, "  backend: %s\n", cpu_name());
+}

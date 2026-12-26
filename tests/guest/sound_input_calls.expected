@@ -1,0 +1,25 @@
+version of the input manager 1058000
+pause -229 resume -229 stop -229 close -229 set -229 get -229 status -229
+pause none -229 resume none -229 set none -229
+bytes -229 milliseconds -229
+sign out -4 -4
+sound manager 0 max load 100 channels 0 load 0
+channel 0 status 0 max load 100 channels 1
+short record -50 5555 5555 5555
+empty record -50 5555
+converter 0
+client accepts variable bit rate -231
+decompression parameters -231
+compression factor -231
+sample rate converter quality 0
+high quality -231
+no such selector -231
+nothing -231
+ms converter 0 variable -231 rate 0
+ima4 converter 0 variable -231 parameters -231 rate 0
+MAC6 converter 0 variable -231 parameters -231 rate 0
+ulaw converter 0 variable -231 parameters -231 rate 0
+raw  converter 0 variable -231 parameters -231 rate 0
+read 101 102 pause 103 resume 104 stop 105 status 106 1 2 3 get 107 set 108 init 109
+sound component calls 103 102 105 101
+no instance -2147450879 -2147450879

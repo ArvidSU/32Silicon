@@ -1,0 +1,26 @@
+args 4 one -gldebug
+init 30 40 320 240 mode 16
+possible 1 window 0
+created 1 window 1 size 240 180
+created 2 window 2 parent 1 position 0 0 size 60 50
+children 1 parent 0 double 1 rgba 1 depth 1 stereo 0 colormap 0
+window 1 reshape 240 180 get 240 180 viewport 240 180
+window 1 display at step 0 pixel 255 8 0
+window 1 visible 1
+window 2 child display at step 0
+timer 1 in window 2
+window 1 reshape 200 150 get 200 150 viewport 240 180
+window 1 display at step 1 pixel 255 8 0
+window 2 child display at step 1
+idle
+timer 2 in window 2
+window 2 child display at step 2
+timer 3 in window 2
+order: quick 1 quick 2 quick 3 
+timer 4 in window 2
+window 1 display at step 4 pixel 255 8 0
+timer 5 in window 1
+size 200 150 cursor 101
+timer 6 in window 1
+after destroying: window 1 children 0
+after destroying: window 0

@@ -1,0 +1,8 @@
+top: 20 21 10 11 0 1 | one: 20 21 | id128 20 id129 11 named 20 types 3 one 2 unique 0
+middle: 20 21 10 11 0 1 | one: 10 11 | id128 10 id129 11 named 0 types 3 one 2 unique 0
+bottom: 20 21 10 11 0 1 | one: 0 1 | id128 0 id129 -1 named 0 types 3 one 2 unique 0
+top is 2 next 0 is 1 next 0 is 0 next 0 is -1 next -193 is -1
+middle closed: 20 21 0 1 | one: 0 1 | id128 0 id129 -1 named 0 types 2 one 2 unique 0
+cur 1
+cur after closing current bottom: is 2 1
+only 2: 20 21 | one: 20 21 | id128 20 id129 -1 named 20 types 2 one 2 unique 0

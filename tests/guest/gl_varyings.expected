@@ -1,0 +1,10 @@
+mat3: linked 1, 336699ff, error 0
+mat4: linked 1, 66666666, error 0
+mat2: linked 1, 336699cc, error 0
+mat2x4: linked 1, 6699ccff, error 0
+vec2[3]: linked 1, 339999ff, error 0
+float[4]: linked 1, 336699cc, error 0
+mat3[2]: linked 1, 6699ccff, error 0
+mat4[2]: linked 1, 66666666, error 0
+mat2[3] by a variable: linked 1, 99999999, error 0
+a matrix array among others: linked 1, 99cc9999, error 0

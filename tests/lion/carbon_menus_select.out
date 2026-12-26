@@ -1,0 +1,19 @@
+menus 2, file height 88, edit width positive 1
+open: Rb Fp Fo Fn Fs1 Fs2 Fs4 Fs5 Ft1 Fc Re Fx1
+menu select open: result 00800001, the menu 128, context 00010001, dismissed 1, choice 00800001
+tracking data 0: file 1, under 1, selected 1, rect 26 45, virtual 26 114, type 0 0
+unhilited 0
+disabled: Rb Fp Fo Fn Fs1 Fs2 Fs4 Fs5 Ft2 Fc Re
+disabled: result 00000000, choice 00800002, the menu 128, dismissed 4
+separator: result 00000000, choice 00800003
+outside: Rb Fp Fo Fn Fs1 Fs2 Fs4 Fs5 Ft1 Ft0 Fc Re
+outside: result 00000000, choice low word 0, the menu 128 then 128
+submenu: Rb Fp Fo Fn Fs1 Fs2 Fs4 Fs5 Ep Eo En Es1 Es2 Es3 Es4 Fc Et2 Np No Nn Ns1 Ns2 Nt1 Nt2 Nc Ec Re Nx2, end events: menus 3, application 1
+submenu choice: result 00820002, the menu 129, context 00010001
+handled close: result 00000000, the menu 0, command seen 1
+cancel: Rb Ep Eo Re
+cancel: result 00000000, dismissed 8, the menu 0
+outside a session: tracking data -5620, type -50
+pop-up: Pb Pp Po Pn Ps1 Ps2 Ps3 Pt2 Pt3 Pc Pe Px3
+pop-up: result 008c0003, context 00020000, the menu 0
+pop-up item 0: result 008c0001

@@ -1,0 +1,4 @@
+flag, x87: in order
+sequence lock, x87: in order
+flag, movhps: in order
+sequence lock, movhps: in order

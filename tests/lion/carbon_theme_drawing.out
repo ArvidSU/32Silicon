@@ -1,0 +1,68 @@
+button 0 drawn
+  erase and label called 2
+chasing arrows 0 drawn
+edit frame 0 drawn
+focus 0 drawn
+no focus 0 blank
+focus region 0 drawn
+generic well 0 drawn
+list frame 0 drawn
+menu background 0 blank
+menu bar 0 drawn
+selected item 0 drawn
+  item called 1
+menu separator 0 drawn
+menu title 0 drawn
+  title called 1
+modeless frame 0 drawn
+popup arrow 0 drawn
+primary group 0 drawn
+secondary group 0 drawn
+separator 0 drawn
+scroll arrows 0 blank
+scroll delimiters 0 blank
+grow box 0 drawn
+no grow box 0 drawn
+tab 0 drawn
+  tab title called 1
+tab pane 0 drawn
+tick mark 0 drawn
+window header 0 drawn
+list header 0 drawn
+window frame 0 drawn
+  window title called 0
+close widget 0 drawn
+track 0 drawn
+tick marks 0 drawn
+apply background 0
+dispose state 0
+background 0 blank
+chasing arrows 0 drawn
+focus 0 drawn
+frame 0 drawn
+generic well 0 drawn
+grabber 0 drawn
+group box 0 drawn
+grow box 0 drawn
+header 0 drawn
+menu bar 0 drawn
+menu item 0 drawn
+menu separator 0 drawn
+menu title 0 drawn
+splitter 0 drawn
+placard 0 drawn
+popup arrow 0 drawn
+delimiters 0 blank
+separator 0 drawn
+tab 0 drawn
+tab pane 0 drawn
+tick mark 0 drawn
+window frame 0 drawn
+window widget 0 drawn
+segment 0 drawn
+tick marks 0 drawn
+applied background 0 drawn
+stroke 0 drawn
+text fill 0 drawn
+end focus 0
+focus group 0 drawn

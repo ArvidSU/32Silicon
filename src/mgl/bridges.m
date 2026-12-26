@@ -1,0 +1,701 @@
+#include "../bridge/bridge.h"
+#import <QuartzCore/CAMetalLayer.h>
+#include "fixed.h"
+#include "api.h"
+#include "encode.h"
+
+#include <IOSurface/IOSurface.h>
+#include <OpenGL/OpenGL.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "../log.h"
+
+struct mgl_bridge {
+    const char *name;
+    bridge_fn fn;
+    int deferred;
+};
+
+uint32_t s32_gl_guest_string(const char *text);
+struct mgl_ctx *s32_cgl_mgl_for_host(CGLContextObj host);
+struct cgl_ctx *s32_cgl_from_host(CGLContextObj host);
+void s32_cgl_flush(struct cgl_ctx *ctx);
+unsigned s32_cgl_generation(void);
+uint64_t mgl_fence(struct mgl_ctx *ctx);
+GLenum mgl_client_wait(struct mgl_ctx *ctx, uint64_t serial, GLbitfield flags, GLuint64 timeout);
+int mgl_sync_done(struct mgl_ctx *ctx, uint64_t serial);
+void mgl_shader_source(GLuint name, GLsizei count, const char *const *strings, const GLint *lengths);
+
+static inline void *mgl_array_ptr(uint32_t a)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (ctx && ctx->array_buffer) return (void *)(uintptr_t)a;
+    return a ? g2h(a) : NULL;
+}
+
+static inline void *mgl_element_ptr(uint32_t a)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (ctx && ctx->vao->elements) return (void *)(uintptr_t)a;
+    return a ? g2h(a) : NULL;
+}
+
+static inline void *mgl_pack_ptr(uint32_t a)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (ctx && ctx->pack_buffer) return (void *)(uintptr_t)a;
+    return a ? g2h(a) : NULL;
+}
+
+static inline void *mgl_unpack_ptr(uint32_t a)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (ctx && ctx->unpack_buffer) return (void *)(uintptr_t)a;
+    return a ? g2h(a) : NULL;
+}
+
+#include "bridges_generated.h"
+
+BRIDGE(h_glShaderSource)
+{
+    mgl_imm_sync();
+    GLsizei count = (GLsizei)A(c, 1);
+    if (count < 0 || count > 4096) return;
+    const char **strings = calloc((size_t)count + 1, sizeof(char *));
+    GLint *lengths = A(c, 3) ? calloc((size_t)count + 1, sizeof(GLint)) : NULL;
+    for (GLsizei k = 0; k < count; ++k) {
+        uint32_t s = gr32(A(c, 2) + 4 * (uint32_t)k);
+        strings[k] = s ? (const char *)g2h(s) : NULL;
+        if (lengths) lengths[k] = (GLint)gr32(A(c, 3) + 4 * (uint32_t)k);
+    }
+    mgl_shader_source((GLuint)A(c, 0), count, strings, lengths);
+    free(strings);
+    free(lengths);
+}
+
+BRIDGE(h_glTransformFeedbackVaryings)
+{
+    mgl_imm_sync();
+    GLsizei count = (GLsizei)A(c, 1);
+    const char **names = count > 0 && count < 4096 ? calloc((size_t)count, sizeof(char *)) : NULL;
+    for (GLsizei k = 0; names && k < count; ++k) names[k] = gp(gr32(A(c, 2) + 4 * (uint32_t)k));
+    mgl_glTransformFeedbackVaryings((GLuint)A(c, 0), names ? count : count < 0 ? -1 : 0, names, (GLenum)A(c, 3));
+    free(names);
+}
+
+BRIDGE(h_glTransformFeedbackVaryingsEXT) { h_glTransformFeedbackVaryings(c); }
+
+BRIDGE(h_glShaderSourceARB) { h_glShaderSource(c); }
+
+BRIDGE(h_glGetString)
+{
+    const GLubyte *s = mgl_glGetString((GLenum)A(c, 0));
+    R32(c, s ? s32_gl_guest_string((const char *)s) : 0);
+}
+
+BRIDGE(h_glGetStringi)
+{
+    const GLubyte *s = mgl_glGetStringi((GLenum)A(c, 0), (GLuint)A(c, 1));
+    R32(c, s ? s32_gl_guest_string((const char *)s) : 0);
+}
+
+BRIDGE(h_glMapBuffer)
+{
+    mgl_imm_sync();
+    void *p = mgl_glMapBuffer((GLenum)A(c, 0), (GLenum)A(c, 1));
+    R32(c, p ? h2g(p) : 0);
+}
+
+BRIDGE(h_glMapBufferARB) { h_glMapBuffer(c); }
+
+BRIDGE(h_glMapBufferRange)
+{
+    mgl_imm_sync();
+    void *p = mgl_glMapBufferRange((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), (GLbitfield)A(c, 3));
+    R32(c, p ? h2g(p) : 0);
+}
+
+BRIDGE(h_glGetBufferPointerv)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    struct mgl_buffer *b = ctx ? mgl_bound_buffer(ctx, (GLenum)A(c, 0)) : NULL;
+    uint32_t value = b && b->mapped && b->data ? h2g(b->data + b->map_offset) : 0;
+    if (A(c, 2)) gw32(A(c, 2), value);
+}
+
+BRIDGE(h_glGetVertexAttribPointerv)
+{
+    GLvoid *p = NULL;
+    GLuint index = (GLuint)A(c, 0);
+    mgl_glGetVertexAttribPointerv(index, (GLenum)A(c, 1), &p);
+    struct mgl_ctx *ctx = mgl_current;
+    int client = ctx && index < MGL_ATTRIBS && !ctx->vao->attribs[index].buffer && p;
+    if (A(c, 2)) gw32(A(c, 2), client ? h2g(p) : (uint32_t)(uintptr_t)p);
+}
+
+void mgl_uniform_indices(GLuint program, GLsizei n, const GLchar *const *names, GLuint *out);
+
+BRIDGE(h_glGetUniformIndices)
+{
+    mgl_imm_sync();
+    GLsizei n = (GLsizei)A(c, 1);
+    if (n <= 0 || n > 65536 || !A(c, 3)) return;
+    const GLchar **names = calloc((size_t)n, sizeof(*names));
+    for (GLsizei k = 0; A(c, 2) && k < n; ++k) {
+        uint32_t s = gr32(A(c, 2) + 4 * (uint32_t)k);
+        names[k] = s ? (const GLchar *)g2h(s) : NULL;
+    }
+    mgl_uniform_indices((GLuint)A(c, 0), n, A(c, 2) ? names : NULL, g2h(A(c, 3)));
+    free(names);
+}
+
+BRIDGE(h_ignored) { (void)c; }
+
+void *mgl_ffp_pointer(GLenum pname);
+int mgl_ffp_pointer_is_offset(GLenum pname);
+
+BRIDGE(h_glGetPointerv)
+{
+    GLenum pname = (GLenum)A(c, 0);
+    void *p = mgl_ffp_pointer(pname);
+    uint32_t value = mgl_ffp_pointer_is_offset(pname) ? (uint32_t)(uintptr_t)p : p ? h2g(p) : 0;
+    if (A(c, 1)) gw32(A(c, 1), value);
+}
+
+BRIDGE(h_glGetTexParameterPointervAPPLE)
+{
+    GLvoid *p = NULL;
+    mgl_imm_sync();
+    mgl_glGetTexParameterPointervAPPLE((GLenum)A(c, 0), (GLenum)A(c, 1), &p);
+    if (A(c, 2)) gw32(A(c, 2), p ? h2g(p) : 0);
+}
+
+BRIDGE(h_glGetAttachedObjectsARB)
+{
+    GLsizei max = (GLsizei)A(c, 1), count = 0;
+    if (max < 0) return;
+    GLuint *names = calloc((size_t)max + 1, sizeof(GLuint));
+    mgl_glGetAttachedShaders((GLuint)A(c, 0), max, &count, names);
+    if (A(c, 2)) gw32(A(c, 2), (uint32_t)count);
+    for (GLsizei k = 0; k < count && A(c, 3); ++k) gw32(A(c, 3) + 4 * (uint32_t)k, names[k]);
+    free(names);
+}
+
+enum { MAX_SYNCS = 4096 };
+static uint64_t sync_serials[MAX_SYNCS];
+static uint8_t sync_used[MAX_SYNCS];
+static uint32_t sync_next = 1;
+static pthread_mutex_t sync_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static uint32_t sync_new(uint64_t serial)
+{
+    pthread_mutex_lock(&sync_lock);
+    uint32_t id = 0;
+    for (uint32_t k = 0; k < MAX_SYNCS; ++k) {
+        uint32_t i = (sync_next + k) % MAX_SYNCS;
+        if (!i || sync_used[i]) continue;
+        sync_used[i] = 1;
+        sync_serials[i] = serial;
+        sync_next = i + 1;
+        id = i;
+        break;
+    }
+    pthread_mutex_unlock(&sync_lock);
+    return id ? 0x5e000000u | id : 0;
+}
+
+static int sync_get(uint32_t handle, uint64_t *serial)
+{
+    if ((handle & 0xff000000u) != 0x5e000000u) return 0;
+    uint32_t i = handle & 0xffffff;
+    if (i >= MAX_SYNCS || !sync_used[i]) return 0;
+    *serial = sync_serials[i];
+    return 1;
+}
+
+BRIDGE(h_glFenceSync)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    R32(c, ctx ? sync_new(mgl_fence(ctx)) : 0);
+}
+
+BRIDGE(h_glClientWaitSync)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    uint64_t serial;
+    if (!ctx || !sync_get(A(c, 0), &serial)) {
+        R32(c, GL_WAIT_FAILED);
+        return;
+    }
+    R32(c, mgl_client_wait(ctx, serial, (GLbitfield)A(c, 1), (GLuint64)AQ(c, 2)));
+}
+
+BRIDGE(h_glWaitSync) { (void)c; }
+
+BRIDGE(h_glDeleteSync)
+{
+    uint32_t h = A(c, 0);
+    uint64_t serial;
+    if (!sync_get(h, &serial)) return;
+    pthread_mutex_lock(&sync_lock);
+    sync_used[h & 0xffffff] = 0;
+    pthread_mutex_unlock(&sync_lock);
+}
+
+BRIDGE(h_glIsSync)
+{
+    uint64_t serial;
+    R32(c, (uint32_t)sync_get(A(c, 0), &serial));
+}
+
+BRIDGE(h_glGetSynciv)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    uint64_t serial;
+    if (!ctx || !sync_get(A(c, 0), &serial)) return;
+    GLint value = 0;
+    switch ((GLenum)A(c, 1)) {
+    case GL_OBJECT_TYPE: value = GL_SYNC_FENCE; break;
+    case GL_SYNC_STATUS: value = mgl_sync_done(ctx, serial) ? GL_SIGNALED : GL_UNSIGNALED; break;
+    case GL_SYNC_CONDITION: value = GL_SYNC_GPU_COMMANDS_COMPLETE; break;
+    default: value = 0; break;
+    }
+    if (A(c, 4) && (GLsizei)A(c, 2) > 0) gw32(A(c, 4), (uint32_t)value);
+    if (A(c, 3)) gw32(A(c, 3), 1);
+}
+
+enum { MAX_FENCES = 4096 };
+static uint64_t fence_serials[MAX_FENCES];
+static uint8_t fence_set[MAX_FENCES];
+
+BRIDGE(h_glGenFencesAPPLE)
+{
+    static uint32_t next = 1;
+    for (uint32_t k = 0; k < A(c, 0); ++k) {
+        uint32_t id = next++ % MAX_FENCES;
+        if (!id) id = next++ % MAX_FENCES;
+        fence_set[id] = 0;
+        gw32(A(c, 1) + 4 * k, id);
+    }
+}
+
+BRIDGE(h_glDeleteFencesAPPLE)
+{
+    for (uint32_t k = 0; k < A(c, 0) && A(c, 1); ++k) fence_set[gr32(A(c, 1) + 4 * k) % MAX_FENCES] = 0;
+}
+
+BRIDGE(h_glSetFenceAPPLE)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    uint32_t id = A(c, 0) % MAX_FENCES;
+    if (!ctx) return;
+    fence_serials[id] = mgl_fence(ctx);
+    fence_set[id] = 1;
+}
+
+BRIDGE(h_glIsFenceAPPLE) { R32(c, A(c, 0) && A(c, 0) < MAX_FENCES && fence_set[A(c, 0)]); }
+
+BRIDGE(h_glTestFenceAPPLE)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    uint32_t id = A(c, 0) % MAX_FENCES;
+    if (!ctx || !fence_set[id]) {
+        R32(c, 1);
+        return;
+    }
+    if (ctx->cmd && fence_serials[id] >= ctx->serial) mgl_flush(ctx);
+    R32(c, (uint32_t)mgl_sync_done(ctx, fence_serials[id]));
+}
+
+BRIDGE(h_glFinishFenceAPPLE)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    uint32_t id = A(c, 0) % MAX_FENCES;
+    if (!ctx || !fence_set[id]) return;
+    mgl_client_wait(ctx, fence_serials[id], GL_SYNC_FLUSH_COMMANDS_BIT, ~(GLuint64)0);
+}
+
+static uint64_t object_serial(struct mgl_ctx *ctx, GLenum object, GLuint name)
+{
+    if (object == GL_BUFFER_OBJECT_APPLE || object == 0x9151) {
+        pthread_mutex_lock(&ctx->share->lock);
+        struct mgl_buffer *b = mgl_names_get(&ctx->share->buffers, name);
+        pthread_mutex_unlock(&ctx->share->lock);
+        return b ? b->used_serial : 0;
+    }
+    if (object == GL_TEXTURE) {
+        pthread_mutex_lock(&ctx->share->lock);
+        struct mgl_texture *t = mgl_names_get(&ctx->share->textures, name);
+        pthread_mutex_unlock(&ctx->share->lock);
+        return t ? t->used_serial : 0;
+    }
+    return ctx->serial;
+}
+
+BRIDGE(h_glTestObjectAPPLE)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx) {
+        R32(c, 1);
+        return;
+    }
+    uint64_t serial = object_serial(ctx, (GLenum)A(c, 0), (GLuint)A(c, 1));
+    R32(c, (uint32_t)(!serial || mgl_sync_done(ctx, serial)));
+}
+
+BRIDGE(h_glFinishObjectAPPLE)
+{
+    mgl_imm_sync();
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx) return;
+    uint64_t serial = object_serial(ctx, (GLenum)A(c, 0), (GLuint)A(c, 1));
+    if (serial) mgl_client_wait(ctx, serial, GL_SYNC_FLUSH_COMMANDS_BIT, ~(GLuint64)0);
+}
+
+BRIDGE(h_glMultiDrawElements)
+{
+    mgl_draw_sync();
+    GLsizei draws = (GLsizei)A(c, 4);
+    const void **indices = draws > 0 ? malloc((size_t)draws * sizeof(*indices)) : NULL;
+    if (!indices) return;
+    for (GLsizei k = 0; k < draws; ++k) indices[k] = mgl_element_ptr(gr32(A(c, 3) + 4 * (uint32_t)k));
+    mgl_multi_draw_elements((GLenum)A(c, 0), gp(A(c, 1)), (GLenum)A(c, 2), indices, draws);
+    free(indices);
+}
+
+BRIDGE(h_glMultiDrawElementsBaseVertex)
+{
+    mgl_imm_sync();
+    const GLsizei *count = gp(A(c, 1));
+    const GLint *base = gp(A(c, 5));
+    for (GLsizei k = 0; k < (GLsizei)A(c, 4); ++k)
+        if (count[k] > 0)
+            mgl_glDrawElementsBaseVertex((GLenum)A(c, 0), count[k], (GLenum)A(c, 2),
+                                         mgl_element_ptr(gr32(A(c, 3) + 4 * (uint32_t)k)), base[k]);
+}
+
+/* GL_APPLE_element_array: the indices come from a pointer set beforehand, like the vertices. */
+BRIDGE(h_glElementPointerAPPLE)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx->ffp) return;
+    ctx->ffp->elements_type = A(c, 0);
+    ctx->ffp->elements = A(c, 1);
+}
+
+static void draw_from_pointer(GLenum mode, GLint first, GLsizei count)
+{
+    struct mgl_ffp *f = mgl_current->ffp;
+    if (!f || !f->elements_on || count <= 0) return;
+    uint32_t size = f->elements_type == GL_UNSIGNED_INT ? 4 : f->elements_type == GL_UNSIGNED_SHORT ? 2 : 1;
+    mgl_imm_sync();
+    mgl_glDrawElements(mode, count, f->elements_type, mgl_element_ptr(f->elements + (uint32_t)first * size));
+}
+
+BRIDGE(h_glDrawElementArrayAPPLE) { draw_from_pointer(A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2)); }
+BRIDGE(h_glDrawRangeElementArrayAPPLE) { draw_from_pointer(A(c, 0), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
+
+BRIDGE(h_glMultiDrawElementArrayAPPLE)
+{
+    const GLint *first = gp(A(c, 1));
+    const GLsizei *count = gp(A(c, 2));
+    for (GLsizei k = 0; k < (GLsizei)A(c, 3); ++k) draw_from_pointer(A(c, 0), first[k], count[k]);
+}
+
+BRIDGE(h_glMultiDrawRangeElementArrayAPPLE)
+{
+    const GLint *first = gp(A(c, 3));
+    const GLsizei *count = gp(A(c, 4));
+    for (GLsizei k = 0; k < (GLsizei)A(c, 5); ++k) draw_from_pointer(A(c, 0), first[k], count[k]);
+}
+
+BRIDGE(h_glSwapAPPLE) { s32_cgl_flush(s32_cgl_from_host(CGLGetCurrentContext())); }
+
+struct mgl_hand {
+    const char *name;
+    bridge_fn fn;
+};
+
+static const struct mgl_hand handwritten[] = {
+    {"_glShaderSource", h_glShaderSource},
+    {"_glTransformFeedbackVaryings", h_glTransformFeedbackVaryings},
+    {"_glTransformFeedbackVaryingsEXT", h_glTransformFeedbackVaryingsEXT},
+    {"_glShaderSourceARB", h_glShaderSourceARB},
+    {"_glGetAttachedObjectsARB", h_glGetAttachedObjectsARB},
+    {"_glGetString", h_glGetString},
+    {"_glGetStringi", h_glGetStringi},
+    {"_glMapBuffer", h_glMapBuffer},
+    {"_glMapBufferARB", h_glMapBufferARB},
+    {"_glMapBufferRange", h_glMapBufferRange},
+    {"_glGetBufferPointerv", h_glGetBufferPointerv},
+    {"_glGetVertexAttribPointerv", h_glGetVertexAttribPointerv},
+    {"_glGetVertexAttribPointervARB", h_glGetVertexAttribPointerv},
+    {"_glGetPointerv", h_glGetPointerv},
+    {"_glGetTexParameterPointervAPPLE", h_glGetTexParameterPointervAPPLE},
+    {"_glGetUniformIndices", h_glGetUniformIndices},
+    {"_glMultiDrawElements", h_glMultiDrawElements},
+    {"_glMultiDrawElementsBaseVertex", h_glMultiDrawElementsBaseVertex},
+    {"_glElementPointerAPPLE", h_glElementPointerAPPLE},
+    {"_glDrawElementArrayAPPLE", h_glDrawElementArrayAPPLE},
+    {"_glDrawRangeElementArrayAPPLE", h_glDrawRangeElementArrayAPPLE},
+    {"_glMultiDrawElementArrayAPPLE", h_glMultiDrawElementArrayAPPLE},
+    {"_glMultiDrawRangeElementArrayAPPLE", h_glMultiDrawRangeElementArrayAPPLE},
+    {"_glSwapAPPLE", h_glSwapAPPLE},
+    {"_glLockArraysEXT", h_ignored},
+    {"_glUnlockArraysEXT", h_ignored},
+    {"_glPNTrianglesiATI", h_ignored},
+    {"_glPNTrianglesfATI", h_ignored},
+    {"_glPNTrianglesiATIX", h_ignored},
+    {"_glPNTrianglesfATIX", h_ignored},
+    {"_glCombinerInputNV", h_ignored},
+    {"_glCombinerOutputNV", h_ignored},
+    {"_glCombinerParameterfNV", h_ignored},
+    {"_glCombinerParameterfvNV", h_ignored},
+    {"_glCombinerParameteriNV", h_ignored},
+    {"_glCombinerParameterivNV", h_ignored},
+    {"_glCombinerStageParameterfvNV", h_ignored},
+    {"_glFinalCombinerInputNV", h_ignored},
+    {"_glGetCombinerInputParameterfvNV", h_ignored},
+    {"_glGetCombinerInputParameterivNV", h_ignored},
+    {"_glGetCombinerOutputParameterfvNV", h_ignored},
+    {"_glGetCombinerOutputParameterivNV", h_ignored},
+    {"_glGetCombinerStageParameterfvNV", h_ignored},
+    {"_glGetFinalCombinerInputParameterfvNV", h_ignored},
+    {"_glGetFinalCombinerInputParameterivNV", h_ignored},
+    {"_glSamplePass", h_ignored},
+    {"_glSamplePassARB", h_ignored},
+    {"_glGetPointervEXT", h_glGetPointerv},
+    {"_glFenceSync", h_glFenceSync},
+    {"_glClientWaitSync", h_glClientWaitSync},
+    {"_glWaitSync", h_glWaitSync},
+    {"_glDeleteSync", h_glDeleteSync},
+    {"_glIsSync", h_glIsSync},
+    {"_glGetSynciv", h_glGetSynciv},
+    {"_glGenFencesAPPLE", h_glGenFencesAPPLE},
+    {"_glDeleteFencesAPPLE", h_glDeleteFencesAPPLE},
+    {"_glSetFenceAPPLE", h_glSetFenceAPPLE},
+    {"_glIsFenceAPPLE", h_glIsFenceAPPLE},
+    {"_glTestFenceAPPLE", h_glTestFenceAPPLE},
+    {"_glFinishFenceAPPLE", h_glFinishFenceAPPLE},
+    {"_glTestObjectAPPLE", h_glTestObjectAPPLE},
+    {"_glFinishObjectAPPLE", h_glFinishObjectAPPLE},
+};
+
+static bridge_fn named_bridge(const char *name, int *deferred)
+{
+    *deferred = 0;
+    for (size_t k = 0; k < sizeof(handwritten) / sizeof(handwritten[0]); ++k)
+        if (!strcmp(handwritten[k].name, name)) return handwritten[k].fn;
+    for (size_t k = 0; k < sizeof(mgl_generated) / sizeof(mgl_generated[0]); ++k)
+        if (!strcmp(mgl_generated[k].name, name)) {
+            *deferred = mgl_generated[k].deferred;
+            return mgl_generated[k].fn;
+        }
+    return NULL;
+}
+
+/* A function that src/mgl has under one name also answers to its core, EXT, ARB, APPLE and ATI names. */
+bridge_fn s32_mgl_bridge(const char *name, int *deferred)
+{
+    static const char *const suffixes[] = {"EXT", "ARB", "APPLE", "ATI"};
+    bridge_fn fn = named_bridge(name, deferred);
+    char other[128];
+    size_t length = strlen(name);
+    if (length + 6 > sizeof(other)) return fn;
+    for (size_t k = 0; !fn && k < 4; ++k) {
+        size_t end = strlen(suffixes[k]);
+        if (length <= end || strcmp(name + length - end, suffixes[k])) continue;
+        snprintf(other, sizeof(other), "%.*s", (int)(length - end), name);
+        return named_bridge(other, deferred);
+    }
+    if (fn) return fn;
+    snprintf(other, sizeof(other), "%sARB", name);
+    return named_bridge(other, deferred);
+}
+
+extern int s32_mgl_enabled;
+
+__attribute__((constructor)) static void read_switch(void)
+{
+    const char *text = getenv("S32_MGL");
+    s32_mgl_enabled = text ? (atoi(text) > 0 ? atoi(text) : 0) : 2;
+}
+
+static __thread CGLContextObj seen_host;
+static __thread unsigned seen_generation = ~0u;
+
+void *s32_mgl_sync(void)
+{
+    CGLContextObj host = CGLGetCurrentContext();
+    unsigned generation = s32_cgl_generation();
+    if (host != seen_host || generation != seen_generation) {
+        seen_host = host;
+        seen_generation = generation;
+        mgl_current = host ? s32_cgl_mgl_for_host(host) : NULL;
+    }
+    return mgl_current;
+}
+
+void s32_mgl_missing(struct gcall *c)
+{
+    const char *name = bridge_current_name(c);
+    static const char *seen[256];
+    static int nseen;
+    for (int k = 0; k < nseen; ++k)
+        if (seen[k] == name) {
+            c->eax = 0;
+            return;
+        }
+    if (nseen < 256) seen[nseen++] = name;
+    mgl_log("%s is not implemented", name);
+    c->eax = 0;
+}
+
+void *s32_mgl_create(void *share, int core) { return mgl_context_create(share, core); }
+void s32_mgl_destroy(void *ctx) { mgl_context_destroy(ctx); }
+void s32_mgl_drain(void *ctx) { mgl_w_drain(ctx); }
+
+void s32_mgl_threads(void *opaque)
+{
+    struct mgl_ctx *ctx = opaque;
+    const char *text = getenv("S32_MGL_THREADED");
+    if (ctx->exec || ctx->worker || (text && atoi(text) == 0) || getenv("S32_MGL_PASS_DUMP")) return;
+    mgl_finish(ctx);
+    ctx->exec = mgl_exec_create(ctx->share->queue);
+    if (ctx->exec) mgl_log("the context asked for the multithreaded gl engine; metal commands are encoded on a worker");
+}
+void s32_mgl_capture(int core) { mgl_capture_limits(core); }
+
+void s32_mgl_attach_offscreen(void *ctx, int width, int height, int depth, int stencil, int samples)
+{
+    struct mgl_ctx *previous = mgl_current;
+    mgl_w_drain(ctx);
+    mgl_attach_offscreen(ctx, width, height, depth, stencil, samples);
+    mgl_current = previous;
+}
+
+void s32_mgl_present(void *ctx)
+{
+    mgl_w_drain(ctx);
+    mgl_w_frame(ctx);
+    @autoreleasepool {
+        mgl_present(ctx);
+    }
+}
+
+int s32_mgl_read_frame(void *ctx, int width, int height, uint8_t *rgba)
+{
+    mgl_w_drain(ctx);
+    return mgl_read_fb0(ctx, 0, 0, width, height, rgba);
+}
+
+int s32_mgl_dump_texture(void *opaque, unsigned name, const char *path)
+{
+    struct mgl_ctx *ctx = opaque;
+    mgl_w_drain(ctx);
+    struct mgl_texture *t = mgl_texture_lookup(ctx, name);
+    if (!t || !t->mtl || t->mtl.sampleCount > 1) return 0;
+    id<MTLTexture> m = t->mtl;
+    NSUInteger row = m.width * 4;
+    id<MTLBuffer> b = [ctx->device newBufferWithLength:row * m.height options:MTLResourceStorageModeShared];
+    [mgl_blit_encoder(ctx) copyFromTexture:m sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
+                                sourceSize:MTLSizeMake(m.width, m.height, 1) toBuffer:b destinationOffset:0
+                    destinationBytesPerRow:row destinationBytesPerImage:row * m.height];
+    mgl_finish(ctx);
+    FILE *f = fopen(path, "wb");
+    if (f) {
+        fwrite(b.contents, 1, row * m.height, f);
+        fclose(f);
+    }
+    fprintf(stderr, "32silicon: dumped texture %u %lux%lu format %lu to %s\n", name, (unsigned long)m.width, (unsigned long)m.height,
+            (unsigned long)m.pixelFormat, path);
+    [b release];
+    return 1;
+}
+
+void s32_mgl_tex_image(void *opaque, GLenum target, GLenum internal, int width, int height, const void *rgba)
+{
+    struct mgl_ctx *previous = mgl_current, *ctx = opaque;
+    mgl_w_drain(ctx);
+    mgl_current = ctx;
+    GLint alignment = ctx->unpack_alignment, row = ctx->unpack_row_length, rows = ctx->unpack_skip_rows,
+          pixels = ctx->unpack_skip_pixels;
+    struct mgl_buffer *unpack = ctx->unpack_buffer;
+    ctx->unpack_alignment = 1;
+    ctx->unpack_row_length = ctx->unpack_skip_rows = ctx->unpack_skip_pixels = 0;
+    ctx->unpack_buffer = NULL;
+    mgl_imm_sync();
+    mgl_glTexImage2D(target, 0, (GLint)internal, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    ctx->unpack_alignment = alignment;
+    ctx->unpack_row_length = row;
+    ctx->unpack_skip_rows = rows;
+    ctx->unpack_skip_pixels = pixels;
+    ctx->unpack_buffer = unpack;
+    mgl_current = previous;
+}
+
+int mgl_surface_image(struct mgl_ctx *ctx, GLenum target, GLenum internal, GLsizei w, GLsizei h, IOSurfaceRef surface, GLuint plane);
+
+int s32_mgl_surface_image(void *opaque, GLenum target, GLenum internal, int width, int height, IOSurfaceRef surface, GLuint plane)
+{
+    struct mgl_ctx *previous = mgl_current, *ctx = opaque;
+    mgl_w_drain(ctx);
+    mgl_current = ctx;
+    mgl_imm_sync();
+    int made = mgl_surface_image(ctx, target, internal, width, height, surface, plane);
+    mgl_current = previous;
+    return made;
+}
+
+void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync);
+
+void s32_mgl_present_layer(void *ctx, void *layer, int width, int height, int sync)
+{
+    mgl_w_drain(ctx);
+    mgl_w_frame(ctx);
+    mgl_present_layer(ctx, layer, width, height, sync);
+}
+
+void s32_mgl_accumulation(void *opaque, int bits) { ((struct mgl_ctx *)opaque)->accum.bits = bits > 0 ? 32 : 0; }
+
+void s32_mgl_single_buffered(void *opaque)
+{
+    struct mgl_ctx *ctx = opaque;
+    mgl_w_drain(ctx);
+    ctx->single_buffered = 1;
+    ctx->default_fb.draw_buffers[0] = GL_FRONT;
+    ctx->default_fb.read_buffer = GL_FRONT;
+}
+
+void *s32_mgl_device(void *ctx)
+{
+    return ((struct mgl_ctx *)ctx)->device;
+}
+
+void s32_mgl_set_surface(void *opaque, int width, int height, int depth, int stencil, int samples)
+{
+    struct mgl_ctx *ctx = opaque;
+    int drawing_here = mgl_current == ctx; /* else AppKit resized a view another thread may be in the middle of drawing */
+    if (drawing_here) mgl_w_drain(ctx);
+    if (ctx->surface_w == width && ctx->surface_h == height && ctx->fb0_color) return;
+    ctx->surface_w = width;
+    ctx->surface_h = height;
+    ctx->surface_depth = depth;
+    ctx->surface_stencil = stencil;
+    ctx->surface_samples = samples;
+    if (!ctx->viewport[2]) {
+        ctx->viewport[2] = ctx->scissor[2] = width;
+        ctx->viewport[3] = ctx->scissor[3] = height;
+    }
+    __atomic_store_n(&ctx->surface_pending, 1, __ATOMIC_RELEASE);
+    if (!drawing_here) return;
+    ctx->fb0_drawn = 0;
+    ctx->pass_dirty = 1;
+}

@@ -1,0 +1,35 @@
+channel: 0
+channel volume: 0 01000100
+set channel volume: 0 now 00400080, getVolumeCmd 01000100
+rate multiplier: 00010000, set 0, now 00020000
+channel output: 2 channels 16 bits bb800000
+hardware format: 0 'sowt' 2 channels 16 bits bb800000
+unknown channel selector: -231
+no channel: -205
+hardware volume: 0 01000100
+set hardware volume: 0, default output volume about half 1
+too loud: 01000100
+hardware mute: 0 0
+output device: 2 channels 16 bits bb800000
+unknown output selector: -231
+supported extended flags: 0 0000000f
+sample sizes: 0 count 1, first 16
+sample rates: 0, 44100 Hz 1
+8-bit output: -226, 1 channel: -201
+not a device: -2004
+set extended flags: -231
+multiply and divide: 00018000
+preference: set 0 get 0 size 4 abcd
+missing preference: -192
+preferences file: no
+beep state: 1
+beep volume: 01000100, set 0, now 00800080
+beep state 4: 0 state 1
+beep volume: 00400040 01000100
+synchronous beeps: 0 state 1
+after a beep: -1 output, rendered audible no, device silent no
+after a disabled beep: -1 output
+custom sound: 0 has an ID
+completion routine: 0
+completion: 1, ID matches yes, user data 1234
+remove: 0, again -1500

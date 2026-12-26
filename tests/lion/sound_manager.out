@@ -1,0 +1,18 @@
+sound manager version 3 or later: yes
+compression info: 0 record 20 packet 2 frame 4 sample 2 spp 1
+default output volume: 0x01000100
+sound input: 0
+callback upp is the proc: yes
+new channel: 0, queue length 128, head -1
+double buffering kept going: yes, wrong callbacks 0
+status: 0 busy 1 paused 0
+amplitude: 255
+flush: 0
+quiet: 0
+idle after quiet: yes
+dispose: 0
+mono channel: 0
+queue 8-bit sound: 0
+dispose after it played: 0
+capture: not enabled
+capture: not enabled

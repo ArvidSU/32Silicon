@@ -1,0 +1,4 @@
+usable size at least requested 1
+realloc to the usable size keeps it 1
+realloc that moves keeps the usable bytes 1
+calloc after a dirty free is zero 1

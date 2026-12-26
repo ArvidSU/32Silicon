@@ -1,0 +1,50 @@
+context 1 group 1
+global 1
+values 3.5 ab undefined null 1,2,3 true
+type 0: 100000 to 0 nan
+type 1: 010000 to 0 0
+type 2: 001000 to 0 0
+type 3: 000100 to 1 7
+type 4: 000010 to 1 nan
+type 5: 000001 to 1 nan
+equal 1 strict 0 1
+made undefined null true -0.125
+syntax 0 1 line 3 and 1
+evaluate 0 1 SyntaxError
+[thrown] 
+this 6
+same object 1
+fixed 6 has 1 0 delete 0 1
+2 names name fixed
+private 0 0
+function 1 0 calls 16.5 named add
+caught caught nothing to add
+called 42 fails 0 nothing to add
+times 440 broken 0 1
+array 20,22,,1 22
+date 8.64e+07 error Error: oops pattern /b+/i
+instance 1 0 constructor 1 0 makes 20,22
+prototype 1 1 4
+initialize 1
+box 3 12 5 20
+magic true false undefined
+delete magic
+true
+area,magic,width
+43 a box true 1002
+of class 1 0 private 5
+initialize 1
+child 42
+json 1,2 0 {"a":[1,2],"b":"c"} [
+ 1,
+ 2
+]
+string 3 1 1 hé€ cut 4 [hé] equal 1 0
+cf 3 20ac
+total 200000000 yes also
+the object in the script 5
+right after a collection 1
+finalized as more are made 1
+initialize 0
+another context 1
+done

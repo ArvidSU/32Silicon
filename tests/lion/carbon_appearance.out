@@ -1,0 +1,29 @@
+scroll bar width positive 1
+black brush 0000 0000 0000, white brush ffff ffff ffff
+black text 0000 0000 0000, white text ffff ffff ffff
+depth ignored 1
+gworld 0
+theme background ffff ffff ffff, theme pen 0000 0000 0000, theme text colour ffff ffff ffff
+bad brush -30560, bad text colour -30563
+normalized: pen 1 1 mode 8, back ffff ffff ffff, text mode 1
+state restored: pen 1 1, fore 0000 0000 0000
+system font: result 0, named 1, size positive 1
+small system font size in the port 1
+appearance client 1, in colour 1, valid file type 0
+register 0, unregister 0, iterate 0 with 0 calls
+accent colours -30564, NULL 0
+sounds 0 0 0
+check box style 1, thumb style 1, arrow style 1
+menu bar height 22
+placard: inside changed 1, outside unchanged 1
+clipped placard: inside changed 1, outside unchanged 1
+after SetOrigin 10 10, a placard at 30 30 60 60: inside changed 1, outside unchanged 1
+text box: inside changed 1, outside unchanged 1
+text dimensions positive 1
+truncated 1, shorter 1
+button drawn 0, label inside 1
+HITheme text dimensions positive 1
+white brush colour is white 1
+set fill black: pixel black 1
+theme identifier is an appearance 1
+cursors 0 0

@@ -1,0 +1,83 @@
+{
+ "note": "compat32 results hashed per case (FNV-1a 32 of the dump line)",
+ "runs": [
+  {
+   "seed": 1,
+   "count": 100000,
+   "families": "",
+   "file": "fuzz-1.bin"
+  },
+  {
+   "seed": 2,
+   "count": 100000,
+   "families": "",
+   "file": "fuzz-2.bin"
+  },
+  {
+   "seed": 3,
+   "count": 100000,
+   "families": "",
+   "file": "fuzz-3.bin"
+  },
+  {
+   "seed": 4,
+   "count": 100000,
+   "families": "",
+   "file": "fuzz-4.bin"
+  },
+  {
+   "seed": 11,
+   "count": 50000,
+   "families": "int",
+   "file": "fuzz-11.bin"
+  },
+  {
+   "seed": 12,
+   "count": 50000,
+   "families": "sse",
+   "file": "fuzz-12.bin"
+  },
+  {
+   "seed": 13,
+   "count": 50000,
+   "families": "x87",
+   "file": "fuzz-13.bin"
+  },
+  {
+   "seed": 14,
+   "count": 50000,
+   "families": "mmx",
+   "file": "fuzz-14.bin"
+  },
+  {
+   "seed": 21,
+   "count": 100000,
+   "families": "rare",
+   "file": "fuzz-21.bin"
+  },
+  {
+   "seed": 22,
+   "count": 100000,
+   "families": "sse4",
+   "file": "fuzz-22.bin"
+  },
+  {
+   "seed": 23,
+   "count": 100000,
+   "families": "mxcsr",
+   "file": "fuzz-23.bin"
+  }
+ ],
+ "known": [
+  {
+   "seed": 1,
+   "index": 39154,
+   "note": "fdivrp: the real CPU rounds the 80-bit quotient, then fstp rounds again to double; the interpreter computes in double and rounds once (1 ulp in the stored result)"
+  },
+  {
+   "seed": 21,
+   "index": 82259,
+   "note": "lock neg of the unaligned word 0xdccc at 0x60010f: Rosetta sets the flags but leaves memory unchanged (plain neg, and lock neg of other values there, store the negation); the interpreter stores 0x2334"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+filter upp same 1 invoke 0 calls 1
+override upp same 1 invoke 0 calls 1
+style 0
+default fallbacks 0 method 0 count 0
+set fallbacks 0 bad method 0
+get fallbacks 0 first 0 method 0 count 0
+handle layout 0 idle 0
+handle bounds 0 same as pointer 1 width 1
+handle location 0 wider 1
+measure 0 same as unjustified bounds 1
+measure ignores line controls 1
+baselines from roman 0 roman 1 centre above 1 low below 0 hanging above centre 1 unused 1
+baselines from low 0 low 1 roman 1
+no override is roman 0
+highlight 0 left 1 right 1 top 1 bottom 1
+empty highlight 0 empty 0
+tracking 0 count known 1 past the end -8801 bad font -8796
+copy to handle 0 size 1 paste 0 same size 1 same font 1
+paste junk -8902
+draw glyph info 0 glyph 1 red left 1 red right 0
+no glyphs 0
+no layout 0
+font file spec 0 named 1 makes a ref 0 same file 1
+activate a missing file -43 container 1

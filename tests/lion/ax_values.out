@@ -1,0 +1,11 @@
+types 1 2 3 4 5
+point 1 1.50 -2.25
+size 1 3 4
+rect 1 5 6 7 8
+range 1 9 10
+error 1 -25212
+wrong type 0
+elements 1 1 pid 0 1
+timeout 0
+observer 0 1 source 1
+remove missing -25202

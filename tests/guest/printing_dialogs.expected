@@ -1,0 +1,20 @@
+objects: made
+print dialog, no answer: 0 accepted 0 copies 2 session error 0
+print dialog, ok: 0 accepted 1
+page setup, cancel: 0 accepted 0
+page setup, ok: 0 accepted 1
+print dialog with options: 0 accepted 1
+print dialog, save as PDF: 0 accepted 1 destination 2 location the answer
+print the job: 0 0
+saved PDF: 1 pages
+saved PDF: page 1 media box 0 0 400 300
+use sheets: 0, print dialog 0 returned with 0 done calls
+sheet done: 1 calls, session same window same accepted 1
+page setup sheet: 0 returned with 0 done calls
+page setup sheet done: 1 calls accepted 0
+print sheet with options: 0, 1 calls accepted 1
+presets: 0 0
+custom print dialog: 0 made, dialog 0 given
+dialog fields: item proc same filter NULL accepted 1 done 1
+custom print dialog main: 0 accepted 1, init called 1 with the settings
+custom page setup: 0 0 accepted 1, init called 1

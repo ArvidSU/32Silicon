@@ -1,0 +1,50 @@
+swap_fat_header 8 7ad10d75 04030201 past 0
+swap_fat_arch 60 4debfd85 04030201 past 0
+swap_mach_header 28 cc320a45 04030201 past 0
+swap_mach_header_64 32 fc981005 04030201 past 0
+swap_load_command 8 7ad10d75 04030201 past 0
+swap_segment_command 56 9c7c4ce5 04030201 past 0
+swap_segment_command_64 72 7a2d0105 04030201 past 0
+swap_section 204 32aa2b85 01020304 past 0
+swap_section_64 240 424f47e5 01020304 past 0
+swap_symtab_command 24 b683c6f5 04030201 past 0
+swap_dysymtab_command 80 3cebb865 04030201 past 0
+swap_symseg_command 16 8a4b7ae5 04030201 past 0
+swap_fvmlib_command 20 6244fcd5 04030201 past 0
+swap_dylib_command 24 b683c6f5 04030201 past 0
+swap_sub_framework_command 12 7c2db4e5 04030201 past 0
+swap_sub_umbrella_command 12 7c2db4e5 04030201 past 0
+swap_sub_library_command 12 7c2db4e5 04030201 past 0
+swap_sub_client_command 12 7c2db4e5 04030201 past 0
+swap_prebound_dylib_command 20 6244fcd5 04030201 past 0
+swap_dylinker_command 12 7c2db4e5 04030201 past 0
+swap_fvmfile_command 16 8a4b7ae5 04030201 past 0
+swap_thread_command 8 7ad10d75 04030201 past 0
+swap_ident_command 8 7ad10d75 04030201 past 0
+swap_routines_command 40 2d1991b5 04030201 past 0
+swap_routines_command_64 72 12179af5 04030201 past 0
+swap_prebind_cksum_command 12 7c2db4e5 04030201 past 0
+swap_uuid_command 24 68be9c65 04030201 past 0
+swap_nlist 36 557a8597 04030201 past 0
+swap_nlist_64 48 6e52135f 04030201 past 0
+swap_ranlib 24 b683c6f5 04030201 past 0
+swap_relocation_info 24 394b2395 04030201 past 0
+swap_indirect_symbols 12 7c2db4e5 04030201 past 0
+swap_dylib_reference 12 db027e75 03020104 past 0
+swap_dylib_module 156 c490d945 04030201 past 0
+swap_dylib_module_64 168 2ef3a555 04030201 past 0
+swap_dylib_table_of_contents 24 b683c6f5 04030201 past 0
+mach_vm allocate 0 remap 0 in the first page shared 1 read 0 16384 changed write 0 changed protect 0 region 0 at 1 protection 1
+vm_region_64 0 1 protection 1 recurse 0 1 protection 1 entry 0 map 0 changed overwrite 0 8 changed list 0 1
+purgable 0 0 was 0 emptied 0 0 page 0 1 0 1
+inherit 0 behaviour 0 wire copy 0 changed msync 0
+task port 1 allocate 0 refs 0 1 limit 0 0 9 send rights 0 now 0 1
+set 0 0 holds 1 1 extract 0 move 0 named 0 seqno 0 mscount 0 notification 0 0 destroy 0 then 15
+reply port 1 strncpy 8 too lon errors: (os/kern) invalid argument; (ipc/send) invalid destination port; unknown error code
+look up 1102 Unknown service name
+semaphore signal all 0 thread 48 wait 49 49 suspend 0 resume 5
+suspended 0 moved 0 state 0 16 stack 1 resumed 1
+precedence 0 0 role 0 exception ports 0 special 0 1 registered 0 3
+clock 0 1 resolution 1 switch 1 1
+pidpath 1 listed 1 info 1 1 parent 1 task 1 1 version 0
+backtrace 1 0

@@ -1,0 +1,25 @@
+[16-bit Integer (Big Endian), Mono, 22.050 kHz] codec [Integer (Big Endian)], audio
+[16-bit Integer (Little Endian), Stereo, 44.100 kHz] codec [Integer (Little Endian)], audio
+[8-bit Unsigned Integer, Mono, 11.025 kHz] codec [Unsigned Integer], audio
+[IMA 4:1, Stereo, 44.100 kHz] codec [IMA 4:1], audio
+[μ-Law 2:1, Mono, 8.000 kHz] codec [μ-Law 2:1], audio
+[16-bit Integer (Big Endian), 6 Channels, 48.000 kHz] codec [Integer (Big Endian)], audio
+[AAC, Stereo, 44.100 kHz] codec [AAC], audio
+[None, 8 × 4, Millions+] codec [None], video
+[None, 8 × 4, Millions] codec [None], video
+[None, 8 × 4, Thousands] codec [None], video
+[None, 8 × 4, 256] codec [None], video
+[None, 8 × 4, Black & White] codec [None], video
+[None, 8 × 4, 256] codec [None], video
+[Apple Animation, 8 × 4, Millions+] codec [Animation], video
+[Apple Photo - JPEG, 8 × 4, Millions] codec [Photo - JPEG], video
+[Apple Cinepak, 8 × 4, Millions] codec [Cinepak], video
+[Apple Cinepak, 8 × 4, 256] codec [Cinepak], video
+[Apple Video, 8 × 4, Thousands] codec [Video], video
+[Apple Graphics, 8 × 4, 256] codec [Graphics], video
+[Sorenson Video™ Decompressor, 8 × 4, Millions] codec [Sorenson Video], video
+[Sorenson Video 3 Decompressor, 8 × 4, Millions] codec [Sorenson Video 3], video
+[Apple MPEG4 Decompressor, 8 × 4, Millions] codec [MPEG-4 Video], video
+[H.264, 8 × 4, Millions] codec [H.264], video
+[Motion JPEG A, 8 × 4, Millions] codec [Motion JPEG A], video
+['zzzz', 8 × 4, Millions] codec [zzzz], video

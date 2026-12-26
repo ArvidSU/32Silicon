@@ -1,0 +1,20 @@
+SInt64ToLongDouble -9007199254740992.0 123456789012.0 0.0
+UInt64ToLongDouble 9223372036854775808.0 12884901888.0
+LongDoubleToSInt64 -2 1000000000000000 2
+LongDoubleToUInt64 18446744073709549568 3
+round trip 1
+drem -1.0 -1.0 1.0 -0.5
+drem by zero is nan 1
+gamma 24.0 1.772454 -3.544908
+gamma of -1 is nan 1
+rinttol 2 4 -2 -4
+rinttol overflow 2147483647 -2147483648 nan -2147483648
+roundtol 3 -3 2 -1
+roundtol overflow 2147483647 -2147483648 nan -2147483648
+significand 1.5000 -1.5000 1.1505236063118787
+significand of zero 0.0, of infinity infinite 1
+matherr 0
+infinities 1 1 1, positive 1 1 1
+nan 1
+fpclassify long double: normal 1 zero 1 infinite 1 nan 1 negative normal 1
+values 4 3 2 1

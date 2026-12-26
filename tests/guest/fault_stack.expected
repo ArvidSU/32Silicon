@@ -1,0 +1,24 @@
+load into a full expression: ok
+store after a rounded store: ok
+integer load after a rounded store: ok
+plain load after a rounded integer: ok
+integer store after an exchange: ok
+add after a compare: ok
+load over popped values: ok
+mm load: ok
+mm store: ok
+store after emms: ok
+xmm load: ok
+compare after a rounding: ok
+load across a page boundary: ok
+store across a page boundary: ok
+load after a loop: ok
+loop with a sum: ok
+loop with mm registers: ok
+loop with integer stores: ok
+loop with stores: ok
+copies of a sum: ok
+copies of the register written: ok
+scalar copies: ok
+store of a copy: ok
+copy of a scalar result: ok

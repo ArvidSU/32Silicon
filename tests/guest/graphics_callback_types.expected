@@ -1,0 +1,136 @@
+ATSCubicClosePathUPP 1
+  called +8
+  returns -654321
+ATSCubicCurveToUPP 1
+  called +8 +16 +24 +32
+  returns -654321
+ATSCubicLineToUPP 1
+  called +8 +16
+  returns -654321
+ATSCubicMoveToUPP 1
+  called +8 +16
+  returns -654321
+ATSQuadraticClosePathUPP 1
+  called +8
+  returns -654321
+ATSQuadraticCurveUPP 1
+  called +8 +16 +24 +32
+  returns -654321
+ATSQuadraticLineUPP 1
+  called +8 +16 +24
+  returns -654321
+ATSQuadraticNewPathUPP 1
+  called +8
+  returns -654321
+CMBitmapCallBackUPP 1
+  called -100000 +16
+  returns 1
+CMConcatCallBackUPP 1
+  called -100000 +16
+  returns 1
+CMFlattenUPP 1
+  called -100000 +16 +24 +32
+  returns -321
+CMMIterateUPP 1
+  called +8 +16
+  returns -321
+CMProfileAccessUPP 1
+  called -100000 -100001 +24 +32 +40
+  returns -321
+CMProfileFilterUPP 1
+  called +8 +16
+  returns 1
+CMProfileIterateUPP 1
+  called +8 +16
+  returns -321
+CalcColorTableUPP 1
+  called -100000 -1001 +24 +32
+  returns -321
+ColorComplementUPP 1
+  called +8
+  returns 1
+ColorSearchUPP 1
+  called +8 +16
+  returns 1
+DMComponentListIteratorUPP 1
+  called +8 -100001 +24
+DMDisplayListIteratorUPP 1
+  called +8 -100001 +24
+DMDisplayModeListIteratorUPP 1
+  called +8 -100001 +24
+DMExtendedNotificationUPP 1
+  called +8 -1001 +24
+DMNotificationUPP 1
+  called +8
+DMProfileListIteratorUPP 1
+  called +8 -100001 +24
+DeviceLoopDrawingUPP 1
+  called -1000 -1001 +24 -100003
+DisposeColorPickMethodUPP 1
+  called -100000
+  returns -321
+DragGrayRgnUPP 1
+  called
+FMFontCallbackFilterUPP 1
+  called -100000 +16
+  returns -654321
+InitPickMethodUPP 1
+  called -1000 +16 +24
+  returns -321
+PMIdleUPP 1
+  called
+QDArcUPP 1
+  called 100 +16 -1002 -1003
+QDBitsUPP 1
+  called +8 +16 +24 -1003 +40
+QDCommentUPP 1
+  called -1000 -1001 +24
+QDGetPicUPP 1
+  called +8 -1001
+QDJShieldCursorUPP 1
+  called -1000 -1001 -1002 -1003
+QDLineUPP 1
+  called (10 -20)
+QDOpcodeUPP 1
+  called +8 +16 60002 -1003
+QDOvalUPP 1
+  called 100 +16
+QDPolyUPP 1
+  called 100 +16
+QDPutPicUPP 1
+  called +8 -1001
+QDRRectUPP 1
+  called 100 +16 -1002 -1003
+QDRectUPP 1
+  called 100 +16
+QDRgnUPP 1
+  called 100 +16
+QDStdGlyphsUPP 1
+  called +8 -100001
+  returns -654321
+QDTextUPP 1
+  called -1000 +16 (12 -22) (13 -23)
+QDTxMeasUPP 1
+  called -1000 +16 +24 +32 +40
+  returns -321
+RecordColorsUPP 1
+  called -100000 +16 -100002 +32
+  returns -321
+RedrawBackgroundUPP 1
+  called +8 -100001 -100002 +32 -100004
+  returns 1
+RegionToRectsUPP 1
+  called 60000 +16 +24 +32
+  returns -654321
+SpeechDoneUPP 1
+  called +8 -100001
+SpeechErrorUPP 1
+  called +8 -100001 -202 -100003
+SpeechPhonemeUPP 1
+  called +8 -100001 -1002
+SpeechSyncUPP 1
+  called +8 -100001 -100002
+SpeechTextDoneUPP 1
+  called +8 -100001 +24 +32 +40
+SpeechWordUPP 1
+  called +8 -100001 -100002 60003

@@ -1,0 +1,35 @@
+==== rle  24 begin 0 rle  32x16 depth 24 clut -1
+key frame rate 0 10 set 0 4 previous -50 left quality 0 frame number 0 packet 0 progress 0 flush 0
+frame 0 0 similarity none size small told 0 1 begin 0 draw 0 differ 0
+frame 1 0 similarity some size small told 0 1 draw 0 differ 0
+frame 2 0 similarity same size small told 0 1 draw 0 differ 0
+frame 3 0 similarity some size small told 0 1 draw 0 differ 0
+frame 4 0 similarity none size large told 0 1 draw 0 differ 0
+frame 5 0 similarity none size large told 0 1 draw 0 differ 0
+same description 0 1 s 0 1 1 busy 0 flush 0 time base 0 image buffer -50 screen buffer -50
+source rect 0 draw 0 left 1 right 1 matrix 0 1 1
+mask 0 1 1 blend 0 1 matte 0 1 1 1 accuracy 0 flags 0 data proc 0 time code 0
+when 0 invalidate 0 hit 0 previous 0 end 0 0 again 1
+==== rle  32 begin 0 rle  32x16 depth 32 clut -1
+key frame rate 0 10 set 0 4 previous -50 left quality 0 frame number 0 packet 0 progress 0 flush 0
+frame 0 0 similarity none size small told 0 1 begin 0 draw 0 differ 0
+frame 1 0 similarity some size small told 0 1 draw 0 differ 0
+frame 2 0 similarity same size small told 0 1 draw 0 differ 0
+frame 3 0 similarity some size small told 0 1 draw 0 differ 0
+frame 4 0 similarity none size large told 0 1 draw 0 differ 0
+frame 5 0 similarity none size large told 0 1 draw 0 differ 0
+same description 0 1 s 0 1 1 busy 0 flush 0 time base 0 image buffer -50 screen buffer -50
+source rect 0 draw 0 left 1 right 1 matrix 0 1 1
+mask 0 1 1 blend 0 1 matte 0 1 1 1 accuracy 0 flags 0 data proc 0 time code 0
+when 0 invalidate 0 hit 0 previous 0 end 0 0 again 1
+compress 0 size 3600 depth 24 through a procedure 0 3600
+decompress 0 differ 0
+compression time 0 quality 3ff 0
+set colour table 0 clut 40 get 0 entries 255
+extensions abcd 2 0 abcd 0 efgh 0 none no table 0 clut -1 efgh 1
+codec names 0 jpeg, animation and raw 1 dispose 0
+pixel sizes 1 8 8 16 16 24 32 32 16 16 0 8 0
+row bytes 0 20000 0 128 8080
+compressed picture 0 smaller 0 drawn 1 with animation 0 differ 0
+file header 0 0,0,30,40 version -2 resolution 480000 drawn 0 1 compressed 0 0 with animation 0 1 drawn 0 1
+thumbnail 0 40x30 trimmed 0 1 1

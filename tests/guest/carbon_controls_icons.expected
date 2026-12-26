@@ -1,0 +1,52 @@
+icon control 0
+  icon: kind icon, 10,10 to 42,42, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 132
+  the same icon 1
+  hit 7
+  transform 0 0 alignment 0 0
+  no content 0 and back 0
+icon control 0
+  icon: kind icon, 10,10 to 42,42, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 132
+  the same icon 1
+  hit 7
+  transform 0 0 alignment 0 0
+  no content 0 and back 0
+no icon 0 no rectangle 0
+push button with an icon 0
+  button: kind push, 10,60 to 150,80, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 132
+  icon on side 0 6
+  title 1
+push button with an icon 0
+  button: kind push, 10,60 to 150,80, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 132
+  icon on side 0 7
+  title 1
+by number: kind push, 10,60 to 150,80, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 2
+  icon on side 0 6
+by number: kind push, 10,60 to 150,80, value 0 min 0 max 0, visible 1
+  content: 0 size 6 type 2
+  icon on side 0 7
+no title 0 no icon 0
+action of a new scroll bar 1 none 1 set 1 own 1
+maximum below the value: kind sbar, 10,90 to 200,106, value 3 min 0 max 3, visible 1
+maximum 100: kind sbar, 10,90 to 200,106, value 3 min 0 max 100, visible 1
+minimum above the value: kind sbar, 10,90 to 200,106, value 50 min 50 max 100, visible 1
+a large negative minimum: kind sbar, 10,90 to 200,106, value 50 min -100000 max 100, visible 1
+16 bits -1696, -1 for -32769, 0 for 32768, 7232 for 40000, 32767 for 65535, 0 for 65536, -32768 for -65536, 32767 for 2147483647
+maximum below zero: kind sbar, 10,90 to 200,106, value -65536 min -100000 max -200, visible 1
+minimum above the maximum: kind sbar, 10,90 to 200,106, value 500 min 500 max -200, visible 1
+drag tracking 0 0 set 0 now 1 off 0
+for the window 0 0 set 0 now 1 off 0
+no control -50 no window 0
+asking: no control -50 no window -5600
+update 0,0 to 300,200 draws 1 2
+update 0,0 to 80,50 draws 1
+update 110,15 to 111,16 draws 2
+update 0,100 to 300,150 draws nothing
+update all draws 1 2
+no help -5604
+set 0 get 0 side 17 hot rectangle 1,2 types 1667658612 1667658612 texts 1 1
+remove 0 get -5604

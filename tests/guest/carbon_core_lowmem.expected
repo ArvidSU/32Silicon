@@ -1,0 +1,25 @@
+cur ap name matches the process name 1, at most 31 1, starts carbon_core_lowmem 1
+the name stays after a set 1
+same buffer 1
+cur ap refnum is the startup resource file 1
+cur ap refnum stored 123
+system resource file 
+finder 
+set system System2
+set finder Path Finder
+one one 0xffffffff minus one -1
+stored 5 6
+stack base above locals 1
+mem top matches TopMem 0, NULL 0
+system font family is GetSysFont's 1, application font is GetAppFont's 1
+GetDefFontSize is the system font size 1
+set: GetSysFont 3, GetAppFont 4, GetDefFontSize 10
+random seed at startup -1
+random seed stored 12345
+tool scratch set
+tool scratch holds abcdefgh, same buffer 1
+level 2 vectors 1 1 1, out of range NULL
+at startup: 0 -1 -1 -1 -1 255 -1 -1 -1 1 0 0 0 0 0 -1 -1 255 255 0 255 0 0 0
+speaker volume 255
+stored: 1 11 12 13 14 15 16 17 1 18 0 1 1 1 1 1 1 19 20 21 22 3 1 23 1 1 1
+TopMem still NULL after LMSetMemTop 1, GZSaveHnd still NULL 1

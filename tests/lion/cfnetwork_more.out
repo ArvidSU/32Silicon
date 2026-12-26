@@ -1,0 +1,10 @@
+resolve 1 error 0 0 known 1 addresses 1
+auth valid 0 error 4 -1000
+apply 0 error 4 -1000 header 
+auth from 200 0
+apply empty dictionary 0
+pac script proxies 1 error 0 port 8123
+pac file proxies 2 error 0 port 3128
+pac calls 2
+[gives up in CFNetServiceResolve]
+null service 246 error 0 0

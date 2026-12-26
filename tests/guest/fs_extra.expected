@@ -1,0 +1,25 @@
+open iterator 0 0
+bulk 0 items 2 fsx 2 changed 0
+close 0
+async 0 0 completions 3
+copy file -50 -50 exists 0
+copy file async result -50 completions 1
+subscribe 0 1
+notify 0 delivered 1
+unsubscribe 0
+volume operation 0 1
+mount -50
+mount no server -50
+cancel -50 dispose 0
+stream 1 retained 1
+events 1
+released 0
+queue events 1
+set 0 0 0
+get 0 0 0 owner 501 group 20 mode 640
+from permission info 1 owner 501 group 20 mode 640
+path copy 0 fsx-copied.txt exists 1
+path move 0 fsx-b.txt gone 1
+temporary 0 1
+async copy 0 stage 3 error 0 dict 1 info 1 exists 1
+cancel done 0

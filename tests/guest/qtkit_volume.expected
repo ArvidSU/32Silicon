@@ -1,0 +1,28 @@
+new: volume 1.000 muted 0 attributes 1.000 0, movie 256 gain 1.000 mute 0
+volume .3: volume 0.300 muted 0 attributes 0.300 0, movie 76 gain 0.300 mute 0
+muted: volume 0.300 muted 1 attributes 0.300 1, movie -76 gain 0.300 mute 1
+volume .5 while muted: volume 0.500 muted 1 attributes 0.500 1, movie -128 gain 0.500 mute 1
+not muted: volume 0.500 muted 0 attributes 0.500 0, movie 128 gain 0.500 mute 0
+volume 3: volume 3.000 muted 0 attributes 3.000 0, movie 768 gain 3.000 mute 0
+volume -.25: volume 0.000 muted 0 attributes 0.000 0, movie 0 gain 0.000 mute 0
+SetMovieVolume -96: volume 0.375 muted 1 attributes 0.375 1, movie -96 gain 0.375 mute 1
+SetMovieAudioGain .7: volume 0.700 muted 1 attributes 0.700 1, movie -179 gain 0.700 mute 1
+attributes: volume 0.200 muted 0 attributes 0.200 0, movie 51 gain 0.200 mute 0
+preferred: preferred volume 1.000 muted 0, movie 256
+negative preferred: preferred volume 0.250 muted 1, movie -64
+controller 64: volume 0.250 muted 0 attributes 0.250 0, movie 64 gain 0.250 mute 0
+controller -64: volume 0.250 muted 1 attributes 0.250 1, movie -64 gain 0.250 mute 1
+controller says -64
+track: volume 1.000 attribute 1.000, track 256 gain 1.000
+track .3: volume 0.300 attribute 0.300, track 256 gain 0.300
+track -.5: volume 0.000 attribute 0.000, track 256 gain 0.000
+SetTrackVolume 64: volume 0.000 attribute 0.000, track 64 gain 0.000
+track attribute: volume 0.100 attribute 0.100, track 64 gain 0.100
+empty view: view 1.000 muted 0, movie -64
+view of a movie that prefers -64: view -0.250 muted 1, movie -64
+view of a movie that prefers 256: view 1.000 muted 0, movie -64
+view .4: view 0.400 muted 0, movie 102
+view muted: view -0.400 muted 1, movie -102
+view .6 while muted: view -0.600 muted 1, movie 153
+view not muted: view 0.600 muted 0, movie 153
+view .7 before the movie: view 0.700 muted 0, movie 153

@@ -1,0 +1,26 @@
+put data array 0 0 [ "old", 1, 2, 3 ]
+put odd data array 0 0 [ "old", 1, 2, 3, "abc", "_de" ]
+put packed array 0 0 [ "old", 1, 2, 3, "abc", "_de", "abc", "def" ]
+get data array 0 type 'shor' size 2 count 3 values 1 2 3
+get small 0 count 2 values 1 2 0
+get mixed -1703
+get packed 0 size 3 count 2 abcdef
+get as data 0 count 2 abc def
+put desc array 0 0 [ "one", 77 ]
+get desc array 0 count 2 first 'TEXT' second 'long' copy 0 77
+get desc small 0 count 1
+put key array 0 0 { 'key1':"one", 'key2':77 }
+put key array on list -1704
+get key array 0 count 2 key 'key2' type 'long'
+get key array from list -1703
+put handle array 0 0 [ "hi", "you" ]
+get handle array 0 count 2 type 'TEXT' 2 hi 3 you
+get on data -1703
+put on data -1703
+get empty 0 count 0
+range 0 cde
+range end 0 gh
+range past -1741
+range negative -1741
+range list -1741
+range empty 0

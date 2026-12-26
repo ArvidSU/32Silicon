@@ -1,0 +1,41 @@
+main display: active 1 online 1 main 1 wide 1 high 1 depth 32 sample 8 samples 3 row 1
+main display: mode 1 modes 1 best 1 bounds 1 mask 1 gamma entries 256 primary is main 1
+no display: active 1 online 1 main 1 wide 1 high 1 depth 32 sample 8 samples 3 row 1
+no display: mode 1 modes 1 best 1 bounds 1 mask 1 gamma entries 256 primary is main 0
+unknown display: active 0 online 0 main 0 wide 0 high 0 depth 0 sample 0 samples 0 row 0
+unknown display: mode 0 modes 0 best 0 bounds 0 mask 0 gamma entries 0 primary is main 0
+count displays 0 some 1
+no room 0 some 1 list 9
+at 5,5 0 1 main 1
+outside 0 0 0
+in a rect 0 1 main 1
+no mask is display 0
+release before capture 1001 all 1000
+capture 0 captured 1 shield 1 release 0 captured 0 shield 0 again 1001
+capture all 0 twice 0 release all 0 again 1000
+capture unknown 0 captured 0 0 release 1001
+move the pointer there 1001
+reserve 0 s 1001 nowhere 1001 5 s 0 token 1 second 1011 token 0
+fade 0 without a reservation 1001 release 0 again 1001
+start: 0, formula 0 0.000 1.000 1.000, 256 entries 0.000 0.251 0.502 1.000
+first 4 entries: 4 0.004 0.008 0.012
+four entries: 0, formula 1011 0.000 1.000 0.714, 256 entries 0.000 0.075 0.151 0.500
+two entries: 0, formula 1011 0.000 1.000 0.714, 256 entries 1.000 0.749 0.498 0.000
+one entry: 0, formula 1011 0.000 1.000 0.714, 256 entries 0.500 0.500 0.500 0.500
+four bytes: 0, formula 1011 0.000 1.000 0.714, 256 entries 0.000 0.251 0.502 1.000
+half as bright: 0, formula 0 0.000 0.500 1.000, 256 entries 0.000 0.125 0.251 0.500
+gamma 2: 0, formula 0 0.250 0.750 2.000, 256 entries 0.250 0.281 0.376 0.750
+low above high: 1007, formula 0 0.250 0.750 2.000, 256 entries 0.250 0.281 0.376 0.750
+above 1: 1007, formula 0 0.250 0.750 2.000, 256 entries 0.250 0.281 0.376 0.750
+below 0: 1007, formula 0 0.250 0.750 2.000, 256 entries 0.250 0.281 0.376 0.750
+gamma 0: 1007, formula 0 0.250 0.750 2.000, 256 entries 0.250 0.281 0.376 0.750
+identity: 0, formula 0 0.000 1.000 1.000, 256 entries 0.000 0.251 0.502 1.000
+no entries: set 1001 get 1001
+no tables: set 1001 get 1001
+unknown display: set 1001 get 1001 formula 1001
+mirror itself 1007 unknown 1001 nothing 0
+origin of unknown 1001 mode of unknown 1001
+cancel 0
+stereo 0 complete 10010
+nothing to do 0
+no mode 1000 1000 unknown display 1000 1000

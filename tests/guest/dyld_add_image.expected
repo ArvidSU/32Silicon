@@ -1,0 +1,12 @@
+libSystem 1 magic 1
+same header 1
+already loaded 1
+partial path without searching 1
+partial path with searching 1
+missing 0
+symbol 1
+call 5
+defined 1 undefined 0
+missing symbol 0
+integer constant 1
+string constant 1

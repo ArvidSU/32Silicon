@@ -1,0 +1,16 @@
+contextual click: control-click 1, click 0, control mouse-up 0, control key 0, command-control 0
+contextual event: secondary 1, control primary 1, primary 0, no button 0, window click secondary 1
+secondary button as a record 1: what 1, control 1, contextual click 1
+its release 1: what 2, control 1
+choose copy: 0, type 1, menu 160, item 2, context 00820000
+release outside: -128, type 0
+handled paste: -128, type 0
+item below the help item: 0, type 1, menu 160, item 3
+help item: 0, type 3, menu 0, item 0, items afterwards 3
+no menu: -128, type 0
+plug-ins: examine -4, handle -4
+init 0, client 1
+font menu 0: items match families 1, first ten sorted 1, submenus 0
+selection 0: family of item 1 1, style 0
+not a family 0: -1 0, item 0 0: -1, past the end -50
+hierarchical font menu 0: some submenus 1, as many as counted 1, their IDs in range 1

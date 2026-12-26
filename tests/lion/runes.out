@@ -1,0 +1,16 @@
+plain: first -1 last -1 euro -1 none -1 -1 plain text 1 text -1 -1 empty 10
+  put 0 0 0 size 2 get 61 e9 back 0 62 e9
+en_US.UTF-8
+utf8: first 1 last 8 euro 4 none -1 -1 plain text 1 text -1 -1 empty -1
+  put 0 0 0 size 6 get 61 0 e9 0 2082 back 0 62 0
+invalid 0 0 functions 1 1
+parse 0 1:10[first line] 4:17[second   goes on ] 5:0[] 6:24[escaped \# and \\ and \n] 7:19[last without an end] end line 8 length 0
+parse 15 1:10[first line] 4:17[second   goes on ] 5:0[] 6:21[escaped # and \ and n] 7:19[last without an end] end line 8 length 0
+parse 1 1:10[first line] 4:17[second   goes on ] 5:0[] 6:23[escaped \# and \ and \n] 7:19[last without an end] end line 8 length 0
+parse 8 1:10[first line] 4:17[second   goes on ] 5:0[] 6:23[escaped \# and \\ and n] 7:19[last without an end] end line 8 length 0
+parse 0 1:10[first line] 2:11[# a comment] 3:8[second \] 4:20[  goes on # and ends] 5:0[] 6:24[escaped \# and \\ and \n] 7:19[last without an end] end line 8 length 0
+parse 15 1:2[a+] 3:2[bc] 4:2[;e] end line 5 length 0
+parse 0 2:1[a] end line 3 length 0
+parse 0 1:13[no # comments] 2:4[or \] 3:9[continued] end line 4 length 0
+parse 0 end line 1 length 0
+no counts x

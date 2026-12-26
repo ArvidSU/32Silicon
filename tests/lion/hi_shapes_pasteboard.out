@@ -1,0 +1,26 @@
+union 0 0 15 15
+intersection 5 5 5 5
+difference 0 0 10 10
+xor 0 0 15 15
+rectangular 1 0 1
+empty 1
+inset 0 2 3 6 4
+union into 0 0 0 15 15
+intersect into 0 5 5 5 5
+difference into 0 0 0 10 10
+xor into 0 0 0 15 15
+set 0 5 5 5 5
+enumerate message 1 rect 0 0 10 5 rect 0 5 5 5 message 3 -> 0 rects 2
+path 0 box 0 0 15 15
+create 0 name 0 1
+sync 0 clear 0 sync after clear 2
+put 0 again -25134 item 2 0 promise no keeper -25136
+keeper 0 promise 0
+count 0 2 id 0 1 bad -25131 zero -25131
+flavors 0 2 flags 0 1 missing -25133
+data 0 5 bad item -25132
+keeper item 2 context 77 put 0
+promised data 0 4 kept 1
+resolve 0 kept 1
+location -25133 0 set 0 now 0 1
+other sync 2 count 2 clear 0

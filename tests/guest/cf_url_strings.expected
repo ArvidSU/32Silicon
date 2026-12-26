@@ -1,0 +1,149 @@
+from a path
+  string [file://localhost/usr/share/a%20b.txt]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/share/a%20b.txt]
+  file system path [/usr/share/a b.txt]
+  resource specifier [(null)]
+  bytes 36 [file://localhost/usr/share/a%20b.txt] host at 7 for 9
+  data [file://localhost/usr/share/a%20b.txt]
+from a folder's bytes
+  string [file://localhost/usr/lib/]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib/]
+  file system path [/usr/lib]
+  resource specifier [(null)]
+  bytes 25 [file://localhost/usr/lib/] host at 7 for 9
+  data [file://localhost/usr/lib/]
+from a string
+  string [file:///usr/lib/x]
+  scheme [file]
+  net location [(null)]
+  host [(null)]
+  path [/usr/lib/x]
+  file system path [/usr/lib/x]
+  resource specifier [(null)]
+  bytes 17 [file:///usr/lib/x] host at -1 for 0
+  data [file:///usr/lib/x]
+from a string with localhost
+  string [file://localhost/usr/lib/x]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib/x]
+  file system path [/usr/lib/x]
+  resource specifier [(null)]
+  bytes 26 [file://localhost/usr/lib/x] host at 7 for 9
+  data [file://localhost/usr/lib/x]
+from bytes
+  string [file:///usr/lib/x]
+  scheme [file]
+  net location [(null)]
+  host [(null)]
+  path [/usr/lib/x]
+  file system path [/usr/lib/x]
+  resource specifier [(null)]
+  bytes 17 [file:///usr/lib/x] host at -1 for 0
+  data [file:///usr/lib/x]
+relative path
+  string [x/y]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [x/y]
+  file system path [x/y]
+  resource specifier [(null)]
+  bytes 3 [x/y] host at -1 for 0
+  data [x/y]
+made absolute
+  string [file://localhost/usr/lib/x/y]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib/x/y]
+  file system path [/usr/lib/x/y]
+  resource specifier [(null)]
+  bytes 28 [file://localhost/usr/lib/x/y] host at 7 for 9
+  data [file://localhost/usr/lib/x/y]
+relative string on a path
+  string [file://localhost/usr/z]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/z]
+  file system path [/usr/z]
+  resource specifier [(null)]
+  bytes 22 [file://localhost/usr/z] host at 7 for 9
+  data [file://localhost/usr/z]
+appended
+  string [file://localhost/usr/lib/c%20d/]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib/c%20d/]
+  file system path [/usr/lib/c d]
+  resource specifier [(null)]
+  bytes 31 [file://localhost/usr/lib/c%20d/] host at 7 for 9
+  data [file://localhost/usr/lib/c%20d/]
+last deleted
+  string [file://localhost/usr/share/]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/share/]
+  file system path [/usr/share]
+  resource specifier [(null)]
+  bytes 27 [file://localhost/usr/share/] host at 7 for 9
+  data [file://localhost/usr/share/]
+extension appended
+  string [file://localhost/usr/lib.e/]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib.e/]
+  file system path [/usr/lib.e]
+  resource specifier [(null)]
+  bytes 27 [file://localhost/usr/lib.e/] host at 7 for 9
+  data [file://localhost/usr/lib.e/]
+extension deleted
+  string [file://localhost/usr/share/a%20b]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/share/a%20b]
+  file system path [/usr/share/a b]
+  resource specifier [(null)]
+  bytes 32 [file://localhost/usr/share/a%20b] host at 7 for 9
+  data [file://localhost/usr/share/a%20b]
+web
+  string [http://example.com/x]
+  scheme [http]
+  net location [example.com]
+  host [example.com]
+  path [/x]
+  file system path [/x]
+  resource specifier [(null)]
+  bytes 20 [http://example.com/x] host at 7 for 11
+  data [http://example.com/x]
+from an fsref
+  string [file://localhost/usr/lib/]
+  scheme [file]
+  net location [localhost]
+  host [localhost]
+  path [/usr/lib/]
+  file system path [/usr/lib]
+  resource specifier [(null)]
+  bytes 25 [file://localhost/usr/lib/] host at 7 for 9
+  data [file://localhost/usr/lib/]
+equal: path and path 1 path and string 0 path and localhost 1 string and localhost 0
+nsurl file://localhost/usr/lib/ host localhost path /usr/lib is file 1
+relative string file://localhost/usr/lib/ resource //localhost/usr/lib/ description file://localhost/usr/lib/
+nsurl from string file:///usr/lib/ host (null)
+nsurl appended file://localhost/usr/lib/q%20r
+nsurl standardized file://localhost/usr/bin/
+archived file://localhost/usr/lib/
+bundle url starts file://localhost/
+file manager url file://localhost/Library/

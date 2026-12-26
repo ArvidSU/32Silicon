@@ -1,0 +1,10 @@
+gradient stops 3
+  stop 0 at 0.00 rgb 1 0 0
+  stop 1 at 0.25 rgb 0 1 0
+  stop 2 at 1.00 rgb 0 0 1
+sorted by guest function (called): 40 30 20 10
+role button
+action press
+editing 1
+value while editing http://example.org/path
+value after http://example.org/path

@@ -1,0 +1,16 @@
+set resolution 0 get -9589 0 0
+fond top 6 next 5 after 1
+term past end -1 definition past end 1
+descriptor 1
+collections 1
+missing collection 1
+add collection 0 again 0 add font 0 fonts 1 listed 1 remove font 0 fonts -1 remove 0 again -4960
+help 0 0 0 0
+register missing -50 here -50
+choose -128 id 1 sheet 0 command not!
+bad choose -50
+panel 0 toggle 0 1 toggle 0 0
+selection 0 bad type 0
+phonemes -50
+dictionary -50 bad -50 nil -50
+identity 0

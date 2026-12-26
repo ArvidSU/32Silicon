@@ -1,0 +1,22 @@
+getcontext 0 turn 0 kept 5 held 2.5
+getcontext 0 turn 1 kept 15 held 2.5
+getcontext 0 turn 2 kept 25 held 2.5
+context 1 0 size 632
+stack 8388608 flags 0 link 0
+count 3 9 3 on its stack 1 aligned 8
+  first 3 1.25
+spell abcd on its stack 1
+  second a
+  first 6 2.75
+  second b
+  first 9 5.00
+  second c
+main again 0
+blocked 1 saved 1
+blocked 1 saved 1
+too small a stack 0
+many 1 2 3 4 5 6 7 8
+sorted there 8 6 5 3 1
+thread back 0
+last without a link
+exit handlers run

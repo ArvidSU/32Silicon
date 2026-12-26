@@ -1,0 +1,39 @@
+GL_CLEAR 00000000 3355f0ff
+GL_AND 035530aa 3355f0ff
+GL_AND_REVERSE 0caa0c00 3355f0ff
+GL_COPY 0fff3caa 3355f0ff
+GL_AND_INVERTED 3000c055 3355f0ff
+GL_NOOP 3355f0ff 3355f0ff
+GL_XOR 3caacc55 3355f0ff
+GL_OR 3ffffcff 3355f0ff
+GL_NOR c0000300 3355f0ff
+GL_EQUIV c35533aa 3355f0ff
+GL_INVERT ccaa0f00 3355f0ff
+GL_OR_REVERSE cfff3faa 3355f0ff
+GL_COPY_INVERTED f000c355 3355f0ff
+GL_OR_INVERTED f355f3ff 3355f0ff
+GL_NAND fcaacf55 3355f0ff
+GL_SET ffffffff 3355f0ff
+a rubber band 00000000 00000000 and gone again 0
+under a mask ff00ffff
+glDrawPixels 00ff0000 ff00ffff
+after glPopAttrib 00ff0000
+off ffffffff
+glLogicOp(5) 500
+smooth: 16 16 16 14 14 12 10 6 0 0
+square: corner ffffffff
+a sprite from above 0000ffff ffffffff ff0000ff 00ff00ff
+a sprite from below ff0000ff 00ff00ff 0000ffff ffffffff
+gl_PointCoord from above: low left 0 1
+gl_PointCoord from below: low left 0 0
+gl_TexCoord[0] from above: low left 0 1 low right 1 1
+gl_TexCoord[0] from below: low left 0 0 low right 1 0
+ARB fragment program 48b700ff 877800ff: low right 1 1 0 255
+two sides off, 1 colours: front ff0000ff back ff0000ff
+two sides off, 2 colours: front ff0000ff back ff0000ff
+two sides on, 1 colours: front ff0000ff back 00ff00ff
+two sides on, 2 colours: front ff0000ff back 00ffffff
+the other way round: back 00ffffff front ff0000ff
+no fragment shader: front ff0000ff back 00ff00ff
+ARB vertex program: front ffff00ff back 00ffffff
+and off: front ffff00ff back ffff00ff

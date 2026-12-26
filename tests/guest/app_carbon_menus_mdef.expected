@@ -1,0 +1,15 @@
+new UPP same 1
+create 0, valid 1, messages init
+definition 0 type 0 same 1, standard -5621
+failing init -50, menu NULL 1, messages init
+size: messages size, width 120, height 60, limits positive 1
+pop-up: result 012c0003, messages size popup message7 message7 draw find hilite0-1 find hilite1-3 hilite3-0 hilite0-3
+pop-up message: hit 200 300, item 1; draw menu 1 context 1
+pop-up again: result 012c0002, item 0, messages popup message7 message7 draw find hilite0-1 find hilite1-2 hilite2-0 hilite0-2
+mdef content view 0 NULL 1, item view class -50, item view -50
+dispose: messages dispose
+registered 0: menu 1 items 2, definition same 1, messages init
+unregistered: GetMenu NULL 0
+standard content view 0: standard class 1, menu 1, id 1
+view menu 0 0: definition type 1 class 1, content view of class 1, menu 1, initialized for menu 1
+not a menu view: menu NULL 1, enclosing item 0

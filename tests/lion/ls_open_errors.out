@@ -1,0 +1,23 @@
+open url missing -43 5
+open url missing app -43 5
+open url no app for it -10814 5
+open url unknown scheme -10814 5
+open url no scheme -10814 5
+open ref no app -10814 90
+open ref gone -43
+open ref zero -35
+spec empty -50 5
+spec missing app -43 5
+spec missing item -43 5
+refspec empty -50
+refspec zero -35
+refspec plain file as app -10810
+refspec doc without app -10814
+open app empty -50 7
+open app zero ref -35 7
+open app plain file -10810 7
+open app gone -43 7
+open app empty bundle -10827 7
+items none -50
+urls missing -43
+urls scheme -10814

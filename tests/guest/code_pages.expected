@@ -1,0 +1,13 @@
+before 1000
+patched 2000
+patched 3000
+patched 4000
+patched 5000
+other 1
+loop 1998
+again 3000
+done 0
+done 1
+made 100
+made 200
+made 300

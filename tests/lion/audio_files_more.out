@@ -1,0 +1,60 @@
+create with url: 0
+write packets: 0 1000
+write bytes: 0 4
+set user data: 0
+count user data: 0 1
+user data size: 0 25
+get user data: 0 25 "made by audio_files_more"
+remove user data: 0
+count after remove: 0 0
+optimize: 0
+close: 0
+reopen: 0 packets 1002 read 4: -32256 -28928
+home ref: 0
+create with fsref: 0
+new file ref names: b.aif
+create existing: -48
+create existing, erase flag: -48
+initialize existing: 0
+initialize with callbacks: 0
+callback write: 0 1000
+memory file: 6096 bytes, writes yes, RIFF yes
+reopen with callbacks: 0 rate 22050 bits 16 reads yes
+ext create with url: 0
+write async init: 0
+write async: 0
+ext dispose: 0
+ext reopen: 0 frames 1000
+ext create new: 0
+ext create new existing: -48
+stream open: 0
+stream parse: 0 listened yes ready 1 packets 1000 bytes 2000 callbacks matched yes
+stream format: 0 rate 22050
+stream format list info: error
+stream frame to packet info: 0 20
+stream frame 700: 0 20 packet 700 offset 0
+stream packet 321: 0 frame 321
+stream close: 0
+sound bank name: 0 "QuickTime Music Synthesizer  "
+sound bank of a folder: -43
+movie component: no
+clock new: 0
+add listener: 0
+listener heard start yes stop yes, wrong user data 0
+remove listener: 0
+remove again: error
+beats 4.5: 0 2.1.240/480
+3.2.120: 0 9.250 beats
+system sound: 0 1
+ui sound info: 0 4 1
+ui sound: 0 1
+no longer a ui sound: 0 0
+dispose: 0
+ui sound of no sound: -1500
+set a bogus property: 1886681407
+show to a file: 1, show: 1
+alBufferDataStatic: found
+alGenBuffers: found
+alNoSuchFunction: missing
+alcMacOSXGetMixerOutputRate: found
+alcNoSuchFunction: missing

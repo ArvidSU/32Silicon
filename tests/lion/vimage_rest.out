@@ -1,0 +1,101 @@
+vImageHorizontalReflect_Planar8(&p8, &d, 0) 0: 10774846 middle 135
+vImageHorizontalReflect_PlanarF(&pF, &d, 0) 0: 218.0 middle 0.529
+vImageHorizontalReflect_ARGBFFFF(&aF, &d, 0) 0: 933.8 middle 0.114 0.153 0.192 0.231
+vImageVerticalReflect_ARGB8888(&a8, &d, 0) 0: a0774be8 middle 28 37 46 55
+vImageVerticalReflect_PlanarF(&pF, &d, 0) 0: 218.5 middle 0.478
+vImageVerticalReflect_ARGBFFFF(&aF, &d, 0) 0: 949.0 middle 0.110 0.145 0.180 0.216
+vImageRotate90_Planar8(&p8, &d, 2, 7, BACK) 0: 3172a546 middle 113
+vImageRotate90_Planar8(&p8, &d, 1, 7, BACK) 0: 2659d71b middle 135
+vImageRotate90_ARGBFFFF(&aF, &d, 3, backF, BACK) 0: 930.6 middle 0.110 0.145 0.180 0.216
+vImageAffineWarp_Planar8(&p8, &d, NULL, &turn, 7, BACK) 0: average 79 middle 13
+vImageAffineWarp_ARGB8888(&a8, &d, NULL, &turn, back8, BACK) 0: average 101 middle 13 14 15 16
+vImageAffineWarp_ARGBFFFF(&aF, &d, NULL, &turn, backF, BACK) 0: 790.5 middle 0.400 0.431 0.462 0.494
+vImageRotate_Planar8(&p8, &d, NULL, 0.5f, 7, BACK) 0: average 80 middle 12
+vImageRotate_ARGB8888(&a8, &d, NULL, 0.5f, back8, BACK) 0: average 101 middle 12 13 14 15
+vImageRotate_PlanarF(&pF, &d, NULL, 0.5f, 0.1f, BACK) 0: 152.0 middle 0.387
+vImageHorizontalShear_Planar8(&p8, &d, 0, 0, 1, 0.3f, f, 7, BACK) 0: average 73 middle 11
+vImageHorizontalShear_ARGB8888(&a8, &d, 0, 0, 1, 0.3f, f, back8, BACK) 0: average 96 middle 11 12 13 14
+vImageHorizontalShear_ARGBFFFF(&aF, &d, 0, 0, 1, 0.3f, f, backF, BACK) 0: 760.4 middle 0.345 0.376 0.407 0.439
+vImageVerticalShear_Planar8(&p8, &d, 0, 0, 1, 0.3f, f, 7, BACK) 0: average 77 middle 15
+vImageVerticalShear_ARGB8888(&a8, &d, 0, 0, 1, 0.3f, f, back8, BACK) 0: average 104 middle 16 16 17 18
+vImageVerticalShear_ARGBFFFF(&aF, &d, 0, 0, 1, 0.3f, f, backF, BACK) 0: 831.8 middle 0.507 0.513 0.546 0.579
+vImageVerticalShear_PlanarF(&pF, &d, 0, 0, 1, 0.3f, f, 0.1f, EDGE) 0: 213.4 middle 0.495
+vImageScale_ARGBFFFF 0: 3283.5 middle 0.396 0.427 0.459 0.490
+vImageAlphaBlend_NonpremultipliedToPremultiplied_ARGBFFFF(&aF, &aF, &d, 0) 0: 1028.7 middle 0.468 0.310 0.349 0.388
+vImageAlphaBlend_NonpremultipliedToPremultiplied_Planar8(&p8, &q8, &r8, &d, 0) 0: 9ccb2539 middle 134
+vImageAlphaBlend_NonpremultipliedToPremultiplied_PlanarF(&pF, &qF, &rF, &d, 0) 0: 245.3 middle 0.526
+vImageAlphaBlend_PlanarF(&pF, &qF, &rF, &qF, &pF, &d, 0) 0: 395.0 middle 0.739
+vImagePremultipliedAlphaBlend_ARGBFFFF(&aF, &aF, &d, 0) 0: 1324.4 middle 0.468 0.536 0.604 0.671
+vImagePremultipliedAlphaBlend_Planar8(&p8, &q8, &r8, &d, 0) 0: average 135 middle 25
+vImagePremultipliedAlphaBlend_PlanarF(&pF, &qF, &rF, &d, 0) 0: 348.7 middle 0.794
+vImagePremultipliedConstAlphaBlend_ARGBFFFF(&aF, 0.5f, &aF, &d, 0) 0: 656.5 middle -0.631 0.423 0.476 0.530
+vImagePremultipliedConstAlphaBlend_Planar8(&m8, 128, &q8, &r8, &d, 0) 0: average 124 middle 16
+vImagePremultiplyData_ARGBFFFF(&aF, &d, 0) 0: 650.8 middle 0.271 0.084 0.094 0.105
+vImagePremultiplyData_PlanarF(&pF, &qF, &d, 0) 0: 108.9 middle 0.301
+vImagePremultiplyData_RGBAFFFF(&aF, &d, 0) 0: 684.7 middle 0.105 0.120 0.136 0.388
+vImageUnpremultiplyData_RGBA8888(&a8, &d, 0) 0: 6bcfa390 middle 178 203 229 99
+vImageUnpremultiplyData_Planar8(&p8, &q8, &d, 0) 0: 1db8cf09 middle 255
+vImageUnpremultiplyData_ARGBFFFF(&opaque, &d, 0) 0: 1669.5 middle 0.500 0.620 0.698 0.776
+vImageUnpremultiplyData_PlanarF(&pF, &plain, &d, 0) 0: 849.1 middle 2.275
+vImageClipToAlpha_Planar8(&p8, &q8, &d, 0) 0: 8e702720 middle 135
+vImageClipToAlpha_ARGBFFFF(&opaque, &d, 0) 0: 781.6 middle 0.500 0.310 0.349 0.388
+vImageFlatten_ARGBFFFFToRGBFFF 0: 501.3 middle 0.205 0.275 0.344
+vImageOverwriteChannelsWithPixel_ARGBFFFF(backF, &aF, &d, 5, 0) 0: 653.2 middle 0.271 0.100 0.349 0.300
+vImageOverwriteChannelsWithScalar_ARGBFFFF(0.7f, &aF, &d, 8, 0) 0: 1050.3 middle 0.700 0.310 0.349 0.388
+vImageOverwriteChannelsWithScalar_Planar8(9, &d, 0) 0: aac37380 middle 9
+vImageOverwriteChannels_ARGBFFFF(&qF, &aF, &d, 2, 0) 0: 938.8 middle 0.271 0.310 0.529 0.388
+vImageSelectChannels_ARGBFFFF(&opaque, &aF, &d, 9, 0) 0: 954.5 middle 0.500 0.310 0.349 0.388
+vImageConvert_FTo16U 0: 49ce1b40 middle 145 145
+vImageConvert_16UToF 0: 452.3 middle 1.069
+vImageConvert_16UToPlanar8 0: c9ab9afa middle 145
+vImageConvert_Planar8To16U 0: 49ce1b40 middle 145 145
+vImageConvert_Planar8toARGB1555 0: bdac80ad middle 242 193
+vImageConvert_ARGB1555toPlanar8 0: 4be3897c middle 255
+red 0: 28f959de middle 132
+blue 0: 995888e2 middle 148
+vImageConvert_RGBFFFtoPlanarF 0: 222.8 middle 0.075
+vImageConvert_ChunkyToPlanarF 0: 209.9 middle 0.035
+vImageConvert_PlanarToChunkyF 0: 697.9 middle 0.035 0.075 0.114
+vImageGamma_Planar8toPlanarF 0: 115.3 middle 0.289
+vImageGamma_PlanarFtoPlanar8 0: average 65 middle 9
+vImageInterpolatedLookupTable_PlanarF 0: 85.7 middle 0.184
+vImageLookupTable_PlanarFtoPlanar8 0: 71f62d86 middle 110
+vImagePiecewisePolynomial_Planar8toPlanarF 0: 217.7 middle 0.615
+vImagePiecewisePolynomial_PlanarFtoPlanar8 0: average 0 middle 0
+vImagePiecewiseRational_PlanarF 0: 139.8 middle 0.392
+vImageMatrixMultiply_ARGBFFFF 0: 1057.1 middle 0.374 0.497 0.349 0.388
+vImageMatrixMultiply_PlanarF 0: 202.1 middle 0.484
+vImagePNGDecompressionFilter 0: 9b22f8c0 middle 13 15 15
+vImageErode_Planar8(&p8, &d, 0, 0, hat8, 3, 3, 0) 0: 1a20bf3f middle 108
+vImageErode_ARGBFFFF(&aF, &d, 0, 0, hatF, 3, 3, 0) 0: 202.2 middle 0.080 -0.046 -0.011 0.025
+vImageDilate_ARGB8888(&a8, &d, 0, 0, hat8, 3, 3, 0) 0: 7637862c middle 243 160 171 182
+vImageDilate_ARGBFFFF(&aF, &d, 0, 0, hatF, 3, 3, 0) 0: 1533.0 middle 0.923 0.597 0.640 0.683
+vImageDilate_PlanarF(&pF, &d, 0, 0, hatF, 3, 3, 0) 0: 265.4 middle 0.652
+vImageMax_ARGB8888(&a8, &d, NULL, 0, 0, 3, 5, 0) 0: d6dc54b6 middle 248 255 230 239
+vImageMax_ARGBFFFF(&aF, &d, NULL, 0, 0, 3, 5, 0) 0: 1714.8 middle 0.973 1.000 0.902 0.937
+vImageMax_PlanarF(&pF, &d, NULL, 0, 0, 3, 5, 0) 0: 306.8 middle 0.745
+vImageMin_ARGB8888(&a8, &d, NULL, 0, 0, 3, 5, 0) 0: 2e74e533 middle 22 1 9 19
+vImageMin_Planar8(&p8, &d, NULL, 0, 0, 3, 5, 0) 0: add37f6f middle 104
+vImageMin_PlanarF(&pF, &d, NULL, 0, 0, 3, 5, 0) 0: 128.5 middle 0.408
+vImageBoxConvolve_Planar8(&p8, &d, NULL, 0, 0, 3, 3, 0, EDGE) 0: average 116 middle 18
+vImageTentConvolve_ARGB8888(&a8, &d, NULL, 0, 0, 3, 3, back8, EDGE) 0: average 126 middle 11 10 11 12
+vImageConvolveWithBias_ARGB8888(&a8, &d, NULL, 0, 0, blur, 3, 3, 16, 160, back8, BACK) 0: average 132 middle 12 11 12 14
+vImageConvolveWithBias_ARGBFFFF(&aF, &d, NULL, 0, 0, blurF, 3, 3, 0.1f, backF, BACK) 0: 1129.1 middle 0.433 0.410 0.449 0.488
+vImageConvolveMultiKernel_ARGBFFFF(&aF, &d, NULL, 0, 0, kernels, 3, 3, biases, backF, EDGE) 0: 1094.9 middle 0.333 0.410 0.549 0.388
+vImageRichardsonLucyDeConvolve_Planar8(&p8, &d, NULL, 0, 0, blur, blur, 3, 3, 3, 3, 16, 16, 7, 2, EDGE) 0: average 134 middle 25
+vImageRichardsonLucyDeConvolve_ARGB8888(&a8, &d, NULL, 0, 0, blur, blur, 3, 3, 3, 3, 16, 16, back8, 2, EDGE) 0: average 129 middle 9 10 11 12
+vImageRichardsonLucyDeConvolve_ARGBFFFF(&aF, &d, NULL, 0, 0, blurF, blurF, 3, 3, 3, 3, backF, 2, EDGE) 0: 938.2 middle 0.271 0.310 0.349 0.388
+room needed: histogram 1 minmax 1
+vImageHistogramCalculation_ARGBFFFF 0: 16/13 13/16 18/14 15/14 17/16 14/17 15/14 12/16
+vImageContrastStretch_Planar8(&p8, &d, 0) 0: ee9dffbf middle 146
+vImageContrastStretch_PlanarF(&pF, &d, NULL, 256, 0, 1, 0) 0: 213.9 middle 0.573
+vImageContrastStretch_ARGBFFFF(&aF, &d, NULL, 256, 0, 1, 0) 0: 958.9 middle 0.278 0.307 0.357 0.387
+vImageEndsInContrastStretch_Planar8(&p8, &d, 5, 5, 0) 0: average 115 middle 19
+vImageEndsInContrastStretch_PlanarF(&pF, &d, NULL, 5, 5, 256, 0, 1, 0) 0: 211.0 middle 0.586
+vImageEndsInContrastStretch_ARGBFFFF(&aF, &d, NULL, low, high, 256, 0, 1, 0) 0: 962.5 middle 0.258 0.297 0.359 0.364
+vImageEqualization_ARGB8888(&a8, &d, 0) 0: average 130 middle 9 10 11 12
+vImageEqualization_PlanarF(&pF, &d, NULL, 256, 0, 1, 0) 0: 237.0 middle 0.650
+vImageEqualization_ARGBFFFF(&aF, &d, NULL, 256, 0, 1, 0) 0: 975.1 middle 0.292 0.317 0.358 0.375
+vImageHistogramSpecification_ARGB8888(&a8, &d, desired, 0) 0: average 64 middle 5 5 6 6
+vImageHistogramSpecification_PlanarF(&pF, &d, NULL, wanted[0], 256, 0, 1, 0) 0: 116.6 middle 0.320
+vImageHistogramSpecification_ARGBFFFF(&aF, &d, NULL, desired, 256, 0, 1, 0) 0: 483.4 middle 0.145 0.156 0.176 0.184

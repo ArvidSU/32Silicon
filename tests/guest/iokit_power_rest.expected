@@ -1,0 +1,37 @@
+no display sleep 0 id 1 in force 0
+no idle sleep 0 id 1 another 1 in force 0
+by process 0 mine 2
+named NoIdleSleepAssertion
+level 255
+release 0 0 again e00002c2 zero e00002c2
+type unknown 1
+no type e00002c2 left 1
+no id e00002c2
+level off 0 id 1 release 0
+no name e00002c2
+status nowhere e00002c2 by process nowhere e00002c2
+sleep enabled 1
+thermal 1 left 1
+cpu power 1 left 1
+load advice 1
+detail 1 with the user's part 1
+events 1
+root path e00002c2 
+root in planes 0 0
+back from the path 0
+resources 1 retained 1 kernel 1
+resources path 0 IOService:/IOResources
+id 0 1 found by it 1 the same 1 1
+location e00002f0 ''
+property e00002be size 64
+no property e00002be size 64
+parents 0 first 1 second 0
+walk 0 some 1 top 1 enter 0 below 1 leave 0 too far e00002c0
+busy 0 1 all 0 1
+superclass IOService
+superclass of a root none
+superclass of nothing none
+bundle com.apple.iokit.IOHIDFamily
+matches 0 1 other 0 0
+bsd name disk0
+firmware path 1

@@ -1,0 +1,13 @@
+paragraph 1 alignment 2 indent 10.5
+lines 2 origins (145.9,177.0) (144.5,144.0)
+second origin (144.5,144.0)
+run 12 advance 17.33 13.35 position 17.33 30.68 index 0 11
+pointers agree 1 1 1 1
+one advance 5.33
+platform font 1 Helvetica 18
+compare -1 1 0
+request source 1
+texture cache 0 1
+display link -1
+gl buffer 0 1
+extended 0 0 0 0

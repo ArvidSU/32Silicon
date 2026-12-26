@@ -1,0 +1,1626 @@
+#include "bridge.h"
+#include "gabi.h"
+#include "../host.h"
+#include "../log.h"
+
+#include <errno.h>
+#include <libkern/OSAtomic.h>
+#include <mach/mach.h>
+#include <pthread.h>
+#include <sched.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/time.h>
+#include <time.h>
+
+enum {
+    MUTEX_SIG_INIT = 0x32aaaba7,
+    MUTEX_SIG_ERRORCHECK = 0x32aaaba1,
+    MUTEX_SIG_RECURSIVE = 0x32aaaba2,
+    MUTEX_SIG_FIRSTFIT = 0x32aaaba3,
+    COND_SIG_INIT = 0x3cb0b1bb,
+    RWLOCK_SIG_INIT = 0x2da8b3b4,
+    ONCE_SIG_INIT = 0x30b1bcba,
+    OWN_MUTEX = 0x4d555458,
+    OWN_COND = 0x434f4e44,
+    OWN_RWLOCK = 0x52574c4b,
+    ATTR_SIG = 0x54485244,
+    MUTEXATTR_SIG = 0x4d415452,
+    KEY_COUNT = 256,
+};
+
+enum { KIND_MUTEX = 1, KIND_COND, KIND_RWLOCK };
+
+struct object {
+    uint32_t guest;
+    int kind;
+    struct object *next;
+    union {
+        pthread_mutex_t mutex;
+        pthread_cond_t cond;
+        pthread_rwlock_t rwlock;
+    } host;
+};
+
+static struct object *objects[4096];
+static struct object *spare_objects;
+static pthread_mutex_t objects_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static const uint32_t own[] = {0, OWN_MUTEX, OWN_COND, OWN_RWLOCK};
+
+static void *lookup_object(uint32_t guest, int kind)
+{
+    for (struct object *o = __atomic_load_n(&objects[(guest >> 2) & 4095], __ATOMIC_ACQUIRE); o;
+         o = __atomic_load_n(&o->next, __ATOMIC_ACQUIRE)) {
+        if (__atomic_load_n(&o->guest, __ATOMIC_ACQUIRE) == guest && o->kind == kind) return &o->host;
+    }
+    return NULL;
+}
+
+static struct object *new_object(uint32_t guest, int kind, int mutex_type)
+{
+    struct object *o = spare_objects;
+    if (o) spare_objects = o->next;
+    else o = calloc(1, sizeof(*o));
+    o->kind = kind;
+    if (kind == KIND_MUTEX) {
+        pthread_mutexattr_t attr;
+        pthread_mutexattr_init(&attr);
+        pthread_mutexattr_settype(&attr, mutex_type);
+        pthread_mutex_init(&o->host.mutex, &attr);
+        pthread_mutexattr_destroy(&attr);
+        gw32(guest + 4, (uint32_t)mutex_type);
+        gw32(guest + 8, 0);
+        gw32(guest, OWN_MUTEX);
+    } else if (kind == KIND_COND) {
+        pthread_cond_init(&o->host.cond, NULL);
+        gw32(guest, OWN_COND);
+    } else {
+        pthread_rwlock_init(&o->host.rwlock, NULL);
+        gw32(guest, OWN_RWLOCK);
+    }
+    struct object **head = &objects[(guest >> 2) & 4095];
+    __atomic_store_n(&o->next, *head, __ATOMIC_RELEASE);
+    __atomic_store_n(&o->guest, guest, __ATOMIC_RELEASE);
+    __atomic_store_n(head, o, __ATOMIC_RELEASE);
+    return o;
+}
+
+enum { QUARANTINE = 1024 };
+static struct object *quarantined[QUARANTINE];
+static unsigned quarantine_next;
+
+static void quarantine(struct object *o)
+{
+    struct object *old = quarantined[quarantine_next];
+    quarantined[quarantine_next] = o;
+    quarantine_next = (quarantine_next + 1) % QUARANTINE;
+    if (old) {
+        old->next = spare_objects;
+        spare_objects = old;
+    }
+}
+
+static int remove_object(uint32_t guest, int kind, int force)
+{
+    struct object **link = &objects[(guest >> 2) & 4095];
+    while (*link) {
+        struct object *o = *link;
+        if (o->guest == guest && o->kind == kind) {
+            int r = kind == KIND_MUTEX  ? pthread_mutex_destroy(&o->host.mutex)
+                    : kind == KIND_COND ? pthread_cond_destroy(&o->host.cond)
+                                        : pthread_rwlock_destroy(&o->host.rwlock);
+            if (r == EBUSY && !force) return r;
+            __atomic_store_n(link, o->next, __ATOMIC_RELEASE);
+            __atomic_store_n(&o->guest, 0, __ATOMIC_RELEASE);
+            quarantine(o);
+            return 0;
+        }
+        link = &o->next;
+    }
+    return 0;
+}
+
+static void reset_object(uint32_t guest, int kind, int mutex_type)
+{
+    pthread_mutex_lock(&objects_lock);
+    remove_object(guest, kind, 1);
+    new_object(guest, kind, mutex_type);
+    pthread_mutex_unlock(&objects_lock);
+}
+
+static int initializer(uint32_t sig, int kind, int *mutex_type)
+{
+    *mutex_type = PTHREAD_MUTEX_NORMAL;
+    if (kind == KIND_COND) return sig == COND_SIG_INIT;
+    if (kind == KIND_RWLOCK) return sig == RWLOCK_SIG_INIT;
+    if (sig == MUTEX_SIG_RECURSIVE) *mutex_type = PTHREAD_MUTEX_RECURSIVE;
+    else if (sig == MUTEX_SIG_ERRORCHECK) *mutex_type = PTHREAD_MUTEX_ERRORCHECK;
+    else if (sig != MUTEX_SIG_INIT && sig != MUTEX_SIG_FIRSTFIT) return 0;
+    return 1;
+}
+
+static void *find_or_create(uint32_t guest, int kind)
+{
+    void *host = NULL;
+    if (__atomic_load_n((uint32_t *)g2h(guest), __ATOMIC_ACQUIRE) == own[kind]) host = lookup_object(guest, kind);
+    if (host) return host;
+    pthread_mutex_lock(&objects_lock);
+    uint32_t sig = gr32(guest);
+    int mutex_type;
+    if (sig == own[kind]) {
+        host = lookup_object(guest, kind);
+        if (!host) host = &new_object(guest, kind, (int)gr32(guest + 4))->host;
+    } else if (initializer(sig, kind, &mutex_type)) {
+        remove_object(guest, kind, 1);
+        host = &new_object(guest, kind, mutex_type)->host;
+    }
+    pthread_mutex_unlock(&objects_lock);
+    return host;
+}
+
+static int destroy_object(uint32_t guest, int kind)
+{
+    int mutex_type, r = 0;
+    pthread_mutex_lock(&objects_lock);
+    uint32_t sig = gr32(guest);
+    if (sig == own[kind] || initializer(sig, kind, &mutex_type)) r = remove_object(guest, kind, sig != own[kind]);
+    else r = EINVAL;
+    if (!r) gw32(guest, 0);
+    pthread_mutex_unlock(&objects_lock);
+    return r;
+}
+
+static pthread_mutex_t *guest_mutex(uint32_t guest)
+{
+    return find_or_create(guest, KIND_MUTEX);
+}
+
+BRIDGE(b_mutex_init)
+{
+    uint32_t attr = A(c, 1);
+    int type = PTHREAD_MUTEX_NORMAL;
+    if (attr && gr32(attr) != MUTEXATTR_SIG) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (attr) type = (int)gr32(attr + 4);
+    reset_object(A(c, 0), KIND_MUTEX, type);
+    R32(c, 0);
+}
+BRIDGE(b_mutex_destroy) { R32(c, (uint32_t)destroy_object(A(c, 0), KIND_MUTEX)); }
+static uint32_t note_owner(uint32_t guest, int r)
+{
+    if (gr32(guest + 4) != PTHREAD_MUTEX_ERRORCHECK) return (uint32_t)r;
+    uint32_t *owner = g2h(guest + 8), self = gthread_attach()->tsd;
+    if (r == EBUSY && __atomic_load_n(owner, __ATOMIC_RELAXED) == self) return EDEADLK;
+    if (!r) __atomic_store_n(owner, self, __ATOMIC_RELAXED);
+    return (uint32_t)r;
+}
+static uint32_t l_mutex_lock(const uint32_t *a)
+{
+    pthread_mutex_t *m = guest_mutex(a[0]);
+    return m ? note_owner(a[0], pthread_mutex_lock(m)) : EINVAL;
+}
+static uint32_t l_mutex_trylock(const uint32_t *a)
+{
+    pthread_mutex_t *m = guest_mutex(a[0]);
+    return m ? note_owner(a[0], pthread_mutex_trylock(m)) : EINVAL;
+}
+static uint32_t l_mutex_unlock(const uint32_t *a)
+{
+    pthread_mutex_t *m = guest_mutex(a[0]);
+    if (!m) return EINVAL;
+    if (gr32(a[0] + 4) == PTHREAD_MUTEX_ERRORCHECK) {
+        uint32_t self = gthread_attach()->tsd;
+        __atomic_compare_exchange_n((uint32_t *)g2h(a[0] + 8), &self, 0, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+    }
+    return (uint32_t)pthread_mutex_unlock(m);
+}
+BRIDGE(b_mutex_lock) { R32(c, l_mutex_lock(c->args)); }
+BRIDGE(b_mutex_trylock) { R32(c, l_mutex_trylock(c->args)); }
+BRIDGE(b_mutex_unlock) { R32(c, l_mutex_unlock(c->args)); }
+
+static int mutexattr_ok(struct gcall *c)
+{
+    if (A(c, 0) && gr32(A(c, 0)) == MUTEXATTR_SIG) return 1;
+    R32(c, EINVAL);
+    return 0;
+}
+
+BRIDGE(b_mutexattr_init) { gw32(A(c, 0), MUTEXATTR_SIG); gw32(A(c, 0) + 4, 0); gw32(A(c, 0) + 8, 0); R32(c, 0); }
+BRIDGE(b_mutexattr_destroy)
+{
+    if (!mutexattr_ok(c)) return;
+    gw32(A(c, 0), 0);
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_settype)
+{
+    if (!mutexattr_ok(c)) return;
+    if (A(c, 1) > PTHREAD_MUTEX_RECURSIVE) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + 4, A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_gettype)
+{
+    if (!mutexattr_ok(c)) return;
+    gw32(A(c, 1), gr32(A(c, 0) + 4));
+    R32(c, 0);
+}
+BRIDGE(b_attr_noop) { R32(c, 0); }
+
+static pthread_cond_t *guest_cond(uint32_t guest)
+{
+    return find_or_create(guest, KIND_COND);
+}
+
+BRIDGE(b_cond_init) { reset_object(A(c, 0), KIND_COND, 0); R32(c, 0); }
+BRIDGE(b_cond_destroy) { R32(c, (uint32_t)destroy_object(A(c, 0), KIND_COND)); }
+BRIDGE(b_cond_signal)
+{
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    R32(c, cond ? (uint32_t)pthread_cond_signal(cond) : EINVAL);
+}
+BRIDGE(b_cond_broadcast)
+{
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    R32(c, cond ? (uint32_t)pthread_cond_broadcast(cond) : EINVAL);
+}
+static __thread int guest_created;
+static __thread int guest_cancel_disabled;
+static __thread int guest_cancel_async;
+
+int bridge_cancel_point_begin(void)
+{
+    if (!guest_created || guest_cancel_disabled) return 0;
+    pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
+    return 1;
+}
+
+void bridge_cancel_point_end(int enabled)
+{
+    if (enabled) pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);
+}
+
+BRIDGE(b_cond_wait)
+{
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    pthread_mutex_t *mutex = guest_mutex(A(c, 1));
+    if (!cond || !mutex) {
+        R32(c, EINVAL);
+        return;
+    }
+    int point = bridge_cancel_point_begin();
+    struct timespec until;
+    clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_nsec += 25000000;
+    if (until.tv_nsec >= 1000000000) {
+        until.tv_sec += 1;
+        until.tv_nsec -= 1000000000;
+    }
+    int r = pthread_cond_timedwait(cond, mutex, &until);
+    if (r == ETIMEDOUT) r = 0;
+    bridge_cancel_point_end(point);
+    R32(c, (uint32_t)r);
+}
+
+static void cf_epoch_deadline(struct timespec *t)
+{
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    long behind = (long)now.tv_sec - (long)t->tv_sec - 978307200L;
+    if (behind > -86400 && behind < 86400) t->tv_sec += 978307200L;
+}
+
+BRIDGE(b_cond_timedwait)
+{
+    struct g_timespec g;
+    memcpy(&g, AP(c, 2), sizeof(g));
+    struct timespec t = {g.tv_sec, g.tv_nsec};
+    if (t.tv_nsec >= 1000000000) {
+        t.tv_sec += t.tv_nsec / 1000000000;
+        t.tv_nsec %= 1000000000;
+    }
+    cf_epoch_deadline(&t);
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    pthread_mutex_t *mutex = guest_mutex(A(c, 1));
+    if (!cond || !mutex) {
+        R32(c, EINVAL);
+        return;
+    }
+    int point = bridge_cancel_point_begin();
+    int r = pthread_cond_timedwait(cond, mutex, &t);
+    bridge_cancel_point_end(point);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_cond_timedwait_relative)
+{
+    struct g_timespec g;
+    memcpy(&g, AP(c, 2), sizeof(g));
+    struct timespec t = {g.tv_sec, g.tv_nsec};
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    pthread_mutex_t *mutex = guest_mutex(A(c, 1));
+    if (!cond || !mutex) {
+        R32(c, EINVAL);
+        return;
+    }
+    int point = bridge_cancel_point_begin();
+    int r = pthread_cond_timedwait_relative_np(cond, mutex, &t);
+    bridge_cancel_point_end(point);
+    R32(c, (uint32_t)r);
+}
+
+static uint32_t with_rwlock(struct gcall *c, int (*use)(pthread_rwlock_t *))
+{
+    pthread_rwlock_t *lock = find_or_create(A(c, 0), KIND_RWLOCK);
+    return lock ? (uint32_t)use(lock) : EINVAL;
+}
+
+BRIDGE(b_rwlock_init) { reset_object(A(c, 0), KIND_RWLOCK, 0); R32(c, 0); }
+BRIDGE(b_rwlock_destroy) { R32(c, (uint32_t)destroy_object(A(c, 0), KIND_RWLOCK)); }
+BRIDGE(b_rwlock_rdlock) { R32(c, with_rwlock(c, pthread_rwlock_rdlock)); }
+BRIDGE(b_rwlock_wrlock) { R32(c, with_rwlock(c, pthread_rwlock_wrlock)); }
+static uint32_t busy(uint32_t r) { return r == EDEADLK ? EBUSY : r; }
+BRIDGE(b_rwlock_tryrdlock) { R32(c, busy(with_rwlock(c, pthread_rwlock_tryrdlock))); }
+BRIDGE(b_rwlock_trywrlock) { R32(c, busy(with_rwlock(c, pthread_rwlock_trywrlock))); }
+BRIDGE(b_rwlock_unlock) { R32(c, with_rwlock(c, pthread_rwlock_unlock)); }
+
+static pthread_mutex_t once_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+
+BRIDGE(b_once)
+{
+    uint32_t control = A(c, 0);
+    if (__atomic_load_n((uint32_t *)g2h(control + 4), __ATOMIC_ACQUIRE) == 0x444f4e45) {
+        R32(c, 0);
+        return;
+    }
+    pthread_mutex_lock(&once_lock);
+    if (gr32(control + 4) != 0x444f4e45) {
+        cpu_call(A(c, 1), NULL, 0);
+        __atomic_store_n((uint32_t *)g2h(control + 4), 0x444f4e45, __ATOMIC_RELEASE);
+    }
+    pthread_mutex_unlock(&once_lock);
+    R32(c, 0);
+}
+
+struct key_slot {
+    int used;
+    uint32_t destructor;
+};
+
+static struct key_slot keys[KEY_COUNT];
+static pthread_mutex_t keys_lock = PTHREAD_MUTEX_INITIALIZER;
+
+BRIDGE(b_key_create)
+{
+    pthread_mutex_lock(&keys_lock);
+    for (uint32_t k = 8; k < KEY_COUNT; ++k) {
+        if (!keys[k].used) {
+            keys[k].used = 1;
+            keys[k].destructor = A(c, 1);
+            gw32(A(c, 0), k);
+            pthread_mutex_unlock(&keys_lock);
+            R32(c, 0);
+            return;
+        }
+    }
+    pthread_mutex_unlock(&keys_lock);
+    R32(c, EAGAIN);
+}
+static void clear_key(struct gthread *t, void *context) { gw32(t->tsd + 4 * *(uint32_t *)context, 0); }
+
+BRIDGE(b_key_delete)
+{
+    uint32_t k = A(c, 0);
+    pthread_mutex_lock(&keys_lock);
+    int used = k < KEY_COUNT && keys[k].used;
+    if (used) {
+        keys[k].used = 0;
+        s32_signals_with_thread(0, clear_key, &k);
+    }
+    pthread_mutex_unlock(&keys_lock);
+    R32(c, used ? 0 : EINVAL);
+}
+static uint32_t l_getspecific(const uint32_t *a)
+{
+    return a[0] < KEY_COUNT ? gr32(gthread_attach()->tsd + 4 * a[0]) : 0;
+}
+BRIDGE(b_getspecific) { R32(c, l_getspecific(c->args)); }
+BRIDGE(b_setspecific)
+{
+    uint32_t k = A(c, 0);
+    if (k >= KEY_COUNT || k == 0 || (k >= 8 && !keys[k].used)) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(gthread_attach()->tsd + 4 * k, A(c, 1));
+    R32(c, 0);
+}
+
+uint32_t s32_tsd_key_create(uint32_t destructor)
+{
+    pthread_mutex_lock(&keys_lock);
+    for (uint32_t k = 8; k < KEY_COUNT; ++k) {
+        if (!keys[k].used) {
+            keys[k].used = 1;
+            keys[k].destructor = destructor;
+            pthread_mutex_unlock(&keys_lock);
+            return k;
+        }
+    }
+    pthread_mutex_unlock(&keys_lock);
+    return 0;
+}
+
+struct tlv_image {
+    uint32_t key;
+    uint32_t start;
+    uint32_t size;
+};
+
+static struct tlv_image tlv_images[64];
+static unsigned tlv_count;
+
+static void tlv_release(struct gcall *c) { gfree(A(c, 0)); }
+
+uint32_t s32_tlv_register(uint32_t start, uint32_t size)
+{
+    static uint32_t release;
+    if (!release) release = bridge_callback(tlv_release, "tlv_release");
+    pthread_mutex_lock(&keys_lock);
+    unsigned n = tlv_count;
+    pthread_mutex_unlock(&keys_lock);
+    if (n >= sizeof(tlv_images) / sizeof(tlv_images[0])) return 0;
+    uint32_t key = s32_tsd_key_create(release);
+    if (!key) return 0;
+    pthread_mutex_lock(&keys_lock);
+    tlv_images[tlv_count++] = (struct tlv_image){key, start, size};
+    pthread_mutex_unlock(&keys_lock);
+    return key;
+}
+
+BRIDGE(b_tlv_address)
+{
+    uint32_t descriptor = A(c, 0), key = gr32(descriptor + 4);
+    struct gthread *t = gthread_attach();
+    uint32_t block = key < KEY_COUNT ? gr32(t->tsd + 4 * key) : 0;
+    if (!block) {
+        struct tlv_image image = {0, 0, 0};
+        pthread_mutex_lock(&keys_lock);
+        for (unsigned k = 0; k < tlv_count; ++k)
+            if (tlv_images[k].key == key) image = tlv_images[k];
+        pthread_mutex_unlock(&keys_lock);
+        if (!image.key) {
+            s32_error("thread-local variable with an unknown key %u", key);
+            abort();
+        }
+        block = gcalloc(1, image.size ? image.size : 1);
+        if (image.size) memcpy(g2h(block), g2h(image.start), image.size);
+        gw32(t->tsd + 4 * key, block);
+    }
+    R32(c, block + gr32(descriptor + 8));
+}
+
+BRIDGE(b_tlv_bootstrap)
+{
+    s32_error("a thread-local variable was used before the loader set it up");
+    abort();
+}
+
+static void run_key_destructors(struct gthread *t)
+{
+    for (int round = 0; round < 4; ++round) {
+        int ran = 0;
+        for (uint32_t k = 8; k < KEY_COUNT; ++k) {
+            if (!keys[k].used || !keys[k].destructor) continue;
+            uint32_t value = gr32(t->tsd + 4 * k);
+            if (!value) continue;
+            gw32(t->tsd + 4 * k, 0);
+            cpu_call(keys[k].destructor, &value, 1);
+            ran = 1;
+        }
+        if (!ran) break;
+    }
+}
+
+struct thread_record {
+    uint32_t guest;
+    pthread_t host;
+    int used;
+    int detached;
+    int finished;
+    int joining;
+};
+
+static struct thread_record threads[1024];
+static pthread_mutex_t threads_lock = PTHREAD_MUTEX_INITIALIZER;
+
+struct start_context {
+    uint32_t (*run)(void *);
+    void (*finished)(void *);
+    void *opaque;
+    uint32_t function;
+    uint32_t argument;
+    uint32_t stack_size;
+    uint32_t guest_id;
+    int detached;
+    int suspended;
+    pthread_mutex_t lock;
+    pthread_cond_t ready;
+    int started;
+};
+
+static void register_thread(uint32_t guest, int detached)
+{
+    pthread_mutex_lock(&threads_lock);
+    for (unsigned k = 0; k < 1024; ++k) {
+        if (threads[k].used && threads[k].guest == guest) threads[k].used = 0;
+    }
+    for (unsigned k = 0; k < 1024; ++k) {
+        if (!threads[k].used) {
+            threads[k] = (struct thread_record){guest, pthread_self(), 1, detached, 0, 0};
+            break;
+        }
+    }
+    pthread_mutex_unlock(&threads_lock);
+}
+
+static int thread_finished(uint32_t guest)
+{
+    int keep = 0;
+    pthread_mutex_lock(&threads_lock);
+    for (unsigned k = 0; k < 1024; ++k) {
+        if (!threads[k].used || threads[k].guest != guest) continue;
+        if (threads[k].detached) {
+            threads[k].used = 0;
+        } else {
+            threads[k].finished = 1;
+            keep = 1;
+        }
+        break;
+    }
+    pthread_mutex_unlock(&threads_lock);
+    return keep;
+}
+
+static void run_cleanup_handlers(struct gthread *t)
+{
+    for (int guard = 0; guard < 256; ++guard) {
+        uint32_t record = gr32(t->tsd + 4);
+        if (!record) break;
+        uint32_t routine = gr32(record), argument = gr32(record + 4);
+        gw32(t->tsd + 4, gr32(record + 8));
+        if (routine) cpu_call(routine, &argument, 1);
+    }
+}
+
+static __thread void (*body_finished)(void *);
+static __thread void *body_opaque;
+
+static void thread_ended(struct gthread *t)
+{
+    uint32_t guest = t->tsd;
+    run_key_destructors(t);
+    if (body_finished) body_finished(body_opaque);
+    t->keep_tsd = thread_finished(guest);
+    gthread_detach();
+}
+
+static void thread_cancelled(void *opaque)
+{
+    struct gthread *t = opaque;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);
+    run_cleanup_handlers(t);
+    thread_ended(t);
+}
+
+struct start_gate {
+    mach_port_t port;
+    int open;
+    int used;
+};
+
+static struct start_gate gates[64];
+static pthread_mutex_t gates_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t gates_changed = PTHREAD_COND_INITIALIZER;
+
+static struct start_gate *gate_add(mach_port_t port)
+{
+    struct start_gate *gate = NULL;
+    pthread_mutex_lock(&gates_lock);
+    for (int k = 0; k < 64 && !gate; ++k) {
+        if (!gates[k].used) gate = &gates[k];
+    }
+    if (gate) *gate = (struct start_gate){port, 0, 1};
+    pthread_mutex_unlock(&gates_lock);
+    return gate;
+}
+
+static void gate_wait(struct start_gate *gate)
+{
+    pthread_mutex_lock(&gates_lock);
+    while (!gate->open) pthread_cond_wait(&gates_changed, &gates_lock);
+    gate->used = 0;
+    pthread_mutex_unlock(&gates_lock);
+}
+
+static int gate_open(mach_port_t port)
+{
+    int found = 0;
+    pthread_mutex_lock(&gates_lock);
+    for (int k = 0; k < 64; ++k) {
+        if (gates[k].used && !gates[k].open && gates[k].port == port) {
+            gates[k].open = 1;
+            found = 1;
+        }
+    }
+    if (found) pthread_cond_broadcast(&gates_changed);
+    pthread_mutex_unlock(&gates_lock);
+    return found;
+}
+
+static void *thread_main(void *opaque)
+{
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);
+    guest_created = 1;
+    struct start_context *context = opaque;
+    struct gthread *t = gthread_attach_sized(context->stack_size);
+    uint32_t function = context->function, argument = context->argument;
+    uint32_t (*run)(void *) = context->run;
+    body_finished = context->finished;
+    body_opaque = context->opaque;
+    register_thread(t->tsd, context->detached);
+    struct start_gate *gate = context->suspended ? gate_add(pthread_mach_thread_np(pthread_self())) : NULL;
+    pthread_mutex_lock(&context->lock);
+    context->guest_id = t->tsd;
+    context->started = 1;
+    pthread_cond_signal(&context->ready);
+    pthread_mutex_unlock(&context->lock);
+    if (gate) gate_wait(gate);
+    uint32_t result;
+    pthread_cleanup_push(thread_cancelled, t);
+    result = run ? run(body_opaque) : (uint32_t)cpu_call(function, &argument, 1);
+    pthread_cleanup_pop(0);
+    thread_ended(t);
+    return (void *)(uintptr_t)result;
+}
+
+static int start_thread(struct start_context *context, pthread_t *host, uint32_t *guest_id)
+{
+    s32_host_before_threads();
+    pthread_mutex_init(&context->lock, NULL);
+    pthread_cond_init(&context->ready, NULL);
+    pthread_attr_t host_attr;
+    pthread_attr_init(&host_attr);
+    pthread_attr_setstacksize(&host_attr, 1 << 20);
+    if (context->detached) pthread_attr_setdetachstate(&host_attr, PTHREAD_CREATE_DETACHED);
+    int r = pthread_create(host, &host_attr, thread_main, context);
+    pthread_attr_destroy(&host_attr);
+    if (!r) {
+        pthread_mutex_lock(&context->lock);
+        while (!context->started) pthread_cond_wait(&context->ready, &context->lock);
+        pthread_mutex_unlock(&context->lock);
+        *guest_id = context->guest_id;
+    }
+    pthread_mutex_destroy(&context->lock);
+    pthread_cond_destroy(&context->ready);
+    free(context);
+    return r;
+}
+
+static void create_thread(struct gcall *c, int suspended);
+
+BRIDGE(b_create) { create_thread(c, 0); }
+BRIDGE(b_create_suspended) { create_thread(c, 1); }
+
+static void create_thread(struct gcall *c, int suspended)
+{
+    uint32_t attr = A(c, 1);
+    uint32_t stack_size = 512 * 1024;
+    int detached = 0;
+    if (attr && gr32(attr) != ATTR_SIG) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (attr) {
+        detached = gr32(attr + 4) == PTHREAD_CREATE_DETACHED;
+        if (gr32(attr + 8)) stack_size = gr32(attr + 8);
+    }
+    struct start_context *context = calloc(1, sizeof(*context));
+    context->function = A(c, 2);
+    context->argument = A(c, 3);
+    context->stack_size = stack_size;
+    context->detached = detached;
+    context->suspended = suspended;
+    pthread_t host;
+    uint32_t guest_id;
+    int r = start_thread(context, &host, &guest_id);
+    if (!r && A(c, 0)) gw32(A(c, 0), guest_id);
+    R32(c, (uint32_t)r);
+}
+
+int s32_thread_start(uint32_t (*run)(void *), void (*finished)(void *), void *opaque, uint32_t stack_size, pthread_t *out)
+{
+    struct start_context *context = calloc(1, sizeof(*context));
+    context->run = run;
+    context->finished = finished;
+    context->opaque = opaque;
+    context->stack_size = stack_size;
+    context->detached = 1;
+    uint32_t guest_id;
+    return start_thread(context, out, &guest_id);
+}
+
+static struct thread_record *find_thread(uint32_t guest)
+{
+    for (unsigned k = 0; k < 1024; ++k) {
+        if (threads[k].used && threads[k].guest == guest) return &threads[k];
+    }
+    return NULL;
+}
+
+static int host_thread(uint32_t guest, pthread_t *out, int forget)
+{
+    pthread_mutex_lock(&threads_lock);
+    struct thread_record *r = find_thread(guest);
+    if (r) {
+        *out = r->host;
+        if (forget) r->used = 0;
+    }
+    pthread_mutex_unlock(&threads_lock);
+    return r != NULL;
+}
+
+BRIDGE(b_join)
+{
+    uint32_t guest = A(c, 0);
+    pthread_mutex_lock(&threads_lock);
+    struct thread_record *record = find_thread(guest);
+    int state = !record ? ESRCH : record->detached || record->joining ? EINVAL : 0;
+    pthread_t host = record ? record->host : NULL;
+    if (!state) record->joining = 1;
+    pthread_mutex_unlock(&threads_lock);
+    if (state) {
+        R32(c, (uint32_t)state);
+        return;
+    }
+    if (pthread_equal(host, pthread_self())) {
+        pthread_mutex_lock(&threads_lock);
+        record->joining = 0;
+        pthread_mutex_unlock(&threads_lock);
+        R32(c, EDEADLK);
+        return;
+    }
+    void *value = NULL;
+    int point = bridge_cancel_point_begin();
+    int r = pthread_join(host, &value);
+    bridge_cancel_point_end(point);
+    pthread_mutex_lock(&threads_lock);
+    if (r) record->joining = 0;
+    else record->used = 0;
+    pthread_mutex_unlock(&threads_lock);
+    if (!r) gfree(guest);
+    if (!r && A(c, 1)) gw32(A(c, 1), (uint32_t)(uintptr_t)value);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_detach)
+{
+    uint32_t guest = A(c, 0);
+    pthread_mutex_lock(&threads_lock);
+    struct thread_record *record = find_thread(guest);
+    int state = !record ? ESRCH : record->detached || record->joining ? EINVAL : 0;
+    pthread_t host = record ? record->host : NULL;
+    int finished = record && !state && record->finished;
+    if (!state) {
+        if (finished) record->used = 0;
+        else record->detached = 1;
+    }
+    pthread_mutex_unlock(&threads_lock);
+    if (state) {
+        R32(c, (uint32_t)state);
+        return;
+    }
+    if (finished) gfree(guest);
+    R32(c, (uint32_t)pthread_detach(host));
+}
+static uint32_t l_self(const uint32_t *a) { return gthread_attach()->tsd; }
+BRIDGE(b_self) { R32(c, l_self(c->args)); }
+BRIDGE(b_equal) { R32(c, A(c, 0) == A(c, 1)); }
+BRIDGE(b_exit)
+{
+    if (guest_created) pthread_exit((void *)(uintptr_t)A(c, 0));
+    struct gthread *t = gthread_attach();
+    uint32_t guest = t->tsd;
+    run_cleanup_handlers(t);
+    run_key_destructors(t);
+    t->keep_tsd = thread_finished(guest);
+    gthread_detach();
+    pthread_exit((void *)(uintptr_t)A(c, 0));
+}
+
+BRIDGE(b_thread_resume)
+{
+    mach_port_t port = A(c, 0);
+    if (gate_open(port)) {
+        R32(c, KERN_SUCCESS);
+        return;
+    }
+    R32(c, (uint32_t)thread_resume(port));
+}
+
+BRIDGE(b_thread_suspend)
+{
+    mach_port_t port = A(c, 0);
+    int other = port != pthread_mach_thread_np(pthread_self());
+    if (other) gmem_hold();
+    kern_return_t r = thread_suspend(port);
+    if (other) gmem_let_go();
+    R32(c, (uint32_t)r);
+}
+
+BRIDGE(b_thread_terminate)
+{
+    mach_port_t port = A(c, 0);
+    if (port == pthread_mach_thread_np(pthread_self())) {
+        if (guest_created) pthread_exit(NULL);
+        gthread_detach();
+        pthread_exit(NULL);
+    }
+    gate_open(port);
+    R32(c, (uint32_t)thread_terminate(port));
+}
+
+BRIDGE(b_cancel)
+{
+    pthread_t host;
+    if (!host_thread(A(c, 0), &host, 0)) {
+        R32(c, ESRCH);
+        return;
+    }
+    R32(c, (uint32_t)pthread_cancel(host));
+}
+
+enum { GUEST_CANCEL_ENABLE = 1, GUEST_CANCEL_DISABLE = 0, GUEST_CANCEL_DEFERRED = 2, GUEST_CANCEL_ASYNC = 0 };
+
+BRIDGE(b_setcancelstate)
+{
+    uint32_t state = A(c, 0);
+    if (state != GUEST_CANCEL_ENABLE && state != GUEST_CANCEL_DISABLE) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (A(c, 1)) gw32(A(c, 1), guest_cancel_disabled ? GUEST_CANCEL_DISABLE : GUEST_CANCEL_ENABLE);
+    guest_cancel_disabled = state == GUEST_CANCEL_DISABLE;
+    R32(c, 0);
+}
+
+BRIDGE(b_setcanceltype)
+{
+    uint32_t type = A(c, 0);
+    if (type != GUEST_CANCEL_DEFERRED && type != GUEST_CANCEL_ASYNC) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (A(c, 1)) gw32(A(c, 1), guest_cancel_async ? GUEST_CANCEL_ASYNC : GUEST_CANCEL_DEFERRED);
+    guest_cancel_async = type == GUEST_CANCEL_ASYNC;
+    R32(c, 0);
+}
+
+BRIDGE(b_testcancel)
+{
+    int point = bridge_cancel_point_begin();
+    pthread_testcancel();
+    bridge_cancel_point_end(point);
+}
+BRIDGE(b_main_np) { R32(c, (uint32_t)pthread_main_np()); }
+BRIDGE(b_mach_thread_np)
+{
+    pthread_t host;
+    if (A(c, 0) == gthread_attach()->tsd) {
+        R32(c, pthread_mach_thread_np(pthread_self()));
+        return;
+    }
+    R32(c, host_thread(A(c, 0), &host, 0) ? pthread_mach_thread_np(host) : 0);
+}
+BRIDGE(b_setname_np) { R32(c, (uint32_t)pthread_setname_np(AS(c, 0))); }
+BRIDGE(b_threadid_np)
+{
+    uint64_t id = 0;
+    pthread_t host = pthread_self();
+    if (A(c, 0) && A(c, 0) != gthread_attach()->tsd) host_thread(A(c, 0), &host, 0);
+    int r = pthread_threadid_np(host, &id);
+    if (A(c, 1)) gw64(A(c, 1), id);
+    R32(c, (uint32_t)r);
+}
+static void copy_thread(struct gthread *t, void *context) { *(struct gthread *)context = *t; }
+
+BRIDGE(b_get_stacksize_np)
+{
+    struct gthread t = {0};
+    s32_signals_with_thread(A(c, 0), copy_thread, &t);
+    R32(c, t.stack_high - t.stack_low);
+}
+BRIDGE(b_get_stackaddr_np)
+{
+    struct gthread t = {0};
+    s32_signals_with_thread(A(c, 0), copy_thread, &t);
+    R32(c, t.stack_high);
+}
+enum {
+    ATTR_GUARD = 12,
+    ATTR_STACKADDR = 16,
+    ATTR_INHERIT = 20,
+    ATTR_POLICY = 24,
+    ATTR_PRIORITY = 28,
+    ATTR_SCOPE = 32,
+    MUTEXATTR_PROTOCOL = 8,
+    MUTEXATTR_PSHARED = 9,
+    MUTEXATTR_CEILING = 10,
+    CONDATTR_SIG = 0x434e4441,
+    RWLOCKATTR_SIG = 0x52574c41,
+};
+
+BRIDGE(b_attr_init)
+{
+    gw32(A(c, 0), ATTR_SIG);
+    gw32(A(c, 0) + 4, PTHREAD_CREATE_JOINABLE);
+    gw32(A(c, 0) + 8, 512 * 1024);
+    gw32(A(c, 0) + ATTR_GUARD, 4096);
+    gw32(A(c, 0) + ATTR_STACKADDR, 0);
+    gw32(A(c, 0) + ATTR_INHERIT, PTHREAD_INHERIT_SCHED);
+    gw32(A(c, 0) + ATTR_POLICY, SCHED_OTHER);
+    gw32(A(c, 0) + ATTR_PRIORITY, 31);
+    gw32(A(c, 0) + ATTR_SCOPE, PTHREAD_SCOPE_SYSTEM);
+    R32(c, 0);
+}
+
+static int attr_ok(struct gcall *c)
+{
+    if (A(c, 0) && gr32(A(c, 0)) == ATTR_SIG) return 1;
+    R32(c, EINVAL);
+    return 0;
+}
+
+static void attr_get(struct gcall *c, uint32_t offset)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1)) gw32(A(c, 1), gr32(A(c, 0) + offset));
+    R32(c, 0);
+}
+
+static void attr_set(struct gcall *c, uint32_t offset, uint32_t low, uint32_t high)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1) < low || A(c, 1) > high) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + offset, A(c, 1));
+    R32(c, 0);
+}
+
+BRIDGE(b_attr_getguardsize) { attr_get(c, ATTR_GUARD); }
+BRIDGE(b_attr_setguardsize)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1) & 0xfff) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + ATTR_GUARD, A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_attr_getinheritsched) { attr_get(c, ATTR_INHERIT); }
+BRIDGE(b_attr_setinheritsched) { attr_set(c, ATTR_INHERIT, PTHREAD_INHERIT_SCHED, PTHREAD_EXPLICIT_SCHED); }
+BRIDGE(b_attr_getschedpolicy) { attr_get(c, ATTR_POLICY); }
+BRIDGE(b_attr_setschedpolicy)
+{
+    if (attr_ok(c) && A(c, 1) == SCHED_FIFO) {
+        gw32(A(c, 0) + ATTR_POLICY, SCHED_FIFO);
+        R32(c, 0);
+        return;
+    }
+    attr_set(c, ATTR_POLICY, SCHED_OTHER, SCHED_RR);
+}
+BRIDGE(b_attr_getscope) { attr_get(c, ATTR_SCOPE); }
+BRIDGE(b_attr_setscope)
+{
+    if (attr_ok(c) && A(c, 1) == PTHREAD_SCOPE_PROCESS) {
+        R32(c, ENOTSUP);
+        return;
+    }
+    attr_set(c, ATTR_SCOPE, PTHREAD_SCOPE_SYSTEM, PTHREAD_SCOPE_SYSTEM);
+}
+BRIDGE(b_attr_getschedparam)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1)) {
+        gw32(A(c, 1), gr32(A(c, 0) + ATTR_PRIORITY));
+        gw32(A(c, 1) + 4, 0);
+    }
+    R32(c, 0);
+}
+BRIDGE(b_attr_setschedparam)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1)) gw32(A(c, 0) + ATTR_PRIORITY, gr32(A(c, 1)));
+    R32(c, 0);
+}
+BRIDGE(b_attr_getstackaddr) { attr_get(c, ATTR_STACKADDR); }
+BRIDGE(b_attr_setstackaddr)
+{
+    if (!attr_ok(c)) return;
+    gw32(A(c, 0) + ATTR_STACKADDR, A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_attr_getstack)
+{
+    if (!attr_ok(c)) return;
+    uint32_t size = gr32(A(c, 0) + 8), top = gr32(A(c, 0) + ATTR_STACKADDR);
+    if (A(c, 1)) gw32(A(c, 1), top ? top - size : 0);
+    if (A(c, 2)) gw32(A(c, 2), size);
+    R32(c, 0);
+}
+BRIDGE(b_attr_setstack)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 2) < 8192 || (A(c, 1) & 0xfff) || (A(c, 2) & 0xfff)) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + ATTR_STACKADDR, A(c, 1) + A(c, 2));
+    gw32(A(c, 0) + 8, A(c, 2));
+    R32(c, 0);
+}
+
+BRIDGE(b_mutexattr_getpshared)
+{
+    if (!mutexattr_ok(c)) return;
+    uint8_t v = gr8(A(c, 0) + MUTEXATTR_PSHARED);
+    if (A(c, 1)) gw32(A(c, 1), v ? v : PTHREAD_PROCESS_PRIVATE);
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_setpshared)
+{
+    if (!mutexattr_ok(c)) return;
+    if (A(c, 1) != PTHREAD_PROCESS_PRIVATE && A(c, 1) != PTHREAD_PROCESS_SHARED) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw8(A(c, 0) + MUTEXATTR_PSHARED, (uint8_t)A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_getprotocol)
+{
+    if (!mutexattr_ok(c)) return;
+    if (A(c, 1)) gw32(A(c, 1), gr8(A(c, 0) + MUTEXATTR_PROTOCOL));
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_setprotocol)
+{
+    if (!mutexattr_ok(c)) return;
+    if (A(c, 1) > PTHREAD_PRIO_PROTECT) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw8(A(c, 0) + MUTEXATTR_PROTOCOL, (uint8_t)A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_getprioceiling)
+{
+    if (!mutexattr_ok(c)) return;
+    if (A(c, 1)) gw32(A(c, 1), (uint32_t)(int32_t)(int16_t)gr16(A(c, 0) + MUTEXATTR_CEILING));
+    R32(c, 0);
+}
+BRIDGE(b_mutexattr_setprioceiling)
+{
+    if (!mutexattr_ok(c)) return;
+    gw16(A(c, 0) + MUTEXATTR_CEILING, (uint16_t)A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_mutex_getprioceiling)
+{
+    int ceiling = 0;
+    pthread_mutex_t *m = guest_mutex(A(c, 0));
+    int r = m ? pthread_mutex_getprioceiling(m, &ceiling) : EINVAL;
+    if (!r && A(c, 1)) gw32(A(c, 1), (uint32_t)ceiling);
+    R32(c, (uint32_t)r);
+}
+BRIDGE(b_mutex_setprioceiling)
+{
+    int old = 0;
+    pthread_mutex_t *m = guest_mutex(A(c, 0));
+    int r = m ? pthread_mutex_setprioceiling(m, (int)A(c, 1), &old) : EINVAL;
+    if (!r && A(c, 2)) gw32(A(c, 2), (uint32_t)old);
+    R32(c, (uint32_t)r);
+}
+
+BRIDGE(b_condattr_init) { gw32(A(c, 0), CONDATTR_SIG); gw32(A(c, 0) + 4, PTHREAD_PROCESS_PRIVATE); R32(c, 0); }
+BRIDGE(b_condattr_getpshared)
+{
+    uint32_t v = A(c, 0) && gr32(A(c, 0)) == CONDATTR_SIG ? gr32(A(c, 0) + 4) : PTHREAD_PROCESS_PRIVATE;
+    if (A(c, 1)) gw32(A(c, 1), v);
+    R32(c, 0);
+}
+BRIDGE(b_condattr_setpshared)
+{
+    if (A(c, 1) != PTHREAD_PROCESS_PRIVATE && A(c, 1) != PTHREAD_PROCESS_SHARED) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (A(c, 0) && gr32(A(c, 0)) == CONDATTR_SIG) gw32(A(c, 0) + 4, A(c, 1));
+    R32(c, 0);
+}
+
+BRIDGE(b_rwlockattr_init) { gw32(A(c, 0), RWLOCKATTR_SIG); gw32(A(c, 0) + 4, PTHREAD_PROCESS_PRIVATE); R32(c, 0); }
+BRIDGE(b_rwlockattr_destroy) { gw32(A(c, 0), 0); R32(c, 0); }
+BRIDGE(b_rwlockattr_getpshared)
+{
+    if (!A(c, 0) || gr32(A(c, 0)) != RWLOCKATTR_SIG) {
+        R32(c, EINVAL);
+        return;
+    }
+    if (A(c, 1)) gw32(A(c, 1), gr32(A(c, 0) + 4));
+    R32(c, 0);
+}
+BRIDGE(b_rwlockattr_setpshared)
+{
+    if (!A(c, 0) || gr32(A(c, 0)) != RWLOCKATTR_SIG ||
+        (A(c, 1) != PTHREAD_PROCESS_PRIVATE && A(c, 1) != PTHREAD_PROCESS_SHARED)) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + 4, A(c, 1));
+    R32(c, 0);
+}
+
+static int concurrency;
+
+BRIDGE(b_getconcurrency) { R32(c, (uint32_t)concurrency); }
+BRIDGE(b_setconcurrency)
+{
+    if ((int32_t)A(c, 0) < 0) {
+        R32(c, EINVAL);
+        return;
+    }
+    concurrency = (int)A(c, 0);
+    R32(c, 0);
+}
+BRIDGE(b_yield_np) { (void)c; sched_yield(); }
+BRIDGE(b_is_threaded_np) { R32(c, (uint32_t)pthread_is_threaded_np()); }
+
+static int any_host_thread(uint32_t guest, pthread_t *out)
+{
+    if (guest == gthread_attach()->tsd) {
+        *out = pthread_self();
+        return 1;
+    }
+    if (host_thread(guest, out, 0)) return 1;
+    uintptr_t host = s32_signals_host_thread(guest);
+    if (!host) return 0;
+    *out = (pthread_t)host;
+    return 1;
+}
+
+BRIDGE(b_getname_np)
+{
+    pthread_t host;
+    if (!any_host_thread(A(c, 0), &host)) {
+        R32(c, ESRCH);
+        return;
+    }
+    R32(c, (uint32_t)pthread_getname_np(host, AP(c, 1), A(c, 2)));
+}
+
+BRIDGE(b_from_mach_thread_np)
+{
+    if ((mach_port_t)A(c, 0) == pthread_mach_thread_np(pthread_self())) {
+        R32(c, gthread_attach()->tsd);
+        return;
+    }
+    R32(c, s32_signals_guest_for_port(A(c, 0)));
+}
+
+BRIDGE(b_cond_signal_thread_np)
+{
+    pthread_t host = NULL;
+    if (A(c, 1) && !any_host_thread(A(c, 1), &host)) {
+        R32(c, ESRCH);
+        return;
+    }
+    pthread_cond_t *cond = guest_cond(A(c, 0));
+    R32(c, cond ? (uint32_t)pthread_cond_signal_thread_np(cond, host) : EINVAL);
+}
+
+BRIDGE(b_getugid_np)
+{
+    guest_set_errno(ESRCH);
+    R32(c, (uint32_t)-1);
+}
+
+BRIDGE(b_setugid_np)
+{
+    guest_set_errno(EPERM);
+    R32(c, (uint32_t)-1);
+}
+
+struct fork_hook {
+    uint32_t prepare, parent, child;
+};
+
+static struct fork_hook fork_hooks[64];
+static int fork_hook_count;
+
+static void run_fork_hooks(int which)
+{
+    if (!gthread_current()) return;
+    if (which == 0) {
+        for (int k = fork_hook_count - 1; k >= 0; --k)
+            if (fork_hooks[k].prepare) cpu_call(fork_hooks[k].prepare, NULL, 0);
+        return;
+    }
+    for (int k = 0; k < fork_hook_count; ++k) {
+        uint32_t fn = which == 1 ? fork_hooks[k].parent : fork_hooks[k].child;
+        if (fn) cpu_call(fn, NULL, 0);
+    }
+}
+
+static void fork_prepare(void) { run_fork_hooks(0); }
+static void fork_parent(void) { run_fork_hooks(1); }
+static void fork_child(void) { run_fork_hooks(2); }
+
+BRIDGE(b_atfork)
+{
+    static int registered;
+    if (fork_hook_count >= 64) {
+        R32(c, ENOMEM);
+        return;
+    }
+    if (!registered) {
+        registered = 1;
+        pthread_atfork(fork_prepare, fork_parent, fork_child);
+    }
+    fork_hooks[fork_hook_count++] = (struct fork_hook){A(c, 0), A(c, 1), A(c, 2)};
+    R32(c, 0);
+}
+BRIDGE(b_attr_destroy)
+{
+    if (!attr_ok(c)) return;
+    gw32(A(c, 0), 0);
+    R32(c, 0);
+}
+BRIDGE(b_attr_setdetachstate) { attr_set(c, 4, PTHREAD_CREATE_JOINABLE, PTHREAD_CREATE_DETACHED); }
+BRIDGE(b_attr_getdetachstate) { attr_get(c, 4); }
+BRIDGE(b_attr_setstacksize)
+{
+    if (!attr_ok(c)) return;
+    if (A(c, 1) < 8192 || (A(c, 1) & 0xfff)) {
+        R32(c, EINVAL);
+        return;
+    }
+    gw32(A(c, 0) + 8, A(c, 1));
+    R32(c, 0);
+}
+BRIDGE(b_attr_getstacksize) { attr_get(c, 8); }
+BRIDGE(b_sched_yield) { R32(c, (uint32_t)sched_yield()); }
+static void set_sched(struct gthread *t, void *context)
+{
+    const int *value = context;
+    t->sched_policy = value[0];
+    t->sched_priority = value[1];
+}
+BRIDGE(b_getschedparam)
+{
+    struct gthread t = {0};
+    if (!s32_signals_with_thread(A(c, 0), copy_thread, &t)) {
+        R32(c, ESRCH);
+        return;
+    }
+    gw32(A(c, 1), t.sched_policy ? (uint32_t)t.sched_policy : SCHED_OTHER);
+    gw32(A(c, 2), t.sched_policy ? (uint32_t)t.sched_priority : 31);
+    R32(c, 0);
+}
+BRIDGE(b_setschedparam)
+{
+    int value[2] = {(int)A(c, 1), (int)gr32(A(c, 2))};
+    if (value[0] != SCHED_OTHER && value[0] != SCHED_RR && value[0] != SCHED_FIFO) R32(c, EINVAL);
+    else R32(c, s32_signals_with_thread(A(c, 0), set_sched, value) ? 0 : ESRCH);
+}
+
+static uint32_t *atomic32(struct gcall *c, unsigned index)
+{
+    return (uint32_t *)g2h(A(c, index));
+}
+
+static uint32_t l_atomic_add32(const uint32_t *a) { return __atomic_add_fetch((uint32_t *)g2h(a[1]), a[0], __ATOMIC_SEQ_CST); }
+static uint32_t l_atomic_increment32(const uint32_t *a) { return __atomic_add_fetch((uint32_t *)g2h(a[0]), 1, __ATOMIC_SEQ_CST); }
+static uint32_t l_atomic_decrement32(const uint32_t *a) { return __atomic_sub_fetch((uint32_t *)g2h(a[0]), 1, __ATOMIC_SEQ_CST); }
+static uint32_t l_atomic_cas32(const uint32_t *a)
+{
+    uint32_t expected = a[0];
+    return __atomic_compare_exchange_n((uint32_t *)g2h(a[2]), &expected, a[1], 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static uint32_t l_memory_barrier(const uint32_t *a)
+{
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    return 0;
+}
+static uint32_t l_spin_lock_try(const uint32_t *a)
+{
+    uint32_t expected = 0;
+    return __atomic_compare_exchange_n((uint32_t *)g2h(a[0]), &expected, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static uint32_t l_spin_lock_unlock(const uint32_t *a)
+{
+    __atomic_store_n((uint32_t *)g2h(a[0]), 0, __ATOMIC_RELEASE);
+    return 0;
+}
+
+BRIDGE(b_atomic_add32) { R32(c, l_atomic_add32(c->args)); }
+BRIDGE(b_atomic_increment32) { R32(c, l_atomic_increment32(c->args)); }
+BRIDGE(b_atomic_decrement32) { R32(c, l_atomic_decrement32(c->args)); }
+BRIDGE(b_atomic_or32) { R32(c, __atomic_or_fetch(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_and32) { R32(c, __atomic_and_fetch(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_xor32) { R32(c, __atomic_xor_fetch(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_or32_orig) { R32(c, __atomic_fetch_or(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_and32_orig) { R32(c, __atomic_fetch_and(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_xor32_orig) { R32(c, __atomic_fetch_xor(atomic32(c, 1), A(c, 0), __ATOMIC_SEQ_CST)); }
+BRIDGE(b_atomic_cas32) { R32(c, l_atomic_cas32(c->args)); }
+BRIDGE(b_atomic_add64)
+{
+    uint64_t *p = (uint64_t *)g2h(A(c, 2));
+    R64(c, __atomic_add_fetch(p, (uint64_t)AQ(c, 0), __ATOMIC_SEQ_CST));
+}
+BRIDGE(b_atomic_increment64)
+{
+    uint64_t *p = (uint64_t *)g2h(A(c, 0));
+    R64(c, __atomic_add_fetch(p, 1, __ATOMIC_SEQ_CST));
+}
+BRIDGE(b_atomic_decrement64)
+{
+    uint64_t *p = (uint64_t *)g2h(A(c, 0));
+    R64(c, __atomic_sub_fetch(p, 1, __ATOMIC_SEQ_CST));
+}
+BRIDGE(b_atomic_cas64)
+{
+    uint64_t expected = (uint64_t)AQ(c, 0);
+    uint64_t *p = (uint64_t *)g2h(A(c, 4));
+    R32(c, __atomic_compare_exchange_n(p, &expected, (uint64_t)AQ(c, 2), 0, __ATOMIC_SEQ_CST,
+                                       __ATOMIC_SEQ_CST));
+}
+BRIDGE(b_atomic_test_and_set)
+{
+    uint32_t n = A(c, 0);
+    uint8_t *byte = (uint8_t *)g2h(A(c, 1) + (n >> 3));
+    uint8_t mask = (uint8_t)(0x80u >> (n & 7));
+    R32(c, (__atomic_fetch_or(byte, mask, __ATOMIC_SEQ_CST) & mask) != 0);
+}
+BRIDGE(b_atomic_test_and_clear)
+{
+    uint32_t n = A(c, 0);
+    uint8_t *byte = (uint8_t *)g2h(A(c, 1) + (n >> 3));
+    uint8_t mask = (uint8_t)(0x80u >> (n & 7));
+    R32(c, (__atomic_fetch_and(byte, (uint8_t)~mask, __ATOMIC_SEQ_CST) & mask) != 0);
+}
+BRIDGE(b_memory_barrier) { l_memory_barrier(c->args); }
+BRIDGE(b_spin_lock_try) { R32(c, l_spin_lock_try(c->args)); }
+BRIDGE(b_spin_lock_lock)
+{
+    uint32_t *lock = atomic32(c, 0);
+    unsigned spins = 0;
+    for (;;) {
+        uint32_t expected = 0;
+        if (__atomic_compare_exchange_n(lock, &expected, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) break;
+        if (++spins > 64) sched_yield();
+    }
+}
+BRIDGE(b_spin_lock_unlock) { l_spin_lock_unlock(c->args); }
+
+static pthread_mutex_t queue_lock = PTHREAD_MUTEX_INITIALIZER;
+
+BRIDGE(b_atomic_enqueue)
+{
+    uint32_t head = A(c, 0), item = A(c, 1), offset = A(c, 2);
+    pthread_mutex_lock(&queue_lock);
+    gw32(item + offset, gr32(head));
+    gw32(head, item);
+    pthread_mutex_unlock(&queue_lock);
+}
+BRIDGE(b_atomic_dequeue)
+{
+    uint32_t head = A(c, 0), offset = A(c, 1);
+    pthread_mutex_lock(&queue_lock);
+    uint32_t item = gr32(head);
+    if (item) gw32(head, gr32(item + offset));
+    pthread_mutex_unlock(&queue_lock);
+    R32(c, item);
+}
+/* first item, last item and a lock */
+BRIDGE(b_atomic_fifo_enqueue)
+{
+    uint32_t queue = A(c, 0), item = A(c, 1), offset = A(c, 2);
+    pthread_mutex_lock(&queue_lock);
+    gw32(item + offset, 0);
+    if (gr32(queue)) gw32(gr32(queue + 4) + offset, item);
+    else gw32(queue, item);
+    gw32(queue + 4, item);
+    pthread_mutex_unlock(&queue_lock);
+}
+BRIDGE(b_atomic_fifo_dequeue)
+{
+    uint32_t queue = A(c, 0), offset = A(c, 1);
+    pthread_mutex_lock(&queue_lock);
+    uint32_t item = gr32(queue), next = item ? gr32(item + offset) : 0;
+    if (item) gw32(queue, next);
+    if (item && !next) gw32(queue + 4, 0);
+    pthread_mutex_unlock(&queue_lock);
+    R32(c, item);
+}
+
+static const struct bridge_def defs[] = {
+    BFN("_pthread_mutex_init", b_mutex_init),
+    BFN("_pthread_mutex_destroy", b_mutex_destroy),
+    BFN("_pthread_mutex_lock", b_mutex_lock),
+    BFN("_pthread_mutex_trylock", b_mutex_trylock),
+    BFN("_pthread_mutex_unlock", b_mutex_unlock),
+    BFN("_pthread_mutexattr_init", b_mutexattr_init),
+    BFN("_pthread_mutexattr_destroy", b_mutexattr_destroy),
+    BFN("_pthread_mutexattr_settype", b_mutexattr_settype),
+    BFN("_pthread_mutexattr_gettype", b_mutexattr_gettype),
+    BFN("_pthread_mutexattr_setpshared", b_mutexattr_setpshared),
+    BFN("_pthread_mutexattr_getpshared", b_mutexattr_getpshared),
+    BFN("_pthread_mutexattr_setprotocol", b_mutexattr_setprotocol),
+    BFN("_pthread_mutexattr_getprotocol", b_mutexattr_getprotocol),
+    BFN("_pthread_mutexattr_setprioceiling", b_mutexattr_setprioceiling),
+    BFN("_pthread_mutexattr_getprioceiling", b_mutexattr_getprioceiling),
+    BFN("_pthread_mutex_getprioceiling", b_mutex_getprioceiling),
+    BFN("_pthread_mutex_setprioceiling", b_mutex_setprioceiling),
+    BFN("_pthread_condattr_init", b_condattr_init),
+    BFN("_pthread_condattr_destroy", b_attr_noop),
+    BFN("_pthread_condattr_setpshared", b_condattr_setpshared),
+    BFN("_pthread_condattr_getpshared", b_condattr_getpshared),
+    BFN("_pthread_rwlockattr_init", b_rwlockattr_init),
+    BFN("_pthread_rwlockattr_destroy", b_rwlockattr_destroy),
+    BFN("_pthread_rwlockattr_getpshared", b_rwlockattr_getpshared),
+    BFN("_pthread_rwlockattr_setpshared", b_rwlockattr_setpshared),
+    BFN("_pthread_attr_getguardsize", b_attr_getguardsize),
+    BFN("_pthread_attr_setguardsize", b_attr_setguardsize),
+    BFN("_pthread_attr_getinheritsched", b_attr_getinheritsched),
+    BFN("_pthread_attr_getschedparam", b_attr_getschedparam),
+    BFN("_pthread_attr_getschedpolicy", b_attr_getschedpolicy),
+    BFN("_pthread_attr_getscope", b_attr_getscope),
+    BFN("_pthread_attr_getstack", b_attr_getstack),
+    BFN("_pthread_attr_setstack", b_attr_setstack),
+    BFN("_pthread_attr_getstackaddr", b_attr_getstackaddr),
+    BFN("_pthread_attr_setstackaddr", b_attr_setstackaddr),
+    BFN("_pthread_getconcurrency", b_getconcurrency),
+    BFN("_pthread_setconcurrency", b_setconcurrency),
+    BFN("_pthread_yield_np", b_yield_np),
+    BFN("_pthread_is_threaded_np", b_is_threaded_np),
+    BFN("_pthread_getname_np", b_getname_np),
+    BFN("_pthread_from_mach_thread_np", b_from_mach_thread_np),
+    BFN("_pthread_cond_signal_thread_np", b_cond_signal_thread_np),
+    BFN("_pthread_getugid_np", b_getugid_np),
+    BFN("_pthread_setugid_np", b_setugid_np),
+    BFN("_pthread_atfork", b_atfork),
+    BFN("_pthread_cond_init", b_cond_init),
+    BFN("_pthread_cond_destroy", b_cond_destroy),
+    BFN("_pthread_cond_signal", b_cond_signal),
+    BFN("_pthread_cond_broadcast", b_cond_broadcast),
+    BFN("_pthread_cond_wait", b_cond_wait),
+    BFN("_pthread_cond_timedwait", b_cond_timedwait),
+    BFN("_pthread_cond_timedwait_relative_np", b_cond_timedwait_relative),
+    BFN("_pthread_rwlock_init", b_rwlock_init),
+    BFN("_pthread_rwlock_destroy", b_rwlock_destroy),
+    BFN("_pthread_rwlock_rdlock", b_rwlock_rdlock),
+    BFN("_pthread_rwlock_wrlock", b_rwlock_wrlock),
+    BFN("_pthread_rwlock_tryrdlock", b_rwlock_tryrdlock),
+    BFN("_pthread_rwlock_trywrlock", b_rwlock_trywrlock),
+    BFN("_pthread_rwlock_unlock", b_rwlock_unlock),
+    BFN("_pthread_once", b_once),
+    BFN("_pthread_key_create", b_key_create),
+    BFN("_pthread_key_delete", b_key_delete),
+    BFN("_pthread_getspecific", b_getspecific),
+    BFN("_s32_tlv_address", b_tlv_address),
+    BFN("__tlv_bootstrap", b_tlv_bootstrap),
+    BFN("_pthread_setspecific", b_setspecific),
+    BFN("_pthread_create", b_create),
+    BFN("_pthread_join", b_join),
+    BFN("_pthread_detach", b_detach),
+    BFN("_pthread_self", b_self),
+    BFN("_pthread_equal", b_equal),
+    BFN("_pthread_exit", b_exit),
+    BFN("_pthread_main_np", b_main_np),
+    BFN("_pthread_mach_thread_np", b_mach_thread_np),
+    BFN("_pthread_setname_np", b_setname_np),
+    BFN("_pthread_threadid_np", b_threadid_np),
+    BFN("_pthread_get_stacksize_np", b_get_stacksize_np),
+    BFN("_pthread_get_stackaddr_np", b_get_stackaddr_np),
+    BFN("_pthread_attr_init", b_attr_init),
+    BFN("_pthread_attr_destroy", b_attr_destroy),
+    BFN("_pthread_attr_setdetachstate", b_attr_setdetachstate),
+    BFN("_pthread_attr_getdetachstate", b_attr_getdetachstate),
+    BFN("_pthread_attr_setstacksize", b_attr_setstacksize),
+    BFN("_pthread_attr_getstacksize", b_attr_getstacksize),
+    BFN("_pthread_attr_setscope", b_attr_setscope),
+    BFN("_pthread_attr_setschedparam", b_attr_setschedparam),
+    BFN("_pthread_attr_setschedpolicy", b_attr_setschedpolicy),
+    BFN("_pthread_attr_setinheritsched", b_attr_setinheritsched),
+    BFN("_pthread_setschedparam", b_setschedparam),
+    BFN("_pthread_getschedparam", b_getschedparam),
+    BFN("_pthread_setcancelstate", b_setcancelstate),
+    BFN("_pthread_setcanceltype", b_setcanceltype),
+    BFN("_pthread_testcancel", b_testcancel),
+    BFN("_pthread_cancel", b_cancel),
+    BFN("_pthread_create_suspended_np", b_create_suspended),
+    BFN("_thread_resume", b_thread_resume),
+    BFN("_thread_suspend", b_thread_suspend),
+    BFN("_thread_terminate", b_thread_terminate),
+    BFN("_sched_yield", b_sched_yield),
+    BFN("_OSAtomicAdd32", b_atomic_add32),
+    BFN("_OTAtomicAdd32", b_atomic_add32),
+    BFN("_OTCompareAndSwap32", b_atomic_cas32),
+    BFN("_OTCompareAndSwapPtr", b_atomic_cas32),
+    BFN("_OSAtomicAdd32Barrier", b_atomic_add32),
+    BFN("_OSAtomicIncrement32", b_atomic_increment32),
+    BFN("_OSAtomicIncrement32Barrier", b_atomic_increment32),
+    BFN("_OSAtomicDecrement32", b_atomic_decrement32),
+    BFN("_OSAtomicDecrement32Barrier", b_atomic_decrement32),
+    BFN("_OSAtomicOr32", b_atomic_or32),
+    BFN("_OSAtomicOr32Barrier", b_atomic_or32),
+    BFN("_OSAtomicAnd32", b_atomic_and32),
+    BFN("_OSAtomicAnd32Barrier", b_atomic_and32),
+    BFN("_OSAtomicXor32", b_atomic_xor32),
+    BFN("_OSAtomicXor32Barrier", b_atomic_xor32),
+    BFN("_OSAtomicOr32Orig", b_atomic_or32_orig),
+    BFN("_OSAtomicOr32OrigBarrier", b_atomic_or32_orig),
+    BFN("_OSAtomicAnd32Orig", b_atomic_and32_orig),
+    BFN("_OSAtomicAnd32OrigBarrier", b_atomic_and32_orig),
+    BFN("_OSAtomicXor32Orig", b_atomic_xor32_orig),
+    BFN("_OSAtomicXor32OrigBarrier", b_atomic_xor32_orig),
+    BFN("_OSAtomicCompareAndSwap32", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwap32Barrier", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapInt", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapIntBarrier", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapLong", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapLongBarrier", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapPtr", b_atomic_cas32),
+    BFN("_OSAtomicCompareAndSwapPtrBarrier", b_atomic_cas32),
+    BFN("_OSAtomicAdd64", b_atomic_add64),
+    BFN("_OSAtomicAdd64Barrier", b_atomic_add64),
+    BFN("_OSAtomicIncrement64", b_atomic_increment64),
+    BFN("_OSAtomicIncrement64Barrier", b_atomic_increment64),
+    BFN("_OSAtomicDecrement64", b_atomic_decrement64),
+    BFN("_OSAtomicDecrement64Barrier", b_atomic_decrement64),
+    BFN("_OSAtomicCompareAndSwap64", b_atomic_cas64),
+    BFN("_OSAtomicCompareAndSwap64Barrier", b_atomic_cas64),
+    BFN("_OSAtomicTestAndSet", b_atomic_test_and_set),
+    BFN("_OSAtomicTestAndSetBarrier", b_atomic_test_and_set),
+    BFN("_OSAtomicTestAndClear", b_atomic_test_and_clear),
+    BFN("_OSAtomicTestAndClearBarrier", b_atomic_test_and_clear),
+    BFN("_OSMemoryBarrier", b_memory_barrier),
+    BFN("_OSSpinLockTry", b_spin_lock_try),
+    BFN("_OSSpinLockLock", b_spin_lock_lock),
+    BFN("_OSSpinLockUnlock", b_spin_lock_unlock),
+    BFN("_OSAtomicEnqueue", b_atomic_enqueue),
+    BFN("_OSAtomicDequeue", b_atomic_dequeue),
+    BFN("_OSAtomicFifoEnqueue", b_atomic_fifo_enqueue),
+    BFN("_OSAtomicFifoDequeue", b_atomic_fifo_dequeue),
+};
+
+const struct bridge_leaf bridge_thread_leaves[] = {
+    {b_getspecific, l_getspecific}, {b_self, l_self}, {b_mutex_lock, l_mutex_lock}, {b_mutex_trylock, l_mutex_trylock},
+    {b_mutex_unlock, l_mutex_unlock}, {b_atomic_add32, l_atomic_add32}, {b_atomic_increment32, l_atomic_increment32},
+    {b_atomic_decrement32, l_atomic_decrement32}, {b_atomic_cas32, l_atomic_cas32},
+    {b_memory_barrier, l_memory_barrier}, {b_spin_lock_try, l_spin_lock_try}, {b_spin_lock_unlock, l_spin_lock_unlock},
+};
+const unsigned bridge_thread_leaf_count = sizeof(bridge_thread_leaves) / sizeof(bridge_thread_leaves[0]);
+
+void bridge_pthread_register(void)
+{
+    bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
+}

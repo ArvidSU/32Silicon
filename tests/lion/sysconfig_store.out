@@ -1,0 +1,29 @@
+store 1 type 1 info retained 1
+proxies key State:/Network/Global/Proxies
+proxies 1 without a store 1 equal 1
+watch keys 1 patterns 1 nothing 1 no store 0 error 2001
+source 1 on the run loop 1 changes 0 without a store 0 error 2001
+missing value 1 error 1004 No such key
+empty list 1 count 0
+made State:/x/5 State:/Network/Global/IPv4 State:/Network/Interface/en0/Link
+computer name key Setup:/System console user key State:/Users/ConsoleUser
+released 1
+127.0.0.1: target 1 flags 1 10002
+ callback 1 retained 1 scheduled 1 unscheduled 1 again 0 callback cleared 1 released 1
+0.0.0.0: target 1 flags 1 10002
+ callback 1 retained 1 scheduled 1 unscheduled 1 again 0 callback cleared 1 released 1
+no address 1 error 1002 empty name 1 error 1002
+no target: flags 0[crashes in SCNetworkReachabilitySetCallback]
+ callback 246 schedule 0 unschedule 0 error 1002
+0 Success!
+1001 Failed!
+1002 Invalid argument
+1003 Permission denied
+1004 No such key
+1005 Key already defined
+1006 Lock already held
+1007 Lock required for this operation
+2001 Configuration daemon session not active
+3001 Preference session not active
+12345 unknown error code
+2 No such file or directory

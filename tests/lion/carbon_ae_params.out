@@ -1,0 +1,61 @@
+initialised 'null' 0x0 size 0
+replace in null 0 'long' 0:1234
+replace again 0 'TEXT' 0:"longer text"
+replace empty 0 'null' 0:'null'()
+build 0 error 0 0 record 1 'reco' 0:{ 'a   ':1, 'b   ':[ 1, 2, 3 ], 'c   ':"text" }
+list is a record 0, text 0, count -1701
+size of c 0 'TEXT' 4, of none -1701 '----' -1, of b 0 'list' 70
+get b 0 'list' 0:[ 1, 2, 3 ]
+ item 0 -1701 '----' -1, item 1 0 'shor' 2, item 2 0 'shor' 2, item 3 0 'shor' 2, item 4 -1701 '----' -1,
+delete item 0 -50, 9 -1701, 2 0 'list' 0:[ 1, 3 ]
+put param 0, new 0, into text -1704, into list -1704 'reco' 0:{ 'a   ':1, 'b   ':[ 1, 3 ], 'c   ':"text", 'n   ':"x" }
+get as text 0 'TEXT' 0:"1"
+get none -1701 'null', impossible -1700 'null'
+delete c 0, again -1701, in list -1704 'reco' 0:{ 'a   ':1, 'b   ':[ 1, 3 ], 'n   ':"x" }
+build event 0 error 0 0
+event 'aevt' 0:'test'\'attr'{ '----':77, 'data':"some text", 'n   ':'abcd', 'i   ':5 }
+attribute 'evcl' size 0 'type' 4 get 0 'type' 4 test
+attribute 'evid' size 0 'type' 4 get 0 'type' 4 attr
+attribute 'addr' size 0 'psn ' 8 get 0 'psn ' 8
+attribute 'rtid' size 0 'shor' 2 get 0 'shor' 2 
+attribute 'tran' size 0 'long' 4 get 0 'long' 4 ....
+attribute 'inte' size 0 'long' 4 get 0 'long' 4 ...p
+attribute 'timo' size 0 'long' 4 get 0 'long' 4 ....
+attribute 'esrc' size 0 'shor' 2 get 0 'shor' 2 ....
+attribute 'miss' size -1701 '----' -1 get -1701 'null' 0
+attribute 'optk' size -1701 '----' -1 get -1701 'null' 0
+attribute 'from' size 0 'psn ' 8 get 0 'psn ' 8
+attribute 'zzzz' size -1701 '----' -1 get -1701 'null' 0
+bad format -1740 error 13 13 'null'
+interaction 0 2 set self 0 user 0 set all 0
+object init 0
+current outside a handler 0 'null'
+install 0
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+send mode 0 0
+  reply 'aevt' 0:'aevt'\'ansr'{ '----':42 }
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+send mode 2 -10000
+  reply 'aevt' 0:'aevt'\'ansr'{  }
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+  suspend 0
+send to suspend -1712
+set current 0 get 0 'aevt'
+  second handler refcon 9 put 0
+resume 0 0
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+  suspend 0
+send to suspend -1712
+set current 0 get 0 'aevt'
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+resume 1 0
+  handler 'send' refcon 5 reply 'aevt' current 0 'send' reset timer -600
+  suspend 0
+send to suspend -1712
+set current 0 get 0 'aevt'
+resume 2 0
+process an ordinary event 1
+no handler -1708
+  reply 'aevt' 0:'aevt'\'ansr'{  }
+to an application that is not running -600 waiting -600 'null'
+to nobody -1701

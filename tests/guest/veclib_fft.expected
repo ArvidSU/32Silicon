@@ -1,0 +1,4 @@
+impulse spectrum: 1.0+0.0i 1.0+0.0i 1.0+0.0i 1.0+0.0i 1.0+0.0i 1.0+0.0i 1.0+0.0i 1.0+0.0i
+shifted impulse bin 2: 0.000 -1.000
+vsmul: 0.5 1.0 1.5 2.0
+hid plugin: e00002c7 0 9

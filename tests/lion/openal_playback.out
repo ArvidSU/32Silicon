@@ -1,0 +1,46 @@
+a new buffer (0): 0 bytes, 0 Hz, 0 bits, 0 channels (0)
+format 1100 (0): 800 bytes, 11025 Hz, 8 bits, 1 channels (0)
+format 1101 (0): 800 bytes, 22050 Hz, 16 bits, 1 channels (0)
+format 1102 (0): 800 bytes, 33075 Hz, 8 bits, 2 channels (0)
+format 1103 (0): 800 bytes, 44100 Hz, 16 bits, 2 channels (0)
+format 10010 (0): 800 bytes, 11025 Hz, 32 bits, 1 channels (0)
+format 10011 (0): 800 bytes, 22050 Hz, 32 bits, 2 channels (0)
+format 7777 (a003): 800 bytes, 22050 Hz, 32 bits, 2 channels (0)
+half a frame (0): 802 bytes, 22050 Hz, 16 bits, 2 channels (0)
+no samples (0): 0 bytes, 22050 Hz, 16 bits, 1 channels (0)
+a buffer nobody made (a001), known 0
+no samples set: initial, queued 1, processed 0, buffer 1, type 1028 (a001)
+no samples played: stopped, queued 1, processed 1, buffer 1, type 1028 (0)
+play without a buffer: initial, queued 0, processed 0, buffer 0, type 1030 (0)
+stop without a buffer: initial, queued 0, processed 0, buffer 0, type 1030 (0)
+unknown buffer (a003)
+set: initial, queued 1, processed 0, buffer 2, type 1028 (0)
+play: playing, queued 1, processed 0, buffer 2, type 1028 (0)
+while it plays: another buffer (a004), new samples (a004), deleting the buffer (a004), queueing (a004)
+finished: stopped, queued 1, processed 1, buffer 2, type 1028 (0)
+play again: playing, queued 1, processed 0, buffer 2, type 1028 (0)
+stop: stopped, queued 1, processed 1, buffer 2, type 1028 (0)
+rewound: state 1011, at 0 (0)
+looping: playing, queued 1, processed 0, buffer 2, type 1028 (0)
+loop ended: stopped, queued 1, processed 1, buffer 2, type 1028 (0)
+its buffer unqueued: stopped, queued 0, processed 0, buffer 0, type 1030 (0)
+no buffer: stopped, queued 0, processed 0, buffer 0, type 1030 (0)
+offset (0): 0.050 s, frame 2205, byte 4410, past the end (a003)
+paused: state 1013, from the offset on 0, stands still 1
+resumed: state 1012, then 1014
+three queued: initial, queued 3, processed 0, buffer 0, type 1029 (0)
+before playing: unqueue (0) gives 0, one buffer (a004), none (0), unknown (a003)
+still queued: initial, queued 3, processed 0, buffer 0, type 1029 (0)
+play: playing, queued 3, processed 0, buffer 0, type 1029 (0)
+first done: unqueue (0) gives 2, type 1029
+queued again (0): 3 queued
+all done: stopped, queued 3, processed 3, buffer 0, type 1029 (0)
+unqueue: five (a003), three (0) gives 3 4 2
+empty: stopped, queued 0, processed 0, buffer 0, type 1030 (0)
+queued after the end: stopped, queued 2, processed 2, buffer 0, type 1029 (0)
+playing: unqueue (a004)
+stopped early: stopped, queued 2, processed 2, buffer 0, type 1029 (0)
+unqueue (0) gives 2 3
+unknown source: play (a001), queue (a001), unqueue (a001)
+delete: while playing (0), again (a003), buffers (0), known 0, buffer zero (a001)
+closes 1

@@ -1,0 +1,11 @@
+dlopen game SDL: yes
+symbols: all
+SDL_Init(audio): 0
+SDL_OpenAudio: 0 ok, 44100 Hz, 2 channels, 1024 samples
+callbacks kept coming: yes, bad calls 0
+tap 1: buffers reached the device: yes
+tap 1: device output silent: yes
+tap 1: captured a quarter second: yes
+tap 1: captured peak near 0.25: yes
+tap 1: captured frequency near 480 Hz: yes
+tap 1: second channel inverted: yes

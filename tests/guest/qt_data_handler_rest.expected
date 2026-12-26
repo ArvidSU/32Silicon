@@ -1,0 +1,24 @@
+open 1
+volume list 0 some 1 all readable 1
+resolve 0 changed 0
+set 0
+open for read 0
+size async -2147450878 77 done 0 99
+read async 0 '456789' done 1 0
+poll -50 99
+data rate -2147450878 0
+mime async -2147450878 '' done 0
+get extension -2147450878 0
+set extension -2147450878
+get with anchor -2147450878 0
+set with anchor 0
+read after it 0 '0123'
+info -50
+idle manager 0
+movie -2147450878
+movie with flags -2147450878
+close 0
+create with flags 0
+add movie 0
+update movie -2147450878
+temporary 0

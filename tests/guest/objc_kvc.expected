@@ -1,0 +1,37 @@
+count = -3 (i)
+speed = -3.75 (f)
+weight = -3.75 (d)
+ready = -3 (c)
+letter = -3 (c)
+small = -3 (s)
+big = -3 (q)
+byte = 200 (s)
+word = 200 (i)
+plain = 200 (q)
+huge = 200 (q)
+direct -3 -3.75 -3.75 -3 -3 200 200 200 200
+from text 17
+box = NSRect: {{1, 2}, {3, 4}} ({_NSRect={_NSPoint=ff}{_NSSize=ff}})
+place = NSPoint: {5, 6} ({_NSPoint=ff})
+size = NSSize: {7, 8} ({_NSSize=ff})
+range = NSRange: {9, 10} ({_NSRange=II})
+structs 4 6 7 10
+search order 3 0 4 5
+both = 3 (i)
+hidden = 4 (i)
+open = 5 (i)
+nil for count
+pointer raises NSUnknownKeyException
+missing raises NSUnknownKeyException
+setting missing raises NSUnknownKeyException
+setting pointer raises NSUnknownKeyException
+hidden raises NSUnknownKeyException
+setting hidden raises NSUnknownKeyException
+retain 1 kept 2
+still there
+replaced by text
+observed watched 0 -> 8
+observed watched 9 -> 10
+many 17 10 text
+set many 77 new
+tracker gone

@@ -1,0 +1,5 @@
+vm page size 4096 mask 0xfff shift 12
+in6addr any 0 loopback 0.1 nodelocal ff01..1 linklocal ff02..1 routers 2
+timezone is the standard offset 1, daylight 1
+h_errno 0 malloc_logger 0
+CoreFoundation version 550.43

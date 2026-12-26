@@ -1,0 +1,15 @@
+ctype C: mismatches 0, upper a A, upper 0xe9 0xe9
+ctype latin-1: set 1, mismatches 0, upper 0xe9 changed 1
+ctype utf-8: set 1, mismatches 0
+ctype back to C: mismatches 0, upper 0xe9 0xe9
+string: mismatches 0, memcmp signs 1006 1158 836
+memcmp zero length 0, strcmp equal 0
+memcmp high byte sign 1, strcmp high byte sign 1
+wide: mismatches 0, wmemcmp sign 1
+loops: 26118604 34615020 13800000 133333
+edx after strlen: 0x2eb0 0x2eb0
+errno: 2147483647 1 1 0 22
+float: 228297.000000 132292.589421 2816.000
+callee pops: 23949344540535 724441 3412323561 94604
+qsort: sorted 1, generated 3243695408, compares > 0 1
+malloc_good_size 32

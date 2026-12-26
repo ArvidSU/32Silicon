@@ -1,0 +1,4 @@
+_CFStringGetLength
+_CFStringGetMaximumSizeForEncoding
+_CFStringGetCString
+_CFRelease

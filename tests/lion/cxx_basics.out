@@ -1,0 +1,19 @@
+static constructor ran
+iostream 42 3.25
+hello, world (12 chars)
+vector sum 285
+one=1
+three=3
+two=2
+unwound frame
+unwound frame
+unwound frame 2
+unwound frame
+caught: deep error
+caught int 7
+virtual derived, dynamic_cast 1, typeid 7Derived
+formatted 1.5 ff -12
+parsed 17 2.5 word
+global std::string constructed
+out_of_range from inside libstdc++ caught
+static destructor ran

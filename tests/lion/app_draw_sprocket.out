@@ -1,0 +1,24 @@
+version 2 startup 0
+first: 0 3c0000 Hz needs 2 options 0 masks 38 38 depths 32 32 pages 0
+after the last -30446, as many of 8, 16 and 32 bits: 1
+no display -30446
+best of 32 bits: 0 3c0000 Hz needs 2 options 4 masks 38 38 depths 32 32 pages 2
+best of 16 bits: 0 3c0000 Hz needs 2 options 4 masks 38 38 depths 16 16 pages 2
+best of 8 bits: 0 3c0000 Hz needs 2 options 4 masks 38 38 depths 8 8 pages 2
+best of 1 bits: -30446
+best of 0 bits: -30446
+too large -30446
+unknown options -30446
+display 0 1
+not reserved: state -30445 release -30445
+no context: -30442 -30442 -30442 -30442
+reserve too large -30443 of another depth -30443
+reserve 0 again -30444
+state 0 2 unknown state -50
+busy 0 0 swap 0
+at 0, 0: 0 1 far away: 0 0 mouse 0
+nothing is shown: 0 0
+blanking 0 fades 0 0 0 debug 0
+640x480 of 32 bits
+640x480 of 16 bits
+640x480 of 8 bits

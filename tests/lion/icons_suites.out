@@ -1,0 +1,63 @@
+suite new 0 1
+label 0
+label set 8 -50 set 7 0 now 7
+label set -1 0
+add bad type -50
+add ICN# 0
+get icl8 0 null 1
+get ICN# 0 same 1
+cleared 0 get 0 null 1
+for each all: ICN# icl4 icl8 ics# ics4 ics8 icm# icm4 icm8 il32 l8mk is32 s8mk ich# ich4 ich8 ih32 h8mk result 0
+data 1
+for each small: ics# ics4 ics8 is32 s8mk result 0
+for each stop: ICN# icl4 result -5
+for each replace: icl8 result 0
+replaced 1
+plot none 0
+none  2 ########........GGGG
+none 12 ................GGGG
+none 20 GGGGGGGGGGGGGGGGGGGG
+right  2 ....GGGGGGGGGGGGGGGG
+bottom  2 GGGGGGGGGGGGGGGGGGGG
+bottom 18 ########........GGGG
+centre 10 ........GGGGGGGGGGGGGGGGGGGG
+bottom right 18 ....GGGGGGGGGGGGGGGG
+double  4 ################................GGGGGGGG
+double 28 ................................GGGGGGGG
+double 40 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+wide  2 ################................GGGGGGGG
+wide 20 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+clipped  2 ####GGGGGG
+shrunk 1 ####....GGGG
+shrunk 6 ........GGGG
+small 2 ........GGGG
+mini 5 ################GG
+mini 12 GGGGGGGGGGGGGGGGGG
+icl8 at depth 32 1 masked by ICN# 1
+8-bit 0 index 35 untouched 0
+4-bit 0 indices 15 0 5
+1-bit 0 bits 1 0 1
+deep 804020 409f10 00ff00
+selected 000000 7f7f7f
+disabled 808080 ffffff
+offline 000000 ffffff
+selected disabled 404040 7f7f7f
+open  2 #???
+open  3 ??#?
+selected open 000000 33337f
+suite label colours black 1 white stays 1
+transform label wins 1
+label tints colour data 0
+null suite -50
+empty suite -1000
+no mask -1000
+region 0 bounds 10 10 26 26 rect 0
+region br 0 bounds 26 10 42 26
+pt 0 0
+rect 1 0
+IM example 1 1
+empty region -1000 empty 0
+labels 0 -50 0 named 1
+dispose keeping 0 size 256
+dispose null -50
+done

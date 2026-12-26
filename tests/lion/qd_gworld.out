@@ -1,0 +1,19 @@
+new 0
+lock 1
+row bytes 48, flag 1, format 20, size 32
+pixmap bounds 0 0 4 8
+port bounds 0 0 4 8
+new bgra 0
+converted bgr 00 00 ff, black 00 00 00
+scaled rgb ff 00 00, corner 00 00 00
+current is scaled 1
+erased rgb ff ff ff, painted rgb 00 00 ff
+region 0 0 10 10
+empty 1, not empty 1, equal 1
+union 0 0 20 20
+in union 1 0 1
+intersection 5 5 10 10
+from ptr 0
+wraps buffer 1, row bytes 64
+depth formats 20 10
+done

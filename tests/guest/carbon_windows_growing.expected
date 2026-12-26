@@ -1,0 +1,14 @@
+grow by 0 0, not moved: 300 x 200
+grow by 20 30, inside the limits: 320 x 230
+grow by -250 -150, below the minimum: 100 x 100
+grow by 0 0, not moved from below the minimum: 300 x 200
+grow by 150 150, above the maximum: 400 x 300
+grow by 20 20, no limits: 320 x 220
+outline by 15 25, free: 15 25, action 0
+outline by 15 25, across: 15 0, action 0
+outline by 15 25, up and down: 0 25, action 1
+outline by 95 65, inside the limit: 95 65, action 0
+outline by -100 -90, in the slop: -90 -80, action 0
+outline by 180 20, outside the slop: -32768 -32768, action 0
+outline by 15 25, with an origin: 15 25, action 0
+tracked with an origin: result 2 at 40 30

@@ -1,0 +1,109 @@
+device 1 context 1 current 1
+made ok
+doppler factor: float 1 ok int 0 invalid value double 0 invalid value bool 0 ok v 1 ok -77 invalid enum -77 invalid value 77 ok
+doppler velocity: float 1 ok int 0 invalid value double 0 invalid value bool 0 ok v 1 ok -77 invalid enum -77 invalid value 77 ok
+speed of sound: float 343.3 ok int 0 invalid value double 0 invalid value bool 0 ok v 343.3 ok -77 invalid enum -77 invalid value 77 ok
+distance model: float 0 ok int 53250 ok double 0 invalid value bool 0 ok v -77 invalid enum 53250 ok -77 invalid value 77 ok
+version: float 0 ok int 0 invalid value double 0 invalid value bool 0 ok v -77 invalid enum -77 invalid enum -77 invalid value 77 ok
+junk: float 0 ok int 0 invalid value double 0 invalid value bool 0 ok v -77 invalid enum -77 invalid enum -77 invalid value 77 ok
+set ok ok ok ok bad values invalid value invalid value invalid value invalid value invalid value
+doppler factor: float 2 ok int 0 invalid value double 0 invalid value bool 0 ok v 2 ok -77 invalid enum -77 invalid value 77 ok
+doppler velocity: float 100 ok int 0 invalid value double 0 invalid value bool 0 ok v 100 ok -77 invalid enum -77 invalid value 77 ok
+speed of sound: float 500 ok int 0 invalid value double 0 invalid value bool 0 ok v 500 ok -77 invalid enum -77 invalid value 77 ok
+distance model: float 0 ok int 53251 ok double 0 invalid value bool 0 ok v -77 invalid enum 53251 ok -77 invalid value 77 ok
+version: float 0 ok int 0 invalid value double 0 invalid value bool 0 ok v -77 invalid enum -77 invalid enum -77 invalid value 77 ok
+junk: float 0 ok int 0 invalid value double 0 invalid value bool 0 ok v -77 invalid enum -77 invalid enum -77 invalid value 77 ok
+enable invalid value invalid value is it 0 ok
+distance models ok 0 ok d001 ok d002 ok d003 ok d004 ok d005 ok d006
+listener ok invalid value ok ok ok invalid enum invalid enum invalid enum
+  gain: f ok 0.5 i invalid value 0 fv ok 0.5 iv invalid enum 3i invalid enum
+  position: f invalid enum i invalid value 0 fv ok 1 2 3 iv ok 1065353216 1073741824 1077936128 3i ok 1065353216 1073741824 1077936128
+  velocity: f invalid enum i invalid value 0 fv ok 7 8 9 iv ok 1088421888 1090519040 1091567616 3i ok 1088421888 1090519040 1091567616
+  orientation: f invalid enum i invalid value 0 fv ok 4 5 6 0 0 1 iv ok 1082130432 1084227584 1086324736 0 0 1065353216 3i invalid enum
+  junk: f invalid enum i invalid value 0 fv invalid enum iv invalid enum 3i invalid enum
+again ok ok ok
+  gain: f ok 0.5 i invalid value 0 fv ok 0.5 iv invalid enum 3i invalid enum
+  position: f invalid enum i invalid value 0 fv ok -4 5 -6 iv ok -1065353216 1084227584 -1061158912 3i ok -1065353216 1084227584 -1061158912
+  velocity: f invalid enum i invalid value 0 fv ok 0.5 1.75 -2.25 iv ok 1056964608 1071644672 -1072693248 3i ok 1056964608 1071644672 -1072693248
+  orientation: f invalid enum i invalid value 0 fv ok 1.5 -2.5 3.5 0 1 0 iv ok 1069547520 -1071644672 1080033280 0 1065353216 0 3i invalid enum
+  junk: f invalid enum i invalid value 0 fv invalid enum iv invalid enum 3i invalid enum
+a new source
+  pitch: f ok 1 i invalid enum fv ok 1 iv invalid enum
+  gain: f ok 1 i invalid enum fv ok 1 iv invalid enum
+  min gain: f ok 0 i invalid enum fv ok 0 iv invalid enum
+  max gain: f ok 1 i invalid enum fv ok 1 iv invalid enum
+  max distance: f ok 1e+03 i ok 1000 fv ok 1e+03 iv ok 1000
+  rolloff: f ok 1 i ok 1 fv ok 1 iv ok 1
+  outer gain: f ok 0 i ok 0 fv ok 0 iv invalid enum
+  inner angle: f ok 360 i ok 360 fv ok 360 iv ok 360
+  outer angle: f ok 360 i ok 360 fv ok 360 iv ok 360
+  reference: f ok 1 i ok 1 fv ok 1 iv ok 1
+  position: f invalid enum i invalid enum fv ok 0 0 0 iv ok 0 0 0 3i ok 0 0 0
+  velocity: f invalid enum i invalid enum fv ok 0 0 0 iv ok 0 0 0 3i ok 0 0 0
+  direction: f invalid enum i invalid enum fv ok 0 0 0 iv ok 0 0 0 3i ok 0 0 0
+  relative: f invalid enum i ok 0 fv invalid enum iv ok 0
+  looping: f invalid enum i ok 0 fv invalid enum iv ok 0
+  buffer: f invalid enum i ok 0 fv invalid enum iv ok 0
+  state: f invalid enum i ok 4113 fv invalid enum iv ok 4113
+  queued: f invalid enum i ok 0 fv invalid enum iv ok 0
+  processed: f invalid enum i ok 0 fv invalid enum iv ok 0
+  seconds: f ok 0 i ok 0 fv ok 0 iv ok 0
+  samples: f ok 0 i ok 0 fv ok 0 iv ok 0
+  bytes: f ok 0 i ok 0 fv ok 0 iv ok 0
+  type: f invalid enum i ok 4144 fv invalid enum iv ok 4144
+  frequency: f invalid enum i invalid enum fv invalid enum iv invalid enum
+  junk: f invalid enum i invalid enum fv invalid enum iv invalid enum
+set ok ok ok ok ok ok ok ok ok ok ok ok ok
+bad values invalid value invalid value invalid value invalid value invalid value invalid value ok ok invalid value invalid enum invalid operation invalid name
+changed
+  pitch: f ok 1.5 i invalid enum fv ok 1.5 iv invalid enum
+  gain: f ok 0.25 i invalid enum fv ok 0.25 iv invalid enum
+  min gain: f ok 0 i invalid enum fv ok 0 iv invalid enum
+  max gain: f ok 1 i invalid enum fv ok 1 iv invalid enum
+  max distance: f ok 300 i ok 300 fv ok 300 iv ok 300
+  rolloff: f ok 3 i ok 3 fv ok 3 iv ok 3
+  outer gain: f ok 0.75 i ok 0 fv ok 0.75 iv invalid enum
+  inner angle: f ok 90.5 i ok 90 fv ok 90.5 iv ok 90
+  outer angle: f ok 180 i ok 180 fv ok 180 iv ok 180
+  reference: f ok 2 i ok 2 fv ok 2 iv ok 2
+  position: f invalid enum i invalid enum fv ok 1.5 2.5 -3.5 iv ok 1069547520 1075838976 -1067450368 3i ok 1069547520 1075838976 -1067450368
+  velocity: f invalid enum i invalid enum fv ok 4 5 -6 iv ok 1082130432 1084227584 -1061158912 3i ok 1082130432 1084227584 -1061158912
+  direction: f invalid enum i invalid enum fv ok 4 5 6 iv ok 1082130432 1084227584 1086324736 3i ok 1082130432 1084227584 1086324736
+  relative: f invalid enum i ok 1 fv invalid enum iv ok 1
+  looping: f invalid enum i ok 5 fv invalid enum iv ok 5
+  buffer: f invalid enum i ok 0 fv invalid enum iv ok 0
+  state: f invalid enum i ok 4113 fv invalid enum iv ok 4113
+  queued: f invalid enum i ok 0 fv invalid enum iv ok 0
+  processed: f invalid enum i ok 0 fv invalid enum iv ok 0
+  seconds: f ok 0 i ok 0 fv ok 0 iv ok 0
+  samples: f ok 0 i ok 0 fv ok 0 iv ok 0
+  bytes: f ok 0 i ok 0 fv ok 0 iv ok 0
+  type: f invalid enum i ok 4144 fv invalid enum iv ok 4144
+  frequency: f invalid enum i invalid enum fv invalid enum iv invalid enum
+  junk: f invalid enum i invalid enum fv invalid enum iv invalid enum
+data ok ok invalid value invalid name
+  frequency: i ok 22050 f ok 22050 iv ok 22050 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  bits: i ok 16 f invalid enum -77 iv ok 16 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  channels: i ok 1 f invalid enum -77 iv ok 1 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  size: i ok 8820 f invalid enum -77 iv ok 8820 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  junk: i invalid enum 0 f invalid enum -77 iv invalid enum 0 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  frequency: i ok 44100 f ok 44100 iv ok 44100 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  bits: i ok 8 f invalid enum -77 iv ok 8 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  channels: i ok 2 f invalid enum -77 iv ok 2 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  size: i ok 1000 f invalid enum -77 iv ok 1000 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+  junk: i invalid enum 0 f invalid enum -77 iv invalid enum 0 fv invalid enum -77 3i invalid enum -77 3f invalid enum -77
+set a buffer's facts invalid enum invalid enum invalid enum invalid enum invalid enum invalid enum
+static source ok invalid operation type 1028 its buffer 1 queue ok 2 type 1029 offset ok 0.050 invalid value invalid operation still a buffer 1
+lists ok ok ok ok invalid name invalid name invalid name
+enum values 100a 1103 d004 10010 unknown -1 ok
+extensions 1 1 1 1 1 1 1 1 0 ok
+AL_VENDOR Apple Computer Inc.
+AL_VERSION 1.1
+AL_RENDERER Software
+procs 1 1 1 1 1 1 1 1
+rate ok 22050
+quality rdlo ok rdlo
+channels ok rcst
+busses ok 64
+asa 1 1 1 1 on 40964 read 40964 9 room 0 junk 40961 send 0 read 0 0.40
+closed 1

@@ -1,0 +1,28 @@
+main bundle exists: 1 same twice 1
+main bundle type: 1
+CoreFoundation bundle: 1
+function pointer: 1 result 4
+missing function: 1
+executable loaded: 1
+bundle created: 1
+identifier: [com.example.cf-bundle-test]
+version number: 0x01058000
+name: [TestBundle]
+version key: [1.0.5]
+answer: 42
+info has identifier: 1
+package: BNDL TEST
+resources dir: [Resources]
+data resource: [data.txt]
+sub resource: [inner.png]
+missing resource: (null)
+png count: 1
+localized: [Hello from the bundle]
+localized missing: [fallback]
+localized format: [3 items]
+development region: [English]
+localizations: 1
+found by identifier: 1
+bundle url: [Test.bundle]
+info in directory: [com.example.cf-bundle-test]
+cleaned up: 1

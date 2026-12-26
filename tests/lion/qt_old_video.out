@@ -1,0 +1,85 @@
+rle  32: begin 0
+  frame 0 err 0 sum 1115d7f4: 0000c8 1b502a fa281e 7e7878 ab7896 6cc884 ffffff 000000
+  frame 1 err 0 sum b166f6f2: 0000c8 1b502a 51785a fa641e ab7896 6cc884 ffffff 000000
+  frame 2 err 0 sum fc67ffa8: 0000c8 1b502a 51785a 7e7878 faa01e 6cc884 ffffff 000000
+rle  24: begin 0
+  frame 0 err 0 sum 1115d7f4: 0000c8 1b502a fa281e 7e7878 ab7896 6cc884 ffffff 000000
+  frame 1 err 0 sum b166f6f2: 0000c8 1b502a 51785a fa641e ab7896 6cc884 ffffff 000000
+  frame 2 err 0 sum fc67ffa8: 0000c8 1b502a 51785a 7e7878 faa01e 6cc884 ffffff 000000
+rle  16: begin 0
+  frame 0 err 0 sum d69f8079: 0000ce 185229 ff2918 7b7b7b a57b94 6bce84 ffffff 000000
+  frame 1 err 0 sum 6ced48f6: 0000ce 185229 527b5a ff6318 a57b94 6bce84 ffffff 000000
+  frame 2 err 0 sum e1234936: 0000ce 185229 527b5a 7b7b7b ffa518 6bce84 ffffff 000000
+rle  8: begin 0
+  frame 0 err 0 sum ddd0543e: 0000cc 006633 ff3333 777777 cc6699 66cc66 ffffff 000000
+  frame 1 err 0 sum 76da20ea: 0000cc 006633 669966 ff6633 cc6699 66cc66 ffffff 000000
+  frame 2 err 0 sum 6bf40697: 0000cc 006633 666666 777777 ffcc00 66cc66 ffffff 000000
+rle  4: begin 0
+  frame 0 err 0 sum c1ff20dd: 5aa500 8778ff 1ee100 c33cff b44b00 788700 00ff00 e11eff
+  frame 1 err 0 sum eb7455c1: 5aa500 8778ff d22d00 1ee100 3cc300 788700 00ff00 e11eff
+  frame 2 err 0 sum 915ad160: 5aa500 8778ff c33cff c33cff 1ee100 788700 00ff00 e11eff
+rle  2: begin 0
+  frame 0 err 0 sum 91d1d17f: 2dd2ff 1ee100 1ee100 1ee100 0ff0ff 0ff0ff 00ff00 2dd2ff
+  frame 1 err 0 sum 900eb7a1: 2dd2ff 1ee100 1ee100 0ff0ff 0ff0ff 0ff0ff 00ff00 2dd2ff
+  frame 2 err 0 sum 9001473e: 2dd2ff 1ee100 1ee100 1ee100 0ff0ff 0ff0ff 00ff00 2dd2ff
+rle  1: begin 0
+  frame 0 err 0 sum ac34159d: 000000 000000 ffffff ffffff 000000 ffffff ffffff 000000
+rle  40: begin 0
+  frame 0 err 0 sum 926705f9: 171717 3c3c3c 666666 7a7a7a 8b8b8b a5a5a5 ffffff 000000
+  frame 1 err 0 sum a3acc4df: 171717 3c3c3c 696969 898989 8b8b8b a5a5a5 ffffff 000000
+  frame 2 err 0 sum 3dad7b6c: 171717 3c3c3c 696969 7a7a7a acacac a5a5a5 ffffff 000000
+cvid 24: begin 0
+  frame 0 err 0 sum abee598d: 0007b1 115625 fa271e 797a75 a17f91 6aca82 fffcff 060002
+  frame 1 err 0 sum 51df6939: 0007b1 115625 467e54 f86320 ad7c85 74c67c fffcff 060002
+  frame 2 err 0 sum 42699c64: 0007b1 115625 467e54 817a65 f9a01f 6aca82 fffdf1 060002
+cvid 40: begin 0
+  frame 0 err 0 sum 6c2ddc0d: 1d1d1d 3b3b3b 626262 797979 8b8b8b a4a4a4 ffffff 000000
+  frame 1 err 0 sum b87da839: 1d1d1d 3b3b3b 686868 848484 8b8b8b a4a4a4 ffffff 000000
+  frame 2 err 0 sum 01278d64: 1d1d1d 3b3b3b 686868 797979 a7a7a7 a4a4a4 ffffff 000000
+rpza 16: begin 0
+  frame 0 err 0 sum d9ed2e38: 0000c8 005018 f82818 787878 9c748a 7cc48a f8f8f8 000000
+  frame 1 err 0 sum fd1d8f00: 0000c8 005018 507858 f86018 a87890 68c880 f8f8f8 000000
+  frame 2 err 0 sum a4bf15ee: 0000c8 005018 54745a 7c7472 f8a018 7cc48a f8f8f8 000000
+smc  8: begin 0
+  frame 0 err 0 sum ddd0543e: 0000cc 006633 ff3333 777777 cc6699 66cc66 ffffff 000000
+  frame 1 err 0 sum 515448a8: 0000cc 006633 669966 ff6633 cc6699 66cc99 ffffff 000000
+  frame 2 err 0 sum 6bf40697: 0000cc 006633 666666 777777 ffcc00 66cc66 ffffff 000000
+smc  40: begin 0
+  frame 0 err 0 sum 926705f9: 171717 3c3c3c 666666 7a7a7a 8b8b8b a5a5a5 ffffff 000000
+  frame 1 err 0 sum a3acc4df: 171717 3c3c3c 696969 898989 8b8b8b a5a5a5 ffffff 000000
+  frame 2 err 0 sum 3dad7b6c: 171717 3c3c3c 696969 7a7a7a acacac a5a5a5 ffffff 000000
+movie of rle  24: 0, 3 samples
+  time 50 err 0 sum 1115d7f4: 0000c8 1b502a fa281e 7e7878 ab7896 6cc884 ffffff 000000
+  time 250 err 0 sum fc67ffa8: 0000c8 1b502a 51785a 7e7878 faa01e 6cc884 ffffff 000000
+  time 150 err 0 sum b166f6f2: 0000c8 1b502a 51785a fa641e ab7896 6cc884 ffffff 000000
+  time 50 err 0 sum 1115d7f4: 0000c8 1b502a fa281e 7e7878 ab7896 6cc884 ffffff 000000
+  time 150 err 0 sum b166f6f2: 0000c8 1b502a 51785a fa641e ab7896 6cc884 ffffff 000000
+  time 250 err 0 sum fc67ffa8: 0000c8 1b502a 51785a 7e7878 faa01e 6cc884 ffffff 000000
+movie of rle  16: 0, 3 samples
+  time 50 err 0 sum d69f8079: 0000ce 185229 ff2918 7b7b7b a57b94 6bce84 ffffff 000000
+  time 250 err 0 sum e1234936: 0000ce 185229 527b5a 7b7b7b ffa518 6bce84 ffffff 000000
+  time 150 err 0 sum 6ced48f6: 0000ce 185229 527b5a ff6318 a57b94 6bce84 ffffff 000000
+  time 50 err 0 sum d69f8079: 0000ce 185229 ff2918 7b7b7b a57b94 6bce84 ffffff 000000
+  time 150 err 0 sum 6ced48f6: 0000ce 185229 527b5a ff6318 a57b94 6bce84 ffffff 000000
+  time 250 err 0 sum e1234936: 0000ce 185229 527b5a 7b7b7b ffa518 6bce84 ffffff 000000
+movie of cvid 40: 0, 3 samples
+  time 50 err 0 sum 6c2ddc0d: 1d1d1d 3b3b3b 626262 797979 8b8b8b a4a4a4 ffffff 000000
+  time 250 err 0 sum 01278d64: 1d1d1d 3b3b3b 686868 797979 a7a7a7 a4a4a4 ffffff 000000
+  time 150 err 0 sum b87da839: 1d1d1d 3b3b3b 686868 848484 8b8b8b a4a4a4 ffffff 000000
+  time 50 err 0 sum 6c2ddc0d: 1d1d1d 3b3b3b 626262 797979 8b8b8b a4a4a4 ffffff 000000
+  time 150 err 0 sum b87da839: 1d1d1d 3b3b3b 686868 848484 8b8b8b a4a4a4 ffffff 000000
+  time 250 err 0 sum 01278d64: 1d1d1d 3b3b3b 686868 797979 a7a7a7 a4a4a4 ffffff 000000
+movie of rpza 16: 0, 3 samples
+  time 50 err 0 sum d9ed2e38: 0000c8 005018 f82818 787878 9c748a 7cc48a f8f8f8 000000
+  time 250 err 0 sum a4bf15ee: 0000c8 005018 54745a 7c7472 f8a018 7cc48a f8f8f8 000000
+  time 150 err 0 sum fd1d8f00: 0000c8 005018 507858 f86018 a87890 68c880 f8f8f8 000000
+  time 50 err 0 sum d9ed2e38: 0000c8 005018 f82818 787878 9c748a 7cc48a f8f8f8 000000
+  time 150 err 0 sum fd1d8f00: 0000c8 005018 507858 f86018 a87890 68c880 f8f8f8 000000
+  time 250 err 0 sum a4bf15ee: 0000c8 005018 54745a 7c7472 f8a018 7cc48a f8f8f8 000000
+movie of smc  40: 0, 3 samples
+  time 50 err 0 sum 926705f9: 171717 3c3c3c 666666 7a7a7a 8b8b8b a5a5a5 ffffff 000000
+  time 250 err 0 sum 3dad7b6c: 171717 3c3c3c 696969 7a7a7a acacac a5a5a5 ffffff 000000
+  time 150 err 0 sum a3acc4df: 171717 3c3c3c 696969 898989 8b8b8b a5a5a5 ffffff 000000
+  time 50 err 0 sum 926705f9: 171717 3c3c3c 666666 7a7a7a 8b8b8b a5a5a5 ffffff 000000
+  time 150 err 0 sum a3acc4df: 171717 3c3c3c 696969 898989 8b8b8b a5a5a5 ffffff 000000
+  time 250 err 0 sum 3dad7b6c: 171717 3c3c3c 696969 7a7a7a acacac a5a5a5 ffffff 000000

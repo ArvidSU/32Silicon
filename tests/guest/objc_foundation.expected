@@ -1,0 +1,22 @@
+format [fmt 42 3.50 cstr A ff] length 21
+range 4 2
+substring 42 3.50 cstr A ff upper ABC
+compare -1 1
+numbers 7 123456789012 2.50 2.50 7
+sorted item1,item2,item3 count 3
+enumerated 123
+index 2 contains 1
+dict one item3 2
+list 1 4 9 16
+data 12 hello bytes
+kvc 2.5 1.0 2.0 3.0 4.0 3
+heard Ping from item2
+later arg
+perform item3
+set 2 member 1
+draining
+dealloc item 2
+dealloc item 2
+dealloc item 1
+dealloc item 3
+done

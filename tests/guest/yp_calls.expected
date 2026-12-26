@@ -1,0 +1,58 @@
+domain 1 12: 00000007 6578616d 706c6500
+  back 1 at 12 example
+map 1 12: 00000007 6578616d 706c6500
+peer 1 12: 00000007 6578616d 706c6500
+long domain 0 4: 0000004f
+long map 0 4: 0000004f
+key 1 8: 00000003 6b657900
+  back 1 at 8 3 key
+value 1 8: 00000003 6b657900
+request 1 24: 00000003 646f6d00 00000003 6d617000 00000001 6b000000
+no key 1 16: 00000003 646f6d00 00000003 6d617000
+binding 1 8: 7f000001 12340000
+  back 1 at 8 1
+type 1 4: 00000002
+stat 1 4: fffffffd
+bound 1 12: 00000001 7f000001 12340000
+  back 1 at 12 1
+not bound 1 8: 00000002 00000002
+neither 0 4: 00000009
+set 1 20: 00000003 646f6d00 7f000001 12340000 00000002
+answer 1 16: 00000001 00000005 76616c75 65000000
+  back 1 at 16 1 value
+pair 1 24: 00000001 00000005 76616c75 65000000 00000001 6b000000
+  back 1 at 24 k value
+all 1 28: 00000001 00000001 00000005 76616c75 65000000 00000001 6b000000
+all done 1 4: 00000000
+master 1 16: 00000001 00000006 73657276 65720000
+order 1 8: 00000001 0000004d
+maps 1 32: 00000005 66697273 74000000 00000001 00000006 7365636f 6e640000 00000000
+map list 1 40: 00000001 00000001 00000005 66697273 74000000 00000001 00000006 7365636f 6e640000 00000000
+  back 1 at 40 first second
+entry 1 52: 00000003 6a6f6500 00000001 78000000 00000005 00000006 00000003 4a6f6500 00000001 2f000000 00000007 2f62696e 2f736800
+change 1 60: 00000003 6f6c6400 00000003 6a6f6500 00000001 78000000 00000005 00000006 00000003 4a6f6500 00000001 2f000000 00000007 2f62696e 2f736800
+0 Success
+1 Request arguments bad
+2 RPC failure
+3 Can't bind to server which serves this domain
+4 No such map in server's domain
+5 No such key in map
+6 YP server error
+7 Local resource allocation failure
+8 No more records in map database
+9 Can't communicate with portmapper
+10 Can't communicate with ypbind
+11 Can't communicate with ypserv
+12 Local domain name not set
+13 Server data base is bad
+14 YP server version mismatch - server can't supply service.
+15 Access violation
+16 Database is busy
+17 YP unknown error 17
+
+18 YP unknown error 18
+
+-9:6 -8:14 -7:1 -6:6 -5:13 -4:6 -3:5 -2:12 -1:4 0:10 1:0 2:8 3:6 
+domain 0 
+no domain 10 empty 10 match 1 1 1 first 1 next 1 master 1 order 1 maps 3 all 1
+a domain 10 match 3 first 3 order 3 all 3 maps 3

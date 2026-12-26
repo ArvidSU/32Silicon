@@ -1,0 +1,14 @@
+local i486 7 4 order 1
+best for local 1
+ppc7400 falls back to 0
+x86_64 2
+ppc only for i386 1
+empty 1
+ppc ppc 18 order 2
+x86_64 type 1000007
+unknown name 1
+i386 family i386
+ppc family ppc
+unknown type 1
+all has i386 1 ppc 1, several 1
+combine same 3

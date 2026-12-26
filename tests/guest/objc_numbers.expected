@@ -1,0 +1,57 @@
+yes 'c' text 1 char 1 short 1 int 1 unsigned 1 long 1 long long 1 ulong long 1 float 1 double 1 bool 1
+no 'c' text 0 char 0 short 0 int 0 unsigned 0 long 0 long long 0 ulong long 0 float 0 double 0 bool 0
+char 'c' text -100 char -100 short -100 int -100 unsigned 4294967196 long -100 long long -100 ulong long 18446744073709551516 float -100 double -100 bool 1
+char small 'i' text 5 char 5 short 5 int 5 unsigned 5 long 5 long long 5 ulong long 5 float 5 double 5 bool 1
+uchar 's' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+uchar big 's' text 200 char -56 short 200 int 200 unsigned 200 long 200 long long 200 ulong long 200 float 200 double 200 bool 1
+short 's' text -1000 char 24 short -1000 int -1000 unsigned 4294966296 long -1000 long long -1000 ulong long 18446744073709550616 float -1000 double -1000 bool 1
+ushort 'i' text 1000 char -24 short 1000 int 1000 unsigned 1000 long 1000 long long 1000 ulong long 1000 float 1000 double 1000 bool 1
+ushort big 'i' text 60000 char 96 short -5536 int 60000 unsigned 60000 long 60000 long long 60000 ulong long 60000 float 60000 double 60000 bool 1
+int 'i' text -100000 char 96 short 31072 int -100000 unsigned 4294867296 long -100000 long long -100000 ulong long 18446744073709451616 float -100000 double -100000 bool 1
+uint 'q' text 100000 char -96 short -31072 int 100000 unsigned 100000 long 100000 long long 100000 ulong long 100000 float 100000 double 100000 bool 1
+uint big 'q' text 4000000000 char 0 short 10240 int -294967296 unsigned 4000000000 long -294967296 long long 4000000000 ulong long 4000000000 float 4e+09 double 4000000000 bool 1
+long 'i' text -100000 char 96 short 31072 int -100000 unsigned 4294867296 long -100000 long long -100000 ulong long 18446744073709451616 float -100000 double -100000 bool 1
+ulong 'q' text 100000 char -96 short -31072 int 100000 unsigned 100000 long 100000 long long 100000 ulong long 100000 float 100000 double 100000 bool 1
+ulong big 'q' text 4000000000 char 0 short 10240 int -294967296 unsigned 4000000000 long -294967296 long long 4000000000 ulong long 4000000000 float 4e+09 double 4000000000 bool 1
+integer 'i' text -100000 char 96 short 31072 int -100000 unsigned 4294867296 long -100000 long long -100000 ulong long 18446744073709451616 float -100000 double -100000 bool 1
+uinteger 'q' text 100000 char -96 short -31072 int 100000 unsigned 100000 long 100000 long long 100000 ulong long 100000 float 100000 double 100000 bool 1
+uinteger big 'q' text 4000000000 char 0 short 10240 int -294967296 unsigned 4000000000 long -294967296 long long 4000000000 ulong long 4000000000 float 4e+09 double 4000000000 bool 1
+long long 'q' text -100000 char 96 short 31072 int -100000 unsigned 4294867296 long -100000 long long -100000 ulong long 18446744073709451616 float -100000 double -100000 bool 1
+long long big 'q' text 5000000000 char 0 short -3584 int 705032704 unsigned 705032704 long 705032704 long long 5000000000 ulong long 5000000000 float 5e+09 double 5000000000 bool 1
+ulong long 'q' text 100000 char -96 short -31072 int 100000 unsigned 100000 long 100000 long long 100000 ulong long 100000 float 100000 double 100000 bool 1
+ulong long big 'Q' text 18000000000000000000 char 0 short 0 int -989331456 unsigned 3305635840 long -989331456 long long -446744073709551616 ulong long 18000000000000000000 float 1.8e+19 double 1.8e+19 bool 1
+float 'f' text 1.5 char 1 short 1 int 1 unsigned 1 long 1 long long 1 ulong long 1 float 1.5 double 1.5 bool 1
+float whole 'f' text 100000 char -96 short -31072 int 100000 unsigned 100000 long 100000 long long 100000 ulong long 100000 float 100000 double 100000 bool 1
+double 'd' text 2.25 char 2 short 2 int 2 unsigned 2 long 2 long long 2 ulong long 2 float 2.25 double 2.25 bool 1
+init int 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+init long 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+init integer 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+init unsigned 'q' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf int 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf long 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf index 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf integer 'i' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf short 's' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf char 'c' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf long long 'q' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf float 'f' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf cgfloat 'f' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf double 'd' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+cf type 1 size 1 float 0 byte count 0
+cf type 3 size 4 float 0 byte count 0
+cf type 3 size 4 float 0 byte count 0
+cf type 4 size 8 float 0 byte count 0
+cf type 4 size 8 float 0 byte count 0
+cf type 5 size 4 float 1 byte count 0
+cf type 6 size 8 float 1 byte count 0
+cf type 7 size 1 float 0 byte count 1
+plist 'q' text 100 char 100 short 100 int 100 unsigned 100 long 100 long long 100 ulong long 100 float 100 double 100 bool 1
+plist 'q' text -7 char -7 short -7 int -7 unsigned 4294967289 long -7 long long -7 ulong long 18446744073709551609 float -7 double -7 bool 1
+plist 'q' text 5000000000 char 0 short -3584 int 705032704 unsigned 705032704 long 705032704 long long 5000000000 ulong long 5000000000 float 5e+09 double 5000000000 bool 1
+plist 'd' text 1.5 char 1 short 1 int 1 unsigned 1 long 1 long long 1 ulong long 1 float 1.5 double 1.5 bool 1
+plist 'c' text 1 char 1 short 1 int 1 unsigned 1 long 1 long long 1 ulong long 1 float 1 double 1 bool 1
+old plist 5
+hashes 600
+compare 1 1 1
+scan 1 2147483647 1 12
+text 2147483647 2147483647 99999999999

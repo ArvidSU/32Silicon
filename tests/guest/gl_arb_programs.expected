@@ -1,0 +1,28 @@
+parameter limits 256 1024 128 1024
+is program before bind 0
+program 1 loaded 1 native 1 instructions 11 length 1
+is program after bind 1
+local back 0.60 0.80 0.40 0.20
+program 2 loaded 1 native 1 instructions 4 length 1
+vertex outputs 997d6633
+relative index 1 007d66ff
+program 3 loaded 1 native 1 instructions 6 length 1
+math 66395a16
+program 4 loaded 1 native 1 instructions 11 length 1
+more math 5966ffff
+program 5 loaded 1 native 1 instructions 12 length 1
+killed 00000000
+texture right cccc6666
+texture top 111144ee
+program 8 loaded 1 native 1 instructions 3 length 1
+rect low 336699ff
+rect high 88aaeeff
+program 6 loaded 1 native 1 instructions 13 length 1
+nv left 99cc00ff
+nv right 996600ff
+program 9 loaded 1 native 1 instructions 6 length 1
+edges 00ff4099
+broken: error 502 position set 1 message 1
+draw with a broken program: error 502
+is program after delete 0
+error 0

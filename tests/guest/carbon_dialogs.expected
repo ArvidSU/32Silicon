@@ -1,0 +1,116 @@
+GetParamText "World" "Two" 0 0
+NewDialog 1
+GetDialogWindow 1, GetDialogFromWindow round trip 1, GetDialogPort is the window port 1
+dialog is its window (decision) 1
+dBoxProc makes a modal window: class 3
+refcon 1, visible 1
+GetDialogFromWindow of a document window NULL (decision) 1
+CountDITL 8
+item 1 type 4 rect 130 200 150 280
+item 2 type 4 rect 130 100 150 180
+item 3 type 136 rect 10 10 30 280
+item 4 type 144 rect 40 10 56 150
+item 5 type 5 rect 60 10 78 150
+item 6 type 0 rect 80 10 100 60
+item 7 type 144 rect 40 160 56 280
+item 8 type 134 rect 100 160 118 280
+button item handle is its control 1, kind appl push
+user item handle NULL before SetDialogItem (decision) 1
+static text without a hierarchy is not a control item (decision): -30596
+item 3 keeps its text (decision) "Name: ^0 and ^1"
+item 4 "abc"
+item 7 ""
+SetDialogItemText item 4 "xyz"
+initial focus item 4
+the dialog's TERec holds the focused item's text "xyz"
+SelectDialogItemText 0 32767: 0 3
+SelectDialogItemText on item 7 moves the focus: 7
+default item 1, cancel item 0
+item 1 draws as the default button before SetDialogDefaultItem 0
+SetDialogDefaultItem 2: 0, now 2
+HideDialogItem 5 60 16394 78 16534
+HideDialogItem moves the check box control and hides it 0
+hiding again does nothing 60 16394 78 16534
+ShowDialogItem 5 60 10 78 150
+shown check box control visible 1
+FindDialogItem in item 5 4, outside -1
+MoveDialogItem 5 to 20 62 62 20 80 160
+control follows 62 20 80 160
+SizeDialogItem 5 to 100 x 20 62 20 82 120
+InsertDialogItem after 1: 0, count 9
+item 2 is the new item "Inserted"
+item 3 type 4 rect 130 100 150 180
+RemoveDialogItems 2: 0, count 8
+item 2 type 4 rect 130 100 150 180
+appendDITLBottom 170 10 190 90
+the dialog grew to hold it 1
+appendDITLRight 10 310 30 390
+the dialog grew to hold it 1
+relative to item 2 140 110 160 190
+overlayDITL 10 10 30 90
+CountDITL after appending 12
+ShortenDITL 4: 8
+AppendDialogItemList of a missing DITL (decision) -192
+SetDialogItem stores the draw proc 1
+DrawDialog: draws 1, item 6, dialog port current 1
+UpdateDialog away from item 6 draws it 0
+UpdateDialog over item 6 draws it 1
+Return: item 1
+Enter: item 1
+Escape without a cancel item, then Return: item 1
+SetDialogCancelItem 2: now 2
+Escape: item 2
+Command-period: item 2
+Return after SetDialogDefaultItem 2: item 2
+Escape with a check box as the cancel item, then Return: item 1
+click on OK: item 1
+click on the check box: item 5
+check box value unchanged 0
+click on the enabled user item: item 6
+click on the disabled radio button, then Return: item 1
+click on static text, then Return: item 1
+click in edit text 7, type, Return: item 1
+focus 7
+item 7 "hi"
+Tab wraps to item 4 and selects its text (decision), type Q: item 1
+focus 4
+item 4 "Q"
+backspace, Return: item 1
+item 4 ""
+filter: item 99, first event keyDown 1, dialog passed 1
+a filter returning false lets the click through: item 1
+StdFilterProc Return 1 item 1, a letter 0
+GetStdFilterProc 0, present 1, Return 1 item 1
+modal event mask 0 817e
+after SetModalDialogEventMask everyEvent ffff
+SetDialogTracksCursor 0
+GetDialogTimeout without one -5640
+SetDialogTimeout 2 after 1 s: get 0 button 2 seconds 1 remaining at most 1 1
+timeout: item 2
+DisposeDialog: window valid 0
+modeless dialog 1, class 6
+IsDialogEvent null event 1
+key in the enabled edit text: DialogSelect 1 item 2 dialog 1
+the first edit text started with the insertion point before its text "ke"
+click on Go: DialogSelect 1 item 1
+click on the disabled button: DialogSelect 0
+update event: IsDialogEvent 1, DialogSelect 0
+DialogCopy: scrap length 2
+DialogCut ""
+DialogPaste "ke"
+DialogDelete ""
+IsDialogEvent with a document window in front 0
+NewFeaturesDialog 1, root control 0, items embedded in it 1
+static text item kind appl stxt
+edit text item kind appl etxt
+user item kind (decision) appl upan
+the static text control has the text without its parameters "Hello ^0"
+and so has the item "Hello ^0"
+ParamText leaves it alone "Hello ^0"
+with a hierarchy the edit text item's handle is its control 0
+SetDialogItemText through the control "new"
+GetDialogTextEditHandle is the edit control's TERec 1
+user item proc in a hierarchy dialog drawn 1, item 4
+AutoSizeDialog 0: text taller 1, item below moved by as much 1, window taller 1
+SetDialogFont applies to new dialogs 1
+done

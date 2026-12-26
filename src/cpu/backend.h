@@ -1,0 +1,44 @@
+#ifndef S32_BACKEND_H
+#define S32_BACKEND_H
+
+#include "cpu.h"
+#include "../log.h"
+
+struct cpu_backend {
+    const char *name;
+    int (*init)(void);
+    void (*write_stub)(uint32_t address, uint32_t id);
+    int (*thread_init)(struct gthread *t);
+    void (*thread_free)(struct gthread *t);
+    uint64_t (*call)(struct gthread *t, uint32_t function, const uint32_t *args,
+                     unsigned count, double *fp);
+    void (*start)(struct gthread *t, uint32_t eip, uint32_t esp) __attribute__((noreturn));
+    void (*flush)(uint32_t address, uint32_t size);
+    void (*code_static)(uint32_t address, uint32_t size);
+    void (*report_current)(const char *what);
+    int (*fpu)(struct gthread *t, struct cpu_fpu *fpu, int set);
+    int (*thread_state)(struct gthread *t, uint32_t regs[16], uint8_t fx[288]);
+    void (*resume)(struct gthread *t, const struct cpu_state *s) __attribute__((noreturn));
+};
+
+extern const struct cpu_backend interp_backend;
+#if defined(__x86_64__)
+extern const struct cpu_backend compat32_backend;
+#endif
+
+static inline uint32_t cpu_frame_top(struct gthread *t, unsigned words)
+{
+    uint32_t top = t->depth ? t->sp - 128 : t->stack_high;
+    uint32_t lowest = top - words * 4;
+    uint32_t sp = (lowest & ~15u) | 12u;
+    if (sp > lowest) sp -= 16;
+    int own = top >= t->stack_low && top <= t->stack_high;
+    if (own && sp < t->stack_low + 0x1000) s32_fatal("guest stack exhausted by nested calls");
+    return sp;
+}
+
+void cpu_report_crash(const char *what, uint32_t eip, const uint32_t regs[8],
+                      uint32_t eflags, uint32_t fault_address);
+void cpu_report_sample(const char *what, uint32_t eip, const uint32_t regs[8], uint32_t eflags);
+
+#endif

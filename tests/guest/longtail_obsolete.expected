@@ -1,0 +1,47 @@
+hr version -5360 untouched 1
+hr new -5360 untouched 1
+hr new in window -5360
+hr go -5360 draw -5360 title -5360 dispose -5360
+hr free memory 0 is event 0
+hr upp same 1 invoke 1 calls 1
+hr full cfurl 0 http://example.com/other.html#top
+hr full url 0 size 28 http://example.com/a/c.html
+hr fsref of a missing file -43
+hr fsref 0 url back 0 file url 1 ends 1
+nsl version 0x00010000
+nsl open -4200 untouched 1
+nsl services list null 1
+nsl lookup -4199 context 0
+nsl encode 0 Kevs%20G3%2fx length 13 changed 1
+nsl decode 0 Kevs G3/x length 9 changed 1
+nsl decode plain 0 changed 0
+nsl encode too small -4187
+nsl service 0 http inside 1
+nsl error string 0 "kNSLNotInitialized" ""
+nsl error outside the range -4195
+nsl get url -4174 cleared 1
+nsl dialog options 0 version 0 flags 0 title 0
+nsl free url 1
+nsl upp 1
+fontsync enabled 0 match defaults 0x800003ff
+fontsync info features 0 version 0
+fontsync create -4 untouched 1 version -29580 profile version -29582 dispose -29580
+la version 0x01528000
+la environments 0 count 0
+la environment -6986 context -50 custom -50 morphemes -50
+ica device list 0 object 1 header 0
+ica properties 0 devices 0
+ica open session -9905 header -9905 session 0
+ica open now 0
+ica open async 0 completions 1 error -9905
+ica close session -9905
+ica import -9901 images 1
+ica register -50 browser 0
+ica load module -50
+ica scanner open -9905
+cssm key recovery 0x80010007 spi load 0x80010007 detach 0x80010007 module manager 0x80010007
+osa upp same 1 invoke 0 calls 1
+as get handler -2147450879 untouched 1 set property -2147450879
+scsi -4 result 0
+scsi async -4 result 0 completions 0 upp 1
+ink alternates 0

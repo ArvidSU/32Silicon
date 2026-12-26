@@ -1,0 +1,12 @@
+aglConfigure 1 error 0
+aglGetCGLPixelFormat 1 1 0 1
+aglNextPixelFormat 1 error 0
+no window yet 1
+aglSetWindowRef 1 1
+the viewport is the window's 120 80
+aglEnable 1 1 aglDisable 1 0 error 0
+aglGetVirtualScreen 0 aglSetVirtualScreen 1
+aglCopyContext 1
+copied 4 1, not copied 1
+aglSetWindowRef without one 1 1
+after aglResetLibrary error 0

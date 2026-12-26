@@ -1,0 +1,69 @@
+rate converter 0
+44100 Hz stereo to 22050 Hz mono
+  mibs: 0 4 bytes, get 0 4 bytes 4
+  mobs: prop, get prop
+  xips: 0 4 bytes, get 0 4 bytes 4
+  xops: 0 4 bytes, get 0 4 bytes 4
+  srcp: 0 8 bytes writable, get 0 8 bytes 0
+  srca: 0 4 bytes writable, get 0 4 bytes 6e6f726d
+  srcq: 0 4 bytes writable, get 0 4 bytes 40
+  cdqu: prop, get prop
+  brat: prop, get prop
+  cmgc: prop, get prop
+  dmgc: prop, get prop
+  chmp: 0 4 bytes writable, get 0 4 bytes 0
+  icl : fmt?, get fmt?
+  ocl : fmt?, get fmt?
+  prmm: 0 4 bytes writable, get 0 4 bytes 1
+  prim: 0 8 bytes, get 0 8 bytes 0
+  zzzz: prop, get prop
+quality 0: 0 reads 0, 20: 0 reads 20, 40: 0 reads 40, 60: 0 reads 60, 7f: 0 reads 7f, 80: -50 reads 7f, 10: 0 reads 10, too small 40: !siz reads 10,
+prime method 1: 0 reads 1, 2: 0 reads 2,
+read-only or unknown: prop prop
+bytes for 200: in 0 400, out 0 100
+dispose 0
+format converter 0
+16-bit to float
+  mibs: 0 4 bytes, get 0 4 bytes 4
+  mobs: 0 4 bytes, get 0 4 bytes 8
+  xips: 0 4 bytes, get 0 4 bytes 4
+  xops: 0 4 bytes, get 0 4 bytes 8
+  srcp: prop, get prop
+  srca: prop, get prop
+  srcq: prop, get prop
+  cdqu: prop, get prop
+  brat: prop, get prop
+  cmgc: prop, get prop
+  dmgc: prop, get prop
+  chmp: 0 8 bytes writable, get 0 8 bytes 0
+  icl : fmt?, get fmt?
+  ocl : fmt?, get fmt?
+  prmm: prop, get prop
+  prim: 0 0 bytes, get !siz
+  zzzz: prop, get prop
+as it is: 0 8 samples: 0 1000 2000 3000
+channels swapped 0: 0 1000 0 3000 2000
+no left channel 0: 0 0 0 0 2000
+more room than the input fills: 0, 32 bytes
+map of the wrong size 0
+quality without a rate change prop
+no converter -50
+encoder 0
+16-bit to IMA 4:1
+  mibs: 0 4 bytes, get 0 4 bytes 0
+  mobs: prop, get prop
+  xips: 0 4 bytes, get 0 4 bytes 4
+  xops: 0 4 bytes, get 0 4 bytes 44
+  srcp: prop, get prop
+  srca: prop, get prop
+  srcq: prop, get prop
+  cdqu: who?, get !siz
+  brat: who?, get !siz
+  cmgc: 0 0 bytes writable, get 0 0 bytes
+  dmgc: prop, get prop
+  chmp: 0 8 bytes writable, get 0 8 bytes 0
+  icl : 0 12 bytes writable, get 0 12 bytes 650002
+  ocl : 0 12 bytes writable, get 0 12 bytes 650002
+  prmm: prop, get prop
+  prim: 0 8 bytes, get 0 8 bytes 0
+  zzzz: prop, get prop

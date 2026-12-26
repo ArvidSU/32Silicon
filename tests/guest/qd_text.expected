@@ -1,0 +1,15 @@
+geneva 3, name Geneva, by name 1
+unknown family -1
+font info positive 1, line in range 1, widest 1
+width positive 1, text width 1, char sum 1, std 1, std info 1, scale kept 0
+24 points about double 1, bold not narrower 1
+outline 1
+fract 0 1 0, fractional width close 1
+outline preferred 0 1
+pen 10 40, moved 15 38
+after draw string 1 40
+ink inside 1, outside 0
+after draw char 1
+outline metrics 0, top 1, advances 1
+font 0 1, intrinsic 0, back 0 1 0
+ats ref 1, same font 1, postscript 0 Geneva

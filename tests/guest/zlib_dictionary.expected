@@ -1,0 +1,8 @@
+version 1.2.3 same major 1
+2 'need dictionary' 1 'stream end' 0 '' -1 'file error' -2 'stream error' -3 'data error' -4 'insufficient memory' -5 'buffer error' -6 'incompatible version' 
+deflate init 0 dictionary 0 adler 7d130955 params 0 deflate 1 in 57 left 0 small 1
+late dictionary 0
+reset 0 in 0 out 0 adler 1 deflate 1 larger 1 end 0
+inflate wants dictionary 2 adler 7d130955 wrong -3 right 0 inflate 1 1 total 57
+reset 0 total 0 inflate 1 1 msg none sync point 0 junk -3 incorrect header check end 0 end again -2
+null reset -2 -2 params -2

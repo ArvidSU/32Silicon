@@ -1,0 +1,19 @@
+failure sets errno -1 1
+success keeps errno 4 1
+math 5.000 3.000 1024 0.500 4 3 2 10.0 24.0 1.0 3
+uuid 0 68753a44-4d6f-1226-9c60-0050e4c00067 0 1
+wide 5 3
+fmtcheck keeps its argument 1, gai_strerror 1
+statfs 0 1 /
+resource values 1, directory 1, error 0
+missing values 0, error 1
+uti declared 1, jpeg extension 1
+pascal 1 3
+aes status 0, moved 16
+aes 69c4e0d86a7b0430d8cdb78070b4c55a
+cryptor 0 1 0 0, round trip 1
+hmac f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8
+inet_ntop 1 127.0.0.1
+math64 -2 25769803776
+display mode change stays emulated 1000
+security policy 1

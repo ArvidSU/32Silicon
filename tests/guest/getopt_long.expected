@@ -1,0 +1,67 @@
+long:
+  119 index 2 arg 640 opt 0 next 3 verbose 0
+  104 index 3 arg 480 opt 0 next 4 verbose 0
+  0 index 0 arg none opt 0 next 5 verbose 7
+  87 index 4 arg yes opt 0 next 7 verbose 7
+  87 index 4 arg none opt 0 next 8 verbose 7
+  119 index -1 arg 800 opt 0 next 11 verbose 7
+  118 index -1 arg none opt 0 next 12 verbose 7
+  rest from 10: map1 map2
+  order: game --width 640 --height=480 --verbose --windowed=yes --windowed -w 800 -v map1 map2
+shortened:
+  119 index 2 arg 1 opt 0 next 2 verbose 0
+  63 index -1 arg none opt 0 next 3 verbose 0
+  87 index 4 arg none opt 0 next 5 verbose 0
+  63 index -1 arg none opt 0 next 6 verbose 0
+  0 index 1 arg none opt 0 next 7 verbose -1
+  rest from 6: 2
+  order: game --wid=1 --he --win --w=3 --q 2
+wrong:
+  63 index -1 arg none opt 0 next 2 verbose 0
+  119 index 2 arg -x opt 0 next 4 verbose 0
+  63 index -1 arg none opt 0 next 5 verbose 0
+  63 index -1 arg none opt 119 next 6 verbose 0
+  rest from 6:
+  order: game --none --width -x --verbose=3 -w
+colon:
+  63 index -1 arg none opt 0 next 2 verbose 0
+  58 index -1 arg none opt 119 next 3 verbose 0
+  rest from 3:
+  order: game --none --width
+missing letter argument:
+  58 index -1 arg none opt 119 next 2 verbose 0
+  rest from 2:
+  order: game -w
+stops at the first word:
+  119 index -1 arg 1 opt 0 next 2 verbose 0
+  rest from 2: one -w2
+  order: game -w1 one -w2
+words in order:
+  1 index -1 arg one opt 0 next 2 verbose 0
+  119 index -1 arg 2 opt 0 next 3 verbose 0
+  1 index -1 arg two opt 0 next 4 verbose 0
+  rest from 5: three -w4
+  order: game one -w2 two -- three -w4
+end of options:
+  0 index 0 arg none opt 0 next 3 verbose 7
+  rest from 3: one --width two
+  order: game --verbose -- one --width two
+one dash:
+  119 index 2 arg 640 opt 0 next 3 verbose 0
+  104 index 3 arg 480 opt 0 next 4 verbose 0
+  0 index 0 arg none opt 0 next 5 verbose 7
+  119 index -1 arg 5 opt 0 next 7 verbose 7
+  118 index -1 arg none opt 0 next 8 verbose 7
+  63 index -1 arg none opt 0 next 9 verbose 7
+  rest from 9: file
+  order: game -width 640 -height=480 -verbose -w 5 -v -none file
+one dash is a word:
+  119 index -1 arg 3 opt 0 next 4 verbose 0
+  rest from 3: - last
+  order: game -w 3 - last
+list 1 20 0
+list 60 45
+find 1 1
+words alpha beta
+own own
+seen 31

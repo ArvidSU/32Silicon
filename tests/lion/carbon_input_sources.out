@@ -1,0 +1,26 @@
+changed com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged
+ascii TISPropertyInputSourceIsASCIICapable
+languages TISPropertyInputSourceLanguages
+type TISPropertyInputSourceType
+data TISPropertyUnicodeKeyLayoutData
+layout TISTypeKeyboardLayout
+found 1
+  id com.apple.keylayout.US
+  a keyboard layout 1, types ASCII 1, can be enabled 1 and selected 1
+  first language en
+  layout data format 1002, shift and A: 0041
+found 1
+  id com.apple.keylayout.Russian
+  a keyboard layout 1, types ASCII 0, can be enabled 1 and selected 1
+  first language ru
+  layout data format 1002, shift and A: 0424
+current: enabled 1 selected 1 layout data 1
+select it again 0
+still selected 1
+select nothing -50
+unknown property none
+more layouts than enabled ones 1, other types 0, not enabled 0
+application encoding 0
+keyboard type 1
+the first repeat comes later than the next ones 1
+programs cannot change them 1

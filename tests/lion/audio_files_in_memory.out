@@ -1,0 +1,63 @@
+AIFF file 1 made 0 packets 0 2000 bytes 0 400 user data 0 count 0 1 size 0 12 get 0 twelve bytes
+  ffmt info 0 4 0 get 0 1095321158
+  dfmt info 0 40 1 get 0
+  optm info 0 4 0 get 0 1
+  bcnt info 0 8 1 get 0 8400
+  pcnt info 0 8 1 get 0 2100
+  psze info 0 4 0 get 0 4
+  doff info 0 8 0 get 0 4096
+  pkub info 0 4 0 get 0 4
+  edur info 0 8 0 get 0 0.0952
+  brat info 0 4 0 get 0 705600
+  junk info 1886681407 get 1886681407
+ defer 0 remove 0 left 0 0 optimize 0 close 0 size 12496
+ open 0 format 0 22050 lpcm e 2 channels 16 bits read 0 4 16 600 end 0 2 8 past 0 0 bytes 0 6 0 3
+ stream 0 parse 0 some 1 seek 0 200 0 set 1886681407 close 0
+WAVE file 1 made 0 packets 0 2000 bytes 0 400 user data 0 count 0 1 size 0 12 get 0 twelve bytes
+  ffmt info 0 4 0 get 0 1463899717
+  dfmt info 0 40 1 get 0
+  optm info 0 4 0 get 0 1
+  bcnt info 0 8 1 get 0 8400
+  pcnt info 0 8 1 get 0 2100
+  psze info 0 4 0 get 0 4
+  doff info 0 8 0 get 0 4096
+  pkub info 0 4 0 get 0 4
+  edur info 0 8 0 get 0 0.0952
+  brat info 0 4 0 get 0 705600
+  junk info 1886681407 get 1886681407
+ defer 0 remove 0 left 0 0 optimize 0 close 0 size 12496
+ open 0 format 0 22050 lpcm c 2 channels 16 bits read 0 4 16 600 end 0 2 8 past 0 0 bytes 0 6 0 3
+ stream 0 parse 0 some 1 seek 0 200 0 set 1886681407 close 0
+NeXT file 1 made 0 packets 0 2000 bytes 0 400 user data 1869627199 count 1869627199 0 size 1869627199 0 get 1869627199 
+  ffmt info 0 4 0 get 0 1315264596
+  dfmt info 0 40 1 get 0
+  optm info 0 4 0 get 0 1
+  bcnt info 0 8 1 get 0 8400
+  pcnt info 0 8 1 get 0 2100
+  psze info 0 4 0 get 0 4
+  doff info 0 8 0 get 0 28
+  pkub info 0 4 0 get 0 4
+  edur info 0 8 0 get 0 0.0952
+  brat info 0 4 0 get 0 705600
+  junk info 1886681407 get 1886681407
+ defer 0 remove 1869627199 left 1869627199 0 optimize 0 close 0 size 8428
+ open 0 format 0 22050 lpcm e 2 channels 16 bits read 0 4 16 600 end 0 2 8 past 0 0 bytes 0 6 0 3
+ stream 0 parse 0 some 1 seek 0 200 0 set 1886681407 close 0
+caff file 1 made 0 packets 0 2000 bytes 0 400 user data 0 count 0 1 size 0 12 get 0 twelve bytes
+  ffmt info 0 4 0 get 0 1667327590
+  dfmt info 0 40 1 get 0
+  optm info 0 4 0 get 0 1
+  bcnt info 0 8 1 get 0 8400
+  pcnt info 0 8 1 get 0 2100
+  psze info 0 4 0 get 0 4
+  doff info 0 8 0 get 0 4096
+  pkub info 0 4 0 get 0 4
+  edur info 0 8 0 get 0 0.0952
+  brat info 0 4 0 get 0 705600
+  junk info 1886681407 get 1886681407
+ defer 0 remove 0 left 0 0 optimize 0 close 0 size 12496
+ open 0 format 0 22050 lpcm e 2 channels 16 bits read 0 4 16 600 end 0 2 8 past 0 0 bytes 0 6 0 3
+ stream 0 parse 0 some 1 seek 0 200 0 set 1886681407 close 0
+no component -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50 -50
+fill in 0 packet 68 bytes 64 frames specific 0 1 most 0 68 dispose 0 another maker 0 1
+ acof 0 1 fmti 0 40 fnam 0 4 junk 1886547824 99 name 0 IMA 4:1, 2 channels, 22050 Hz

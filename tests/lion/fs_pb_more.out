@@ -1,0 +1,11 @@
+create and open 0 0 fork 1
+fork info 0 same 1 eof 5 owner 1
+lock -1426 start 0
+unlock -1426
+async lock -1426 completions 2
+resolve 0 same 1
+resolve async 1 completions 1
+flush 0
+flush async 1 completions 2
+[crashes in PBCatalogSearchSync]
+search bad iterator -6666

@@ -1,0 +1,5 @@
+filling the content: 0 0 400 300
+after halving the window: 0 0 200 150
+after shrinking the content to nothing: 0 0 200 150
+after restoring the window: 0 0 400 300
+after growing from nothing: 0 0 640 480

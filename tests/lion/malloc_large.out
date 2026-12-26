@@ -1,0 +1,7 @@
+dirty blocks from calloc: 0
+blocks that ran into another: 0
+mapped over it: 1, empty: 1
+trouble with it: 65537
+writable again: 1
+wrong in four threads: 0
+still works when memory runs out: 1

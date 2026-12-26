@@ -1,0 +1,30 @@
+ascent 180000 descent 80000, whole pixels
+measured ascent 180000 descent 80000
+one line, all: draw 0 starts at its caret 1, ends past the last character's 1 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+one line, 6 to the end: draw 0 starts at its caret 1, ends past the last character's 1 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+one line, 3 to 6: draw 0 starts at its caret 1, ends past the last character's 0 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+after a break at 6 the caret of 6 is at the left edge 1, that of 5 is not 1
+two lines, all draws the first: draw 0 starts at its caret 1, ends past the last character's 0 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+two lines, the second: draw 0 starts at its caret 1, ends past the last character's 1 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+two lines, part of the second: draw 0 starts at its caret 1, ends past the last character's 1 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+two lines, 2 to 9 stops at the break: draw 0 starts at its caret 1, ends past the last character's 0 by less than an M 1; image 0 agrees 1 1; highlight 0 from the caret 1, top -4 bottom 28
+unjustified bounds measure across the break 1
+left of the first line: 0 primary 0 leading 1 secondary 0
+left part of e: 0 primary 1 leading 1 secondary 2
+right part of e: 0 primary 2 leading 0 secondary 1
+right of the first line: 0 primary 6 leading 0 secondary 6
+left of the second line: 0 primary 6 leading 1 secondary 6
+offset 9 means the second line: 0 primary 7 leading 1 secondary 8
+right of the second line: 0 primary 11 leading 0 secondary 11
+by character, cluster, word, character cluster: 8/1/9, 8/1/9, 11/0/6, 8/1/9
+empty highlight 0 leaves the region alone 1
+line control only, line of 0: 0 controls, width -8801 0
+line control only, line of 6: 1 controls, width 0 50
+line control only, line of 9: 1 controls, width 0 50
+with a layout control, line of 0: 1 controls, width 0 100
+with a layout control, line of 6: 1 controls, width 0 50
+line controls cleared, line of 6: 1 controls, width 0 100
+layout controls cleared, line of 6: 0 controls, width -8801 0
+defaults of an empty style: 256:-8801/1/0 262:-8801/4/d0000 266:-8801/4/7fffffff 270:-8801/4/80000000 274:-8801/4/0 276:-8801/1/0 284:-8801/4/d0000 286:-8801/4/0 290:-8801/2/1 295:-8801/1/0
+room for 2 of 4 bytes -8798 actual 4 value 5, no buffer -8798 actual 4, unknown tag -8799
+layout line direction 0 size 1, line ascent -8801 180000

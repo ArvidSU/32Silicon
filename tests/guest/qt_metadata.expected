@@ -1,0 +1,32 @@
+copy movie metadata err 0 ref 1
+user data items 1 common copyright 1 any 1
+find copyright err 0
+copyright value err 0 size 4 "Acme"
+storage udta key format udta key a9637079 type 3
+after last err -2177
+add director err 0 item 1
+quicktime items 1 common director 1 any 2
+director key err 0 size 28 "com.apple.quicktime.director" storage mdta key format mdta type 1
+set item err 0
+director value err 0 size 4 "Joan"
+locale set 0 get 0 "en_US"
+value info err 0 size 4 can get 1 can set 1
+add name err 0 user data text err -2026 size 0 ""
+bad storage -2175 bad key format 0
+owner err 0 0 type moov is movie 1
+set owner type -2191
+storage formats err 0 user data 1 quicktime 1
+bytes size err 0 nonzero 1
+bytes err 0 same size 1 meta atom 1
+from buffer err 0 quicktime items 1
+saved err 0 reopened 0 metadata 0
+reopened quicktime items 1 user data items 2
+reopened director value err 0 size 4 "Joan"
+remove err 0 quicktime items 0 again -2174 value after remove -2174
+remove copyright err 0 user data items 1 user data copyright 0
+retain same 1
+track metadata err 0 media metadata err 0
+track name err 0 track user data count 1
+track owner trak
+media owner mdia
+done

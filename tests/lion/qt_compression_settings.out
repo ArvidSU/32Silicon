@@ -1,0 +1,29 @@
+still 0
+  jpeg depth 32 quality 200
+motion 0
+motion 0 rpza depth 16 quality 200 temporal 0 200 c0000 24 rate 92160
+flags 0 0 set 0 4
+device rect 0 1
+test image 0 none 0
+compress 0 0 jpeg 64x48 depth 24 data 1 size 1 part 0 32x16
+sequence 0 0 rle  0:big:0 0:small:1 0:small:1 0:big:0 0:small:1 end 0
+world 0 30x20 depth 32 picture 0 0 1
+state 0 0
+copied 0 rle  depth 32 quality 400 temporal 0 400 f0000 3 rate 0
+atoms 0 0
+from atoms 0 rle  depth 32 quality 400 temporal 0 400 f0000 3 rate 0
+text 0 1
+world -50 sprite -50
+idle -50 flags 0
+plain: BBBBBB BBBBBB BBBBBB BBBBBB BBBBBB
+clip -50 idle 0
+clipped: BBBBBB BBBBBB BBBBBB BBBBBB BBBBBB
+no clip -50 matrix -50 idle 0
+moved: BBBBBB BBBBBB BBBBBB BBBBBB BBBBBB
+mode -50
+flags -50 idle after hiding 0 invalidated 0
+hidden: BBBBBB BBBBBB BBBBBB BBBBBB BBBBBB
+master clock 0 1 time base 0 1
+video output 0
+track listener 0 remove 0
+idle manager 0

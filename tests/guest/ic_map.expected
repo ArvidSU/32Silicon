@@ -1,0 +1,19 @@
+empty count 0 0
+add 0 add 0 size 1
+count 2
+index 1 0 .abc DCBA Alpha
+index 2 0 .xyz WZYX Omega
+positions 0 1
+index 3 0 .xyz WZYX Omega
+get 0 .xyz WZYX Omega
+by name 0 .xyz WZYX Omega
+by name missing -666
+by type 0 .abc DCBA Alpha
+set -50 now 0 .abc DCBA Alpha
+delete 0 left 0 .xyz WZYX Omega
+count after delete 1
+parse 0 0 33 33
+parse at 0 4 24 20 http://example.com/x
+gurl 0 class LRUG id LRUG direct http://example.com/x
+find missing -666
+get missing 0 handle 1 size 0

@@ -1,0 +1,41 @@
+new: 0, into nothing -50
+no graph: start -50 dispose -50
+empty: initialize 0 start -10860 stop 0 uninitialize 0 close 0 update 1
+empty: open 0 initialized 0 running 0 nodes 0 interactions 0
+dispose: 0
+add: 0, second output -10862
+nodes are numbered from 1: 1
+remove an unknown node: -50
+node at 0: 0 the first 1, past the end -10860
+node info before open: 0 unit null mixer 1, unknown node -50
+connect: 0 0
+connect again -10861, unknown node -10861, to itself -10861, to a taken input -10861
+connected: open 0 initialized 0 running 0 nodes 3 interactions 2
+before open: start -10863 initialize -50
+open: 0 again 0
+node info: 0 unit set
+callback on a connected input -10861, on a free one 0
+start before initialize: -10863
+initialize: 0 again 0
+initialized: open 1 initialized 1 running 0 nodes 3 interactions 3
+update with nothing to do: 1
+start: 0 again 0
+started: open 1 initialized 1 running 1 nodes 3 interactions 3
+rendering: 1
+load: 0 0 in range 1 1
+disconnect: 0
+not updated yet: open 1 initialized 1 running 1 nodes 3 interactions 3
+update while running: 0
+disconnected: open 1 initialized 1 running 1 nodes 3 interactions 2
+still rendering: 0
+disconnect again: 0, unknown node 0
+clear: 0 update -10860
+stop: 0 again 0
+stopped: open 1 initialized 1 running 0 nodes 3 interactions 2
+remove: 0
+removed: open 1 initialized 1 running 0 nodes 2 interactions 1
+uninitialize: 0
+uninitialized: open 1 initialized 0 running 0 nodes 2 interactions 1
+close: 0 again 0
+closed: open 0 initialized 0 running 0 nodes 2 interactions 1
+dispose: 0

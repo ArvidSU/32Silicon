@@ -1,0 +1,10 @@
+context 1
+integers 0
+8d8e integers 1: -1 -128 127 127 | 0 0 127 127 error 0
+8d7c integers 1: 1 200 255 255 | 1 200 255 255 error 0
+8d88 integers 1: -1 -200 300 32767 | 0 0 300 32767 error 0
+8d76 integers 1: 1 200 300 65535 | 1 200 300 65535 error 0
+8d82 integers 1: -1 -200 300 70000 | 0 0 300 70000 error 0
+8d70 integers 1: 1 200 300 70000 | 1 200 300 70000 error 0
+clear color 0.25 0.50 0.75 1.00
+ordinary clear 51 102 153 255 error 0

@@ -1,0 +1,24 @@
+set equalizer 0
+get equalizer 0 4
+levels 0 0 0 0 0
+frequency meter 0
+frequency levels 0 -200.0 -200.0
+can transcode 0 0 can compress 0 1
+transcode -2147450878
+use compressor -50 0
+standalone 0 1
+import quality 0
+import quality back 0 300
+position rect 0
+idle 0
+test pixmap 0
+test picture 0
+test nothing 0
+element 0
+attributes 0 different 1
+attributes and kinds 0 different 1
+parse 0 1
+  0 kind 0
+  2 kind 1 25
+  3 kind 0
+restrictions -50

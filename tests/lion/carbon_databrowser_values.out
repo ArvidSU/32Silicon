@@ -1,0 +1,137 @@
+column 0
+column 0
+column 0
+column 0
+column 0
+column 0
+column 0
+column 0
+column 0
+active boolean: fresh 0 1 set 0 get 0 1
+active button: fresh -4974 set -4974 get -4974
+active date: fresh -4974 set -4974 get -4974
+active long date: fresh -4974 set -4974 get -4974
+active state: fresh -4974 set -30581 get -4974
+active states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+active icon: fresh -4974 set -4974 get -4974
+active transform: fresh -4974 set -4974 get -4974
+active menu: fresh -4974 set -4974 get -4974
+active value: fresh -4974 set -4974 get -4974
+active button after value 2: -4974 0
+active least: fresh -4974 set -4974 get -4974
+active most: fresh -4974 set -4974 get -4974
+active text: -4974 1
+text boolean: fresh -4974 set -4974 get -4974
+text button: fresh -4974 set -4974 get -4974
+text date: fresh -4974 set -4974 get -4974
+text long date: fresh -4974 set -4974 get -4974
+text state: fresh -4974 set -30581 get -4974
+text states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+text icon: fresh -4974 set -4974 get -4974
+text transform: fresh -4974 set -4974 get -4974
+text menu: fresh -4974 set -4974 get -4974
+text value: fresh -4974 set -4974 get -4974
+text button after value 2: -4974 0
+text least: fresh -4974 set -4974 get -4974
+text most: fresh -4974 set -4974 get -4974
+text text: 0 0
+checkbox boolean: fresh 0 0 set 0 get 0 1
+checkbox button: fresh 0 1 set 0 get 0 2
+checkbox date: fresh -4974 set -4974 get -4974
+checkbox long date: fresh -4974 set -4974 get -4974
+checkbox state: fresh 0 1 set -30581 get 0 1
+checkbox states: 0 -30581 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+checkbox icon: fresh -4974 set -4974 get -4974
+checkbox transform: fresh -4974 set -4974 get -4974
+checkbox menu: fresh -4974 set -4974 get -4974
+checkbox value: fresh -4974 set -4974 get -4974
+checkbox button after value 2: 0 2
+checkbox least: fresh -4974 set -4974 get -4974
+checkbox most: fresh -4974 set -4974 get -4974
+checkbox text: -4974 1
+date boolean: fresh -4974 set -4974 get -4974
+date button: fresh -4974 set -4974 get -4974
+date date: fresh 0 0 set 0 get 0 305419896
+date long date: fresh 0 305419896 set 0 get 0 305419896
+date state: fresh -4974 set -30581 get -4974
+date states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+date icon: fresh -4974 set -4974 get -4974
+date transform: fresh -4974 set -4974 get -4974
+date menu: fresh -4974 set -4974 get -4974
+date value: fresh -4974 set -4974 get -4974
+date button after value 2: -4974 0
+date least: fresh -4974 set -4974 get -4974
+date most: fresh -4974 set -4974 get -4974
+date text: -4974 1
+icon boolean: fresh -4974 set -4974 get -4974
+icon button: fresh -4974 set -4974 get -4974
+icon date: fresh -4974 set -4974 get -4974
+icon long date: fresh -4974 set -4974 get -4974
+icon state: fresh -4974 set -30581 get -4974
+icon states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+icon icon: fresh 0 0 set 0 get 0 1
+icon transform: fresh 0 0 set 0 get 0 16384
+icon menu: fresh -4974 set -4974 get -4974
+icon value: fresh -4974 set -4974 get -4974
+icon button after value 2: -4974 0
+icon least: fresh -4974 set -4974 get -4974
+icon most: fresh -4974 set -4974 get -4974
+icon text: -4974 1
+icon and text boolean: fresh -4974 set -4974 get -4974
+icon and text button: fresh -4974 set -4974 get -4974
+icon and text date: fresh -4974 set -4974 get -4974
+icon and text long date: fresh -4974 set -4974 get -4974
+icon and text state: fresh -4974 set -30581 get -4974
+icon and text states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+icon and text icon: fresh 0 0 set 0 get 0 1
+icon and text transform: fresh 0 0 set 0 get 0 16384
+icon and text menu: fresh -4974 set -4974 get -4974
+icon and text value: fresh -4974 set -4974 get -4974
+icon and text button after value 2: -4974 0
+icon and text least: fresh -4974 set -4974 get -4974
+icon and text most: fresh -4974 set -4974 get -4974
+icon and text text: 0 0
+popup boolean: fresh -4974 set -4974 get -4974
+popup button: fresh -4974 set -4974 get -4974
+popup date: fresh -4974 set -4974 get -4974
+popup long date: fresh -4974 set -4974 get -4974
+popup state: fresh -4974 set -30581 get -4974
+popup states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+popup icon: fresh -4974 set -4974 get -4974
+popup transform: fresh -4974 set -4974 get -4974
+popup menu: fresh 0 0 set 0 get 0 1
+popup value: fresh 0 0 set 0 get 0 2
+popup button after value 2: -4974 0
+popup least: fresh -4974 set -4974 get -4974
+popup most: fresh -4974 set -4974 get -4974
+popup text: -4974 1
+progress boolean: fresh -4974 set -4974 get -4974
+progress button: fresh -4974 set -4974 get -4974
+progress date: fresh -4974 set -4974 get -4974
+progress long date: fresh -4974 set -4974 get -4974
+progress state: fresh -4974 set -30581 get -4974
+progress states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+progress icon: fresh -4974 set -4974 get -4974
+progress transform: fresh -4974 set -4974 get -4974
+progress menu: fresh -4974 set -4974 get -4974
+progress value: fresh 0 0 set 0 get 0 2
+progress button after value 2: -4974 0
+progress least: fresh 0 0 set 0 get 0 1
+progress most: fresh 0 100 set 0 get 0 9
+progress text: -4974 1
+relevance boolean: fresh -4974 set -4974 get -4974
+relevance button: fresh -4974 set -4974 get -4974
+relevance date: fresh -4974 set -4974 get -4974
+relevance long date: fresh -4974 set -4974 get -4974
+relevance state: fresh -4974 set -30581 get -4974
+relevance states: -4974 -4974 -30581 -30581 -30581 -30581 -30581 -30581 -30581
+relevance icon: fresh -4974 set -4974 get -4974
+relevance transform: fresh -4974 set -4974 get -4974
+relevance menu: fresh -4974 set -4974 get -4974
+relevance value: fresh 0 0 set 0 get 0 2
+relevance button after value 2: -4974 0
+relevance least: fresh 0 0 set 0 get 0 1
+relevance most: fresh 0 100 set 0 get 0 9
+relevance text: -4974 1
+no data -4974 -4974 -4974
+row of 3: 0 2 stranger -4971 move 0 stranger -4971 past the end 0

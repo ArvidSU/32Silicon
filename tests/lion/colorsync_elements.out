@@ -1,0 +1,23 @@
+version 0 450
+refs 1 clone 0 2 close 0 1 modified 0 0 location 0 3
+md5 0 b8974826fab1e0ad16edbf9fb04ad530
+elements: 9 desc/99 wtpt/20 rXYZ/20 gXYZ/20 bXYZ/20 rTRC/14 gTRC/14 bTRC/14 cprt/13
+index 0 -4201 99 -4201 first 0 99 desc part 0 8 0000f6d6 too much 0 12 missing -4200
+set 0 modified 0 1 size 0 part 0 beyond 0 new 0 now 0 26 7465787400000000616263007778797a
+reference 0 to nothing -4200 get 0 26
+changed: 12 desc/99 wtpt/20 rXYZ/20 gXYZ/20 bXYZ/20 rTRC/14 gTRC/14 bTRC/14 cprt/13 tst1/26r tst2/8 tst3/26r
+remove 0 again -4200 the other 0
+restored: 9 desc/99 wtpt/20 rXYZ/20 gXYZ/20 bXYZ/20 rTRC/14 gTRC/14 bTRC/14 cprt/13
+header 0 S32x 2 md5 0 changed 1
+description 0 Elements all 0 Elements 9 mac 0 script 0 units 0
+set 0 all 0 New name 9 mac Mac name script 0 units 4 391 393 string 0 ΑΒΓ
+localized 0 dictionary 0 2 A colour german 0 de_DE Eine Farbe french 0 1 missing -4200
+new 0 make 0 named 0 Made here
+class mntr space RGB  pcs XYZ 
+ rXYZ 0 0.44 0.22 0.01 gXYZ 0 0.39 0.72 0.10 bXYZ 0 0.14 0.06 0.71 wtpt 0 0.95 1.00 1.09 rTRC 0 from nothing -50
+world 0 cmm appl table 0 (0 0 0) (128 128 128) (255 255 255) too small -50
+bitmap version 0 height 1 width 2 strides 6 3 space RGB  flags 0 planes 1 2
+ hsv 0 210 0.667 0.6 30 1 1 hls 0 210 0.4 0.5 30 0.5 1
+ lab 0 69.5 -72.4 -32.5 76.1 109 131 yxy 0 0.4 0.167 0.333 0.5 0.667 0.333 to d65 0 0.22 0.411 0.793 0.944 0.477 0.00206
+ same profile 0 0.2 0.4 0.6 1 0.5 0
+close 0 0 0

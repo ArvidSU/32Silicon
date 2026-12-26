@@ -1,0 +1,40 @@
+session 0 retain 1 type 1
+property direction: 0 fixd 4 a
+property time: 0 nsdt 16 a
+property pool: 0 cvpp 4 48
+property shared: 0 bool 1 8
+property nothing: -2195 ---- 0 0
+set direction 0
+decode 0: 0 emitted 1
+decode 1: 0 emitted 2
+decode 2: 0 emitted 3
+set time 0
+emitted 3 last 3
+flush 0
+emitted 3 dropped 0 last 3
+own storage 0 1
+set 0 stored 1 next 0 6 copy 0 9
+released 1
+sequence 0
+lock 0
+unlock 0
+shield 0
+complete 0 1 3
+complete again 2 2
+controller movie 0
+filter 0
+actions proc 0 1
+looping through it 0 handled 0 now 1
+remove movie 0
+movie then 0
+export progress 0
+export description 0
+export property proc -2147450878
+export auxiliary -2147450878
+import description -2147450878
+import description back -2147450878 0
+import auxiliary -2147450878
+import idle manager -2147450878
+import media ref -2147450878
+import settings -2147450878
+import estimate -50

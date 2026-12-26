@@ -1,0 +1,568 @@
+movl (%edi),%ecx             signal 10 error 4 at 0 address 80
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 80
+movl $0x55667788,(%edi)      signal 10 error 6 at 0 address 80
+movw (%edi),%cx              signal 10 error 4 at 0 address 80
+movw %cx,(%edi)              signal 10 error 6 at 0 address 80
+movb (%edi),%ch              signal 10 error 4 at 0 address 80
+movb %ch,(%edi)              signal 10 error 6 at 0 address 80
+movzwl (%edi),%ecx           signal 10 error 4 at 0 address 80
+movsbl (%edi),%ecx           signal 10 error 4 at 0 address 80
+addl (%edi),%ecx             signal 10 error 4 at 0 address 80
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl (%edi),%ecx             signal 10 error 4 at 0 address 80
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl $3,(%edi)               signal 10 error 4 at 0 address 80
+sbbl (%edi),%ecx             signal 10 error 4 at 0 address 80
+sbbl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcw %cx,(%edi)              signal 10 error 4 at 0 address 80
+sbbb %cl,(%edi)              signal 10 error 4 at 0 address 80
+subl $5,(%edi)               signal 10 error 4 at 0 address 80
+andl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+orb $0x81,(%edi)             signal 10 error 4 at 0 address 80
+xorl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl $0,(%edi)               signal 10 error 4 at 0 address 80
+testl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+incl (%edi)                  signal 10 error 4 at 0 address 80
+decl (%edi)                  signal 10 error 4 at 0 address 80
+incb (%edi)                  signal 10 error 4 at 0 address 80
+negl (%edi)                  signal 10 error 4 at 0 address 80
+notl (%edi)                  signal 10 error 4 at 0 address 80
+shll $3,(%edi)               signal 10 error 4 at 0 address 80
+sarl %cl,(%edi)              signal 10 error 4 at 0 address 80
+rcll $1,(%edi)               signal 10 error 4 at 0 address 80
+rcrl $2,(%edi)               signal 10 error 4 at 0 address 80
+rorw $3,(%edi)               signal 10 error 4 at 0 address 80
+shldl $4,%ecx,(%edi)         signal 10 error 4 at 0 address 80
+shrdl %cl,%edx,(%edi)        signal 10 error 4 at 0 address 80
+imull (%edi),%ecx            signal 10 error 4 at 0 address 80
+imull $7,(%edi),%ecx         signal 10 error 4 at 0 address 80
+mull (%edi)                  signal 10 error 4 at 0 address 80
+imull (%edi)                 signal 10 error 4 at 0 address 80
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+xchgb %cl,(%edi)             signal 10 error 4 at 0 address 80
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 80
+xaddl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+lock; cmpxchgl %ecx,(%edi)   signal 10 error 4 at 0 address 80
+cmpxchgl %ecx,(%edi)         signal 10 error 4 at 0 address 80
+lock; cmpxchg8b (%edi)       signal 10 error 4 at 0 address 80
+lock; addl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+lock; incl (%edi)            signal 10 error 4 at 0 address 80
+lock; adcl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+btl %ecx,(%edi)              signal 10 error 4 at 0 address 80
+btsl $5,(%edi)               signal 10 error 4 at 0 address 80
+btrl $5,(%edi)               signal 10 error 4 at 0 address 80
+bsfl (%edi),%ecx             signal 10 error 4 at 0 address 80
+bsrl (%edi),%ecx             signal 10 error 4 at 0 address 80
+setc (%edi)                  signal 10 error 6 at 0 address 80
+cmovel (%edi),%ecx           signal 10 error 4 at 0 address 80
+cmovcl (%edi),%ecx           signal 10 error 4 at 0 address 80
+pushl (%edi)                 signal 10 error 4 at 0 address 80
+popl (%edi)                  signal 10 error 6 at 0 address 80
+pushl %ecx; popl (%edi)      signal 10 error 6 at 0 address 80 esp fffffffc
+fldl (%edi)                  signal 10 error 4 at 0 address 80
+flds (%edi)                  signal 10 error 4 at 0 address 80
+fldt (%edi)                  signal 10 error 4 at 0 address 80
+fildl (%edi)                 signal 10 error 4 at 0 address 80
+fildll (%edi)                signal 10 error 4 at 0 address 80
+fstl (%edi)                  signal 10 error 6 at 0 address 80
+fstpl (%edi)                 signal 10 error 6 at 0 address 80
+fstps (%edi)                 signal 10 error 6 at 0 address 80
+fstpt (%edi)                 signal 10 error 6 at 0 address 80
+fistpl (%edi)                signal 10 error 6 at 0 address 80
+fistl (%edi)                 signal 10 error 6 at 0 address 80
+fistpll (%edi)               signal 10 error 6 at 0 address 80
+faddl (%edi)                 signal 10 error 4 at 0 address 80
+fmuls (%edi)                 signal 10 error 4 at 0 address 80
+fdivrl (%edi)                signal 10 error 4 at 0 address 80
+fcoml (%edi)                 signal 10 error 4 at 0 address 80
+fcomps (%edi)                signal 10 error 4 at 0 address 80
+fiaddl (%edi)                signal 10 error 4 at 0 address 80
+fldcw (%edi)                 signal 10 error 4 at 0 address 80
+fnstcw (%edi)                signal 10 error 6 at 0 address 80
+fnstsw (%edi)                signal 10 error 6 at 0 address 80
+movss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movss %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movsd %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movaps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movaps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movdqa (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movdqu %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movlps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movd (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movd %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+movq (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movq %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+addss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+addps (%edi),%xmm1           signal 10 error 4 at 0 address 80
+mulsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+paddd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+pshufd $27,(%edi),%xmm1      signal 10 error 4 at 0 address 80
+cvtsi2ss (%edi),%xmm1        signal 10 error 4 at 0 address 80
+cvttss2si (%edi),%ecx        signal 10 error 4 at 0 address 80
+cvtps2pd (%edi),%xmm1        signal 10 error 4 at 0 address 80
+comiss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+ucomisd (%edi),%xmm1         signal 10 error 4 at 0 address 80
+sqrtss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movntps %xmm1,(%edi)         signal 10 error 6 at 0 address 80
+movq (%edi),%mm1             signal 10 error 4 at 0 address 80
+movq %mm1,(%edi)             signal 10 error 6 at 0 address 80
+paddd (%edi),%mm1            signal 10 error 4 at 0 address 80
+ldmxcsr (%edi)               signal 10 error 4 at 0 address 80
+stmxcsr (%edi)               signal 10 error 6 at 0 address 80
+stosl                        signal 10 error 6 at 0 address 80
+stosb                        signal 10 error 6 at 0 address 80
+cld; xchgl %esi,%edi; lodsl  signal 10 error 4 at 0 address 80 esi fffefc80 edi 10380
+scasl                        signal 10 error 4 at 0 address 80
+movsl                        signal 10 error 6 at 0 address 80
+xlatb                        signal 10 error 4 at 0 address 90
+cld; rep; stosl              signal 10 error 6 at 0 address 80
+cld; movl $5,%ecx; rep; movsl signal 10 error 6 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repne; scasb signal 10 error 4 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repe; cmpsb signal 10 error 4 at 0 address 80 ecx fffffffc
+leave                        signal 10 error 4 at 0 address 80
+call *4(%edi)                signal 10 error 4 at 0 address 84
+jmp *4(%edi)                 signal 10 error 4 at 0 address 84
+popl %ecx                    signal 10 error 4 at 0 address 2000
+popl %ecx; popl %edx         signal 10 error 4 at -1 address 2000
+popw %cx                     signal 10 error 4 at 0 address 2000
+popal                        signal 10 error 4 at 0 address 2000
+popfl                        signal 10 error 4 at 0 address 2000
+pushl %ecx                   signal 10 error 6 at 0 address 1ffc
+pushl %ecx; pushl %edx; pushl %ebx signal 10 error 6 at -2 address 1ffc
+pushw %cx                    signal 10 error 6 at 0 address 1ffe
+pushl $5                     signal 10 error 6 at 0 address 1ffc
+pushal                       signal 10 error 6 at 0 address 1ffc
+pushfl                       signal 10 error 6 at 0 address 1ffc
+pushl (%esi)                 signal 10 error 6 at 0 address 1ffc
+popl (%esi)                  signal 10 error 4 at 0 address 2000
+call 1f; 1: nop              signal 10 error 6 at -5 address 1ffc
+ret                          signal 10 error 4 at 0 address 2000
+ret $8                       signal 10 error 4 at 0 address 2000
+leave                        signal 10 error 4 at 0 address 2000
+enter $16,$0                 signal 10 error 6 at 0 address 1ffc
+movl 4(%esp),%ecx            signal 10 error 4 at 0 address 2004
+addl $4,(%esp)               signal 10 error 4 at 0 address 2000
+movl (%edi),%ecx             signal 10 error 4 at 0 address 4000
+movl (%edi),%ecx             no fault
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 4000
+movl %ecx,(%edi)             no fault
+movw 1(%edi),%cx             signal 10 error 4 at 0 address 4000
+movw 1(%edi),%cx             no fault
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+addl %ecx,(%edi)             no fault
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+adcl %ecx,(%edi)             no fault
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 4000
+movsd (%edi),%xmm1           no fault
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+fldl (%edi)                  signal 10 error 4 at 0 address 4000
+fldl (%edi)                  no fault
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             no fault
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 4001
+lock; xaddl %ecx,(%edi)      no fault
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 4001
+xchgl %ecx,(%edi)            no fault
+cld; rep; stosl              signal 10 error 6 at 0 address 4000
+cld; rep; stosl              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 8
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 2
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
+cld; rep; movsl              signal 10 error 6 at 0 address 4000
+cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
+std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410
+movl (%edi),%ecx             signal 10 error 4 at 0 address 80
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 80
+movl $0x55667788,(%edi)      signal 10 error 6 at 0 address 80
+movw (%edi),%cx              signal 10 error 4 at 0 address 80
+movw %cx,(%edi)              signal 10 error 6 at 0 address 80
+movb (%edi),%ch              signal 10 error 4 at 0 address 80
+movb %ch,(%edi)              signal 10 error 6 at 0 address 80
+movzwl (%edi),%ecx           signal 10 error 4 at 0 address 80
+movsbl (%edi),%ecx           signal 10 error 4 at 0 address 80
+addl (%edi),%ecx             signal 10 error 4 at 0 address 80
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl (%edi),%ecx             signal 10 error 4 at 0 address 80
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl $3,(%edi)               signal 10 error 4 at 0 address 80
+sbbl (%edi),%ecx             signal 10 error 4 at 0 address 80
+sbbl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcw %cx,(%edi)              signal 10 error 4 at 0 address 80
+sbbb %cl,(%edi)              signal 10 error 4 at 0 address 80
+subl $5,(%edi)               signal 10 error 4 at 0 address 80
+andl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+orb $0x81,(%edi)             signal 10 error 4 at 0 address 80
+xorl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl $0,(%edi)               signal 10 error 4 at 0 address 80
+testl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+incl (%edi)                  signal 10 error 4 at 0 address 80
+decl (%edi)                  signal 10 error 4 at 0 address 80
+incb (%edi)                  signal 10 error 4 at 0 address 80
+negl (%edi)                  signal 10 error 4 at 0 address 80
+notl (%edi)                  signal 10 error 4 at 0 address 80
+shll $3,(%edi)               signal 10 error 4 at 0 address 80
+sarl %cl,(%edi)              signal 10 error 4 at 0 address 80
+rcll $1,(%edi)               signal 10 error 4 at 0 address 80
+rcrl $2,(%edi)               signal 10 error 4 at 0 address 80
+rorw $3,(%edi)               signal 10 error 4 at 0 address 80
+shldl $4,%ecx,(%edi)         signal 10 error 4 at 0 address 80
+shrdl %cl,%edx,(%edi)        signal 10 error 4 at 0 address 80
+imull (%edi),%ecx            signal 10 error 4 at 0 address 80
+imull $7,(%edi),%ecx         signal 10 error 4 at 0 address 80
+mull (%edi)                  signal 10 error 4 at 0 address 80
+imull (%edi)                 signal 10 error 4 at 0 address 80
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+xchgb %cl,(%edi)             signal 10 error 4 at 0 address 80
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 80
+xaddl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+lock; cmpxchgl %ecx,(%edi)   signal 10 error 4 at 0 address 80
+cmpxchgl %ecx,(%edi)         signal 10 error 4 at 0 address 80
+lock; cmpxchg8b (%edi)       signal 10 error 4 at 0 address 80
+lock; addl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+lock; incl (%edi)            signal 10 error 4 at 0 address 80
+lock; adcl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+btl %ecx,(%edi)              signal 10 error 4 at 0 address 80
+btsl $5,(%edi)               signal 10 error 4 at 0 address 80
+btrl $5,(%edi)               signal 10 error 4 at 0 address 80
+bsfl (%edi),%ecx             signal 10 error 4 at 0 address 80
+bsrl (%edi),%ecx             signal 10 error 4 at 0 address 80
+setc (%edi)                  signal 10 error 6 at 0 address 80
+cmovel (%edi),%ecx           signal 10 error 4 at 0 address 80
+cmovcl (%edi),%ecx           signal 10 error 4 at 0 address 80
+pushl (%edi)                 signal 10 error 4 at 0 address 80
+popl (%edi)                  signal 10 error 6 at 0 address 80
+pushl %ecx; popl (%edi)      signal 10 error 6 at 0 address 80 esp fffffffc
+fldl (%edi)                  signal 10 error 4 at 0 address 80
+flds (%edi)                  signal 10 error 4 at 0 address 80
+fldt (%edi)                  signal 10 error 4 at 0 address 80
+fildl (%edi)                 signal 10 error 4 at 0 address 80
+fildll (%edi)                signal 10 error 4 at 0 address 80
+fstl (%edi)                  signal 10 error 6 at 0 address 80
+fstpl (%edi)                 signal 10 error 6 at 0 address 80
+fstps (%edi)                 signal 10 error 6 at 0 address 80
+fstpt (%edi)                 signal 10 error 6 at 0 address 80
+fistpl (%edi)                signal 10 error 6 at 0 address 80
+fistl (%edi)                 signal 10 error 6 at 0 address 80
+fistpll (%edi)               signal 10 error 6 at 0 address 80
+faddl (%edi)                 signal 10 error 4 at 0 address 80
+fmuls (%edi)                 signal 10 error 4 at 0 address 80
+fdivrl (%edi)                signal 10 error 4 at 0 address 80
+fcoml (%edi)                 signal 10 error 4 at 0 address 80
+fcomps (%edi)                signal 10 error 4 at 0 address 80
+fiaddl (%edi)                signal 10 error 4 at 0 address 80
+fldcw (%edi)                 signal 10 error 4 at 0 address 80
+fnstcw (%edi)                signal 10 error 6 at 0 address 80
+fnstsw (%edi)                signal 10 error 6 at 0 address 80
+movss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movss %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movsd %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movaps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movaps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movdqa (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movdqu %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movlps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movd (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movd %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+movq (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movq %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+addss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+addps (%edi),%xmm1           signal 10 error 4 at 0 address 80
+mulsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+paddd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+pshufd $27,(%edi),%xmm1      signal 10 error 4 at 0 address 80
+cvtsi2ss (%edi),%xmm1        signal 10 error 4 at 0 address 80
+cvttss2si (%edi),%ecx        signal 10 error 4 at 0 address 80
+cvtps2pd (%edi),%xmm1        signal 10 error 4 at 0 address 80
+comiss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+ucomisd (%edi),%xmm1         signal 10 error 4 at 0 address 80
+sqrtss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movntps %xmm1,(%edi)         signal 10 error 6 at 0 address 80
+movq (%edi),%mm1             signal 10 error 4 at 0 address 80
+movq %mm1,(%edi)             signal 10 error 6 at 0 address 80
+paddd (%edi),%mm1            signal 10 error 4 at 0 address 80
+ldmxcsr (%edi)               signal 10 error 4 at 0 address 80
+stmxcsr (%edi)               signal 10 error 6 at 0 address 80
+stosl                        signal 10 error 6 at 0 address 80
+stosb                        signal 10 error 6 at 0 address 80
+cld; xchgl %esi,%edi; lodsl  signal 10 error 4 at 0 address 80 esi fffefc80 edi 10380
+scasl                        signal 10 error 4 at 0 address 80
+movsl                        signal 10 error 6 at 0 address 80
+xlatb                        signal 10 error 4 at 0 address 90
+cld; rep; stosl              signal 10 error 6 at 0 address 80
+cld; movl $5,%ecx; rep; movsl signal 10 error 6 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repne; scasb signal 10 error 4 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repe; cmpsb signal 10 error 4 at 0 address 80 ecx fffffffc
+leave                        signal 10 error 4 at 0 address 80
+call *4(%edi)                signal 10 error 4 at 0 address 84
+jmp *4(%edi)                 signal 10 error 4 at 0 address 84
+popl %ecx                    signal 10 error 4 at 0 address 2000
+popl %ecx; popl %edx         signal 10 error 4 at -1 address 2000
+popw %cx                     signal 10 error 4 at 0 address 2000
+popal                        signal 10 error 4 at 0 address 2000
+popfl                        signal 10 error 4 at 0 address 2000
+pushl %ecx                   signal 10 error 6 at 0 address 1ffc
+pushl %ecx; pushl %edx; pushl %ebx signal 10 error 6 at -2 address 1ffc
+pushw %cx                    signal 10 error 6 at 0 address 1ffe
+pushl $5                     signal 10 error 6 at 0 address 1ffc
+pushal                       signal 10 error 6 at 0 address 1ffc
+pushfl                       signal 10 error 6 at 0 address 1ffc
+pushl (%esi)                 signal 10 error 6 at 0 address 1ffc
+popl (%esi)                  signal 10 error 4 at 0 address 2000
+call 1f; 1: nop              signal 10 error 6 at -5 address 1ffc
+ret                          signal 10 error 4 at 0 address 2000
+ret $8                       signal 10 error 4 at 0 address 2000
+leave                        signal 10 error 4 at 0 address 2000
+enter $16,$0                 signal 10 error 6 at 0 address 1ffc
+movl 4(%esp),%ecx            signal 10 error 4 at 0 address 2004
+addl $4,(%esp)               signal 10 error 4 at 0 address 2000
+movl (%edi),%ecx             signal 10 error 4 at 0 address 4000
+movl (%edi),%ecx             no fault
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 4000
+movl %ecx,(%edi)             no fault
+movw 1(%edi),%cx             signal 10 error 4 at 0 address 4000
+movw 1(%edi),%cx             no fault
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+addl %ecx,(%edi)             no fault
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+adcl %ecx,(%edi)             no fault
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 4000
+movsd (%edi),%xmm1           no fault
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+fldl (%edi)                  signal 10 error 4 at 0 address 4000
+fldl (%edi)                  no fault
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             no fault
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 4001
+lock; xaddl %ecx,(%edi)      no fault
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 4001
+xchgl %ecx,(%edi)            no fault
+cld; rep; stosl              signal 10 error 6 at 0 address 4000
+cld; rep; stosl              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 8
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 2
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
+cld; rep; movsl              signal 10 error 6 at 0 address 4000
+cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
+std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410
+movl (%edi),%ecx             signal 10 error 4 at 0 address 80
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 80
+movl $0x55667788,(%edi)      signal 10 error 6 at 0 address 80
+movw (%edi),%cx              signal 10 error 4 at 0 address 80
+movw %cx,(%edi)              signal 10 error 6 at 0 address 80
+movb (%edi),%ch              signal 10 error 4 at 0 address 80
+movb %ch,(%edi)              signal 10 error 6 at 0 address 80
+movzwl (%edi),%ecx           signal 10 error 4 at 0 address 80
+movsbl (%edi),%ecx           signal 10 error 4 at 0 address 80
+addl (%edi),%ecx             signal 10 error 4 at 0 address 80
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl (%edi),%ecx             signal 10 error 4 at 0 address 80
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcl $3,(%edi)               signal 10 error 4 at 0 address 80
+sbbl (%edi),%ecx             signal 10 error 4 at 0 address 80
+sbbl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+adcw %cx,(%edi)              signal 10 error 4 at 0 address 80
+sbbb %cl,(%edi)              signal 10 error 4 at 0 address 80
+subl $5,(%edi)               signal 10 error 4 at 0 address 80
+andl %ecx,(%edi)             signal 10 error 4 at 0 address 80
+orb $0x81,(%edi)             signal 10 error 4 at 0 address 80
+xorl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl (%edi),%ecx             signal 10 error 4 at 0 address 80
+cmpl $0,(%edi)               signal 10 error 4 at 0 address 80
+testl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+incl (%edi)                  signal 10 error 4 at 0 address 80
+decl (%edi)                  signal 10 error 4 at 0 address 80
+incb (%edi)                  signal 10 error 4 at 0 address 80
+negl (%edi)                  signal 10 error 4 at 0 address 80
+notl (%edi)                  signal 10 error 4 at 0 address 80
+shll $3,(%edi)               signal 10 error 4 at 0 address 80
+sarl %cl,(%edi)              signal 10 error 4 at 0 address 80
+rcll $1,(%edi)               signal 10 error 4 at 0 address 80
+rcrl $2,(%edi)               signal 10 error 4 at 0 address 80
+rorw $3,(%edi)               signal 10 error 4 at 0 address 80
+shldl $4,%ecx,(%edi)         signal 10 error 4 at 0 address 80
+shrdl %cl,%edx,(%edi)        signal 10 error 4 at 0 address 80
+imull (%edi),%ecx            signal 10 error 4 at 0 address 80
+imull $7,(%edi),%ecx         signal 10 error 4 at 0 address 80
+mull (%edi)                  signal 10 error 4 at 0 address 80
+imull (%edi)                 signal 10 error 4 at 0 address 80
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+xchgb %cl,(%edi)             signal 10 error 4 at 0 address 80
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 80
+xaddl %ecx,(%edi)            signal 10 error 4 at 0 address 80
+lock; cmpxchgl %ecx,(%edi)   signal 10 error 4 at 0 address 80
+cmpxchgl %ecx,(%edi)         signal 10 error 4 at 0 address 80
+lock; cmpxchg8b (%edi)       signal 10 error 4 at 0 address 80
+lock; addl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+lock; incl (%edi)            signal 10 error 4 at 0 address 80
+lock; adcl %ecx,(%edi)       signal 10 error 4 at 0 address 80
+btl %ecx,(%edi)              signal 10 error 4 at 0 address 80
+btsl $5,(%edi)               signal 10 error 4 at 0 address 80
+btrl $5,(%edi)               signal 10 error 4 at 0 address 80
+bsfl (%edi),%ecx             signal 10 error 4 at 0 address 80
+bsrl (%edi),%ecx             signal 10 error 4 at 0 address 80
+setc (%edi)                  signal 10 error 6 at 0 address 80
+cmovel (%edi),%ecx           signal 10 error 4 at 0 address 80
+cmovcl (%edi),%ecx           signal 10 error 4 at 0 address 80
+pushl (%edi)                 signal 10 error 4 at 0 address 80
+popl (%edi)                  signal 10 error 6 at 0 address 80
+pushl %ecx; popl (%edi)      signal 10 error 6 at 0 address 80 esp fffffffc
+fldl (%edi)                  signal 10 error 4 at 0 address 80
+flds (%edi)                  signal 10 error 4 at 0 address 80
+fldt (%edi)                  signal 10 error 4 at 0 address 80
+fildl (%edi)                 signal 10 error 4 at 0 address 80
+fildll (%edi)                signal 10 error 4 at 0 address 80
+fstl (%edi)                  signal 10 error 6 at 0 address 80
+fstpl (%edi)                 signal 10 error 6 at 0 address 80
+fstps (%edi)                 signal 10 error 6 at 0 address 80
+fstpt (%edi)                 signal 10 error 6 at 0 address 80
+fistpl (%edi)                signal 10 error 6 at 0 address 80
+fistl (%edi)                 signal 10 error 6 at 0 address 80
+fistpll (%edi)               signal 10 error 6 at 0 address 80
+faddl (%edi)                 signal 10 error 4 at 0 address 80
+fmuls (%edi)                 signal 10 error 4 at 0 address 80
+fdivrl (%edi)                signal 10 error 4 at 0 address 80
+fcoml (%edi)                 signal 10 error 4 at 0 address 80
+fcomps (%edi)                signal 10 error 4 at 0 address 80
+fiaddl (%edi)                signal 10 error 4 at 0 address 80
+fldcw (%edi)                 signal 10 error 4 at 0 address 80
+fnstcw (%edi)                signal 10 error 6 at 0 address 80
+fnstsw (%edi)                signal 10 error 6 at 0 address 80
+movss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movss %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+movsd %xmm1,(%edi)           signal 10 error 6 at 0 address 80
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movaps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movaps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movdqa (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movdqu %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movlps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movhps %xmm1,(%edi)          signal 10 error 6 at 0 address 80
+movd (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movd %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+movq (%edi),%xmm1            signal 10 error 4 at 0 address 80
+movq %xmm1,(%edi)            signal 10 error 6 at 0 address 80
+addss (%edi),%xmm1           signal 10 error 4 at 0 address 80
+addps (%edi),%xmm1           signal 10 error 4 at 0 address 80
+mulsd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+paddd (%edi),%xmm1           signal 10 error 4 at 0 address 80
+pshufd $27,(%edi),%xmm1      signal 10 error 4 at 0 address 80
+cvtsi2ss (%edi),%xmm1        signal 10 error 4 at 0 address 80
+cvttss2si (%edi),%ecx        signal 10 error 4 at 0 address 80
+cvtps2pd (%edi),%xmm1        signal 10 error 4 at 0 address 80
+comiss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+ucomisd (%edi),%xmm1         signal 10 error 4 at 0 address 80
+sqrtss (%edi),%xmm1          signal 10 error 4 at 0 address 80
+movntps %xmm1,(%edi)         signal 10 error 6 at 0 address 80
+movq (%edi),%mm1             signal 10 error 4 at 0 address 80
+movq %mm1,(%edi)             signal 10 error 6 at 0 address 80
+paddd (%edi),%mm1            signal 10 error 4 at 0 address 80
+ldmxcsr (%edi)               signal 10 error 4 at 0 address 80
+stmxcsr (%edi)               signal 10 error 6 at 0 address 80
+stosl                        signal 10 error 6 at 0 address 80
+stosb                        signal 10 error 6 at 0 address 80
+cld; xchgl %esi,%edi; lodsl  signal 10 error 4 at 0 address 80 esi fffefc80 edi 10380
+scasl                        signal 10 error 4 at 0 address 80
+movsl                        signal 10 error 6 at 0 address 80
+xlatb                        signal 10 error 4 at 0 address 90
+cld; rep; stosl              signal 10 error 6 at 0 address 80
+cld; movl $5,%ecx; rep; movsl signal 10 error 6 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repne; scasb signal 10 error 4 at 0 address 80 ecx fffffffc
+cld; movl $5,%ecx; repe; cmpsb signal 10 error 4 at 0 address 80 ecx fffffffc
+leave                        signal 10 error 4 at 0 address 80
+call *4(%edi)                signal 10 error 4 at 0 address 84
+jmp *4(%edi)                 signal 10 error 4 at 0 address 84
+popl %ecx                    signal 10 error 4 at 0 address 2000
+popl %ecx; popl %edx         signal 10 error 4 at -1 address 2000
+popw %cx                     signal 10 error 4 at 0 address 2000
+popal                        signal 10 error 4 at 0 address 2000
+popfl                        signal 10 error 4 at 0 address 2000
+pushl %ecx                   signal 10 error 6 at 0 address 1ffc
+pushl %ecx; pushl %edx; pushl %ebx signal 10 error 6 at -2 address 1ffc
+pushw %cx                    signal 10 error 6 at 0 address 1ffe
+pushl $5                     signal 10 error 6 at 0 address 1ffc
+pushal                       signal 10 error 6 at 0 address 1ffc
+pushfl                       signal 10 error 6 at 0 address 1ffc
+pushl (%esi)                 signal 10 error 6 at 0 address 1ffc
+popl (%esi)                  signal 10 error 4 at 0 address 2000
+call 1f; 1: nop              signal 10 error 6 at -5 address 1ffc
+ret                          signal 10 error 4 at 0 address 2000
+ret $8                       signal 10 error 4 at 0 address 2000
+leave                        signal 10 error 4 at 0 address 2000
+enter $16,$0                 signal 10 error 6 at 0 address 1ffc
+movl 4(%esp),%ecx            signal 10 error 4 at 0 address 2004
+addl $4,(%esp)               signal 10 error 4 at 0 address 2000
+movl (%edi),%ecx             signal 10 error 4 at 0 address 4000
+movl (%edi),%ecx             no fault
+movl %ecx,(%edi)             signal 10 error 6 at 0 address 4000
+movl %ecx,(%edi)             no fault
+movw 1(%edi),%cx             signal 10 error 4 at 0 address 4000
+movw 1(%edi),%cx             no fault
+addl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+addl %ecx,(%edi)             no fault
+adcl %ecx,(%edi)             signal 10 error 4 at 0 address 4000
+adcl %ecx,(%edi)             no fault
+movsd (%edi),%xmm1           signal 10 error 4 at 0 address 4000
+movsd (%edi),%xmm1           no fault
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups (%edi),%xmm1          signal 10 error 4 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+movups %xmm1,(%edi)          signal 10 error 6 at 0 address 4000
+fldl (%edi)                  signal 10 error 4 at 0 address 4000
+fldl (%edi)                  no fault
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+fldt (%edi)                  signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             signal 10 error 4 at 0 address 4000
+cmpxchg8b (%edi)             no fault
+lock; xaddl %ecx,(%edi)      signal 10 error 4 at 0 address 4001
+lock; xaddl %ecx,(%edi)      no fault
+xchgl %ecx,(%edi)            signal 10 error 4 at 0 address 4001
+xchgl %ecx,(%edi)            no fault
+cld; rep; stosl              signal 10 error 6 at 0 address 4000
+cld; rep; stosl              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 8
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe edi 2
+cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
+cld; rep; movsl              signal 10 error 6 at 0 address 4000
+cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
+std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
+cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410
+0 wrong

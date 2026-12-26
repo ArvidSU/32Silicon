@@ -1,0 +1,25 @@
+exporter 1
+file type 0 'txt '
+valid 0 1
+settings 0 0 fraction 0 0
+display data 0 0
+plain: 0, 26 bytes
+  |First line\r
+  |second\r
+  |of two\r
+  |\r
+set 0 1 fraction 0 100
+absolute: 0, 26 bytes
+  |First line\r
+  |second\r
+  |of two\r
+  |\r
+set 0 2 fraction 0 100
+relative: 0, 26 bytes
+  |First line\r
+  |second\r
+  |of two\r
+  |\r
+part: 0, 14 bytes
+  |second\r
+  |of two\r

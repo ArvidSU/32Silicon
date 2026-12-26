@@ -1,0 +1,115 @@
+options type 1 kept 1
+AllowTemporalCompression info 0 bool 1 a get 0 0 set 0 1
+AllowFrameReordering info 0 bool 1 a get 0 0 set 0 1
+DurationsNeeded info 0 bool 1 a get 0 0 set 0 1
+MaxKeyFrameInterval info 0 long 4 a get 0 0 set 0 1e
+MaxPartialSyncFrameInterval info 0 long 4 a get 0 0 set 0 7
+AllowFrameTimeChanges info 0 bool 1 a get 0 0 set 0 1
+AllowAsyncCompletion info 0 bool 1 a get 0 0 set 0 1
+MaxFrameDelayCount info 0 long 4 a get 0 ffffffff set 0 3
+MaxFrameDelayTime info 0 comp 8 a get 0 ffffffffffffffff set 0 4b0
+CompressorComponent info 0 cnst 4 a get 0 0 set 0 0
+CompressorSettings info 0 hndl 4 2a get 0 0 set 0 0
+Depth info 0 ui32 4 a get 0 18 set 0 20
+ColorTable info 0 ctab 4 2a get 0 0 set 0 0
+Quality info 0 ui32 4 a get 0 200 set 0 300
+AverageDataRate info 0 long 4 a get 0 0 set 0 15f90
+DataRateLimits info 0 har# 0 a get 0 0 set 0 1000000004000
+DataRateLimitCount info 0 ui32 4 8 get 0 1 set -2191 1
+MaxDataRateLimits info 0 ui32 4 8 get 0 2 set -2191 2
+WasCompressed info 0 bool 1 a get 0 0 set 0 1
+CPUTimeBudget info 0 ui32 4 a get 0 0 set 0 9c40
+SourceFrameCount info 0 ui64 8 a get 0 0 set 0 fa
+ExpectedFrameRate info 0 fixd 4 a get 0 0 set 0 190000
+ScalingMode info 0 code 4 a get 0 0 set 0 6c657474
+ExtraAspectRatioStretchFactor info 0 fixd 4 a get 0 10000 set 0 18000
+copy 1 reordering 1 times 1 temporal 1 durations 1 key 30
+set 0 0 0 0 copy 000 12 first 111 30
+session rle  0 type 1 kept 1 scale 600 info 0 tscl 4 8
+frame options 0 copy 0 1 force 1 type 0 kept 1 id 1 info 0 bool 1 a
+  source 11 flags 4 refcon 3
+  encoded 0 refcon 7 frame 1
+    size 1 buffer 1 data 1 number 1 scale 600 valid 1f decode 0+100 display 0+100 offset 0
+    flags 0 type I similarity 0.0 source 11 description 0 rle  16x16 kept 1 id 1
+    added 0 at 0
+  source 11 flags 3 refcon 3
+first 0
+  source 12 flags 4 refcon 3
+  encoded 0 refcon 7 frame 1
+    size 1 buffer 1 data 1 number 2 scale 600 valid 1f decode 100+50 display 100+50 offset 0
+    flags 0 type I similarity 0.0 source 12 description 0 rle  16x16 kept 1 id 1
+    added 0 at 100
+  source 12 flags 3 refcon 3
+second 0
+third 0
+complete until 100 0
+  source 13 flags 4 refcon 3
+  encoded 0 refcon 7 frame 1
+    size 1 buffer 1 data 1 number 3 scale 600 valid 1f decode 150+150 display 150+150 offset 0
+    flags 0 type I similarity 0.0 source 13 description 0 rle  16x16 kept 1 id 1
+    added 0 at 150
+  source 13 flags 3 refcon 3
+complete all 0
+description 0 rle 
+pass -50 -50 between 0 1 1
+media 300 samples 3
+registered 1
+session zq9x 0 type 1 kept 1 scale 600 info 0 tscl 4 8
+frame options 0 copy 0 1 force 1 type 0 kept 1 id 1 info 0 bool 1 a
+  prepare options 1 description zq9x 16x16
+  encode flags 0
+  source frame 1 time 0 0+100/600 valid 3 pixels 16 options 0 type 1 kept 1
+  new frame 0
+    size 1 buffer 1 data 1 number 0 scale 600 valid 3 decode 0+0 display 0+100 offset 0
+    flags 0 type none similarity -1.0 source 11 description 0 zq9x 16x16 kept 1 id 1
+  set size 0 type 0 flags 0 similarity 0 decode 0 0 display 0 0
+    size 1 buffer 1 data 1 number 0 scale 600 valid 1f decode -20+30 display 0+60 offset 20
+    flags 20000000 type I similarity 0.5 source 11 description 0 zq9x 16x16 kept 1 id 1
+  valid 0 1
+  source 11 flags 2 refcon 3
+  detach 0 pixels 0
+  source 11 flags 4 refcon 3
+  encoded 0 refcon 7 frame 1
+    size 1 buffer 1 data 1 number 1 scale 600 valid 1d decode 0+100 display 0+60 offset 0
+    flags 20000000 type I similarity 0.5 source 11 description 0 zq9x 16x16 kept 1 id 1
+  emitted 0
+  source 11 flags 1 refcon 3
+first 0
+  encode flags 0
+  source frame 2 time 0 100+50/600 valid 3 pixels 16 options 0 type 1 kept 1
+  source 12 flags 8 refcon 3
+  dropped 0
+  source 12 flags 3 refcon 3
+second 0
+  encode flags 0
+  source frame 3 time 0 150+0/600 valid 1 pixels 16 options 1 type 1 kept 1
+  new frame 0
+    size 1 buffer 1 data 1 number 0 scale 600 valid 1 decode 0+0 display 150+0 offset 150
+    flags 0 type none similarity -1.0 source 13 description 0 zq9x 16x16 kept 1 id 1
+  set size 0 type 0 flags 0 similarity 0 decode 0 0 display 0 0
+    size 1 buffer 1 data 1 number 0 scale 600 valid 1f decode 130+30 display 150+60 offset 20
+    flags 20000000 type I similarity 0.5 source 13 description 0 zq9x 16x16 kept 1 id 1
+  valid 0 1
+  source 13 flags 2 refcon 3
+  detach 0 pixels 0
+  source 13 flags 4 refcon 3
+  encoded 0 refcon 7 frame 1
+    size 1 buffer 1 data 1 number 2 scale 600 valid 1d decode 150+0 display 150+60 offset 0
+    flags 20000000 type I similarity 0.5 source 13 description 0 zq9x 16x16 kept 1 id 1
+  emitted 0
+  source 13 flags 1 refcon 3
+third 0
+complete until 100 0
+complete all 0
+description 0 zq9x
+  prepare options 1 description zq9x 16x16
+pass -50 -50 between 0 1 1
+decompression options copy 0 1 kept 1 id 1
+  dorq info 0 bool 1 a
+  imdc info 0 cnst 4 a
+  acur info 0 ui32 4 a
+  fiel info 0 shor 4 a
+  m#bf info 0 ui32 4 a
+  futu info 0 trcd 16 a
+  apmd info 0 code 4 a
+frame options 0 set 0 copy 0 get 0 same 1 used 4 kept 1 id 1 info 0 cvpb 4 4a

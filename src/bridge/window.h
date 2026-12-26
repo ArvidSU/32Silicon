@@ -1,0 +1,31 @@
+#ifndef S32_WINDOW_H
+#define S32_WINDOW_H
+
+#include <stdint.h>
+
+#ifdef __OBJC__
+@class NSView;
+@class NSWindow;
+#else
+typedef struct objc_object NSView;
+typedef struct objc_object NSWindow;
+#endif
+
+int s32_headless(void);
+#ifdef __OBJC__
+int s32_cgl_is_fullscreen_window(NSWindow *window);
+#endif
+int s32_muted(void);
+
+NSWindow *s32_window_host(uint32_t window_ref);
+NSWindow *s32_cocoa_port_window(uint32_t port);
+NSView *s32_window_content_view(uint32_t window_ref);
+uint32_t s32_window_for_port(uint32_t port);
+uint32_t s32_window_port(uint32_t window_ref);
+int s32_window_content_size(uint32_t window_ref, int *width, int *height);
+void s32_window_register_drawable_observer(uint32_t window_ref, void (*changed)(uint32_t window_ref, void *context),
+                                           void *context);
+void s32_window_unregister_drawable_observer(uint32_t window_ref, void (*changed)(uint32_t window_ref, void *context),
+                                             void *context);
+
+#endif

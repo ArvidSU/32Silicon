@@ -1,0 +1,26 @@
+choose 0 format=1 screens>0=1
+create 0
+current matches 1
+depth>=16 1
+vendor Intel Inc.
+version starts with 2.1 1
+fbo complete 1
+bound is fbo 1
+ortho 0.03125 0.03125 1.0
+clear        63793dc5  (8,8)=4080bfff (32,32)=4080bfff err=0
+immediate    1028f225  (8,8)=e00a14ff (32,32)=ffff00ff err=0
+vertex pointer round trip 1
+arrays       11c704b5  (8,8)=7887ffff (32,32)=ffff00ff err=0
+map pointer matches 1
+unmap 1
+offset pointer round trip 1
+buffers      b9f4be71  (8,8)=ffffffff (32,32)=ffff00ff err=0
+texels 0783ed38
+texture      fb60ccce  (8,8)=ffffffff (32,32)=ffff00ff err=0
+program linked 1 source 91 bytes
+shader       b17d064e  (8,8)=ffffffff (32,32)=ffff00ff err=0
+arb objects 1 attached 1 same 1 compiled 1
+fence 1 is sync 1 waited 1
+pbo readback matches 1
+final error 0
+done

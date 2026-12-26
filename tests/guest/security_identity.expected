@@ -1,0 +1,41 @@
+create 0
+import 0 items 1
+an identity 1
+certificate 0 type 1
+common name 0 S32 Identity
+private key 0 type 1 bits 2048 class 1 alg 42
+from the certificate 0 equal 1
+search 0 type 1 first 0 equal 1 next -25300 none 1
+usable to: sign 0 encrypt 0 decrypt 0 wrap 0
+key pair 0 public bits 1024 class 0 private bits 1024 class 1
+delete the private key 0 the public key 0
+add 0 delete 0 find -25300 delete again -25300 null -25304
+open 0 type 1 path 0 1 same object 1
+open a missing one 0 status -25294
+trusted: self 0 an application 0 missing 100002 none 1
+data 0 /bin/ls
+access 0 lists 0 count 3
+decrypt 0 count 1
+sign 0 count 1
+encrypt 0 count 1
+change acl 0 count 1
+any 0 count -1
+delete 0 count -1
+contents 0 applications 2 S32 item version 257 flags 0
+set 0 contents 0 applications 1 renamed version 257 flags 1
+anybody 0 contents 0 applications -1
+requirement 0 type 1
+back 0 identifier "com.example.game" and anchor apple
+data 0 fade0c00 0000002c 00000001 00000006 00000002 00000010 636f6d2e 6578616d 706c652e 67616d65 00000003
+from data 0 identifier "com.example.game" and anchor apple
+nonsense -67052 none 1 junk data -67052 bad flags -67070 null text -67052
+self 0 type 1 satisfies a game's requirement 0
+null code -67071
+ls 0 valid 0 from apple 0 the game -67050
+anchors 0 many 1 certificates 1
+trust 0 code before -50 evaluate 0 result 5 code 0 -2147409646
+parameters 0 null -25304
+own anchor 0 evaluate 0 result 4
+without parameters 0 result 4
+only parameters 0 0 result 5
+done

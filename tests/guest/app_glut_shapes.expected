@@ -1,0 +1,22 @@
+glutSolidSphere(1.5, 24, 16): covers 43.5 box 25 25 174 174 light 1 from the right
+glutSolidCone(1, 1.8, 20, 5): covers 16.9 box 52 55 147 144 light 1 from the left
+glutSolidCube(1.5): covers 21.4 box 53 45 146 154 light 1 from the right
+glutSolidTorus(0.4, 1.2, 12, 24): covers 34.6 box 22 26 177 173 light 1 from the right
+glutSolidDodecahedron(): covers 52.0 box 20 15 179 184 light 1 from the right
+glutSolidTeapot(1): covers 19.7 box 27 52 181 139 light 1 from the right
+glutSolidOctahedron(): covers 10.9 box 52 56 147 143 light 1 from the right
+glutSolidTetrahedron(): covers 7.3 box 64 58 133 133 light 1 from the left
+glutSolidIcosahedron(): covers 15.3 box 58 51 141 148 light 1 from the right
+glutWireSphere(1.5, 12, 8): covers 8.6 box 25 25 174 174 light 0 even
+glutWireCone(1, 1.8, 10, 5): covers 2.8 box 53 55 146 144 light 0 even
+glutWireCube(1.5): covers 1.7 box 53 45 146 154 light 0 even
+glutWireTorus(0.4, 1.2, 8, 12): covers 7.8 box 22 27 177 172 light 0 even
+glutWireDodecahedron(): covers 3.3 box 20 14 179 185 light 0 even
+glutWireTeapot(1): covers 17.1 box 26 52 182 139 light 0 even
+glutWireOctahedron(): covers 1.4 box 51 55 148 144 light 0 even
+glutWireTetrahedron(): covers 0.8 box 64 58 133 133 light 0 even
+glutWireIcosahedron(): covers 2.6 box 57 50 142 149 light 0 even
+bitmap text: covers 0.6 box 10 95 48 116 light 1 even
+moved to 51 100
+stroke text: covers 0.7 box 105 83 185 149 light 0 even
+moved to 1.9385 0.0000

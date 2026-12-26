@@ -1,0 +1,30 @@
+context 1
+one dimension error 500
+one dimension, generic error 500
+one dimension, not compressed error 500
+part of one dimension error 500
+one dimension back: ee ee ee ee error 502
+nothing yet: ee ee ee ee error 502
+levels error 0
+compressed 1 size 32 8
+level 0: ff ff 00 00 1b 1b 1b 1b 00 f8 e0 07 00 55 aa ff 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 ee ee error 0
+level 2: 01 02 03 04 05 06 07 08 ee ee error 0
+level 3: 09 0a 0b 0c 0d 0e 0f 10 ee ee error 0
+level 4: ee ee error 0
+level -1 error 501
+level 40 error 501
+a whole cube error 500
+pixel store modes do not count: ff ff 00 00 1b 1b 1b 1b 00 f8 e0 07 00 55 aa ff 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 ee ee error 0
+past the end of a buffer error 502
+into a buffer: ff ff 00 00 1b 1b 1b 1b 00 f8 e0 07 00 55 aa ff 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 ee ee error 0
+changed: ff ff 00 00 1b 1b 1b 1b 00 f8 e0 07 00 55 aa ff 01 02 03 04 05 06 07 08 ff ff 00 00 1b 1b 1b 1b ee ee error 0
+not compressed: ee ee ee ee error 502
+a face: f8 e0 07 00 55 aa ff 01 ee ee error 0
+an array: ff ff 00 00 1b 1b 1b 1b 00 f8 e0 07 00 55 aa ff 01 02 03 04 05 06 07 08 ee ee error 0
+format 83f0 compressed 1 size 128 close 1 error 0
+loaded again close 1 error 0
+format 83f2 compressed 1 size 256 close 1 error 0
+loaded again close 1 error 0
+format 83f3 compressed 1 size 256 close 1 error 0
+loaded again close 1 error 0
+one bit of alpha 0 and 255 red 1 error 0

@@ -1,0 +1,36 @@
+minimal highlight
+  the name fig: selected 3 changed 0; now 3
+  beside the name: deselected 3 changed 0; now
+  the size: nothing; now
+  the name fig: selected 3 changed 0; now 3
+  fig again: nothing; now 3
+  grape with shift: selected 4 changed 0; now 3 4
+  fig with command: deselected 3 changed 0; now 4
+  below the rows: deselected 4 changed 0; now
+  down: selected 2 changed 0; now 2
+  down: selected 3 deselected 2 changed 0; now 3
+  up: selected 2 deselected 3 changed 0; now 2
+  up at the top: nothing; now 2
+  down with shift: selected 3 changed 0; now 2 3
+  p: selected 1 deselected 3 deselected 2 changed 0; now 1
+fill highlight
+  the name fig: selected 3 changed 0; now 3
+  beside the name: selected 4 deselected 3 changed 0; now 4
+  the size: selected 2 deselected 4 changed 0; now 2
+  the name fig: selected 3 deselected 2 changed 0; now 3
+  fig again: nothing; now 3
+  grape with shift: selected 4 changed 0; now 3 4
+  fig with command: deselected 3 changed 0; now 4
+  below the rows: deselected 4 changed 0; now
+  down: selected 2 changed 0; now 2
+  down: selected 3 deselected 2 changed 0; now 3
+  up: selected 2 deselected 3 changed 0; now 2
+  up at the top: nothing; now 2
+  down with shift: selected 3 changed 0; now 2 3
+titles
+  size: sorted 0 user state 0; now 2 3
+    by size, order 1, rows 1 2 3 4
+  size: user state 0; now 2 3
+    by size, order 2, rows 4 3 2 1
+  name: sorted 0 user state 0; now 2 3
+    by name, order 1, rows 2 3 4 1

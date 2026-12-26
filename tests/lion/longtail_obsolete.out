@@ -1,0 +1,68 @@
+hr version 0 untouched 0
+hr new -50 untouched 1
+hr new in window -50
+hr go -50 draw -50 title -50 dispose -50
+[crashes in HRFreeMemory]
+hr free memory -6666 is event 0
+hr upp same 1 invoke 1 calls 1
+hr full cfurl 0 http://example.com/dir/../other.html#top
+hr full url 0 size 28 http://example.com/a/c.html
+hr fsref of a missing file -35
+hr fsref -35 url back -35 file url 0 ends 0
+[gives up in NSLLibraryVersion]
+nsl version 0xffffe5f6
+[gives up in NSLOpenNavigationAPI]
+nsl open -6666 untouched 1
+[gives up in NSLMakeNewServicesList]
+nsl services list null 0
+[gives up in NSLStartServicesLookup]
+nsl lookup -6666 context 4294967295
+nsl encode 0 Kevs%20G3%2fx length 13 changed 1
+nsl decode 0 Kevs G3/x length 9 changed 1
+nsl decode plain 0 changed 0
+nsl encode too small -4187
+[gives up in NSLGetServiceFromURL]
+nsl service -6666  inside 0
+[gives up in NSLErrorToString]
+nsl error string -6666 "" ""
+[gives up in NSLErrorToString]
+nsl error outside the range -6666
+[gives up in NSLStandardGetURL]
+nsl get url -6666 cleared 0
+[gives up in NSLGetDefaultDialogOptions]
+nsl dialog options -6666 version 23130 flags 1515870810 title 90
+[gives up in NSLFreeURL]
+nsl free url 0
+[gives up in NewNSLClientNotifyUPP]
+nsl upp 0
+fontsync enabled 1 match defaults 0x800003ff
+fontsync info features 0 version 512
+[crashes in FNSReferenceDispose]
+fontsync create -29581 untouched 1 version -50 profile version -50 dispose -6666
+la version 0x01528000
+la environments 0 count 4
+la environment -6986 context -50 custom -50 morphemes -50
+ica device list 0 object 1 header 0
+ica properties 0 devices 0
+ica open session -9905 header -9905 session 0
+ica open now 0
+ica open async 0 completions 0 error 0
+ica close session -9905
+*** ImportImage *** initializeBundle called
+*** ImportImage *** importImage called
+[waits in ICAImportImage]
+ica import -6666 images 1
+ica register -50 browser 0
+ica load module -50
+ica scanner open -9905
+[not in Lion: CSSM_KR_QueryPolicyInfo]
+[not in Lion: CSSM_SPI_ModuleLoad]
+[not in Lion: CSSM_SPI_ModuleDetach]
+[not in Lion: ModuleManagerAuthenticate]
+cssm key recovery 0xffffe5f6 spi load 0xffffe5f6 detach 0xffffe5f6 module manager 0xffffe5f6
+osa upp same 1 invoke 0 calls 1
+as get handler -2147450879 untouched 1 set property -2147450879
+scsi -4 result 0
+scsi async -4 result 0 completions 0 upp 1
+[crashes in InkTextInsertAlternatesInMenu]
+ink alternates -6666

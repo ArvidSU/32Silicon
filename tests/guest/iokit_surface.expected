@@ -1,0 +1,11 @@
+surface 1 alloc 16384 bpr 256
+base 1 page aligned 1 stable 1 plane0 same 1
+pixel buffer 0
+host sees guest writes 1 1
+guest sees host writes 1
+planar 1 planes 2
+plane offsets 0 2048 past end 0x0
+plane write visible 1
+second surface distinct 1
+third surface 1
+done

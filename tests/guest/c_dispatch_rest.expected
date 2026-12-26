@@ -1,0 +1,13 @@
+barriers: sync aa barrier b function c sync last
+through a target: 123
+group: xxx notified again
+suspended: '' resumed: 'late'
+add 6 in 1 stopped 1
+or 5
+read 7 handle 1 write room 1
+signal 1
+file 2 mask 3 1
+process 1 exit 3
+timer 3
+register 0 first check 0 1 next 0 posted 1 state 0 0 set 0 123456789a
+by file 0 1 by signal 1 suspended 0 1 resumed 0 2 cancel 0 0 0 again 2

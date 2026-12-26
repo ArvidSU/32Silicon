@@ -1,0 +1,23 @@
+moved: at 100 100, 200 200, 200 200, 200 200; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 100 100, 200 200, 200 200, 200 200; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+72 dpi 200 200, window 100 122, view 100 100
+with an origin 110 120, in an offscreen world 200 200
+pressed: at 100 100, 200 200, 200 200, 200 200; button 1 still down 0, buttons 1 and in events 0, source 1; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 100 100, 200 200, 200 200, 200 200; button 1 still down 1, buttons 1 and in events 1, source 1; modifiers 0 and in events 0, shift in source 0, keys
+dragged: at 110 105, 210 205, 210 205, 210 205; button 1 still down 1, buttons 1 and in events 1, source 1; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 1 still down 1, buttons 1 and in events 1, source 1; modifiers 0 and in events 0, shift in source 0, keys
+released: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 1, source 0; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+right pressed: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 2 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 2 and in events 2, source 0; modifiers 0 and in events 0, shift in source 0, keys
+right released: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 2, source 0; modifiers 0 and in events 0, shift in source 0, keys
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+shift: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 200 and in events 0, shift in source 1, keys 56 in source 0
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 200 and in events 200, shift in source 1, keys 56 in source 0
+shift and a: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 200 and in events 200, shift in source 1, keys 0 in source 0 56 in source 0
+a released: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 200 and in events 200, shift in source 1, keys 56 in source 0
+shift released: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 200, shift in source 0, keys
+  after its event: at 110 105, 210 205, 210 205, 210 205; button 0 still down 0, buttons 0 and in events 0, source 0; modifiers 0 and in events 0, shift in source 0, keys
+a click in the queue: button 0 still down 0 wait 0
+mouse down 0, followed to 130, let go in time 1, wait 0, still down 0
+polled the button 1, ended by itself 1

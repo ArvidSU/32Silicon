@@ -1,0 +1,28 @@
+register 0 1 socket 1
+  registered 1 1 flags 2 error 0 NAME _s32test._tcp. local.
+browse 0
+  browsed 1 1 flags 2 interface -1 error 0 NAME _s32test._tcp. local.
+resolve 0
+  resolved 1 1 flags 0 interface -1 error 0 NAME._s32test._tcp.local. target 1 port 4711 txt 12 a=one
+query text 0
+  queried 1 1 flags 2 interface -1 error 0 NAME type 16 class 1 ttl 1 data 12 a=one
+connection 0
+register record 0 1
+  record 1 1 1 flags 0 error 0
+query address 0
+  address 1 1 flags 2 interface -1 error 0 type 1 ttl 120 data 4 127.1.2.3
+change 0
+remove 0
+shared browse 0 1 socket -1
+  browsed 1 1 flags 2 interface -1 error 0 NAME _s32test._tcp. local.
+browse 0 on a queue 0
+  on a queue 1 flags 2 interface -1 _s32test._tcp.
+waited 0
+old browser 1 port 1
+  old browse 0 NAME _s32test._tcp. local. flags 0 context 1
+old resolver 1
+  interface 1 txt a=one<1>b=two
+  old resolve 1 port 4711 context 1
+wrong type -65540 0
+no callback -65548 0
+socket -1 process -65540

@@ -1,0 +1,30 @@
+a mouse 1, the callback told of each 1
+button and x 1
+type 1 same twice 1
+conforms mouse 1 joystick 0 gamepad 0
+properties: vendor 2 product 2 usage page 2 transport 1 max input 2 pairs 3 none 0
+service 1
+own property 1 back 1
+elements 1 collections 1 inputs 1 cookies differ 1 owner 1 ranges 1
+button: type 2 page 9 usage 1 range 0 1 size 1 relative 0 array 0
+button's parent: a collection 1, has it as a child 1, not at the top 1
+by cookie 1 the same 1
+value before open e00002cd left 1
+values before open e00002cd
+set an input before open e00002cd
+made value 1 of 1 bytes, its element 1
+close before open e00002cd
+closed device called back 0 times
+queue 1 type 1 depth 8 device 1
+depth 20 has the button 1 x 1 parent 0
+x taken out 1 0
+next value 0 with a timeout 0 waited 0
+transaction 1 type 1 direction 0 device 1
+input holds a button 1 x 0
+value of it 0
+direction 1 still there 1
+value set 1 the same 0 default 0
+default set 1
+cleared: there 0 value 0
+taken out 0
+done

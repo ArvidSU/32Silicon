@@ -1,0 +1,25 @@
+http://user:pw@www.example.com:8080/a/b;p?q=1#f decomposable 1; mailto:someone@example.com decomposable 0; relative/path decomposable 1; file:///tmp/x%20y decomposable 1
+'../four' http://www.example.com/one/four http://www.example.com/one/four; './five?x' http://www.example.com/one/two/five?x http://www.example.com/one/two/five?x; '/six' http://www.example.com/six http://www.example.com/six; '#seven' http://www.example.com/one/two/three#seven http://www.example.com/one/two/three#seven; '../../../eight' http://www.example.com/../eight http://www.example.com/eight; 'http://other/nine' http://other/nine http://other/nine; '' (null) http://www.example.com/one/two/three
+relative to base 'in%20side/file' file://localhost/tmp/base/in%20side/file full path 'file://localhost/etc/' file://localhost/etc/
+plain.txt reachable 1 no error: name plain.txt localized plain.txt regular true directory false link false volume false package false hidden false size 12 type public.plain-text label 0 links 1 locked false no extension false parent 
+folder reachable 1 no error: name folder localized folder regular false directory true link false volume false package false hidden false size (null) type public.folder label 0 links 1 locked false no extension false parent 
+Pack.app reachable 1 no error: name Pack.app localized Pack regular false directory true link false volume false package true hidden false size (null) type com.apple.application-bundle label 0 links 1 locked false no extension true parent 
+link reachable 1 no error: name link localized link regular false directory false link true volume false package false hidden false size 39 type public.symlink label 0 links 1 locked false no extension false parent 
+.hidden reachable 1 no error: name .hidden localized .hidden regular true directory false link false volume false package false hidden true size 0 type public.data label 0 links 1 locked false no extension false parent 
+missing reachable 0 NSCocoaErrorDomain 260: name failed NSCocoaErrorDomain 260
+modified 1 a date set 1 file says 200000000 reads date 200000000.000
+two set 1 label 3 temporary 1 a note cleared 1 (null)
+unknown key alone {}
+reference file:///.file/id= path plain.txt of missing 0 NSCocoaErrorDomain 260
+bookmark 1 name plain.txt size 12 one plain.txt from an alias 1 resolves to plain.txt stale 0
+walk [walk/a, walk/b/, walk/b/c, walk/b/d, walk/e/, walk/e/f] ends 2
+walk [walk/a, walk/b/, walk/e/, walk/e/f] ends 2
+start volume found 1
+info for URL org.s32.places languages [English, fr] package 1 APPL s32p of a folder 0 0 0
+picture Game.app/Contents/Resources/deep/picture.png local name English Name region key CFBundleDevelopmentRegion version key CFBundleInfoDictionaryVersion localizations key CFBundleLocalizations plug-in 0
+functions 1 0 1 length 7 data CFBundleIdentifier several CFBundleName 0
+home 1
+before (null) added suite both app removed (null) forced 0
+set several: {x=1, y=why} all: {only here=app, x=1, y=why}
+saved 1 list 1
+removed: (null)

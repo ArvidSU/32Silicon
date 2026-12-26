@@ -1,0 +1,54 @@
+retain after append: 2
+count: 5
+constant identity: 1
+contains fig: 1 index of pear: -1
+  sorted: [apple]
+  sorted: [banana]
+  sorted: [cherry]
+  sorted: [fig]
+  sorted: [pear, a long and juicy one]
+bsearch cherry: 2
+total length: 46
+values[0]: [banana]
+values[1]: [cherry]
+after exchange: [pear, a long and juicy one]
+after set: [grape]
+copy equal: 1
+appended array count: 6 count of grape: 2
+after remove all: 0 pear retain 1
+immutable[1]: [y]
+type is array: 1
+raw count: 6 value[2]: 300 null kept: 1
+raw index of 400: 3
+raw copy value[4]: 500
+custom retains 4 refs 1 1
+custom index of 20: 2 equal calls > 0: 1
+custom count of 10: 2
+custom sum: 70
+sorted: 10 10 20 30
+reversed: 30 20 10 10
+description used callback: 1
+copy keeps callbacks: refs 2
+after release refs 0 0 0 0 balanced 1
+lookup with equal key: 2 identity 1
+count 2 contains one 1 contains three 0 contains value n2 1
+if present: 1 1
+if absent: 0
+count of value n2: 2
+values sum: 4
+copy count 1 original 2
+copy cleared 0
+immutable b is n2: 1 type 1
+copied key still found: 1
+raw values: 42 present zero 1
+custom key lookup: 1 hashes used 1 refs 1
+custom key sum: 11
+custom keys released: 0 0
+dictionary applier: 14
+set count 3 contains green 1 contains pink 0
+set get value identity: 1
+if present: 1
+after remove count 2 total length 9
+set applier total 9
+set copy equal 1 type 1
+raw set count 2 has 9 1 has 8 0

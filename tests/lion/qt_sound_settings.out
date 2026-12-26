@@ -1,0 +1,49 @@
+new movie: volume 256 preferred 256 gain 1.000 balance 0.000 mute 0
+volume 128 err 0: volume 128 preferred 256 gain 0.500 balance 0.000 mute 0
+volume 0 err 0: volume 0 preferred 256 gain 0.000 balance 0.000 mute 0
+volume -128 err 0: volume -128 preferred 256 gain 0.500 balance 0.000 mute 1
+volume 256 err 0: volume 256 preferred 256 gain 1.000 balance 0.000 mute 0
+volume 512 err 0: volume 512 preferred 256 gain 2.000 balance 0.000 mute 0
+volume 768 err 0: volume 768 preferred 256 gain 3.000 balance 0.000 mute 0
+volume -1 err 0: volume -1 preferred 256 gain 0.004 balance 0.000 mute 1
+volume 1 err 0: volume 1 preferred 256 gain 0.004 balance 0.000 mute 0
+balance 0.5 err 0: volume 128 preferred 256 gain 0.500 balance 0.500 mute 0
+balance -1 err 0: volume 128 preferred 256 gain 0.500 balance -1.000 mute 0
+balance 1 err 0: volume 128 preferred 256 gain 0.500 balance 1.000 mute 0
+balance 2 err -50: volume 128 preferred 256 gain 0.500 balance 1.000 mute 0
+balance -3 err -50: volume 128 preferred 256 gain 0.500 balance 1.000 mute 0
+balance 0 err 0: volume 128 preferred 256 gain 0.500 balance 0.000 mute 0
+gain 0 err 0: volume 0 preferred 256 gain 0.000 balance 0.000 mute 0
+gain 0.1 err 0: volume 25 preferred 256 gain 0.100 balance 0.000 mute 0
+gain 0.5 err 0: volume 128 preferred 256 gain 0.500 balance 0.000 mute 0
+gain 1.5 err 0: volume 384 preferred 256 gain 1.500 balance 0.000 mute 0
+gain 4 err 0: volume 1024 preferred 256 gain 4.000 balance 0.000 mute 0
+gain -1 err 0: volume 0 preferred 256 gain 0.000 balance 0.000 mute 0
+gain 1 err 0: volume 256 preferred 256 gain 1.000 balance 0.000 mute 0
+mute err 0
+mute: volume -256 preferred 256 gain 1.000 balance 0.000 mute 1
+gain while mute: volume -64 preferred 256 gain 0.250 balance 0.000 mute 1
+volume while mute: volume 64 preferred 256 gain 0.250 balance 0.000 mute 0
+negative volume: volume -64 preferred 256 gain 0.250 balance 0.000 mute 1
+not mute: volume 64 preferred 256 gain 0.250 balance 0.000 mute 0
+flags: balance -50 gain -50 mute -50
+no movie: balance -2010 gain -2010 mute -2010 volume -2010
+no output: balance -50 gain -50
+after bad calls: volume 64 preferred 256 gain 0.250 balance 0.000 mute 0
+changed 0
+new track: volume 256 gain 1.000 mute 0
+track volume 128: volume 128 gain 0.500 mute 0
+track volume 0: volume 0 gain 0.000 mute 0
+track volume -128: volume -128 gain 0.000 mute 0
+track volume 64: volume 64 gain 0.250 mute 0
+track volume 200: volume 200 gain 0.781 mute 0
+track gain err 0
+track gain: volume 200 gain 0.700 mute 0
+track volume after gain: volume 64 gain 0.700 mute 0
+negative track gain: volume 64 gain 0.000 mute 0
+track mute err 0
+track mute: volume 64 gain 0.000 mute 1
+movie unaffected: volume 256 preferred 256 gain 1.000 balance 0.000 mute 0
+reopened: volume 85 preferred 85 gain 0.332 balance 0.000 mute 0
+reopened track: volume 112 gain 0.438 mute 0
+reopened with a negative preferred volume: volume -85 preferred -85 gain 0.332 balance 0.000 mute 1

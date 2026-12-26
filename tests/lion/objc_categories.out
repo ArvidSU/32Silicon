@@ -1,0 +1,5 @@
+replace HELLO world
+length 110 via perform 110
+responds 1 1
+class tag tag:NSArray tag:NSString
+self 1 1

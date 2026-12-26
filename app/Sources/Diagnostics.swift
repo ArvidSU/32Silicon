@@ -1,0 +1,200 @@
+import AppKit
+import Foundation
+
+struct DiagnosticItem {
+    let path: String
+    let source: URL?
+    let generated: String?
+}
+
+enum Diagnostics {
+    static let recentDays = 30.0
+    static let maxRecords = 50
+    static let maxCrashReports = 20
+    static let guestKeys = ["S32GuestApp", "S32GuestImage", "S32GuestImages", "S32Treatment"]
+
+    static var home: URL {
+        URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory())
+    }
+
+    static var logs: URL { home.appendingPathComponent("Library/Logs/32Silicon") }
+    static var crashReports: URL { home.appendingPathComponent("Library/Logs/DiagnosticReports") }
+
+    static func collect() -> [DiagnosticItem] {
+        var items = [DiagnosticItem(path: "About.txt", source: nil, generated: about())]
+        let records = recent(in: logs, limit: maxRecords) { $0.hasSuffix(".record.json") }
+        items += records.map { DiagnosticItem(path: "Launch Records/\($0.lastPathComponent)", source: $0, generated: nil) }
+        let bundles = records.compactMap(recordBundle)
+        let reports = recent(in: crashReports, limit: .max) { $0.hasSuffix(".ips") || $0.hasSuffix(".crash") }
+            .filter { isOurs($0, bundles: bundles) }
+            .prefix(maxCrashReports)
+        items += reports.map { DiagnosticItem(path: "Crash Reports/\($0.lastPathComponent)", source: $0, generated: nil) }
+        return items
+    }
+
+    static func write(_ items: [DiagnosticItem], to output: URL) throws {
+        let fileManager = FileManager.default
+        let work = try DiskImage.scratch("diagnostics")
+        defer { try? fileManager.removeItem(at: work) }
+        let folder = work.appendingPathComponent(output.deletingPathExtension().lastPathComponent)
+        for item in items {
+            let target = folder.appendingPathComponent(item.path)
+            try fileManager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            var data: Data
+            if let text = item.generated {
+                data = Data(text.utf8)
+            } else if let source = item.source, let contents = try? Data(contentsOf: source) {
+                data = contents
+            } else {
+                continue
+            }
+            if let text = String(data: data, encoding: .utf8) { data = Data(hidingHome(in: text).utf8) }
+            try data.write(to: target)
+        }
+        if fileManager.fileExists(atPath: output.path) { try fileManager.removeItem(at: output) }
+        let result = Shell.run("/usr/bin/ditto", ["-c", "-k", "--keepParent", folder.path, output.path])
+        guard result.succeeded else {
+            throw ToolError("The diagnostics couldn't be saved: \(result.output.trimmingCharacters(in: .whitespacesAndNewlines))")
+        }
+    }
+
+    static func hidingHome(in text: String) -> String {
+        let homes = [home.path, NSHomeDirectory(), FileManager.default.homeDirectoryForCurrentUser.path].flatMap { path -> [String] in
+            guard let resolved = realpath(path, nil) else { return [path] }
+            defer { free(resolved) }
+            return [path, String(cString: resolved)]
+        }
+        var result = text
+        for path in Set(homes.filter { $0.count > 1 }).sorted(by: { $0.count > $1.count }) {
+            result = result.replacingOccurrences(of: path, with: "~")
+            result = result.replacingOccurrences(of: path.replacingOccurrences(of: "/", with: "\\/"), with: "~")
+        }
+        return result
+    }
+
+    static func about() -> String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info["CFBundleVersion"] as? String ?? "?"
+        #if arch(arm64)
+        let architecture = "arm64"
+        #else
+        let architecture = "x86_64"
+        #endif
+        return """
+        32Silicon \(version) (\(build))
+        macOS \(ProcessInfo.processInfo.operatingSystemVersionString)
+        Mac: \(sysctl("hw.model") ?? "?"), \(architecture)
+        Saved: \(ISO8601DateFormatter().string(from: Date()))
+
+        """
+    }
+
+    private static func sysctl(_ name: String) -> String? {
+        var size = 0
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+        return String(cString: buffer)
+    }
+
+    private static func recent(in folder: URL, limit: Int, matching: (String) -> Bool) -> [URL] {
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .isRegularFileKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else {
+            return []
+        }
+        let cutoff = Date().addingTimeInterval(-recentDays * 86400)
+        let dated = urls.compactMap { url -> (URL, Date)? in
+            guard matching(url.lastPathComponent),
+                  let values = try? url.resourceValues(forKeys: Set(keys)), values.isRegularFile == true,
+                  let date = values.contentModificationDate, date >= cutoff else { return nil }
+            return (url, date)
+        }
+        return dated.sorted { $0.1 > $1.1 }.prefix(limit).map { $0.0 }
+    }
+
+    private static func recordBundle(_ record: URL) -> String? {
+        guard let data = try? Data(contentsOf: record),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let bundle = json["bundle"] as? String, !bundle.isEmpty else { return nil }
+        return bundle
+    }
+
+    static func isOurs(_ report: URL, bundles: [String]) -> Bool {
+        guard let data = try? Data(contentsOf: report) else { return false }
+        var identifier = "", names: [String] = [], path = ""
+        if report.pathExtension == "ips" {
+            let newline = data.firstIndex(of: UInt8(ascii: "\n")) ?? data.endIndex
+            if let header = try? JSONSerialization.jsonObject(with: data[data.startIndex..<newline]) as? [String: Any] {
+                identifier = header["bundleID"] as? String ?? ""
+                names = ["app_name", "name", "procName"].compactMap { header[$0] as? String }
+            }
+            if newline < data.endIndex,
+               let body = try? JSONSerialization.jsonObject(with: data[data.index(after: newline)...]) as? [String: Any] {
+                path = body["procPath"] as? String ?? ""
+                if let name = body["procName"] as? String { names.append(name) }
+            }
+        } else if let text = String(data: data.prefix(16384), encoding: .utf8) ?? String(data: data.prefix(16384), encoding: .isoLatin1) {
+            for line in text.split(separator: "\n").prefix(60) {
+                let parts = line.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+                guard parts.count == 2 else { continue }
+                switch parts[0] {
+                case "Identifier": identifier = parts[1]
+                case "Path": path = parts[1]
+                case "Process": names.append(String(parts[1].split(separator: " ").first ?? ""))
+                default: break
+                }
+            }
+        }
+        if identifier.hasPrefix("32silicon.") || identifier == "local.32silicon.app" { return true }
+        if names.contains(where: { $0.lowercased() == "32silicon" }) { return true }
+        guard !path.isEmpty else { return false }
+        if path.contains("/32Silicon.app/") { return true }
+        if bundles.contains(where: { path.hasPrefix($0 + "/") }) { return true }
+        guard let range = path.range(of: "/Contents/MacOS/", options: .backwards),
+              let info = BundleInfo(URL(fileURLWithPath: String(path[..<range.lowerBound]))) else { return false }
+        return guestKeys.contains { info.plist[$0] != nil }
+    }
+
+    static func listing(_ items: [DiagnosticItem]) -> String {
+        items.map { item in
+            guard let source = item.source else { return item.path + "  (made now)" }
+            return item.path + "  (from " + hidingHome(in: source.deletingLastPathComponent().path) + ")"
+        }.joined(separator: "\n")
+    }
+
+    static func saveInteractively() {
+        let items = collect()
+        let alert = NSAlert()
+        alert.messageText = "Save diagnostics?"
+        alert.informativeText = "32Silicon puts these files in a .zip for you to attach to a bug report. Nothing is sent anywhere, and your home folder's path is replaced with ~."
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 460, height: 180))
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        let text = NSTextView(frame: scroll.bounds)
+        text.isEditable = false
+        text.font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        text.string = listing(items)
+        text.autoresizingMask = [.width]
+        scroll.documentView = text
+        alert.accessoryView = scroll
+        alert.addButton(withTitle: "Save…")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "32Silicon Diagnostics.zip"
+        panel.allowedFileTypes = ["zip"]
+        panel.message = "Choose where to save the diagnostics."
+        guard panel.runModal() == .OK, var output = panel.url else { return }
+        if output.pathExtension.lowercased() != "zip" { output.appendPathExtension("zip") }
+        do {
+            try write(items, to: output)
+            NSWorkspace.shared.activateFileViewerSelecting([output])
+        } catch {
+            let failure = NSAlert()
+            failure.messageText = "The diagnostics couldn't be saved."
+            failure.informativeText = error.localizedDescription
+            failure.runModal()
+        }
+    }
+}

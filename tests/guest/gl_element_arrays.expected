@@ -1,0 +1,12 @@
+context 1
+element arrays 1
+enabled 1 error 0
+first four: 16 pixels x 0 to 3 y 0 to 3 error 0
+next four: 9 pixels x 10 to 12 y 10 to 12 error 0
+a range: 20 pixels x 20 to 29 y 20 to 21 error 0
+two: 36 pixels x 0 to 29 y 0 to 21 error 0
+two in a range: 36 pixels x 0 to 29 y 0 to 21 error 0
+longs: 20 pixels x 20 to 29 y 20 to 21 error 0
+disabled 0
+filter 2600 error 0
+plane 1 0 0 0 error 0

@@ -1,0 +1,14 @@
+duplicate keeps the first key 1
+find e 1 q 0
+in order a c e m x z 
+delete c 1 missing 0
+after c a e m x z  find c 0
+delete root 1
+after m a e x z 
+null root 0
+thread uses global 1, messages C
+new 1 ctype en_US.UTF-8 numeric C
+previous global 1 now 1 ctype en_US.UTF-8
+copy 1 ctype en_US.UTF-8
+back to global 1
+free 0 0

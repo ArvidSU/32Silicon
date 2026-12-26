@@ -1,0 +1,26 @@
+new: 0
+output description: 0 44100 40
+fill complex: ended, full second
+input proc saw the converter: yes, called often: yes
+resampled peak near 0.5: yes
+resampled frequency near 1000 Hz: yes
+channels kept apart: yes
+reset: 0
+dispose: 0
+convert buffer: 0 size 16 values 0.5000 -1.0000 0.0000 0.2500
+fill buffer: 0 size 4000 exact yes
+open with callbacks: 0, reads happened: yes
+file format: 0 22050 Hz 1 ch 16 bits
+packet count: 0 8000
+read bytes: 0 8 -9900 -9600
+read packets: 0 10 packets 20 bytes 9500 -9600
+wrap: 0
+client format: 0
+length: 0 8000
+ext read: 0 300 frames 0.0000 0.3021
+tell: 400
+ext dispose: 0
+close: 0
+readable types include wave: yes
+format name is a cf string: yes
+pcm is vbr: 0 0

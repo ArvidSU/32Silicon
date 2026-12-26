@@ -1,0 +1,27 @@
+WIND procID 8, rect 40 50 240 350, refcon 12345678
+wctb size 0, part 0, red ffff
+MENU id 128, enable flags fffffffb
+MBAR count 2, second 129
+DLOG items 129, top 50, procID 5
+DITL count 0, rect 10 10 30 80, type 4, text OK
+ALRT items 129, stages 5476
+CNTL procID 368, refcon 0badf00d, max 10, title Push
+private type stays big-endian 256
+WIND 128 window 1
+zoomDocProc with a close box: class 6, close 1, zoom 1, resizable 1, collapse 1, side title 0
+content 40 50 240 350, visible 0, variant 7, kind 8, refcon 12345678
+title Window
+content colour from wctb 0: ffff 0000 0000
+plainDBox: class 13, close 0, zoom 0, resizable 0, collapse 0, side title 0
+visible 1, front is WIND 128 1
+behind NULL puts it last 1
+size kept 1, centred on the main screen 1
+kWindowMovableModalDialogProc: class 4, close 0, zoom 0, resizable 0, collapse 0, side title 0
+kWindowFloatGrowProc: class 5, close 1, zoom 0, resizable 1, collapse 0, side title 0
+floatSideZoomProc: class 5, close 0, zoom 1, resizable 0, collapse 0, side title 1
+noGrowDocProc: class 6, close 1, zoom 0, resizable 0, collapse 1, side title 0
+unregistered WDEF 200 1
+register WDEF 200 0
+registered WDEF 200: window 1, initialized with variant 3
+unregistered again 1
+no wind resource -192

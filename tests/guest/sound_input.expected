@@ -1,0 +1,22 @@
+no input configured: indexed device -221
+no input configured: open -220
+device 1: 0 has a name 1
+device 0: -221, after the last device: -221
+open by a wrong name: -221
+open: 0 has a refnum
+second open for writing: 0
+second open for reading: 0
+device info: rate 1 size 16 channels 1 async 1 connected 1 twos 1 same name 1
+unknown selector: -231
+100 ms: 0 a tenth of a second 1, back 0 100 ms
+record 100 ms: 0 count 1 milliseconds 100 error 0, after it 5555
+samples from the file: yes
+more than the buffer holds: 0 count 2000
+asynchronous record: 0, status 0 recording yes, meter in range yes, total bytes 1, 300 ms
+stop: 0, completions 1 with error -27, status 0, total 0
+stop again: 0
+synchronous record without a buffer: -222
+close: 0, again -229
+record dialog: -128
+sign in a driver: -4
+input component call on nothing: 80008001

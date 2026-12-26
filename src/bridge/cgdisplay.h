@@ -1,0 +1,25 @@
+#ifndef S32_CGDISPLAY_H
+#define S32_CGDISPLAY_H
+
+#include <stdint.h>
+
+void s32_display_mode(uint32_t *width, uint32_t *height, uint32_t *depth);
+int s32_display_mode_switched(void);
+int s32_display_captured(void);
+void s32_display_host_frame(double frame[4]);
+void s32_display_picture_in(double width, double height, double frame[4]);
+void s32_display_set_picture_aspect(double aspect);
+void s32_display_to_guest(double host_x, double host_y, double *guest_x, double *guest_y);
+void s32_display_to_host(double guest_x, double guest_y, double *host_x, double *host_y);
+void s32_display_switch(uint32_t width, uint32_t height, uint32_t depth);
+void s32_display_check_cover(void);
+void s32_display_add_observer(void (*changed)(void *context), void *context);
+int s32_display_sizes(uint32_t sizes[][2], int max);
+void s32_display_native(uint32_t *width, uint32_t *height);
+uint32_t s32_main_display_id(void);
+void s32_cursor_hide(int by_app);
+void s32_cursor_show(int fully);
+void s32_cursor_obscure(void);
+int s32_is_display(uint32_t id);
+
+#endif

@@ -1,0 +1,8 @@
+missing weak function has no address 1
+calling it anyway reports failure 0
+text section found 1 with a size 1
+text segment 1 named __TEXT
+cstring section 1
+from the header 1 same as getsectdata 1
+missing section 1 size 0
+missing segment 1

@@ -1,0 +1,31 @@
+test push 10
+test outside 0
+test hidden 0, inactive 0
+find push: part 10, control right 1
+find inactive: part 0, control right 1
+find under mouse inactive: control right 1, part 0
+find under mouse over nothing: NULL 1, part 0
+track push released inside: part 10, hilites 
+hit 1 part 10, command okay 1, from control 1, source right 1
+track push released outside: part 0, hilites , hits 0, commands 0
+out and back in: part 10, hilites 
+action parts 10 0
+hit handled: part 0, commands 0
+auto check box: part 11, value 1 then 0, mixed becomes 1
+plain check box: part 11, value 0, hit 11
+auto radio button: value 1
+scroll bar parts 22 23 129, the indicator's region has it 1
+scroll bar arrows 20 21
+up arrow: part 20, acted 1, value lower 1
+page down: part 23, action part 23, value unchanged 1
+thumb dragged past the end: part 129, value 100
+thumb dragged past the start: at the start 1
+thumb not moved: part 0
+live thumb: part 129, action saw the maximum during tracking 1
+track hidden 0
+WaitNextEvent mouse down 1, window part 3, control part 10, tracked 10
+standard handler click: wCKHX, command go 1
+drag control moved 30 10
+click activation 2
+set cursor 0, set 0
+focus a push button traditionally -30585, focus NULL 1

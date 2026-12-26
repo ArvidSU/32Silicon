@@ -1,0 +1,71 @@
+no error yet 1
+open /usr/lib/libz.dylib yes
+open /usr/lib/libz.1.dylib yes
+same handle 1
+open libz.dylib yes
+leaf handle 1
+open /usr/lib/libnope.dylib no: dlopen(/usr/lib/libnope.dylib, 2): image not found
+open libnope.dylib no: dlopen(libnope.dylib, 2): image not found
+open /System/Library/Frameworks/Nope.framework/Nope no: dlopen(/System/Library/Frameworks/Nope.framework/Nope, 2): image not found
+open /System/Library/Frameworks/OpenGL.framework no: dlopen(/System/Library/Frameworks/OpenGL.framework, 2): no suitable image found.  Did find:
+	/System/Library/Frameworks/OpenGL.framework: not a file
+open /System/Library/Frameworks/OpenGL.framework/OpenGL yes
+open /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL yes
+versioned handle 1
+open OpenGL.framework/OpenGL yes
+partial handle 1
+open /nowhere/OpenGL.framework/OpenGL yes
+moved handle 1
+open /System/Library/Frameworks/OpenGL.framework/Libraries/libGL.dylib yes
+open /System/Library/Frameworks/QuickTime.framework/QuickTime yes
+open /System/Library/Frameworks/Carbon.framework/Carbon yes
+open /System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport yes
+open /System/Library/PrivateFrameworks/Nope.framework/Nope no: dlopen(/System/Library/PrivateFrameworks/Nope.framework/Nope, 2): image not found
+open /usr/lib/libcrypto.0.9.7.dylib yes
+open /usr/lib/libobjc.A.dylib yes
+open /usr/lib/libstdc++.6.dylib yes
+open /usr/lib/libSystem.B.dylib yes
+open /etc/hosts no: dlopen(/etc/hosts, 2): no suitable image found.  Did find:
+	/etc/hosts: file too short
+open odd0.dylib no: dlopen(odd0.dylib, 2): no suitable image found.  Did find:
+	odd0.dylib: unknown file type, first eight bytes: 0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68
+open odd2.dylib no: dlopen(odd2.dylib, 2): no suitable image found.  Did find:
+	odd2.dylib: mach-o, but wrong architecture
+open odd3.dylib no: dlopen(odd3.dylib, 2): no suitable image found.  Did find:
+	odd3.dylib: mach-o, but wrong architecture
+open odd4.dylib no: dlopen(odd4.dylib, 2): no suitable image found.  Did find:
+	odd4.dylib: no matching architecture in universal wrapper
+noload 1 0
+preflight 1 0
+sym z inflate yes again 0
+sym z glClear no 1 again 0
+sym z malloc yes again 0
+sym gl glClear yes again 0
+sym gl inflate yes again 0
+sym default glClear yes again 0
+sym default exported yes again 0
+sym default hidden no 1 again 0
+sym default malloc yes again 0
+sym default no_such_function_anywhere no 1 again 0
+sym self exported yes again 0
+sym next exported no 1 again 0
+sym next malloc yes again 0
+sym main exported_value yes again 0
+sym main malloc no 1 again 0
+sym program exported yes again 0
+sym program printf yes again 0
+sym bad printf no 0 again 0
+value 7 call 1
+addr 1 symbol exported start 1 base 1
+addr 1 symbol inflate file libz.1.dylib
+addr 1 symbol sin
+addr nothing 0
+close 0 0 bad 1
+close error invalid handle passed to dlclose()
+dlsym(RTLD_DEFAULT, nope_one): symbol not found
+dlsym(RTLD_NEXT, nope_two): symbol not found
+dlsym(RTLD_SELF, nope_three): symbol not found
+dlsym(RTLD_MAIN_ONLY, nope_four): symbol not found
+invalid handle passed to dlsym()
+, nope_six): symbol not found
+dlopen_preflight(/usr/lib/libnope.dylib): image not found

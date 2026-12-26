@@ -1,0 +1,22 @@
+America/New_York: name America/New_York winter EST -18000 0 summer EDT -14400 1
+America/Los_Angeles: name America/Los_Angeles winter PST -28800 0 summer PDT -25200 1
+Europe/London: name Europe/London winter GMT 0 0 summer BST 3600 1
+Europe/Paris: name Europe/Paris winter CET 3600 0 summer CEST 7200 1
+Asia/Tokyo: name Asia/Tokyo winter JST 32400 0 summer JST 32400 0
+Asia/Kolkata: name Asia/Kolkata winter IST 19800 0 summer IST 19800 0
+Australia/Sydney: name Australia/Sydney winter AEDT 39600 1 summer AEST 36000 0
+GMT: name GMT winter GMT+00:00 0 0 summer GMT+00:00 0 0
+UTC: name GMT winter GMT+00:00 0 0 summer GMT+00:00 0 0
+Etc/GMT+5: name Etc/GMT+5 winter GMT-05:00 -18000 0 summer GMT-05:00 -18000 0
+EST by abbreviation: name America/New_York winter EST -18000 0 summer EDT -14400 1
+PDT by abbreviation: name America/Los_Angeles winter PST -28800 0 summer PDT -25200 1
+unknown: none
+0 seconds: name GMT winter GMT+00:00 0 0 summer GMT+00:00 0 0
+3600 seconds: name GMT+0100 winter GMT+01:00 3600 0 summer GMT+01:00 3600 0
+-18000 seconds: name GMT-0500 winter GMT-05:00 -18000 0 summer GMT-05:00 -18000 0
+19800 seconds: name GMT+0530 winter GMT+05:30 19800 0 summer GMT+05:30 19800 0
+1 seconds: name GMT winter GMT+00:00 0 0 summer GMT+00:00 0 0
+dictionary: EST America/New_York PST America/Los_Angeles GMT GMT
+nstimezone EST EDT
+by abbreviation America/Los_Angeles
+for seconds GMT+0200

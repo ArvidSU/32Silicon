@@ -1,0 +1,40 @@
+interaction off 0
+listed before 0
+create 0 ref 1 listed 0
+create prompting -25308 ref 0
+add callback 0 again -25297 other 0
+add generic 0
+find generic 0 length 6 data secret item 1
+free content 0
+find length only 0 length 6
+find missing -25300
+class genp length 6 data secret
+copy content 0 [svce 11 s32-service] [acct 11 s32-account]
+free content 0
+modify attrs 0
+modify content 0
+info 0 count 16 has label 0
+data 8 changed2
+copy attributes 0 [labl 9 New label] [svce 11 s32-service] [acct 11 s32-account]
+free attributes 0
+free info 0
+create from content 0 item 1
+create duplicate -25299
+search 0 found 1
+add internet 0
+find internet 0 length 4 data web! item 1
+find internet other port -25300
+lock 0
+unlock bad -25293
+unlock prompting -25308
+unlock 0
+status 7
+export password item -25304 data 0
+export secure passphrase -25308
+import truncated 1 items 0
+domain default system -61
+domain list system -61
+remove callback 0 again -25298 other 0 events 1
+interaction on 0
+delete 0 listed 0
+file gone 1

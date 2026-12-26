@@ -1,0 +1,35 @@
+vide media 1 name 0 "Video"
+soun media 1 name 0 "Sound"
+text media 1 name 0 "Text"
+sprt media 1 name 0 "Sprite"
+tmcd media 1 name 0 "Timecode"
+musi media 1 name 0 "Music"
+twen media 1 name 0 "Tween"
+moov media 1 name 0 "Movie"
+MPEG media 1 name 0 "MPEG1 Muxed"
+gnrc media 1 name 0 "Base"
+video opaque -2147450878 9
+video clock -2147450878 1
+video status -2147450878 -1
+video error string -2147450878 ""
+video video param 0 -2147450878 1234 set -2147450878 -2147450878 0
+video video param 1 -2147450878 1234 set -2147450878 -2147450878 0
+video video param 2 -2147450878 1234 set -2147450878 -2147450878 0
+video video param 3 -2147450878 1234 set -2147450878 -2147450878 0
+video video param 4 -2147450878 1234 set -2147450878 -2147450878 0
+video load state -2147450878 -1
+video queued 0 0
+video latency -2147450878 0
+video idle -2147450878 empty cache 0 force update -2147450878
+video time base changed -2147450878 references changed -2147450878 edited -2147450878
+video link -2147450878 0
+video sample pointer -2147450878 0 size 0 index -1 release -2147450878
+video target -2147450878 -1 hit -2147450878 9 equal -2147450878 9
+video idle manager -2147450878 1
+video buffer -2147450878
+video statistics 0 reset 0
+video stalls 0 0
+video codec parameter -1
+video output -2147450878 1
+video bands -2147450878 0
+video next step -2147450878 -1

@@ -1,0 +1,16 @@
+fits: result 0, unchanged 1
+end: result 1, ellipsis last 1, fits 1, start kept 1, longest 1
+middle: result 1, one ellipsis 1, fits 1, ends kept 1, balanced 1, longest 1
+only the ellipsis fits: result -1, string is the ellipsis 0
+nothing fits: result -1 0, unchanged 0
+trunc text: result 1, same as TruncString 1
+trunc text fits: result 0, length 12
+monaco fixed width 1
+pathname end 1 "Mymac:myfolder:mysubfolder:myownfolder:..."
+pathname middle 1 "Mymac:myfolder:mysub...:myownfolder:myfile"
+run fits: code 2, offset 14, width left 5
+word break: code 0, offset 5, width left is what the break leaves 0
+spaces stay on the line: code 0, offset 8
+long word first on the line: code 1, offset 2, width left -1
+long word later on the line: code 0, offset 0
+two style runs: first code 2 offset 7 width left 1, second code 0 offset 5, width kept 0

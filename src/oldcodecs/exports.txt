@@ -1,0 +1,5 @@
+_oldcodecs_video_open
+_oldcodecs_video_decode
+_oldcodecs_sound_open
+_oldcodecs_sound_decode
+_oldcodecs_close

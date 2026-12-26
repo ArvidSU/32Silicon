@@ -1,0 +1,6 @@
+device 1
+context 1, current 1, same device 1
+names 1
+buffer size 128
+listener gain 1.0, vendor 1
+closed 1

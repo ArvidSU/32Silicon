@@ -1,0 +1,9 @@
+libdemo constructor
+libdemo constructor
+libdemo: add(2, 3)
+helper: second, inserted 1, folders /nonexistent, loaded 1 times, answers 5
+spawned helper ended with 7
+libdemo constructor
+libdemo: add(2, 3)
+helper: second, inserted 1, folders /nonexistent, loaded 1 times, answers 5
+forked helper ended with 7

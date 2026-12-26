@@ -1,0 +1,51 @@
+small: 10 bytes, same pointer 1 same content 1
+big: 5000 bytes, same pointer 1 same content 1
+text: 80 bytes, same pointer 1 same content 1
+list: 50 bytes, same pointer 1 same content 1
+mutable: 5000 bytes, same pointer 1 same content 1
+part: 2000 bytes, same pointer 1 same content 1
+file 1
+read: 5000 bytes, same pointer 1 same content 1
+mapped: 5000 bytes, same pointer 1 same content 1
+alloc init: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+data: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+capacity: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+length: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+bytes: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+file: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+copy: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+init capacity: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+init length: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+init data: seen aaaa got aaaa same 1 then baaa copy bcaa short bcdaaaaa zero 00 big 100008 z reset 0 all 100076 kind 1
+  later new 3 as cf Newcf 5 copied NEwcf from Newcf equal 0
+one! two! three four five six five+5
+café w中x plain changed bad 0 gone
+1x1 planar 0: row 64 plane 64 bits 32 planes 1
+1x1 planar 1: row 64 plane 64 bits 8 planes 4
+3x2 planar 0: row 64 plane 128 bits 32 planes 1
+3x2 planar 1: row 64 plane 128 bits 8 planes 4
+5x5 planar 0: row 64 plane 320 bits 32 planes 1
+5x5 planar 1: row 64 plane 320 bits 8 planes 4
+16x4 planar 0: row 64 plane 256 bits 32 planes 1
+16x4 planar 1: row 64 plane 256 bits 8 planes 4
+33x7 planar 0: row 192 plane 1344 bits 32 planes 1
+33x7 planar 1: row 64 plane 448 bits 8 planes 4
+100x3 planar 0: row 448 plane 1344 bits 32 planes 1
+100x3 planar 1: row 128 plane 384 bits 8 planes 4
+one bit row 64 bits 1 rgb row 64 bits 24 rgbx row 64 bits 32
+starts empty 1 written 10,20,30,255 set 40,50,60,255 later 70,255,255,255 same 1
+ copy 10,20,30,255 own 99,20,30,255 planes 1 1
+drawn 0,255,0,255 kept 99,20,30,255
+ image drew 0,0,255,255 cg 4x4 row 16
+loaded 4x4 row 16 bits 32 samples 4 alpha 1 0 16 255 tiff row 16 0 16 255 later 0 16 240 same 1
+ changed 200,0,0,255 tiff 201,0,0,255 drew 1 set 40,50,60 copy 202,0,0,255
+done

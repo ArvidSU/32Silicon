@@ -1,0 +1,29 @@
+luminance, fixed, modulate: 66523dcc
+luminance, fixed, replace: 666666cc
+luminance, texture2D: 666666ff
+luminance, fixed, compared, nearer: ffffffcc
+luminance, fixed, compared, farther: 000000cc
+luminance, shadow2D, nearer: ffffffff
+luminance, shadow2D, farther: 000000ff
+intensity, fixed, modulate: 66523d52
+intensity, fixed, replace: 66666666
+intensity, texture2D: 66666666
+intensity, fixed, compared, nearer: ffffffff
+intensity, fixed, compared, farther: 00000000
+intensity, shadow2D, nearer: ffffffff
+intensity, shadow2D, farther: 00000000
+alpha, fixed, modulate: ffcc9952
+alpha, fixed, replace: ffcc9966
+alpha, texture2D: 00000066
+alpha, fixed, compared, nearer: ffcc99ff
+alpha, fixed, compared, farther: ffcc9900
+alpha, shadow2D, nearer: 000000ff
+alpha, shadow2D, farther: 00000000
+16 bits, fixed, past the far end: ffffffcc
+16 bits, shadow2D, past the far end: ffffffff
+24 bits, fixed, past the far end: ffffffcc
+24 bits, shadow2D, past the far end: ffffffff
+32 bits, fixed, past the far end: 000000cc
+32 bits, shadow2D, past the far end: 000000ff
+a float, fixed, past the far end: 000000cc
+a float, shadow2D, past the far end: 000000ff

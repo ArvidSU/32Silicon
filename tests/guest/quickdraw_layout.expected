@@ -1,0 +1,24 @@
+sizes GrafPort 108 CGrafPort 108 GrafVars 26 PixMap 50 BitMap 14 Region 10 Picture 10 Polygon 14 GDevice 62
+sizes ColorTable 16 ColorSpec 8 PixPat 28 Cursor 68 CCrsr 96 PenState 18 CQDProcs 80 QDProcs 52 ITab 8 OpenCPicParams 24
+CGrafPort portPixMap 2 portVersion 6 grafVars 8 chExtra 12 pnLocHFrac 14 portRect 16 visRgn 24 clipRgn 28 bkPixPat 32 rgbFgColor 36 rgbBkColor 42 pnLoc 48 pnSize 52 pnMode 56 pnPixPat 58 fillPixPat 62 pnVis 66 txFont 68 txFace 70 txMode 72 txSize 74 spExtra 76 fgColor 80 bkColor 84 colrBit 88 picSave 92 rgnSave 96 polySave 100 grafProcs 104
+PixMap rowBytes 4 bounds 6 pmVersion 14 packType 16 packSize 18 hRes 22 vRes 26 pixelType 30 pixelSize 32 cmpCount 34 cmpSize 36 pixelFormat 38 pmTable 42 pmExt 46
+GDevice gdType 4 gdITable 6 gdResPref 10 gdSearchProc 12 gdCompProc 16 gdFlags 20 gdPMap 22 gdRefCon 26 gdNextGD 30 gdRect 34 gdMode 42
+PixPat patMap 2 patData 6 patXData 10 patXValid 14 patXMap 16 pat1Data 20
+CCrsr crsrMap 2 crsrData 6 crsr1Data 20 crsrMask 52 crsrHotSpot 84 crsrXTable 88 crsrID 92
+GrafVars rgbOpColor 0 rgbHiliteColor 6 pmFgColor 12 pmFgIndex 16 pmBkColor 18 pmBkIndex 22 pmFlags 24
+port version bits 1 pixmap 1 portRect 0 0 4 8 pnSize 1,1 pnMode 8 pnVis 0
+port text font 0 face 0 mode 1 size 0 spExtra 0 chExtra 0 fgColor 0 bkColor 16777215 colrBit 0 pnLocHFrac 8000
+port rgbFg 0000 0000 0000 rgbBk ffff ffff ffff saves 1 1 1 grafProcs 1
+port clip -32767 -32767 32767 32767 vis 0 0 4 8
+RGBForeColor stored 1234 5678 9abc
+pen fields 5,6 size 3,4 mode 10
+device pmap 0 rect 0 0 4 8
+main device type 2 pixel type 16 size 32 cmpCount 3 cmpSize 8 top-left 0,0
+depth 32 type 16 size 32 cmpCount 4 cmpSize 8 format 00000020 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize -1 gdType 2
+depth 16 type 16 size 16 cmpCount 3 cmpSize 5 format 00000010 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize -1 gdType 2
+depth 32 native type 16 size 32 cmpCount 4 cmpSize 8 format 42475241 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize -1 gdType 2
+depth 16 native type 16 size 16 cmpCount 3 cmpSize 5 format 4c353535 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize -1 gdType 2
+depth 8 type 0 size 8 cmpCount 1 cmpSize 8 format 00000008 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize 255 gdType 0
+depth 4 type 0 size 4 cmpCount 1 cmpSize 4 format 00000004 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize 15 gdType 0
+depth 2 type 0 size 2 cmpCount 1 cmpSize 2 format 00000002 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize 3 gdType 0
+depth 1 type 0 size 1 cmpCount 1 cmpSize 1 format 00000001 flag 8000 hRes 00480000 vRes 00480000 version 2 ctSize 1 gdType 0

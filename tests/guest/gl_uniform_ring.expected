@@ -1,0 +1,20 @@
+create 0
+each draw sees its own update: 550000ff 005500ff ff5500ff aaaa00ff 55ff00ff 000055ff ff0055ff aa5555ff 55aa55ff 00ff55ff ffff55ff aa00aaff 5555aaff 00aaaaff ffaaaaff aaffaaff
+generic binding kept 1
+point 0 shows the buffer 1
+a buffer updated once survives the ring wrapping ff0000ff
+and the busy one keeps working 00aaaaff
+a range binding aaaaaaff then ff5500ff, reports 1 256 16
+a partial update 55aa00ff
+read back through another target 0.333333 0.666667 0 1
+still drawn from the buffer 55aa00ff
+a second buffer 5500aaff
+share 0
+another context sees the latest contents 5500aaff
+and its own update 00ffffff
+the first context sees it after binding again 00ffffff
+deleting unbinds point 0: 0
+back to the first buffer ffffffff
+each draw sees its own glBufferData: aa0000ff ff5500ff 00ff00ff 550055ff aa5555ff ffaa55ff 0000aaff 5555aaff aaaaaaff ffffaaff 0055ffff 55aaffff aaffffff ff0000ff 00aa00ff 55ff00ff
+a new size aa5555ff, a new usage 5555aaff, read back 0.333333 0.333333 0.666667
+errors 0

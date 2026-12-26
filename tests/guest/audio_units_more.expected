@@ -1,0 +1,56 @@
+new graph: 0
+connect: 0
+connections: 0 1
+connection 0: 0 source matches 1 output 0 dest matches 1 input 0
+connection 7: -50
+node connections: 0 1
+node connection list: 0 1 source matches 1 dest matches 1 output 0 input 0
+new subgraph node: 0
+subgraph node is subgraph: 0 1
+mixer node is subgraph: 0 0
+subgraph: 0 non-null
+subgraph is the same object twice: yes
+add to subgraph: 0
+subgraph nodes: 0 1
+outer nodes: 0 3
+dispose: 0
+synth: yes
+can do render: 1
+can do selector 999: 0
+initialize: 0
+silent before a note: yes
+note on: 0
+sounds after the note: yes
+note off: 0
+prepare instrument: 0
+release instrument: 0
+sysex: 0
+start note: 0 id set yes
+start note sounds: yes
+stop note: 0
+ima4 decoder: yes
+name info: 0 size 4
+name: 0 size 4 is a string yes
+format info size: 0 48
+format info: 0 size 48 bytes/packet 0 frames/packet 64
+initialize: 0
+is initialized: 0 1
+append: 0 bytes 102 packets 3
+produce: 0 bytes 128 packets 1 status 3
+samples: 12 46 105 212 110 97 109 32 ... -32768 0
+reset: 0
+uninitialize: 0
+ima4 encoder: yes
+encoder initialize: 0
+encoder append: 0 bytes 1280 packets 640
+encoder produce: 0 bytes 340 packets 10 status 4 first 00 00
+settings info: 2003332927 size 0
+service has default output: 1
+service default output size: 0 4
+service default output settable: 0 1
+service has bogus property: 0
+service volume of an unknown device: error
+read from an unknown device: error
+played synth start: 0
+played synth stop: 0
+played synth: tap kind unit: frames yes, rendered audio yes, reached the device yes, device silent yes

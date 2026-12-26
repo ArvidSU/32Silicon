@@ -1,0 +1,1015 @@
+#import <AppKit/AppKit.h>
+#include <ApplicationServices/ApplicationServices.h>
+
+#include "bridge.h"
+#include "iokit.h"
+#include "cf.h"
+#include "cgdisplay.h"
+#include "glcontext.h"
+#include "handles.h"
+#include "window.h"
+#include "../log.h"
+
+#include <math.h>
+#include <pthread.h>
+#include <stdatomic.h>
+
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
+struct mode {
+    uint32_t width;
+    uint32_t height;
+    uint32_t depth;
+};
+
+static pthread_mutex_t lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+static struct mode native_mode;
+static struct mode current_mode;
+static int switched;
+static double picture_aspect;
+static int captured;
+static int cursor_hidden;
+static struct { uint32_t callback, user; } reconfiguration[32];
+static int reconfiguration_count;
+
+struct observer {
+    void (*changed)(void *context);
+    void *context;
+};
+
+static struct observer observers[16];
+static int observer_count;
+
+static void ensure_native(void)
+{
+    if (native_mode.width) return;
+    CGRect bounds = CGDisplayBounds(CGMainDisplayID());
+    native_mode.width = bounds.size.width > 0 ? (uint32_t)bounds.size.width : 1440;
+    native_mode.height = bounds.size.height > 0 ? (uint32_t)bounds.size.height : 900;
+    native_mode.depth = 32;
+    if (!current_mode.width) current_mode = native_mode;
+}
+
+void s32_display_mode(uint32_t *width, uint32_t *height, uint32_t *depth)
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    if (width) *width = current_mode.width;
+    if (height) *height = current_mode.height;
+    if (depth) *depth = current_mode.depth;
+    pthread_mutex_unlock(&lock);
+}
+
+int s32_display_mode_switched(void)
+{
+    return switched;
+}
+
+int s32_display_captured(void)
+{
+    return captured;
+}
+
+void s32_display_picture_in(double width, double height, double frame[4])
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    double gw = picture_aspect > 0 ? picture_aspect : current_mode.width;
+    double gh = picture_aspect > 0 ? 1 : current_mode.height;
+    double scale = fmin(width / gw, height / gh);
+    frame[2] = gw * scale;
+    frame[3] = gh * scale;
+    frame[0] = (width - frame[2]) / 2;
+    frame[1] = (height - frame[3]) / 2;
+    pthread_mutex_unlock(&lock);
+}
+
+void s32_display_host_frame(double frame[4])
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    s32_display_picture_in(native_mode.width, native_mode.height, frame);
+    pthread_mutex_unlock(&lock);
+}
+
+void s32_display_set_picture_aspect(double aspect)
+{
+    pthread_mutex_lock(&lock);
+    int changed = aspect != picture_aspect;
+    picture_aspect = aspect;
+    pthread_mutex_unlock(&lock);
+    if (changed && aspect > 0) s32_debug("display: emulated mode shown at the program's %.4f:1 picture", aspect);
+    else if (changed) s32_debug("display: emulated mode shown at its own shape");
+}
+
+void s32_display_to_guest(double host_x, double host_y, double *guest_x, double *guest_y)
+{
+    double frame[4];
+    s32_display_host_frame(frame);
+    uint32_t w, h;
+    s32_display_mode(&w, &h, NULL);
+    *guest_x = (host_x - frame[0]) * w / frame[2];
+    *guest_y = (host_y - frame[1]) * h / frame[3];
+}
+
+void s32_display_to_host(double guest_x, double guest_y, double *host_x, double *host_y)
+{
+    double frame[4];
+    s32_display_host_frame(frame);
+    uint32_t w, h;
+    s32_display_mode(&w, &h, NULL);
+    *host_x = frame[0] + guest_x * frame[2] / w;
+    *host_y = frame[1] + guest_y * frame[3] / h;
+}
+
+void s32_display_add_observer(void (*changed)(void *context), void *context)
+{
+    pthread_mutex_lock(&lock);
+    if (observer_count < 16) observers[observer_count++] = (struct observer){changed, context};
+    pthread_mutex_unlock(&lock);
+}
+
+static void set_mode(struct mode mode)
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    int changed = mode.width != current_mode.width || mode.height != current_mode.height ||
+                  mode.depth != current_mode.depth;
+    current_mode = mode;
+    if (changed) picture_aspect = 0;
+    switched = mode.width != native_mode.width || mode.height != native_mode.height;
+    struct observer copy[16];
+    int count = observer_count;
+    memcpy(copy, observers, sizeof(copy));
+    pthread_mutex_unlock(&lock);
+    if (!changed) return;
+    s32_debug("display: emulated mode is now %ux%u@%u", mode.width, mode.height, mode.depth);
+    for (int k = 0; k < count; ++k) copy[k].changed(copy[k].context);
+}
+
+static void tell_reconfiguration(uint32_t flags)
+{
+    uint32_t args[32][3];
+    pthread_mutex_lock(&lock);
+    int count = reconfiguration_count;
+    uint32_t callbacks[32];
+    for (int k = 0; k < count; ++k) {
+        callbacks[k] = reconfiguration[k].callback;
+        args[k][0] = s32_main_display_id();
+        args[k][1] = flags;
+        args[k][2] = reconfiguration[k].user;
+    }
+    pthread_mutex_unlock(&lock);
+    for (int k = 0; k < count; ++k) cpu_call(callbacks[k], args[k], 3);
+}
+
+void s32_display_switch(uint32_t width, uint32_t height, uint32_t depth)
+{
+    struct mode mode = {width, height, depth == 16 ? 16 : 32}, now;
+    s32_display_mode(&now.width, &now.height, &now.depth);
+    int changes = memcmp(&mode, &now, sizeof(mode)) != 0;
+    if (changes) tell_reconfiguration(kCGDisplayBeginConfigurationFlag);
+    set_mode(mode);
+    if (changes) tell_reconfiguration(kCGDisplaySetModeFlag | kCGDisplayDesktopShapeChangedFlag);
+}
+
+static void put_int(CFMutableDictionaryRef dict, CFStringRef key, int32_t value)
+{
+    CFNumberRef number = CFNumberCreate(NULL, kCFNumberSInt32Type, &value);
+    CFDictionarySetValue(dict, key, number);
+    CFRelease(number);
+}
+
+struct cached_mode {
+    struct mode mode;
+    CFDictionaryRef dict;
+    uint32_t guest;
+};
+
+static struct cached_mode cached_modes[128];
+static int cached_mode_count;
+
+static struct cached_mode *mode_entry(struct mode mode)
+{
+    pthread_mutex_lock(&lock);
+    for (int k = 0; k < cached_mode_count; ++k) {
+        if (!memcmp(&cached_modes[k].mode, &mode, sizeof(mode))) {
+            pthread_mutex_unlock(&lock);
+            return &cached_modes[k];
+        }
+    }
+    if (cached_mode_count == 128) {
+        pthread_mutex_unlock(&lock);
+        return &cached_modes[0];
+    }
+    CFMutableDictionaryRef dict = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
+                                                            &kCFTypeDictionaryValueCallBacks);
+    put_int(dict, CFSTR("Width"), (int32_t)mode.width);
+    put_int(dict, CFSTR("Height"), (int32_t)mode.height);
+    put_int(dict, CFSTR("BitsPerPixel"), (int32_t)mode.depth);
+    put_int(dict, CFSTR("BitsPerSample"), mode.depth == 16 ? 5 : 8);
+    put_int(dict, CFSTR("SamplesPerPixel"), 3);
+    put_int(dict, CFSTR("Mode"), cached_mode_count + 1);
+    put_int(dict, CFSTR("IODisplayModeID"), cached_mode_count + 1);
+    put_int(dict, CFSTR("IOFlags"), 7);
+    put_int(dict, CFSTR("kCGDisplayBytesPerRow"), (int32_t)(mode.width * mode.depth / 8));
+    double refresh = 60.0;
+    CFNumberRef rate = CFNumberCreate(NULL, kCFNumberDoubleType, &refresh);
+    CFDictionarySetValue(dict, CFSTR("RefreshRate"), rate);
+    CFRelease(rate);
+    CFDictionarySetValue(dict, CFSTR("UsableForDesktopGUI"), kCFBooleanTrue);
+    CFDictionarySetValue(dict, CFSTR("kCGDisplayModeIsSafeForHardware"), kCFBooleanTrue);
+    CFDictionarySetValue(dict, CFSTR("kCGDisplayModeIsStretched"), kCFBooleanFalse);
+    CFDictionarySetValue(dict, CFSTR("kCGDisplayModeIsInterlaced"), kCFBooleanFalse);
+    CFDictionarySetValue(dict, CFSTR("kCGDisplayModeIsTelevisionOutput"), kCFBooleanFalse);
+    struct cached_mode *entry = &cached_modes[cached_mode_count++];
+    *entry = (struct cached_mode){mode, dict, s32_cf_to_guest(dict)};
+    pthread_mutex_unlock(&lock);
+    return entry;
+}
+
+static uint32_t mode_dictionary(struct mode mode)
+{
+    return mode_entry(mode)->guest;
+}
+
+static int read_int(CFDictionaryRef dict, CFStringRef key, int32_t *value)
+{
+    CFTypeRef number = CFDictionaryGetValue(dict, key);
+    return number && CFGetTypeID(number) == CFNumberGetTypeID() &&
+           CFNumberGetValue((CFNumberRef)number, kCFNumberSInt32Type, value);
+}
+
+static struct mode current(void)
+{
+    struct mode m;
+    s32_display_mode(&m.width, &m.height, &m.depth);
+    return m;
+}
+
+static int valid_size(uint32_t width, uint32_t height)
+{
+    return width >= 160 && height >= 120 && width <= 8192 && height <= 8192;
+}
+
+static uint32_t main_display;
+static uint64_t main_display_until;
+
+static void main_display_changed(CGDirectDisplayID display, CGDisplayChangeSummaryFlags flags, void *context)
+{
+    __atomic_store_n(&main_display_until, 0, __ATOMIC_RELEASE);
+}
+
+uint32_t s32_main_display_id(void)
+{
+    static int registered;
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    if (now < __atomic_load_n(&main_display_until, __ATOMIC_ACQUIRE)) return __atomic_load_n(&main_display, __ATOMIC_RELAXED);
+    if (!__atomic_exchange_n(&registered, 1, __ATOMIC_ACQ_REL))
+        CGDisplayRegisterReconfigurationCallback(main_display_changed, NULL);
+    uint32_t id = (uint32_t)CGMainDisplayID();
+    __atomic_store_n(&main_display, id, __ATOMIC_RELAXED);
+    __atomic_store_n(&main_display_until, now + 100000000, __ATOMIC_RELEASE);
+    return id;
+}
+
+static _Atomic uint32_t given_displays[8];
+
+static uint32_t give_display(void)
+{
+    uint32_t id = s32_main_display_id();
+    for (int k = 0; k < 8; ++k) {
+        uint32_t empty = 0;
+        if (given_displays[k] == id || atomic_compare_exchange_strong(&given_displays[k], &empty, id)) break;
+    }
+    return id;
+}
+
+/* 0 stands for the main display, and a program may still use the main display's number from before
+   the user connected another one. */
+int s32_is_display(uint32_t id)
+{
+    if (!id || id == s32_main_display_id()) return 1;
+    for (int k = 0; k < 8; ++k)
+        if (given_displays[k] == id) return 1;
+    CGDirectDisplayID online[16];
+    uint32_t n = 0;
+    CGGetOnlineDisplayList(16, online, &n);
+    for (uint32_t k = 0; k < n; ++k)
+        if (online[k] == id) return 1;
+    return 0;
+}
+
+static struct mode mode_of(uint32_t id)
+{
+    struct mode none = {0, 0, 0}, m;
+    s32_display_mode(&m.width, &m.height, &m.depth);
+    return s32_is_display(id) ? m : none;
+}
+
+BRIDGE(b_CGMainDisplayID) { R32(c, give_display()); }
+BRIDGE(b_CGDisplayPrimaryDisplay) { R32(c, A(c, 0) && s32_is_display(A(c, 0)) ? give_display() : kCGNullDirectDisplay); }
+BRIDGE(b_is_display) { R32(c, s32_is_display(A(c, 0))); }
+
+static void display_list(struct gcall *c, unsigned max_index, int matches)
+{
+    uint32_t max = A(c, max_index), list = A(c, max_index + 1), count = A(c, max_index + 2);
+    if (list && max) gw32(list, matches ? give_display() : kCGNullDirectDisplay);
+    if (count) gw32(count, matches ? 1 : 0);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGGetActiveDisplayList) { display_list(c, 0, 1); }
+
+BRIDGE(b_CGGetDisplaysWithRect)
+{
+    struct mode m = current();
+    float x = AF(c, 0), y = AF(c, 1), w = AF(c, 2), h = AF(c, 3);
+    int hit = x < m.width && y < m.height && x + w > 0 && y + h > 0;
+    display_list(c, 4, hit);
+}
+
+BRIDGE(b_CGGetDisplaysWithPoint)
+{
+    struct mode m = current();
+    float x = AF(c, 0), y = AF(c, 1);
+    display_list(c, 2, x >= 0 && y >= 0 && x < m.width && y < m.height);
+}
+
+BRIDGE(b_CGDisplayBounds)
+{
+    struct mode m = mode_of(A(c, 1));
+    float rect[4] = {0, 0, (float)m.width, (float)m.height};
+    if (A(c, 0)) memcpy(g2h(A(c, 0)), rect, sizeof(rect));
+    c->pop = 4;
+    R32(c, A(c, 0));
+}
+
+BRIDGE(b_CGDisplayPixelsWide) { R32(c, mode_of(A(c, 0)).width); }
+BRIDGE(b_CGDisplayPixelsHigh) { R32(c, mode_of(A(c, 0)).height); }
+BRIDGE(b_CGDisplayBitsPerPixel) { R32(c, mode_of(A(c, 0)).depth); }
+BRIDGE(b_CGDisplayBitsPerSample)
+{
+    uint32_t depth = mode_of(A(c, 0)).depth;
+    R32(c, !depth ? 0 : depth == 16 ? 5 : 8);
+}
+BRIDGE(b_CGDisplaySamplesPerPixel) { R32(c, s32_is_display(A(c, 0)) ? 3 : 0); }
+BRIDGE(b_CGDisplayBytesPerRow)
+{
+    struct mode m = mode_of(A(c, 0));
+    R32(c, m.width * m.depth / 8);
+}
+BRIDGE(b_CGDisplayCurrentMode) { R32(c, s32_is_display(A(c, 0)) ? mode_dictionary(current()) : 0); }
+
+static const uint32_t standard_sizes[][2] = {
+    {640, 480}, {800, 600}, {1024, 640}, {1024, 768}, {1152, 864}, {1280, 720}, {1280, 800}, {1280, 960},
+    {1280, 1024}, {1344, 840}, {1366, 768}, {1440, 900}, {1600, 900}, {1600, 1000}, {1600, 1200},
+    {1680, 1050}, {1920, 1080}, {1920, 1200}, {2048, 1280}, {2560, 1440}, {2560, 1600},
+};
+
+static int size_list(uint32_t out[][2], int max)
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    int n = 0, have_native = 0;
+    for (size_t k = 0; k < sizeof(standard_sizes) / sizeof(standard_sizes[0]); ++k) {
+        uint32_t w = standard_sizes[k][0], h = standard_sizes[k][1];
+        if (w > native_mode.width || h > native_mode.height) continue;
+        if (w == native_mode.width && h == native_mode.height) have_native = 1;
+        if (n < max) {
+            out[n][0] = w;
+            out[n][1] = h;
+        }
+        ++n;
+    }
+    if (!have_native) {
+        if (n < max) {
+            out[n][0] = native_mode.width;
+            out[n][1] = native_mode.height;
+        }
+        ++n;
+    }
+    pthread_mutex_unlock(&lock);
+    return n < max ? n : max;
+}
+
+int s32_display_sizes(uint32_t sizes[][2], int max)
+{
+    return size_list(sizes, max);
+}
+
+void s32_display_native(uint32_t *width, uint32_t *height)
+{
+    pthread_mutex_lock(&lock);
+    ensure_native();
+    if (width) *width = native_mode.width;
+    if (height) *height = native_mode.height;
+    pthread_mutex_unlock(&lock);
+}
+
+static uint32_t available_modes(void)
+{
+    static uint32_t guest;
+    pthread_mutex_lock(&lock);
+    if (!guest) {
+        uint32_t sizes[64][2];
+        int n = size_list(sizes, 64);
+        CFMutableArrayRef objects = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
+        for (int k = 0; k < n; ++k) {
+            for (uint32_t depth = 32; depth >= 16; depth -= 16)
+                CFArrayAppendValue(objects, mode_entry((struct mode){sizes[k][0], sizes[k][1], depth})->dict);
+        }
+        guest = s32_cf_to_guest(objects);
+    }
+    pthread_mutex_unlock(&lock);
+    return guest;
+}
+
+BRIDGE(b_CGDisplayAvailableModes) { R32(c, s32_is_display(A(c, 0)) ? available_modes() : 0); }
+
+static uint32_t best_mode(uint32_t display, uint32_t depth, uint32_t width, uint32_t height, uint32_t exact_out)
+{
+    if (!s32_is_display(display)) {
+        if (exact_out) gw32(exact_out, 0);
+        return 0;
+    }
+    int ok = valid_size(width, height);
+    if (depth != 16 && depth != 32) depth = depth <= 16 ? 16 : 32;
+    if (exact_out) gw32(exact_out, ok);
+    return mode_dictionary(ok ? (struct mode){width, height, depth} : current());
+}
+
+BRIDGE(b_CGDisplayBestModeForParameters) { R32(c, best_mode(A(c, 0), A(c, 1), A(c, 2), A(c, 3), A(c, 4))); }
+BRIDGE(b_CGDisplayBestModeForParametersAndRefreshRate) { R32(c, best_mode(A(c, 0), A(c, 1), A(c, 2), A(c, 3), A(c, 6))); }
+
+BRIDGE(b_CGDisplaySwitchToMode)
+{
+    CFDictionaryRef dict = (CFDictionaryRef)s32_cf_from_guest(A(c, 1));
+    int32_t w = 0, h = 0, depth = 32;
+    if (!s32_is_display(A(c, 0)) || !dict || CFGetTypeID(dict) != CFDictionaryGetTypeID() || !read_int(dict, CFSTR("Width"), &w) ||
+        !read_int(dict, CFSTR("Height"), &h) || !valid_size((uint32_t)w, (uint32_t)h)) {
+        R32(c, kCGErrorFailure);
+        return;
+    }
+    read_int(dict, CFSTR("BitsPerPixel"), &depth);
+    s32_display_switch((uint32_t)w, (uint32_t)h, (uint32_t)depth);
+    R32(c, kCGErrorSuccess);
+}
+
+static NSWindow *shield;
+static int shield_on, covered;
+
+static void place_shield(void)
+{
+    if (!shield_on) return;
+    NSWindow *game = nil;
+    CGFloat area = 0;
+    for (NSWindow *w in [NSApp windows]) {
+        if (w == shield || ![w isVisible]) continue;
+        NSRect f = [w frame];
+        if (f.size.width * f.size.height > area) {
+            area = f.size.width * f.size.height;
+            game = w;
+        }
+    }
+    [shield setFrame:[[NSScreen mainScreen] frame] display:NO];
+    [shield setLevel:game ? [game level] : NSNormalWindowLevel];
+    if (game) [shield orderWindow:NSWindowBelow relativeTo:[game windowNumber]];
+    else [shield orderFront:nil];
+}
+
+static void show_shield(int on)
+{
+    if (s32_headless()) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        shield_on = on;
+        if (!on) {
+            [shield orderOut:nil];
+            return;
+        }
+        if (!shield) {
+            [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidBecomeKeyNotification object:nil
+                                                               queue:nil usingBlock:^(NSNotification *n) { place_shield(); }];
+            shield = [[NSWindow alloc] initWithContentRect:[[NSScreen mainScreen] frame]
+                                                 styleMask:NSWindowStyleMaskBorderless
+                                                   backing:NSBackingStoreBuffered
+                                                     defer:NO];
+            [shield setBackgroundColor:[NSColor blackColor]];
+            [shield setOpaque:YES];
+            [shield setHidesOnDeactivate:YES];
+            [shield setReleasedWhenClosed:NO];
+        }
+        place_shield();
+    });
+}
+
+void s32_display_check_cover(void)
+{
+    if (s32_headless() || ![NSThread isMainThread]) return;
+    int now = 0;
+    NSScreen *screen = [[NSScreen screens] firstObject];
+    if (switched && screen) {
+        double f[4];
+        s32_display_host_frame(f);
+        NSRect full = [screen frame];
+        NSRect picture = NSMakeRect(full.origin.x + f[0], NSMaxY(full) - f[1] - f[3], f[2], f[3]);
+        for (NSWindow *w in [NSApp windows]) {
+            if (w != shield && [w isVisible] && NSContainsRect(NSInsetRect([w frame], -1, -1), picture)) now = 1;
+        }
+    }
+    if (now == covered) return;
+    covered = now;
+    if (!captured) show_shield(covered);
+}
+
+static void capture(void)
+{
+    if (!captured && !covered) show_shield(1);
+    captured = 1;
+}
+
+static int release_capture(void)
+{
+    if (!captured) return 0;
+    if (!covered) show_shield(0);
+    captured = 0;
+    ensure_native();
+    set_mode(native_mode);
+    return 1;
+}
+
+BRIDGE(b_CGDisplayCapture)
+{
+    if (s32_is_display(A(c, 0))) capture();
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGCaptureAllDisplays)
+{
+    capture();
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGDisplayRelease)
+{
+    R32(c, s32_is_display(A(c, 0)) && release_capture() ? kCGErrorSuccess : kCGErrorIllegalArgument);
+}
+
+BRIDGE(b_CGReleaseAllDisplays) { R32(c, release_capture() ? kCGErrorSuccess : kCGErrorFailure); }
+BRIDGE(b_CGDisplayIsCaptured) { R32(c, captured && s32_is_display(A(c, 0))); }
+BRIDGE(b_CGShieldingWindowLevel) { R32(c, (uint32_t)CGShieldingWindowLevel()); }
+BRIDGE(b_CGShieldingWindowID)
+{
+    R32(c, !captured || !s32_is_display(A(c, 0)) ? 0 : shield ? (uint32_t)[shield windowNumber] : 1);
+}
+BRIDGE(b_CGWindowLevelForKey) { R32(c, (uint32_t)CGWindowLevelForKey((CGWindowLevelKey)A(c, 0))); }
+BRIDGE(b_CGDisplayIDToOpenGLDisplayMask)
+{
+    R32(c, s32_is_display(A(c, 0)) ? CGDisplayIDToOpenGLDisplayMask(s32_main_display_id()) : 0);
+}
+BRIDGE(b_CGOpenGLDisplayMaskToDisplayID)
+{
+    R32(c, A(c, 0) & CGDisplayIDToOpenGLDisplayMask(s32_main_display_id()) ? give_display() : kCGNullDirectDisplay);
+}
+BRIDGE(b_CGDisplayMirrorsDisplay) { R32(c, s32_is_display(A(c, 0)) ? kCGNullDirectDisplay : UINT32_MAX); }
+BRIDGE(b_none_available) { R32(c, kCGErrorNoneAvailable); }
+BRIDGE(b_zero) { R32(c, 0); }
+
+static void run_on_main(void (^block)(void))
+{
+    if ([NSThread isMainThread]) block();
+    else dispatch_sync(dispatch_get_main_queue(), block);
+}
+
+static int hidden_by_app, obscured;
+static double obscured_h, obscured_v;
+
+void s32_cursor_hide(int by_app)
+{
+    if (cursor_hidden++ || s32_headless()) return;
+    hidden_by_app = by_app;
+    run_on_main(^{
+        if (by_app) [NSCursor hide];
+        else CGDisplayHideCursor(kCGDirectMainDisplay);
+    });
+}
+
+void s32_cursor_show(int fully)
+{
+    if (fully) obscured = 0;
+    if (!cursor_hidden) return;
+    cursor_hidden = fully ? 0 : cursor_hidden - 1;
+    if (cursor_hidden || s32_headless()) return;
+    run_on_main(^{
+        if (hidden_by_app) [NSCursor unhide];
+        else CGDisplayShowCursor(kCGDirectMainDisplay);
+    });
+}
+
+void s32_cursor_obscure(void)
+{
+    obscured = 1;
+    carbon_live_mouse(&obscured_h, &obscured_v);
+    if (!s32_headless()) [NSCursor setHiddenUntilMouseMoves:YES];
+}
+
+BRIDGE(b_CGDisplayHideCursor)
+{
+    s32_cursor_hide(0);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGDisplayShowCursor)
+{
+    s32_cursor_show(0);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGCursorIsVisible)
+{
+    if (obscured) {
+        double h, v;
+        carbon_live_mouse(&h, &v);
+        obscured = h == obscured_h && v == obscured_v;
+    }
+    R32(c, !cursor_hidden && !obscured);
+}
+
+static _Atomic int pointer_detached;
+static int detach_hid_cursor;
+
+static void apply_association(void)
+{
+    int detach = pointer_detached && [NSApp isActive];
+    CGAssociateMouseAndMouseCursorPosition(!detach);
+    if (detach != detach_hid_cursor) {
+        if (detach) CGDisplayHideCursor(kCGDirectMainDisplay);
+        else CGDisplayShowCursor(kCGDirectMainDisplay);
+        detach_hid_cursor = detach;
+    }
+}
+
+static void reattach_at_exit(void)
+{
+    if (pointer_detached) CGAssociateMouseAndMouseCursorPosition(true);
+    if (detach_hid_cursor) CGDisplayShowCursor(kCGDirectMainDisplay);
+}
+
+BRIDGE(b_CGAssociateMouseAndMouseCursorPosition)
+{
+    pointer_detached = !A(c, 0);
+    if (!s32_headless()) {
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+            atexit(reattach_at_exit);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+                for (NSString *name in @[NSApplicationDidBecomeActiveNotification, NSApplicationDidResignActiveNotification])
+                    [center addObserverForName:name object:nil queue:nil usingBlock:^(NSNotification *n) { apply_association(); }];
+            });
+        });
+        s32_debug("display: pointer %s", pointer_detached ? "detached from mouse motion while active" : "follows the mouse");
+        dispatch_async(dispatch_get_main_queue(), ^{ apply_association(); });
+    }
+    R32(c, kCGErrorSuccess);
+}
+
+static void warp(double x, double y)
+{
+    struct mode m = current();
+    x = fmin(fmax(x, 0), m.width - 1.0);
+    y = fmin(fmax(y, 0), m.height - 1.0);
+    if (s32_headless()) {
+        s32_input_hold_point(x, y);
+        s32_input_warp(x, y);
+        return;
+    }
+    double hx, hy;
+    s32_display_to_host(x, y, &hx, &hy);
+    run_on_main(^{
+        if ([NSApp isActive]) CGWarpMouseCursorPosition(CGPointMake(hx, hy));
+        carbon_live_mouse_moved();
+    });
+}
+
+BRIDGE(b_CGWarpMouseCursorPosition)
+{
+    warp(AF(c, 0), AF(c, 1));
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGDisplayMoveCursorToPoint)
+{
+    if (!s32_is_display(A(c, 0))) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    warp(AF(c, 1), AF(c, 2));
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGGetLastMouseDelta)
+{
+    int32_t dx = 0, dy = 0;
+    if (!s32_headless()) CGGetLastMouseDelta(&dx, &dy);
+    else s32_input_script_take_delta(&dx, &dy);
+    if (A(c, 0)) gw32(A(c, 0), (uint32_t)dx);
+    if (A(c, 1)) gw32(A(c, 1), (uint32_t)dy);
+}
+
+BRIDGE(b_CGEventSourceSecondsSinceLastEventType)
+{
+    RD(c, CGEventSourceSecondsSinceLastEventType((CGEventSourceStateID)A(c, 0), (CGEventType)A(c, 1)));
+}
+
+enum { GAMMA_SIZE = 256 };
+static float gamma_table[3][GAMMA_SIZE];
+static int gamma_ready, gamma_by_table;
+static float gamma_formula[9];
+
+static void set_gamma_formula(const float *f)
+{
+    memcpy(gamma_formula, f, sizeof(gamma_formula));
+    for (int channel = 0; channel < 3; ++channel)
+        for (int k = 0; k < GAMMA_SIZE; ++k)
+            gamma_table[channel][k] =
+                f[3 * channel] + (f[3 * channel + 1] - f[3 * channel]) * powf(k / (float)(GAMMA_SIZE - 1), f[3 * channel + 2]);
+    gamma_ready = 1;
+    gamma_by_table = 0;
+}
+
+static void reset_gamma(void) { set_gamma_formula((const float[9]){0, 1, 1, 0, 1, 1, 0, 1, 1}); }
+
+BRIDGE(b_CGGetDisplayTransferByTable)
+{
+    uint32_t capacity = A(c, 1);
+    if (!s32_is_display(A(c, 0)) || !capacity || !A(c, 2) || !A(c, 3) || !A(c, 4)) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    if (!gamma_ready) reset_gamma();
+    uint32_t n = capacity < GAMMA_SIZE ? capacity : GAMMA_SIZE;
+    for (int channel = 0; channel < 3; ++channel) memcpy(g2h(A(c, 2 + channel)), gamma_table[channel], n * 4);
+    if (A(c, 5)) gw32(A(c, 5), n);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGSetDisplayTransferByTable)
+{
+    uint32_t size = A(c, 1);
+    if (!s32_is_display(A(c, 0)) || !size || !A(c, 2) || !A(c, 3) || !A(c, 4)) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    for (int channel = 0; channel < 3; ++channel) {
+        const uint8_t *in = g2h(A(c, 2 + channel));
+        for (int k = 0; k < GAMMA_SIZE; ++k) {
+            double at = (double)k * (size - 1) / (GAMMA_SIZE - 1);
+            uint32_t low = (uint32_t)at, high = low + 1 < size ? low + 1 : low;
+            float a, b;
+            memcpy(&a, in + 4 * (size_t)low, 4);
+            memcpy(&b, in + 4 * (size_t)high, 4);
+            gamma_table[channel][k] = (float)(a + (b - a) * (at - low));
+        }
+    }
+    gamma_ready = gamma_by_table = 1;
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGGetDisplayTransferByFormula)
+{
+    int ok = s32_is_display(A(c, 0));
+    for (int k = 0; k < 9; ++k) ok = ok && A(c, 1 + k);
+    if (!ok) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    if (!gamma_ready) reset_gamma();
+    static const float unknown[3] = {0, 1, 1 / 1.4f};
+    for (int k = 0; k < 9; ++k) memcpy(g2h(A(c, 1 + k)), gamma_by_table ? &unknown[k % 3] : &gamma_formula[k], 4);
+    R32(c, gamma_by_table ? kCGErrorNoneAvailable : kCGErrorSuccess);
+}
+
+BRIDGE(b_CGSetDisplayTransferByFormula)
+{
+    if (!s32_is_display(A(c, 0))) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    float f[9];
+    for (int k = 0; k < 9; ++k) f[k] = AF(c, 1 + k);
+    for (int k = 0; k < 9; k += 3) {
+        if (f[k] >= 0 && f[k] <= f[k + 1] && f[k + 1] <= 1 && f[k + 2] > 0) continue;
+        R32(c, kCGErrorRangeCheck);
+        return;
+    }
+    set_gamma_formula(f);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGDisplayRestoreColorSyncSettings) { reset_gamma(); }
+BRIDGE(b_CGDisplayGammaTableCapacity) { R32(c, s32_is_display(A(c, 0)) ? GAMMA_SIZE : 0); }
+
+BRIDGE(b_CGDisplayRegisterReconfigurationCallback)
+{
+    pthread_mutex_lock(&lock);
+    if (A(c, 0) && reconfiguration_count < 32) {
+        reconfiguration[reconfiguration_count].callback = A(c, 0);
+        reconfiguration[reconfiguration_count++].user = A(c, 1);
+    }
+    pthread_mutex_unlock(&lock);
+    R32(c, A(c, 0) ? kCGErrorSuccess : kCGErrorIllegalArgument);
+}
+
+BRIDGE(b_CGDisplayRemoveReconfigurationCallback)
+{
+    pthread_mutex_lock(&lock);
+    for (int k = 0; k < reconfiguration_count; ++k) {
+        if (reconfiguration[k].callback != A(c, 0) || reconfiguration[k].user != A(c, 1)) continue;
+        --reconfiguration_count;
+        memmove(reconfiguration + k, reconfiguration + k + 1, (size_t)(reconfiguration_count - k) * sizeof(*reconfiguration));
+        break;
+    }
+    pthread_mutex_unlock(&lock);
+    R32(c, A(c, 0) ? kCGErrorSuccess : kCGErrorIllegalArgument);
+}
+
+/* Fades are not shown: a fade that the program waits for is over at once. */
+static uint32_t fade_token;
+static double fade_reserved_until, fade_running_until;
+
+static int fade_running(void) { return CFAbsoluteTimeGetCurrent() < fade_running_until; }
+
+static int fade_reserved(uint32_t token)
+{
+    return token && token == fade_token && CFAbsoluteTimeGetCurrent() < fade_reserved_until;
+}
+
+BRIDGE(b_CGAcquireDisplayFadeReservation)
+{
+    float seconds = AF(c, 0);
+    if (!A(c, 1) || !(seconds > 0)) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    if (fade_reserved(fade_token) || fade_running()) {
+        gw32(A(c, 1), 0);
+        R32(c, kCGErrorNoneAvailable);
+        return;
+    }
+    static uint32_t last;
+    fade_token = ++last;
+    fade_reserved_until = CFAbsoluteTimeGetCurrent() + fmin(seconds, kCGMaxDisplayReservationInterval);
+    gw32(A(c, 1), fade_token);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGReleaseDisplayFadeReservation)
+{
+    int held = fade_reserved(A(c, 0));
+    if (held) fade_token = 0;
+    R32(c, held ? kCGErrorSuccess : kCGErrorIllegalArgument);
+}
+
+BRIDGE(b_CGDisplayFade)
+{
+    if (!fade_reserved(A(c, 0))) {
+        R32(c, kCGErrorIllegalArgument);
+        return;
+    }
+    if (fade_running()) {
+        R32(c, kCGErrorNoneAvailable);
+        return;
+    }
+    if (!A(c, 7)) fade_running_until = CFAbsoluteTimeGetCurrent() + fmin(AF(c, 1), kCGMaxDisplayReservationInterval);
+    R32(c, kCGErrorSuccess);
+}
+
+BRIDGE(b_CGDisplayFadeOperationInProgress) { R32(c, fade_reserved(fade_token) || fade_running()); }
+
+BRIDGE(b_CGDisplayVendorNumber)
+{
+    R32(c, s32_is_display(A(c, 0)) ? CGDisplayVendorNumber(s32_main_display_id()) : UINT32_MAX);
+}
+
+BRIDGE(b_CGDisplayModelNumber)
+{
+    R32(c, s32_is_display(A(c, 0)) ? CGDisplayModelNumber(s32_main_display_id()) : UINT32_MAX);
+}
+
+BRIDGE(b_CGDisplayScreenSize)
+{
+    CGSize size = s32_is_display(A(c, 0)) ? CGDisplayScreenSize(CGMainDisplayID()) : CGSizeZero;
+    float w = (float)size.width, h = (float)size.height;
+    uint32_t a, b;
+    memcpy(&a, &w, 4);
+    memcpy(&b, &h, 4);
+    R64(c, (uint64_t)b << 32 | a);
+}
+
+BRIDGE(b_CGDisplayRotation) { RD(c, 0.0); }
+
+BRIDGE(b_IODisplayCreateInfoDictionary)
+{
+    CFMutableDictionaryRef dict = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
+                                                            &kCFTypeDictionaryValueCallBacks);
+    put_int(dict, CFSTR("DisplayVendorID"), 0);
+    put_int(dict, CFSTR("DisplayProductID"), 0);
+    put_int(dict, CFSTR("DisplaySerialNumber"), 0);
+    if (!(A(c, 1) & 0x400)) {
+        @autoreleasepool {
+            NSString *name = [[NSScreen mainScreen] localizedName];
+            if (![name length]) name = @"Display";
+            CFDictionarySetValue(dict, CFSTR("DisplayProductName"), (CFDictionaryRef) @{@"en_US" : name});
+        }
+    }
+    RGIVE(c, dict);
+}
+
+BRIDGE(b_CGDisplayIOServicePort) { R32(c, s32_is_display(A(c, 0)) ? iokit_display_service(A(c, 0)) : 0); }
+
+static const struct bridge_def cgdisplay_defs[] = {
+    BFN("_CGMainDisplayID", b_CGMainDisplayID),
+    BFN("_CGGetActiveDisplayList", b_CGGetActiveDisplayList),
+    BFN("_CGGetOnlineDisplayList", b_CGGetActiveDisplayList),
+    BFN("_CGGetDisplaysWithRect", b_CGGetDisplaysWithRect),
+    BFN("_CGGetDisplaysWithPoint", b_CGGetDisplaysWithPoint),
+    BFN("_CGDisplayBounds", b_CGDisplayBounds),
+    BFN("_CGDisplayPixelsWide", b_CGDisplayPixelsWide),
+    BFN("_CGDisplayPixelsHigh", b_CGDisplayPixelsHigh),
+    BFN("_CGDisplayBitsPerPixel", b_CGDisplayBitsPerPixel),
+    BFN("_CGDisplayBitsPerSample", b_CGDisplayBitsPerSample),
+    BFN("_CGDisplaySamplesPerPixel", b_CGDisplaySamplesPerPixel),
+    BFN("_CGDisplayBytesPerRow", b_CGDisplayBytesPerRow),
+    BFN("_CGDisplayCurrentMode", b_CGDisplayCurrentMode),
+    BFN("_CGDisplayAvailableModes", b_CGDisplayAvailableModes),
+    BFN("_CGDisplayBestModeForParameters", b_CGDisplayBestModeForParameters),
+    BFN("_CGDisplayBestModeForParametersAndRefreshRate", b_CGDisplayBestModeForParametersAndRefreshRate),
+    BFN("_CGDisplaySwitchToMode", b_CGDisplaySwitchToMode),
+    BFN("_CGDisplayCapture", b_CGDisplayCapture),
+    BFN("_CGDisplayCaptureWithOptions", b_CGDisplayCapture),
+    BFN("_CGCaptureAllDisplays", b_CGCaptureAllDisplays),
+    BFN("_CGCaptureAllDisplaysWithOptions", b_CGCaptureAllDisplays),
+    BFN("_CGDisplayRelease", b_CGDisplayRelease),
+    BFN("_CGReleaseAllDisplays", b_CGReleaseAllDisplays),
+    BFN("_CGDisplayIsCaptured", b_CGDisplayIsCaptured),
+    BFN("_CGShieldingWindowLevel", b_CGShieldingWindowLevel),
+    BFN("_CGShieldingWindowID", b_CGShieldingWindowID),
+    BFN("_CGWindowLevelForKey", b_CGWindowLevelForKey),
+    BFN("_CGDisplayIDToOpenGLDisplayMask", b_CGDisplayIDToOpenGLDisplayMask),
+    BFN("_CGOpenGLDisplayMaskToDisplayID", b_CGOpenGLDisplayMaskToDisplayID),
+    BFN("_CGDisplayIsMain", b_is_display),
+    BFN("_CGDisplayIsActive", b_is_display),
+    BFN("_CGDisplayIsOnline", b_is_display),
+    BFN("_CGDisplayIsAsleep", b_zero),
+    BFN("_CGDisplayIsBuiltin", b_is_display),
+    BFN("_CGDisplayIsInMirrorSet", b_zero),
+    BFN("_CGDisplayIsAlwaysInMirrorSet", b_zero),
+    BFN("_CGDisplayIsInHWMirrorSet", b_zero),
+    BFN("_CGDisplayMirrorsDisplay", b_CGDisplayMirrorsDisplay),
+    BFN("_CGDisplayPrimaryDisplay", b_CGDisplayPrimaryDisplay),
+    BFN("_CGDisplayUnitNumber", b_zero),
+    BFN("_CGDisplayVendorNumber", b_CGDisplayVendorNumber),
+    BFN("_CGDisplayModelNumber", b_CGDisplayModelNumber),
+    BFN("_CGDisplaySerialNumber", b_zero),
+    BFN("_CGDisplayIOServicePort", b_CGDisplayIOServicePort),
+    BFN("_CGDisplayBaseAddress", b_zero),
+    BFN("_CGDisplayAddressForPosition", b_zero),
+    BFN("_CGDisplayBeamPosition", b_zero),
+    BFN("_CGDisplayWaitForBeamPositionOutsideLines", b_zero),
+    BFN("_CGDisplayCanSetPalette", b_zero),
+    BFN("_CGDisplaySetPalette", b_none_available),
+    BFN("_CGDisplayHideCursor", b_CGDisplayHideCursor),
+    BFN("_CGDisplayShowCursor", b_CGDisplayShowCursor),
+    BFN("_CGCursorIsVisible", b_CGCursorIsVisible),
+    BFN("_CGCursorIsDrawnInFramebuffer", b_zero),
+    BFN("_CGAssociateMouseAndMouseCursorPosition", b_CGAssociateMouseAndMouseCursorPosition),
+    BFN("_CGWarpMouseCursorPosition", b_CGWarpMouseCursorPosition),
+    BFN("_CGDisplayMoveCursorToPoint", b_CGDisplayMoveCursorToPoint),
+    BFN("_CGGetLastMouseDelta", b_CGGetLastMouseDelta),
+    BFN("_CGSetLocalEventsSuppressionInterval", b_zero),
+    BFN("_CGSetLocalEventsFilterDuringSuppressionState", b_zero),
+    BFN("_CGSetLocalEventsFilterDuringSupressionState", b_zero),
+    BFN("_CGEnableEventStateCombining", b_zero),
+    BFN("_CGEventSourceSecondsSinceLastEventType", b_CGEventSourceSecondsSinceLastEventType),
+    BFN("_CGGetDisplayTransferByTable", b_CGGetDisplayTransferByTable),
+    BFN("_CGSetDisplayTransferByTable", b_CGSetDisplayTransferByTable),
+    BFN("_CGGetDisplayTransferByFormula", b_CGGetDisplayTransferByFormula),
+    BFN("_CGSetDisplayTransferByFormula", b_CGSetDisplayTransferByFormula),
+    BFN("_CGDisplayRestoreColorSyncSettings", b_CGDisplayRestoreColorSyncSettings),
+    BFN("_CGDisplayGammaTableCapacity", b_CGDisplayGammaTableCapacity),
+    BFN("_CGDisplayRegisterReconfigurationCallback", b_CGDisplayRegisterReconfigurationCallback),
+    BFN("_CGDisplayRemoveReconfigurationCallback", b_CGDisplayRemoveReconfigurationCallback),
+    BFN("_CGAcquireDisplayFadeReservation", b_CGAcquireDisplayFadeReservation),
+    BFN("_CGReleaseDisplayFadeReservation", b_CGReleaseDisplayFadeReservation),
+    BFN("_CGDisplayFade", b_CGDisplayFade),
+    BFN("_CGDisplayFadeOperationInProgress", b_CGDisplayFadeOperationInProgress),
+    BFN("_CGDisplayScreenSize", b_CGDisplayScreenSize),
+    BFN("_CGDisplayRotation", b_CGDisplayRotation),
+    BFN("_IODisplayCreateInfoDictionary", b_IODisplayCreateInfoDictionary),
+};
+
+void bridge_cgdisplay_register(void)
+{
+    bridge_register(cgdisplay_defs, sizeof(cgdisplay_defs) / sizeof(cgdisplay_defs[0]));
+}

@@ -1,0 +1,25 @@
+load 1
+initialize Shape
+initialize Square
+sides 4 3
+scale 1.50 area 109.00 6.75
+bounds 1.0 2.0 6.0 2.2
+center 2.0 1.5 extent 3.0 3.0
+after set 0.50 30.375 big 15000000000
+doubled 8 kind square name shape4
+description <Square sides=4> / <Shape sides=3>
+class Square super Shape meta 1
+kind 1 1 0 member 0
+responds 1 0 1 instances 1
+selectors 1 1 setScale:weight: bounds
+lookup Square 1
+perform 1 SQUARE
+imp 6 4 types 1
+added 1 14
+exchanged 6 3
+retain 1
+retain 2
+dealloc shape4
+draining
+dealloc shape3
+done

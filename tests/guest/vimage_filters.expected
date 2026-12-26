@@ -1,0 +1,44 @@
+Convolve_Planar8 0: 66ca05ee middle 145
+Convolve_PlanarF 0: 213.4 middle 0.569
+Convolve_ARGB8888 0: 8f567b38 middle 85 79 89 99
+Convolve_ARGBFFFF 0: 913.2 middle 0.333 0.310 0.349 0.388
+ConvolveWithBias_Planar8 0: f3bbad9c middle 92
+ConvolveWithBias_PlanarF 0: 333.4 middle 0.819
+ConvolveMultiKernel_ARGB8888 0: 88d58dd6 middle 69 79 54 109
+BoxConvolve_ARGB8888 0
+TentConvolve_Planar8 0
+even kernel -21767 no edge -21768
+RichardsonLucyDeConvolve_PlanarF 0
+Dilate_Planar8 0: 6f8f4975 middle 179
+Erode_ARGB8888 0: f524955b middle 28 1 10 19
+Erode_PlanarF 0: 142.9 middle 0.443
+Max_Planar8 0: 8b505ca7 middle 190
+Min_ARGBFFFF 0: 277.0 middle 0.110 0.004 0.039 0.075
+HistogramCalculation_Planar8 0: 120 4ba7337c
+HistogramCalculation_ARGB8888 0: 480 2108c4e8
+HistogramCalculation_PlanarF 0: 14 19 18 17 18 15 11 8
+Equalization_Planar8 0
+ContrastStretch_ARGB8888 0
+HistogramSpecification_Planar8 0 highest 127
+EndsInContrastStretch_ARGB8888 0
+TableLookUp_Planar8 0: 71f62d86 middle 110
+TableLookUp_ARGB8888 0: 33d7b0c0 middle 69 158 89 140
+LookupTable_Planar8toPlanarF 0: 541.3 middle 1.450
+MatrixMultiply_ARGB8888 0: 5338f0b0 middle 34 45 86 102
+MatrixMultiply_Planar8 0: 440bd512 middle 119
+Gamma 1 Gamma_PlanarF 0: 125.6 middle 0.323
+PiecewisePolynomial_PlanarF 0: 869.5 middle 1.539
+HorizontalReflect_ARGB8888 0: 5ada1be8 middle 29 39 49 59
+VerticalReflect_Planar8 0: 38291dfa middle 122
+Rotate90_ARGB8888 0: 852135e8 middle 28 37 46 55
+Rotate90_PlanarF 0: 224.3 middle 0.443
+Scale_Planar8 0
+Scale_PlanarF 0: 58.3 middle 0.540
+Scale_ARGB8888 0
+Rotate_ARGBFFFF 0
+AffineWarp_PlanarF 0: 1224.8 middle 0.573
+temporary buffer 1 1
+filter 1 HorizontalShear_PlanarF 0: 210.9 middle 0.529
+filter size 1
+own filter 0 called 1 with the user's data 1
+with it 0: 220.5 middle 1.176

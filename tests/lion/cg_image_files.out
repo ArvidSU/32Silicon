@@ -1,0 +1,62 @@
+source: 16x12 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+copy: 16x12 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+types 1 1
+readable public.jpeg 1 public.png 1 public.tiff 1 com.compuserve.gif 1 com.microsoft.bmp 1 public.jpeg-2000 1 com.adobe.pdf 0 com.truevision.tga-image 1 com.adobe.photoshop-image 1 com.apple.icns 1 com.apple.pict 1 com.microsoft.ico 1 com.sgi.sgi-image 1 com.ilm.openexr-image 1 public.text 0
+writable public.jpeg 1 public.png 1 public.tiff 1 com.compuserve.gif 1 com.microsoft.bmp 1 public.jpeg-2000 1 com.adobe.pdf 1 com.truevision.tga-image 1 com.adobe.photoshop-image 1 com.apple.icns 1 com.apple.pict 1 com.microsoft.ico 1 com.sgi.sgi-image 1 com.ilm.openexr-image 1 public.text 0
+public.png: type 1 finalize 1
+ read type public.png 1 count 1 status 0 at 0 -3 at 1 -3
+ properties PixelWidth=16 PixelHeight=12 Depth=8 ColorModel=RGB DPIWidth=144 {PNG}=dictionary
+ container size known 1
+ image: 16x12 bits 8 per pixel 32 alpha 3 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+ image 1 0
+ thumbnail 8x6
+ provider type 1 retained 1 source from it 1 as png 1 as jpeg 0
+public.jpeg: type 1 finalize 1
+ read type public.jpeg 1 count 1 status 0 at 0 -3 at 1 -3
+ properties PixelWidth=16 PixelHeight=12 Depth=8 ColorModel=RGB DPIWidth=144 {JFIF}=dictionary
+ container size known 1
+ image: 16x12 bits 8 per pixel 32 alpha 5 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+ image 1 0
+ thumbnail 8x6
+ provider type 1 retained 1 source from it 1 as png 0 as jpeg 1
+public.tiff: type 1 finalize 1
+ read type public.tiff 1 count 1 status 0 at 0 -3 at 1 -3
+ properties PixelWidth=16 PixelHeight=12 Depth=8 ColorModel=RGB DPIWidth=144 Orientation=1
+ container size known 1
+ image: 16x12 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+ image 1 0
+ thumbnail 8x6
+ provider type 1 retained 1 source from it 1 as png 0 as jpeg 0
+com.compuserve.gif: type 1 finalize 1
+ read type com.compuserve.gif 1 count 1 status 0 at 0 -3 at 1 -3
+ properties PixelWidth=16 PixelHeight=12 Depth=8 ColorModel=RGB {GIF}=dictionary
+ container size known 1
+ image: 16x12 bits 8 per pixel 32 alpha 3 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+ image 1 0
+ thumbnail 8x6
+ provider type 1 retained 1 source from it 1 as png 0 as jpeg 0
+com.microsoft.bmp: type 1 finalize 1
+ read type com.microsoft.bmp 1 count 1 status 0 at 0 -3 at 1 -3
+ properties PixelWidth=16 PixelHeight=12 Depth=8 ColorModel=RGB DPIWidth=144
+ container size known 1
+ image: 16x12 bits 8 per pixel 32 alpha -1 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+ image 1 0
+ thumbnail 8x6
+ provider type 1 retained 1 source from it 1 as png 0 as jpeg 0
+a missing file 0 source 0 count -1
+consumer type 1 retained 1
+into a consumer 1 some bytes 1 finished 1
+from a source 1 now public.tiff
+into a file 1 there 1
+incremental status -5 count 0 part -2 count 0 all 0 count 1
+a gray image: 16x12 bits 8 per pixel 8 alpha 0 mask 0 interpolate 0 space 0 0,0,0,1 1,1,1,1 0,0,0,1 1,1,1,1 1,1,1,1
+a mask: 16x12 bits 8 per pixel 8 alpha 0 mask 1 interpolate 0 space -1 0,0,1,1 0,0,0,0 0,0,1,1 0,0,0,0 0,0,0,0
+masked by an image: 16x12 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 0,0,0,0 0,1,0,1 0,0,0,0 0,0,0,1 0,0,0,1
+masked by a mask: 16x12 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 1,1,0,1 0,0,0,0 1,0,0,1 0,0,0,0 0,0,0,0
+masking colours: 16x12 bits 8 per pixel 32 alpha 5 mask 0 interpolate 0 space 1 0,0,0,0 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+masking colours with alpha: NULL
+another space: 16x12 bits 8 per pixel 32 alpha 5 mask 0 interpolate 0 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+a space of the wrong size: NULL
+a piece: 8x6 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 1,1,0,1 0,1,0,1 1,0,0,1 0,0,0,1 0,0,0,1
+a piece outside: NULL
+a piece over the edge: 6x4 bits 8 per pixel 32 alpha 1 mask 0 interpolate 1 space 1 0,0,0,1 0,0,0,1 0,0,0,1 0,0,0,1 0,0,0,1

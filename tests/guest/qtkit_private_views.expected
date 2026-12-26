@@ -1,0 +1,11 @@
+versions 1 1
+keyed: QTMovieView
+keyed subviews: 0 archived ones kept
+keyed hit test: in the view 1
+non-keyed: QTMovieView, controller 1, preserves 0, editable 1, movie duration 40/600, tail tail
+non-keyed fill 255 0 0
+non-keyed subviews: 0 archived ones kept
+non-keyed hit test: in the view 1
+round trip: QTMovieView, controller 0, preserves 1, editable 0, movie duration 40/600, tail tail
+round trip fill 0 0 255
+non-keyed movie: QTMovie, duration 40/600

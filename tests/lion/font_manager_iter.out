@@ -1,0 +1,21 @@
+system font named like 0 1, found by that name 1; application font named like 1 1, found by that name 1
+default size 13, the system font's ID measures like 0 1
+head table 0, read 54, size 0 54, version 1, magic 1 54, missing table -984
+real font: geneva 12 1, system 12 1, unknown 0, size 0 1, negative 0, 1000 1, smallest readable size respected 1
+format 0 known 1; directory 0, header 1, version 1, sorted 1, offsets 0, head entry 1, hhea checksum 1
+families: create 0, more than ten 1, each once 1, names round trip 1, none is 0 or 1 1, geneva 1, system 1, end -980, again -980 0
+reset 0 same count 1, dispose 0, after dispose -50, never created -50
+geneva instances: create 0, some 1, each back to geneva 1, size 0 0, first plain is the chosen face 1, end -980, without style and size 0, unknown family -981
+fonts: create 0, as many as the families' instances 0, each in a family 0, end -980
+filters: technologies cover every font 1, family callback 1 1, font callback is geneva's instances 0, refcon 1, font callback on families -50, format 1 -50
+generation valid 1, font 0 1, family 0 1, generation filter finds geneva 1, invalid font -50, unknown family -981
+text encoding 0 mac roman 0, unknown family -981
+ats family ref 1, back 1, ID 0 maps like the system family 0, unknown 0, unspecified ref 0
+cg font 0, a CGFont 1, style 0, unknown family -108
+container 0, a font file 1, from the instance 0 same 1, invalid font -50, unknown family -981
+activate: no container -50, not a font -985, already available 0, generation kept 0; deactivate a font this process did not activate 0, not a font -50
+swap font: record 1, error 0, no handle 1, metrics 1, style 0, extra 0, scale kept 0
+swap font: one record 1, extend 1, condense -1, bold style is the face's own 0
+fetch font info 0, same as GetFontInfo 1, unknown family 0
+preserve glyph 0 1
+low memory: last FOND 1 1, width list 0 1, width table 1, the handle in low memory 1, its pointer 1, widths are CharWidth's 1, space with extra 1 20000, family 3 size 12 face 0, factors 256 256, table size 2048, last space extra 1

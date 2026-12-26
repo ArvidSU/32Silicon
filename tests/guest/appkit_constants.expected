@@ -1,0 +1,48 @@
+NSApplicationDidHideNotification = NSApplicationDidHideNotification
+NSApplicationDidUnhideNotification = NSApplicationDidUnhideNotification
+NSApplicationWillUnhideNotification = NSApplicationWillUnhideNotification
+NSBackgroundColorAttributeName = NSBackgroundColor
+NSUnderlineStyleAttributeName = NSUnderline
+NSCalibratedRGBColorSpace = NSCalibratedRGBColorSpace
+NSCalibratedWhiteColorSpace = NSCalibratedWhiteColorSpace
+NSDeviceWhiteColorSpace = NSDeviceWhiteColorSpace
+NSDeviceResolution = NSDeviceResolution
+NSFilePosixPermissions = NSFilePosixPermissions
+NSLocalizedDescriptionKey = NSLocalizedDescription
+NSLocalizedFailureReasonErrorKey = NSLocalizedFailureReason
+NSUnderlyingErrorKey = NSUnderlyingError
+NSOSStatusErrorDomain = NSOSStatusErrorDomain
+NSPOSIXErrorDomain = NSPOSIXErrorDomain
+NSPasteboardTypeString = public.utf8-plain-text
+NSStringPboardType = NSStringPboardType
+NSTIFFPboardType = NeXT TIFF v4.0 pasteboard type
+NSViewFrameDidChangeNotification = NSViewFrameDidChangeNotification
+NSWindowDidBecomeKeyNotification = NSWindowDidBecomeKeyNotification
+NSWindowDidBecomeMainNotification = NSWindowDidBecomeMainNotification
+NSWindowDidDeminiaturizeNotification = NSWindowDidDeminiaturizeNotification
+NSWindowDidExposeNotification = NSWindowDidExposeNotification
+NSWindowDidMiniaturizeNotification = NSWindowDidMiniaturizeNotification
+NSWindowDidMoveNotification = NSWindowDidMoveNotification
+NSWindowDidResignKeyNotification = NSWindowDidResignKeyNotification
+NSWindowDidResignMainNotification = NSWindowDidResignMainNotification
+NSWindowDidResizeNotification = NSWindowDidResizeNotification
+versions: appkit 1038.36 foundation 751.62 corefoundation 550.43
+rects equal 1 0 empty ones 0
+sizes equal 1 0
+nan equal 0
+zero point 0 0
+user name 1
+pages aligned 1 zeroed 1
+page size 4096 log 12 round 8192 4096
+create 1
+permissions 640 type 'TEXT'
+type from code 'APPL' back 1
+changed to 400
+no type: '' missing file: (nil)
+error NSCocoaErrorDomain 260 under NSPOSIXErrorDomain 2
+described The file “file” couldn’t be opened because there is no such file.
+posix: The operation couldn’t be completed. No such file or directory reason No such file or directory
+osstatus: The operation couldn’t be completed. (OSStatus error -43.) reason (nil)
+mine: broke reason why
+only a reason: The operation couldn’t be completed. why
+nothing: The operation couldn’t be completed. (mine error 3.)

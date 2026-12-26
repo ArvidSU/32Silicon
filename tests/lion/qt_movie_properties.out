@@ -1,0 +1,59 @@
+movie gain: 0 sing 4 10a
+movie mute: 0 bool 1 10a
+track mute: 0 bool 1 10a
+movie balance: 0 sing 4 105
+track balance: -2195 .... 0 0
+movie summary layout: 0 aclo 0 104
+track summary layout: -2195 .... 0 0
+movie summary format: 0 asbd 40 104
+track summary format: -2195 .... 0 0
+movie device format: 0 asbd 40 108
+track device format: -2195 .... 0 0
+movie hue: 0 sing 4 10a
+track hue: -2195 .... 0 0
+movie saturation: 0 sing 4 10a
+track saturation: -2195 .... 0 0
+movie brightness: 0 sing 4 10a
+track brightness: -2195 .... 0 0
+movie contrast: 0 sing 4 10a
+track contrast: -2195 .... 0 0
+movie aperture mode: 0 code 4 10a
+track aperture mode: 0 code 4 a
+movie has apertures: 0 bool 1 8
+track has apertures: 0 bool 1 8
+movie classic size: -2195 .... 0 0
+track classic size: 0 fpnt 8 a
+movie clean size: -2195 .... 0 0
+track clean size: 0 fpnt 8 a
+movie production size: -2195 .... 0 0
+track production size: 0 fpnt 8 a
+movie encoded size: -2195 .... 0 0
+track encoded size: 0 fpnt 8 a
+silent movie
+  movie balance: 0 sing 4 105
+  value -2200 used 0
+  movie summary layout: 0 aclo 0 104
+  value -2200 used 0
+  movie summary format: 0 asbd 40 104
+  value -2200 used 0
+  set balance -2191 get -2200 9
+add sound 0
+  movie balance: 0 sing 4 10a
+  value 0 used 4 0
+  movie summary layout: 0 aclo 52 108
+  value 0 used 52 650002 0 2 1 2 c1f00000 0 3f800000 2 2 41f00000 0 3f800000
+  movie summary format: 0 asbd 40 108
+  value 0 used 40 0 40e58880 6c70636d 29 4 1 4 2 20 0
+  set balance 0 get 0 0.5
+start 0: movie clas, track 0 clas, handler 0 clas, track 8 x 8, box 8 x 8
+track clean 0: movie clas, track 0 clea, handler 0 clea, track 8 x 8, box 8 x 8
+track unknown -50: movie clas, track 0 clea, handler 0 clea, track 8 x 8, box 8 x 8
+movie unknown -50: movie clas, track 0 clea, handler 0 clea, track 8 x 8, box 8 x 8
+movie encoded 0: movie enco, track 0 clas, handler 0 clas, track 8 x 8, box 8 x 8
+handler production 0: movie enco, track 0 prod, handler 0 prod, track 8 x 8, box 8 x 8
+generated 0: movie enco, track 0 enco, handler 0 enco, track 8 x 8, box 8 x 8
+movie clean 0: movie clea, track 0 clea, handler 0 clea, track 8 x 8, box 8 x 8
+track encoded 0: movie clea, track 0 enco, handler 0 enco, track 8 x 8, box 8 x 8
+clean size 0: movie clea, track 0 clea, handler 0 clea, track 6 x 4, box 6 x 4
+movie classic 0: movie clas, track 0 clas, handler 0 clas, track 8 x 8, box 8 x 8
+removed 0: movie clas, track 0 clas, handler 0 clas, track 8 x 8, box 8 x 8

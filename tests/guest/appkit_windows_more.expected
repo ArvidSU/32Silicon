@@ -1,0 +1,22 @@
+application load 1 again 1 app 1
+move: DidMove
+move to the same place: nothing
+resize: NSViewFrameDidChange DidResize
+same frame: nothing
+move and resize: NSViewFrameDidChange DidResize
+grow downwards: NSViewFrameDidChange DidResize
+top left: DidMove
+center: DidMove
+order front: nothing
+order out: nothing
+resize without view notes: DidResize
+close: WillClose
+view same frame: nothing
+view origin: NSViewFrameDidChange
+view size: NSViewFrameDidChange
+view frame: NSViewFrameDidChange
+view rotation: NSViewFrameDidChange
+posts 1
+screen updates off and on
+fill all ff0000ff erased bottom left ffffffff top left kept ff0000ff
+operations clear 00000000 copy 00800080 over 00807fff in 00800080 out 00000000 atop 00807fff dest over 0000ffff xor 00007f7f darker 00007fff lighter 0080ffff

@@ -1,0 +1,12 @@
+ 16 in 64: 0 description 0 'raw ' 16x6 depth 32 data 384 size 102 row bytes 0 64
+  begin 0 drawn 0 010101 515151
+ 16 in 80: 0 description 0 'raw ' 16x6 depth 32 data 480 size 102 row bytes 0 80
+  begin 0 drawn 0 010101 515151
+ 15 in 80: 0 description 0 'raw ' 15x6 depth 32 data 480 size 102 row bytes 0 80
+  begin 0 drawn 0 010101 515151
+ 16 in 64: 0 description 0 'raw ' 16x6 depth 24 data 384 size 102 row bytes 0 64
+  begin 0 drawn 0 010101 515151
+BGRA 16 in 96: 0 description 0 'BGRA' 16x6 depth 32 data 576 size 102 row bytes 0 96
+  begin 0 drawn 0 010101 515151
+ 16 in 48: 0 description 0 'raw ' 16x6 depth 16 data 288 size 102 row bytes 0 48
+  begin 0 drawn 0 004208 a5528c

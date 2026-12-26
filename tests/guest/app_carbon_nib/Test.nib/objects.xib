@@ -1,0 +1,20 @@
+<?xml version="1.0" standalone="yes"?>
+<object class="NSIBObjectData">
+ <object name="rootObject" class="NSCustomObject" id="1"/>
+ <array count="3" name="allObjects">
+  <object class="IBCarbonRootControl" id="20">
+   <string name="bounds">0 0 100 200</string>
+   <array count="1" name="subviews">
+    <object class="IBCarbonButton" id="22"><string name="bounds">60 100 80 180</string><string name="title">Play</string><ostype name="controlSignature">Test</ostype><int name="controlID">3</int><ostype name="command">play</ostype></object>
+   </array>
+  </object>
+  <reference idRef="22"/>
+  <object class="IBCarbonWindow" id="30">
+   <string name="windowRect">200 150 300 350</string>
+   <string name="title">Welcome</string>
+   <reference name="rootControl" idRef="20"/>
+   <int name="carbonWindowClass">6</int>
+  </object>
+ </array>
+ <dictionary count="1" name="nameTable"><string>Welcome</string><reference idRef="30"/></dictionary>
+</object>

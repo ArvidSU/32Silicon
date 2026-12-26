@@ -1,0 +1,18 @@
+reference type alis
+create 0 movie 1
+add to storage 0
+close storage 0
+file has moov 1 mdat 1
+mvhd scale 600 duration 40
+reopen 0 tracks 1 duration 40
+media scale 30 samples 2
+codec raw 
+description 4 x 2 depth 32, bytes 11 22
+into handle 0 moov 1 size matches 1
+from handle 0 duration 40 byte 11
+flatten 1 err 0
+compressed flatten 1 err 0
+packed has cmov 1
+flat reopen 0 duration 40 bytes 11 22
+packed reopen 0 duration 40 bytes 11 22
+done

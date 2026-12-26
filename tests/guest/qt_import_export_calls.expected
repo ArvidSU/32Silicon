@@ -1,0 +1,20 @@
+importer WAVE 1: mime 0 1 extensions 1
+  also 0 WAVE auxiliary 0 media 0 settings 0 1 state 0 don't block 0 loaded 0
+importer AIFF 1: mime 0 1 extensions 1
+  also 0 AIFF auxiliary 0 media 0 settings 0 1 state 0 don't block 0 loaded 0
+importer MPEG 1: mime 0 1 extensions 1
+  also 0 MPEG auxiliary 0 media 0 settings 0 1 state 0 don't block 0 loaded 0
+set chunk 0 duration 0 progress 0 flags 0 don't block 0 offset 0 0
+  also sample duration 0 dimensions 0 from scrap 0 idle 0
+  also validate 0 handle 0 tracks 1 duration 600 of 600 soun 8000 samples 8000 of 8000
+file 0 used 1 added 600 tracks 1 duration 600 of 600 soun 8000 samples 8000 of 8000
+  also validate reference 0 1
+reference into the track 0 added 600 tracks 1 duration 1200
+reference at 300 0 offset 0 added 600 tracks 1 duration 1800
+exporter WAVE 1: extension 0 wav  short 0 Wave valid 0 1
+  also file 0 1 handle 0 creator 0 source 0
+exporter MooV 1: extension 0 mov  short 0 Movie valid 0 1
+  also file 0 1 handle 0 creator 0 source 0
+MooV source 0 id 1 export 0 asked 1 given 1 read 0 tracks 1 duration 300 of 600 soun 4000 samples 4000 of 8000
+context 0 type 1 kind 0 dimensions 0 1 read ahead 0 0 set 0 0 1 own 0 0 1 removed 0 0
+retain 1 callback 0 new image 0 texture context of nothing -50

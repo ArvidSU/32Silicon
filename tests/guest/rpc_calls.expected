@@ -1,0 +1,64 @@
+servers 1 1 ports 1 1 sockets 1 1 set 1 1
+register 1 twice 1 other 0
+udp 1 socket 1
+udp null 0 double 0 42 text 0 hELLO freed 1 1
+  3: 7 call: RPC: Authentication error; why = Client credential too weak
+
+  4: 12 call: RPC: Remote system error
+
+  5: 7 call: RPC: Authentication error; why = Invalid client credential
+
+  8: 8 call: RPC: Program unavailable
+
+  9: 9 call: RPC: Program/version mismatch; low version = 5, high version = 7
+
+  10: 11 call: RPC: Server can't decode arguments
+
+  11: 10 call: RPC: Procedure unavailable
+
+  identity 0 0 unix 0 7040
+  silent 5 wait: RPC: Timed out
+
+timeout 1 -1 -1 set 1 3 5 retry 1 1 set 1 3 address 1 1 unknown 0
+closed already -1
+own socket kept 1
+no program 8 call: RPC: Program unavailable
+
+no version 9 call: RPC: Program/version mismatch; low version = 2, high version = 2
+
+tcp 1 socket 1
+tcp null 0 double 0 42 text 0 hELLO freed 1 1
+  3: 7 call: RPC: Authentication error; why = Client credential too weak
+
+  4: 12 call: RPC: Remote system error
+
+  5: 7 call: RPC: Authentication error; why = Invalid client credential
+
+  8: 8 call: RPC: Program unavailable
+
+  9: 9 call: RPC: Program/version mismatch; low version = 5, high version = 7
+
+  10: 11 call: RPC: Server can't decode arguments
+
+  11: 10 call: RPC: Procedure unavailable
+
+  identity 0 0 unix 0 7040
+  silent 5 wait: RPC: Timed out
+
+timeout 1 0 300000 retry 0 address 1 1
+batched 0 next 0 4
+0 7 auth: RPC: Authentication error; why = Authentication OK
+1 7 auth: RPC: Authentication error; why = Invalid client credential
+2 7 auth: RPC: Authentication error; why = Server rejected credential
+3 7 auth: RPC: Authentication error; why = Invalid client verifier
+4 7 auth: RPC: Authentication error; why = Server rejected verifier
+5 7 auth: RPC: Authentication error; why = Client credential too weak
+6 7 auth: RPC: Authentication error; why = Invalid server verifier
+7 7 auth: RPC: Authentication error; why = Failed (unspecified error)
+8 7 auth: RPC: Authentication error; why = (unknown authentication error - 8)
+refused 1 tcp: RPC: Remote system error - Connection refused
+
+nobody there 5 call: RPC: Timed out
+
+protocol 1 17 make: RPC: Unknown protocol
+

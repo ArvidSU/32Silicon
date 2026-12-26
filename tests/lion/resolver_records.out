@@ -1,0 +1,67 @@
+packet of 509
+parsed 1 header 1 question 1 answer 1 authority 1 additional 1
+status 0 server 0 id 2345 flags 8580 counts 1 15 1 0
+question www.example.com 1 1
+  www.example.com type 1 class 1 ttl 600 192.0.2.7
+  www.example.com type 5 class 1 ttl 600 web.example.com
+  www.example.com type 6 class 1 ttl 600 ns.example.com who.example.com 5 100 200 300 400
+  www.example.com type 13 class 1 ttl 600 box system
+  www.example.com type 15 class 1 ttl 600 10 mail.example.com
+  www.example.com type 16 class 1 ttl 600 [first text][second][]
+  www.example.com type 11 class 1 ttl 600 10.0.0.1 6 16
+  www.example.com type 17 class 1 ttl 600 me.example.com txt.example.com
+  www.example.com type 28 class 1 ttl 600 2001:db8::9
+  www.example.com type 29 class 1 ttl 600 0 18 22 19 2147483748 2147418312 9961772
+  www.example.com type 33 class 1 ttl 600 1 2 8080 srv.example.com
+  www.example.com type 12 class 1 ttl 600 ptr.example.com
+  www.example.com type 20 class 1 ttl 600 150862028003217 004
+  www.example.com type 99 class 1 ttl 600 raw 8 6f 64 64 20 64 61 74 61
+  www.example.com type 10 class 1 ttl 600 raw 4 6e 75 6c 6c
+  www.example.com type 2 class 1 ttl 600 ns.example.com
+additional 1
+Xid: 9029
+QR: Reply
+Server: -nil-
+Opcode: Standard
+AA: Authoritative
+TC: Non-Truncated
+RD: Recursion desired
+RA: Recursion available
+Rcode: No error
+Question (1):
+www.example.com IN A    
+Answer (15):
+www.example.com IN A     600 192.0.2.7
+www.example.com IN CNAME 600 web.example.com
+www.example.com IN SOA   600 ns.example.com who.example.com 5 100 200 300 400
+www.example.com IN HINFO 600 box system
+www.example.com IN MX    600 10 mail.example.com
+www.example.com IN TXT   600 "first text" "second" ""
+www.example.com IN WKS   600 10.0.0.1 tcp
+www.example.com IN PR    600 me.example.com txt.example.com
+www.example.com IN AAAA  600 2001:db8::9
+www.example.com IN LOC   600 0 00 00.100 N 0 01 05.336 W -382.28m 1.00m 10000.00m 10.00m
+www.example.com IN SRV   600 1 2 8080 srv.example.com
+www.example.com IN PTR   600 ptr.example.com
+www.example.com IN ISDN  600 150862028003217 004
+www.example.com IN ????? 600 8 6f64642064617461 (odd data)
+
+www.example.com IN NULL  600 4 6e756c6c (null)
+
+Authority (1):
+www.example.com IN NS    600 ns.example.com
+Additional records (0):
+Xid: 9029
+Question (1):
+www.example.com IN A    
+www.example.com IN A    
+www.example.com IN MX    600 10 mail.example.com
+one question 1 www.example.com 1 1
+one record 1
+  host.example type 1 class 1 ttl 600 192.0.2.7
+short 0
+cut 0
+classes IN ANY ?? 0 1 -1 1 -1
+types A     AAAA  ????? 0 15 0 33 -1
+open 1 buffer 0 4000 10 65536
+other client 0

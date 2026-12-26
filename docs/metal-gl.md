@@ -1,0 +1,169 @@
+# OpenGL on Metal (`src/mgl`)
+
+Apple's OpenGL is itself a layer on Metal. At the resolutions people play at,
+the GPU-heavy games (BioShock Infinite, Portal, Portal 2, Grid 2, DiRT 3) are
+limited by the GPU, and part of that GPU time is spent on things only the GL
+layer decides: where a render pass ends, what is loaded into and stored from
+tile memory, how a clear is done, and when a command buffer is submitted.
+`src/mgl` is our own implementation of the GL the guests call, written on
+Metal, so those decisions are ours.
+
+## Where it sits
+
+Every GL call a guest makes already reaches a bridge (`gl_generated.h`,
+`gl.c`, `gl_more.c`). A context is either an Apple GL context or an mgl
+context, chosen when it is created; `bridge_dispatch` sends a graphics import
+to the mgl table when the calling thread's current context is an mgl one.
+Nothing about a context switches backend once created, and an mgl context
+never calls Apple's GL.
+
+The guest's CGL, AGL and NSOpenGL objects keep working as now. An mgl context
+still owns a small Apple CGL context as its carrier, so AppKit, the guest's
+NSOpenGLContext and our existing context records (`cgl.m`) are unchanged; the
+carrier is made current as before, and only rendering goes to mgl. On screen,
+an mgl context draws into a CAMetalLayer in a view placed where the GL surface
+would be; headless, into an offscreen texture.
+
+Selection: on arm64 every context renders through mgl unless `S32_MGL=0`
+(Apple's GL for everything) or `S32_MGL=1` (core profile contexts only).
+Tessellated draws are dropped.
+
+Other paths into GL:
+
+- `glDrawPixels`, `glBitmap` and `glCopyPixels` (`pixels.m`) are drawn as polygons in window
+  coordinates, those of depths and stencils too.
+- GLU (`glu.m`): the host's library calls GL through the function table of the current CGL context.
+  While a GLU function runs, the entries it uses lead to mgl.
+- CoreVideo textures (`cvtextures.m`), which QuickTime texture contexts give out too, have a
+  second texture in mgl with the same pixels. An IOSurface is used as a Metal texture directly.
+- Core Image, Quartz Composer and `NSOpenGLPixelBuffer` still draw into the host's own GL, so
+  what they draw into a program's GL context is not seen.
+
+A GL function that mgl has under its core, `EXT`, `ARB`, `APPLE` or `ATI` name answers to the
+others too. A function it does not have logs its name once and does nothing. All of OpenGL 2.1 and
+the extensions of Apple's legacy profile are there. Of the core profile these are missing: 3.2's
+`glGetMultisamplefv` and `glTexImage3DMultisample`; 3.3's timer queries (`glQueryCounter`), second
+colour outputs and packed attributes (`glVertexAttribP*`); and most of 4.0 and 4.1: uniforms and
+attributes of doubles, subroutines, indirect draws, transform feedback objects, tessellation,
+viewport arrays and program binaries.
+
+Known differences from Apple's GL:
+
+- A generic vertex attribute and the conventional one with its number (3 and the colour) are one
+  and the same, as on NVIDIA's cards; Apple keeps them apart.
+- A `flat` input takes the value of a primitive's first vertex; GL takes the last one's unless told
+  otherwise. `glShadeModel(GL_FLAT)` does take the last one's.
+- The pattern of `glLineStipple` starts again at each segment of a strip when a vertex program or
+  shader draws it.
+- `glMap1*` and `glMap2*` are not kept in display lists, and `glDepthBoundsEXT` does not limit drawing.
+- `GL_CLAMP` never blends with the border, as on ATI's cards, and a border has one of Metal's three
+  colours: clear, black or white.
+- `GL_TEXTURE_LOD_BIAS` needs macOS 26.
+- Logic operations need an Apple GPU and a colour buffer of normalized integers.
+- `CGLCopyContext` does not copy texture bindings between contexts that share nothing.
+
+Other switches: `S32_MGL_THREADED=0` keeps Metal encoding on the game's
+thread even for a context that enables `kCGLCEMPEngine` (such a context
+otherwise gets a worker that encodes its Metal commands); `=1` gives every
+context that worker, `=2` also runs GL calls on it. `S32_MGL_SHADER_CACHE`
+moves (or with `0` turns off) the translation cache in
+`~/Library/Caches/32Silicon/mgl-shaders`. `S32_MGL_FRAMES_AHEAD` (default 2)
+is how many presented frames may still be on the GPU when a present returns.
+`S32_MGL_GPU_TIME` and
+`S32_MGL_GPU_PASSES=seconds` log GPU time; `S32_MGL_PASS_DUMP` and
+`S32_MGL_DUMP_FRAME` (with `S32_MGL_DUMP_EVERY` and `S32_MGL_DUMP_COUNT` for
+more frames) write every render target, a line per draw and the ARB programs
+used; `S32_MGL_FAIL_DUMP` keeps MSL that Metal rejects.
+
+To compare with Apple's GL, which works with either backend: `S32_TRACE_FRAME`
+picks a frame, `S32_DUMP_TEX=names` with `S32_DUMP_TEX_DIR` saves those
+textures raw when it ends, `S32_DRAW_ONLY_FP=names` (or `-names`) draws only
+with (or without) those ARB fragment programs during it, and
+`S32_TRACE_PARAMS` adds program parameter values to `S32_TRACE_CALLS`.
+
+## Shaders
+
+GLSL goes through glslang (GLSL to SPIR-V) and SPIRV-Cross (SPIR-V to MSL),
+fetched at pinned tags into `vendor/` by `tools/fetch_shader_tools.py` and
+built into a static library. Loose uniforms are gathered into one uniform
+block per stage (glslang's relaxed Vulkan rules), so `glUniform*` writes a
+CPU copy that is bound with `setVertexBytes`/`setFragmentBytes` or a ring
+buffer at draw time. ARB programs (`arb_program.cpp`) and the fixed function
+(`ffpgen.m`) are written as GLSL and take the same way.
+
+Vertex outputs and fragment inputs meet by name: the Metal attribute of a
+varying is made of its name and size, never of a number given out while the
+process runs. Stages of different programs, and those that the cache keeps from
+an earlier launch, would not fit each other otherwise. The tests start with an
+empty cache; to run them with a full one, run them twice with
+`S32_MGL_SHADER_CACHE` set to one folder.
+
+A legacy program that has only one stage gets the fixed function's other stage
+(`mgl_ffp_partner`), made for the current state and for the varyings the
+program uses.
+
+## What Metal does not have
+
+Metal has no wide or dashed lines, no smooth points, no polygons drawn as
+points, no logic operations, no alpha test, no colours for back faces and no
+stippled polygons. They cost nothing while they are off: a change of state sets
+bits in `ctx->detour` (`variants.m`), and a draw tests that word once.
+
+- `mgl_fragment_text` (`capture.m`) adds what is asked for to a program's own
+  fragment function: stipple, logic operation (it reads the framebuffer),
+  smooth points, sprite coordinates, two sides, flat colours. Each combination
+  is compiled once per program and is part of the pipeline's key.
+- `lines.m` draws lines that are wide, dashed or smooth, and polygons as
+  outlines or corners. The program's vertex function runs once per corner of
+  the quads and reads its attributes from the buffers itself.
+- Depths to compare with are kept between 0 and 1 as GL does for 16 and 24 bits;
+  textures of 32 bits get a variant that leaves them alone. Another variant
+  applies `GL_DEPTH_TEXTURE_MODE` to `shadow2D`.
+
+Orientation: mgl keeps GL's memory layout (row 0 is the bottom row), so
+textures uploaded by the guest and textures rendered by it read the same way
+they do in GL. Vertex shaders negate `gl_Position.y` and map depth from
+[-1, 1] to [0, 1]; with that, viewport, scissor and `gl_FragCoord` values are
+the same numbers in GL and Metal, and only the front-face winding is swapped.
+The default framebuffer is flipped once, when it is presented.
+
+## Render passes
+
+A render pass begins lazily, at the first draw after the draw framebuffer or
+its attachments change, so a clear issued before any draw becomes the pass's
+load action instead of a draw. A clear in the middle of a pass is drawn as a
+full-screen quad that writes only the cleared buffers, so the pass is not
+split. A whole-buffer depth or stencil clear waits until a draw tests depth or
+stencil; one still waiting when the pass ends is not stored but carried to
+the buffer's next use, and a clear to the value the buffer is known to hold
+is skipped. A full-size `glBlitFramebuffer` resolve right after a multisample
+pass becomes that pass's store-and-resolve.
+
+A texture's mip chain built the D3D9 way (blit level L into a scratch
+renderbuffer at half size, copy it back as level L+1) is recognised once and
+then done with blit-encoder mipmap generation plus a copy into the scratch
+buffer, all in one blit encoder. `glReadPixels` of a texture of at most 16
+texels, which is kept in shared memory, reads it directly once the work that
+last wrote it is finished, instead of waiting for everything queued.
+
+## Memory
+
+On Apple silicon a shared MTLBuffer is CPU-visible. Buffer storage is
+allocated in guest-addressable memory and wrapped with
+`newBufferWithBytesNoCopy`, so `glMapBuffer*` returns a guest pointer into
+the GPU's own buffer and needs no copy. Writes to a buffer the GPU may still
+be reading (`glBufferData`, `glBufferSubData`, a mapping without
+`GL_MAP_UNSYNCHRONIZED_BIT`) give the buffer new storage instead of waiting,
+as GL's orphaning does.
+
+## Order of work
+
+1. Core profile, enough for BioShock Infinite: contexts, buffers, textures
+   and samplers, framebuffers, programs, vertex arrays, draws, clears, blits,
+   queries and syncs, headless presentation. Tested with the GL guest tests
+   run under `S32_MGL=1` and with frame dumps compared against Apple's GL.
+2. On-screen presentation, resizing, full screen.
+3. Pass planning (load/store actions, clears, blits) and measurements.
+4. What Portal, Portal 2, Grid 2, DiRT 3 and Surgeon Simulator need: the
+   legacy profile, ARB programs, fixed function, client arrays.
+5. Automatic selection.

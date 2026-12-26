@@ -1,0 +1,16 @@
+create 0 count 3 size 1 attachment value 1 missing none
+propagating dictionary of 3 not dictionary of 1 passed on value 2 none removed none all dictionary of 0
+clean 0 0 64 32 shown 64 32 flipped 1 space 0 with attachments 14 6 40 20 shown 64 32 space 1
+space from attachments 1 components 3 extended 0 0 1 0 1 enough 1 filled 50f f03
+planar 0 planes 2 rows 64 64 own memory 1 released 3 surface 0 with one 0 1 64
+format bits 32 qd true gl true known 1 own mine buffer 0 row 1
+resolved 0 width 64 alignment 64 pool 0 type 1 count 2 of 32 one 0 32 over the limit -6689 0
+surface 1 type 1 format BGRA element 1 1 4 by number 1 by port 1 1
+seed moves 1 shared 1 use 0 1 in use 1 0 0
+values 2 1 3 removed none all none
+limits: width 1 align 1 1 aligned 1
+planar 1 planes 2 | 64 32 row 64 element 1 1 1 | 32 16 row 64 element 1 1 2
+texture cache 0 type 1 texture 0 type 1 flipped 1
+gl pool 0 type 1 count 1 of 64 buffer -6660 type 0 height none attach -1 pixel 0 0 0
+link 0 0 0 type 1 display 1 1 set 0 running 0 start 0 running 1 ticks 1
+time 0 video 1 host 1 translate 0 host 1 latency 1 period 1 stop 0 running 0 delta 1

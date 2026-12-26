@@ -1,0 +1,28 @@
+isascii 1 1 1 1 1 1 1 1 0 0 0 0
+digittoint 0 0 0 0 10 15 0 0 0 0 0 0
+toascii 0 9 32 48 65 102 122 127 0 105 49 0
+isrune 1 1 1 1 1 1 1 1 0 0 0 0
+iswalnum 0 0 0 1 1 1 1 0 0 0 0 0
+iswcntrl 1 1 0 0 0 0 0 1 0 0 0 0
+iswgraph 0 0 0 1 1 1 1 0 0 0 0 0
+iswlower 0 0 0 0 0 1 1 0 0 0 0 0
+iswupper 0 0 0 0 1 0 0 0 0 0 0 0
+iswxdigit 0 0 0 1 1 1 0 0 0 0 0 0
+iswphonogram 0 0 0 0 0 0 0 0 0 0 0 0
+iswrune 1 1 1 1 1 1 1 1 0 0 0 0
+iswspecial 0 0 0 0 0 0 0 0 0 0 0 0
+istype 1 0 isctype 1 0 iswctype 1 0 istype_l 1
+with a locale 1 0 1 1 0
+bcmp 0 0 1 0 bzero 110001 ffs 0 1 8 32 ffsl 0 10
+reallocf seven77 too big 1
+sigfillset 0 ffffffff sigdelset 0 fffffffd is member 0 1
+sigaddset -1/22/0 0/0/0 0/0/40000000 0/0/80000000 -1/22/0 -1/22/0
+sigdelset -1/22/0 0/0/0 0/0/0 0/0/0 -1/22/0 -1/22/0
+sigismember -1/22/0 0/0/0 0/0/0 0/0/0 -1/22/0 -1/22/0
+fma 10 -8.67362e-19 inf llrintf 2 -4 999999995904 isinf 1 1 0
+conjf 1 -2
+put 120 255 get 120 255 -1 eof 1 cleared 0
+! putchar 33
+getchar 113 -1
+hcreate 1 again 0 entered value twice value found changed own key 1 held 200 create 1 after hdestroy 0 missing 0
+swapped state 4030201 0 b0a0000

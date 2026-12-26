@@ -1,0 +1,27 @@
+objects: made
+[waits in PMSessionPrintDialog]
+print dialog, no answer: -6666 accepted 1 copies 2 session error 0
+[waits in PMSessionPrintDialog]
+print dialog, ok: -6666 accepted 0
+[crashes in PMSessionPageSetupDialog]
+page setup, cancel: -6666 accepted 1
+[crashes in PMSessionPageSetupDialog]
+page setup, ok: -6666 accepted 0
+[waits in PMShowPrintDialogWithOptions]
+print dialog with options: -6666 accepted 0
+[waits in PMSessionPrintDialog]
+print dialog, save as PDF: -6666 accepted 0 destination 1 location other
+print the job: -30872 -30871
+saved PDF: no PDF
+use sheets: 0, print dialog 0 returned with 0 done calls
+sheet done: 0 calls, session other window other accepted 0
+page setup sheet: 0 returned with 0 done calls
+page setup sheet done: 0 calls accepted 0
+print sheet with options: 0, 0 calls accepted 0
+presets: 0 0
+[crashes in PMSessionPrintDialogInit]
+custom print dialog: -6666 none, dialog -1 none
+dialog fields: item proc other filter set accepted 0 done 0
+custom print dialog main: -30870 accepted 0, init called 0 with other settings
+[crashes in PMSessionPageSetupDialogInit]
+custom page setup: -6666 -30870 accepted 0, init called 0

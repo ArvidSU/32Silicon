@@ -1,0 +1,3164 @@
+#include <execinfo.h>
+#include <ptrauth.h>
+
+#include "window_surface.h"
+#include "objc_internal.h"
+#include "method_types.h"
+#include "glcontext.h"
+#include "../log.h"
+
+#import <AppKit/AppKit.h>
+
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+
+@interface NSInvocation (S32Private)
+- (void)invokeUsingIMP:(IMP)imp;
+@end
+
+enum { R_VOID, R_INT, R_FLOAT, R_STRUCT_REGS, R_STRUCT_MEM };
+enum { K_VALUE, K_POINTER, K_POINTER_CONVERT, K_BLOCK, K_OPAQUE, K_CGL_CONTEXT, K_CGL_FORMAT, K_TEXT_ALIGNMENT };
+enum {
+    SP_NONE,
+    SP_FORMAT,
+    SP_VALIST,
+    SP_LIST,
+    SP_PAIRS,
+    SP_FASTENUM,
+    SP_METHOD_FOR,
+    SP_INSTANCE_METHOD_FOR,
+    SP_BYTES,
+    SP_MUTABLE_BYTES,
+    SP_BITMAP,
+    SP_REPLACE,
+    SP_SORT_FUNCTION,
+    SP_PIXEL,
+    SP_NEXT_EVENT,
+    SP_POST_EVENT,
+    SP_CONTENT_VIEW,
+    SP_IN_FULL_SCREEN,
+    SP_FILE,
+    SP_GRADIENT,
+    SP_TEXT_EDITING,
+    SP_STRING_VALUE,
+    SP_CODE_VALUES,
+    SP_PERFORM,
+    SP_REDRAW,
+};
+
+struct parg {
+    char *htype;
+    char *gtype;
+    char *hpointee;
+    char *gpointee;
+    uint32_t hsize;
+    uint32_t gsize;
+    uint32_t goff;
+    uint32_t pointee_hsize;
+    uint32_t pointee_gsize;
+    int kind;
+    int count_arg;
+    int count_kind;
+    int count_from;
+    int out_only;
+    int readonly;
+    char hleaf;
+    char gleaf;
+    char hcode;
+};
+
+struct plan {
+    SEL sel;
+    char *htypes;
+    int nargs;
+    struct parg *args;
+    struct parg ret;
+    int ret_kind;
+    int ret_alignment;
+    int fast;
+    int simple;
+    uint32_t guest_bytes;
+    int special;
+    int special_arg;
+    int special_arg2;
+    SEL replacement;
+    NSMethodSignature *signature;
+    char ret_hleaf;
+    char ret_gleaf;
+    char ret_float;
+    int ret_cgl;
+    int ret_cf;
+    void (*fresh)(id);
+    id (*adopt)(id);
+};
+
+struct special {
+    const char *name;
+    int kind;
+    int arg;
+    int arg2;
+    const char *replacement;
+};
+
+static const struct special specials[] = {
+    {"stringWithFormat:", SP_FORMAT, 0, -1, NULL},
+    {"initWithFormat:", SP_FORMAT, 0, -1, NULL},
+    {"localizedStringWithFormat:", SP_FORMAT, 0, -1, NULL},
+    {"stringByAppendingFormat:", SP_FORMAT, 0, -1, NULL},
+    {"appendFormat:", SP_FORMAT, 0, -1, NULL},
+    {"initWithFormat:locale:", SP_FORMAT, 0, -1, NULL},
+    {"raise:format:", SP_FORMAT, 1, -1, NULL},
+    {"alertWithMessageText:defaultButton:alternateButton:otherButton:informativeTextWithFormat:", SP_FORMAT, 4, -1, NULL},
+    {"initWithFormat:arguments:", SP_VALIST, 0, 1, "initWithFormat:"},
+    {"initWithFormat:locale:arguments:", SP_VALIST, 0, 2, "initWithFormat:locale:"},
+    {"raise:format:arguments:", SP_VALIST, 1, 2, "raise:format:"},
+    {"arrayWithObjects:", SP_LIST, 0, -1, "arrayWithObjects:count:"},
+    {"initWithObjects:", SP_LIST, 0, -1, "initWithObjects:count:"},
+    {"setWithObjects:", SP_LIST, 0, -1, "setWithObjects:count:"},
+    {"dictionaryWithObjectsAndKeys:", SP_PAIRS, 0, -1, "dictionaryWithObjects:forKeys:count:"},
+    {"initWithObjectsAndKeys:", SP_PAIRS, 0, -1, "initWithObjects:forKeys:count:"},
+    {"countByEnumeratingWithState:objects:count:", SP_FASTENUM, 0, -1, NULL},
+    {"methodForSelector:", SP_METHOD_FOR, 0, -1, NULL},
+    {"instanceMethodForSelector:", SP_INSTANCE_METHOD_FOR, 0, -1, NULL},
+    {"bytes", SP_BYTES, 0, -1, NULL},
+    {"mutableBytes", SP_MUTABLE_BYTES, 0, -1, NULL},
+    {"bitmapData", SP_BITMAP, 0, -1, NULL},
+    {"stringByExpandingTildeInPath", SP_REPLACE, 0, -1, "s32_stringByExpandingTildeInPath"},
+    {"stringByAbbreviatingWithTildeInPath", SP_REPLACE, 0, -1, "s32_stringByAbbreviatingWithTildeInPath"},
+    {"URLsForDirectory:inDomains:", SP_REPLACE, 0, -1, "s32_URLsForDirectory:inDomains:"},
+    {"URLForDirectory:inDomain:appropriateForURL:create:error:", SP_REPLACE, 0, -1,
+     "s32_URLForDirectory:inDomain:appropriateForURL:create:error:"},
+    {"fileURLWithPath:", SP_REPLACE, 0, -1, "s32_fileURLWithPath:"},
+    {"fileURLWithPath:isDirectory:", SP_REPLACE, 0, -1, "s32_fileURLWithPath:isDirectory:"},
+    {"parameterString", SP_REPLACE, 0, -1, "s32_parameterString"},
+    {"path", SP_REPLACE, 0, -1, "s32_path"},
+    {"relativePath", SP_REPLACE, 0, -1, "s32_relativePath"},
+    {"lastPathComponent", SP_REPLACE, 0, -1, "s32_lastPathComponent"},
+    {"pathExtension", SP_REPLACE, 0, -1, "s32_pathExtension"},
+    {"URLByAppendingPathComponent:", SP_REPLACE, 0, -1, "s32_URLByAppendingPathComponent:"},
+    {"URLByAppendingPathExtension:", SP_REPLACE, 0, -1, "s32_URLByAppendingPathExtension:"},
+    {"URLByDeletingLastPathComponent", SP_REPLACE, 0, -1, "s32_URLByDeletingLastPathComponent"},
+    {"URLByDeletingPathExtension", SP_REPLACE, 0, -1, "s32_URLByDeletingPathExtension"},
+    {"initFileURLWithPath:", SP_REPLACE, 0, -1, "s32_initFileURLWithPath:"},
+    {"initFileURLWithPath:isDirectory:", SP_REPLACE, 0, -1, "s32_initFileURLWithPath:isDirectory:"},
+    {"bundleURL", SP_REPLACE, 0, -1, "s32_bundleURL"},
+    {"resourceURL", SP_REPLACE, 0, -1, "s32_resourceURL"},
+    {"executableURL", SP_REPLACE, 0, -1, "s32_executableURL"},
+    {"privateFrameworksURL", SP_REPLACE, 0, -1, "s32_privateFrameworksURL"},
+    {"sharedFrameworksURL", SP_REPLACE, 0, -1, "s32_sharedFrameworksURL"},
+    {"sharedSupportURL", SP_REPLACE, 0, -1, "s32_sharedSupportURL"},
+    {"builtInPlugInsURL", SP_REPLACE, 0, -1, "s32_builtInPlugInsURL"},
+    {"URLForAuxiliaryExecutable:", SP_REPLACE, 0, -1, "s32_URLForAuxiliaryExecutable:"},
+    {"URLForResource:withExtension:", SP_REPLACE, 0, -1, "s32_URLForResource:withExtension:"},
+    {"URLForResource:withExtension:subdirectory:", SP_REPLACE, 0, -1, "s32_URLForResource:withExtension:subdirectory:"},
+    {"URLForResource:withExtension:subdirectory:localization:", SP_REPLACE, 0, -1,
+     "s32_URLForResource:withExtension:subdirectory:localization:"},
+    {"URL", SP_REPLACE, 0, -1, "s32_URL"},
+    {"URLs", SP_REPLACE, 0, -1, "s32_URLs"},
+    {"abbreviation", SP_REPLACE, 0, -1, "s32_abbreviation"},
+    {"abbreviationForDate:", SP_REPLACE, 0, -1, "s32_abbreviationForDate:"},
+    {"contentsOfDirectoryAtPath:error:", SP_REPLACE, 0, -1, "s32_contentsOfDirectoryAtPath:error:"},
+    {"directoryContentsAtPath:", SP_REPLACE, 0, -1, "s32_directoryContentsAtPath:"},
+    {"subpathsAtPath:", SP_REPLACE, 0, -1, "s32_subpathsAtPath:"},
+    {"subpathsOfDirectoryAtPath:error:", SP_REPLACE, 0, -1, "s32_subpathsOfDirectoryAtPath:error:"},
+    {"enumeratorAtPath:", SP_REPLACE, 0, -1, "s32_enumeratorAtPath:"},
+    {"contentsOfDirectoryAtURL:includingPropertiesForKeys:options:error:", SP_REPLACE, 0, -1,
+     "s32_contentsOfDirectoryAtURL:includingPropertiesForKeys:options:error:"},
+    {"enumeratorAtURL:includingPropertiesForKeys:options:errorHandler:", SP_REPLACE, 0, -1,
+     "s32_enumeratorAtURL:includingPropertiesForKeys:options:errorHandler:"},
+    {"pathsForResourcesOfType:inDirectory:", SP_REPLACE, 0, -1, "s32_pathsForResourcesOfType:inDirectory:"},
+    {"pathsForResourcesOfType:inDirectory:forLocalization:", SP_REPLACE, 0, -1,
+     "s32_pathsForResourcesOfType:inDirectory:forLocalization:"},
+    {"URLsForResourcesWithExtension:subdirectory:", SP_REPLACE, 0, -1, "s32_URLsForResourcesWithExtension:subdirectory:"},
+    {"URLsForResourcesWithExtension:subdirectory:localization:", SP_REPLACE, 0, -1,
+     "s32_URLsForResourcesWithExtension:subdirectory:localization:"},
+    {"URLsForResourcesWithExtension:subdirectory:inBundleWithURL:", SP_REPLACE, 0, -1,
+     "s32_URLsForResourcesWithExtension:subdirectory:inBundleWithURL:"},
+    {"arguments", SP_REPLACE, 0, -1, "s32_guestArguments"},
+    {"dataWithBytesNoCopy:length:", SP_REPLACE, 0, -1, "s32_guestNoCopy:length:"},
+    {"dataWithBytesNoCopy:length:freeWhenDone:", SP_REPLACE, 0, -1, "s32_guestNoCopy:length:free:"},
+    {"initWithBytesNoCopy:length:", SP_REPLACE, 0, -1, "s32_guestInitNoCopy:length:"},
+    {"initWithBytesNoCopy:length:freeWhenDone:", SP_REPLACE, 0, -1, "s32_guestInitNoCopy:length:free:"},
+    {"initWithBytesNoCopy:length:encoding:freeWhenDone:", SP_REPLACE, 0, -1, "s32_guestInitNoCopy:length:encoding:free:"},
+    {"initWithCharactersNoCopy:length:freeWhenDone:", SP_REPLACE, 0, -1, "s32_guestInitCharacters:length:free:"},
+    {"initWithCStringNoCopy:length:freeWhenDone:", SP_REPLACE, 0, -1, "s32_guestInitCString:length:free:"},
+    {"operatingSystemVersionString", SP_REPLACE, 0, -1, "s32_guestSystemVersion"},
+    {"launch", SP_REPLACE, 0, -1, "s32_launch"},
+    {"launchedTaskWithLaunchPath:arguments:", SP_REPLACE, 0, -1, "s32_launchedTaskWithLaunchPath:arguments:"},
+    {"launchApplication:", SP_REPLACE, 0, -1, "s32_launchApplication:"},
+    {"launchApplication:showIcon:autolaunch:", SP_REPLACE, 0, -1, "s32_launchApplication:showIcon:autolaunch:"},
+    {"launchApplicationAtURL:options:configuration:error:", SP_REPLACE, 0, -1,
+     "s32_launchApplicationAtURL:options:configuration:error:"},
+    {"openFile:", SP_REPLACE, 0, -1, "s32_openFile:"},
+    {"openFile:withApplication:", SP_REPLACE, 0, -1, "s32_openFile:withApplication:"},
+    {"openURL:", SP_REPLACE, 0, -1, "s32_openURL:"},
+    {"standardUserDefaults", SP_REPLACE, 0, -1, "s32_standardUserDefaults"},
+    {"initWithAttributes:", SP_REPLACE, 0, -1, "s32_guestInitWithAttributes:"},
+    {"mouseLocation", SP_REPLACE, 0, -1, "s32_guestMouseLocation"},
+    {"isActive", SP_REPLACE, 0, -1, "s32_guestIsActive"},
+    {"graphicsContextWithWindow:", SP_REPLACE, 0, -1, "s32_guestGraphicsContextWithWindow:"},
+    {"graphicsContext", SP_REPLACE, 0, -1, "s32_guestGraphicsContext"},
+    {"isDrawingToScreen", SP_REPLACE, 0, -1, "s32_guestIsDrawingToScreen"},
+    {"flushGraphics", SP_REPLACE, 0, -1, "s32_guestFlushGraphics"},
+    {"setNeedsDisplay:", SP_REDRAW, 0, -1, NULL},
+    {"setNeedsDisplayInRect:", SP_REDRAW, 0, -1, NULL},
+    {"display", SP_REDRAW, 0, -1, NULL},
+    {"displayRect:", SP_REDRAW, 0, -1, NULL},
+    {"flushWindow", SP_REPLACE, 0, -1, "s32_guestFlushWindow"},
+    {"windowRef", SP_REPLACE, 0, -1, "s32_guestWindowRef"},
+    {"imageRepWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfFile:"},
+    {"imageRepWithContentsOfURL:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfURL:"},
+    {"imageRepsWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepsWithContentsOfFile:"},
+    {"imageRepsWithContentsOfURL:", SP_REPLACE, 0, -1, "s32_guestImageRepsWithContentsOfURL:"},
+    {"imageRepWithData:", SP_REPLACE, 0, -1, "s32_guestImageRepWithData:"},
+    {"imageRepsWithData:", SP_REPLACE, 0, -1, "s32_guestImageRepsWithData:"},
+    {"initWithData:", SP_REPLACE, 0, -1, "s32_guestInitWithData:"},
+    {"initWithCGImage:", SP_REPLACE, 0, -1, "s32_guestInitWithCGImage:"},
+    {"initWithFocusedViewRect:", SP_REPLACE, 0, -1, "s32_guestInitWithFocusedViewRect:"},
+    {"lockFocus", SP_REPLACE, 0, -1, "s32_guestLockFocus"},
+    {"unlockFocus", SP_REPLACE, 0, -1, "s32_guestUnlockFocus"},
+    {"lockFocusFlipped:", SP_REPLACE, 0, -1, "s32_guestLockFocusFlipped:"},
+    {"unarchiveObjectWithData:", SP_REPLACE, 0, -1, "s32_guestUnarchive:"},
+    {"initForReadingWithData:", SP_REPLACE, 0, -1, "s32_guestInitForReading:"},
+    {"TIFFRepresentation", SP_REPLACE, 0, -1, "s32_guestTIFFRepresentation"},
+    {"CGImageForProposedRect:context:hints:", SP_REPLACE, 0, -1, "s32_guestCGImageForProposedRect:context:hints:"},
+    {"representations", SP_REPLACE, 0, -1, "s32_guestRepresentations"},
+    {"bestRepresentationForDevice:", SP_REPLACE, 0, -1, "s32_guestBestRepresentationForDevice:"},
+    {"bestRepresentationForRect:context:hints:", SP_REPLACE, 0, -1, "s32_guestBestRepresentationForRect:context:hints:"},
+    {"render:arguments:", SP_REPLACE, 0, -1, "s32_guestRenderAtTime:arguments:"},
+    {"setValue:forInputKey:", SP_REPLACE, 0, -1, "s32_guestSetValue:forInputKey:"},
+    {"loadCompositionFromFile:", SP_REPLACE, 0, -1, "s32_guestLoadCompositionFromFile:"},
+    {"loadComposition:", SP_REPLACE, 0, -1, "s32_guestLoadComposition:"},
+    {"unloadComposition", SP_REPLACE, 0, -1, "s32_guestUnloadComposition"},
+    {"stopRendering", SP_REPLACE, 0, -1, "s32_guestStopRendering"},
+    {"performSelector:", SP_PERFORM, 0, -1, NULL},
+    {"performSelector:withObject:", SP_PERFORM, 1, -1, NULL},
+    {"performSelector:withObject:withObject:", SP_PERFORM, 2, -1, NULL},
+    {"getPixel:atX:y:", SP_PIXEL, 0, -1, NULL},
+    {"setPixel:atX:y:", SP_PIXEL, 0, -1, NULL},
+    {"sortedArrayUsingFunction:context:", SP_SORT_FUNCTION, 0, -1, NULL},
+    {"sortedArrayUsingFunction:context:hint:", SP_SORT_FUNCTION, 0, -1, NULL},
+    {"sortUsingFunction:context:", SP_SORT_FUNCTION, 0, -1, NULL},
+    {"sortSubviewsUsingFunction:context:", SP_SORT_FUNCTION, 0, -1, NULL},
+    {"addTrackingRect:owner:userData:assumeInside:", SP_REPLACE, 0, -1,
+     "s32_guestAddTrackingRect:owner:userData:assumeInside:"},
+    {"removeTrackingRect:", SP_REPLACE, 0, -1, "s32_guestRemoveTrackingRect:"},
+    {"addToolTipRect:owner:userData:", SP_REPLACE, 0, -1, "s32_guestAddToolTipRect:owner:userData:"},
+    {"removeToolTip:", SP_REPLACE, 0, -1, "s32_guestRemoveToolTip:"},
+    {"nextEventMatchingMask:untilDate:inMode:dequeue:", SP_NEXT_EVENT, 1, -1, NULL},
+    {"postEvent:atStart:", SP_POST_EVENT, 0, -1, NULL},
+    {"contentView", SP_CONTENT_VIEW, 0, -1, NULL},
+    {"isInFullScreenMode", SP_IN_FULL_SCREEN, 0, -1, NULL},
+    {"dictionaryWithContentsOfFile:", SP_FILE, 0, -1, NULL},
+    {"dictionaryWithContentsOfURL:", SP_FILE, 0, -1, NULL},
+    {"arrayWithContentsOfFile:", SP_FILE, 0, -1, NULL},
+    {"arrayWithContentsOfURL:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfFile:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfURL:", SP_FILE, 0, -1, NULL},
+    {"dataWithContentsOfFile:", SP_FILE, 0, -1, NULL},
+    {"dataWithContentsOfURL:", SP_FILE, 0, -1, NULL},
+    {"dataWithContentsOfMappedFile:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfMappedFile:", SP_FILE, 0, -1, NULL},
+    {"dataWithContentsOfFile:options:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfFile:options:error:", SP_FILE, 0, -1, NULL},
+    {"dataWithContentsOfURL:options:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfURL:options:error:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfFile:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfURL:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfFile:encoding:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfFile:encoding:error:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfFile:usedEncoding:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfFile:usedEncoding:error:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfURL:encoding:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfURL:encoding:error:", SP_FILE, 0, -1, NULL},
+    {"stringWithContentsOfURL:usedEncoding:error:", SP_FILE, 0, -1, NULL},
+    {"initWithContentsOfURL:usedEncoding:error:", SP_FILE, 0, -1, NULL},
+    {"contentsAtPath:", SP_FILE, 0, -1, NULL},
+    {"fileHandleForReadingAtPath:", SP_FILE, 0, -1, NULL},
+    {"fileHandleForReadingFromURL:error:", SP_FILE, 0, -1, NULL},
+    {"inputStreamWithFileAtPath:", SP_FILE, 0, -1, NULL},
+    {"initWithFileAtPath:", SP_FILE, 0, -1, NULL},
+    {"inputStreamWithURL:", SP_FILE, 0, -1, NULL},
+    {"initWithURL:", SP_FILE, 0, -1, NULL},
+    {"initWithColorsAndLocations:", SP_GRADIENT, 0, -1, NULL},
+    {"beginEditing", SP_TEXT_EDITING, 1, -1, NULL},
+    {"endEditing", SP_TEXT_EDITING, -1, -1, NULL},
+    {"stringValue", SP_STRING_VALUE, 0, -1, NULL},
+    {"objCType", SP_REPLACE, 0, -1, "s32_guestObjCType"},
+    {"getValue:", SP_REPLACE, 0, -1, "s32_guestGetValue:"},
+    {"valueWithBytes:objCType:", SP_REPLACE, 0, -1, "s32_guestValueWithBytes:objCType:"},
+    {"value:withObjCType:", SP_REPLACE, 0, -1, "s32_guestValueWithBytes:objCType:"},
+    {"initWithBytes:objCType:", SP_REPLACE, 0, -1, "s32_guestInitWithBytes:objCType:"},
+    {"numberWithLong:", SP_REPLACE, 0, -1, "numberWithInt:"},
+    {"numberWithInteger:", SP_REPLACE, 0, -1, "numberWithInt:"},
+    {"initWithLong:", SP_REPLACE, 0, -1, "initWithInt:"},
+    {"initWithInteger:", SP_REPLACE, 0, -1, "initWithInt:"},
+    {"numberWithUnsignedLong:", SP_REPLACE, 0, -1, "numberWithUnsignedInt:"},
+    {"attributes", SP_REPLACE, 0, -1, "s32_guestAttributes"},
+    {"imagePosition", SP_REPLACE, 0, -1, "s32_guestImagePosition"},
+    {"formatterBehavior", SP_REPLACE, 0, -1, "s32_guestFormatterBehavior"},
+    {"stringFromDate:", SP_REPLACE, 0, -1, "s32_guestStringFromDate:"},
+    {"stringFromNumber:", SP_REPLACE, 0, -1, "s32_guestStringFromNumber:"},
+    {"stringForObjectValue:", SP_REPLACE, 0, -1, "s32_guestStringForObjectValue:"},
+    {"dateFormat", SP_REPLACE, 0, -1, "s32_guestDateFormat"},
+    {"localizedStringFromDate:dateStyle:timeStyle:", SP_REPLACE, 0, -1, "s32_guestStringFromDate:dateStyle:timeStyle:"},
+    {"localizedStringFromNumber:numberStyle:", SP_REPLACE, 0, -1, "s32_guestStringFromNumber:numberStyle:"},
+    {"dateFormatFromTemplate:options:locale:", SP_REPLACE, 0, -1, "s32_guestFormatFromTemplate:options:locale:"},
+    {"setNumberStyle:", SP_REPLACE, 0, -1, "s32_guestSetNumberStyle:"},
+    {"initWithUnsignedLong:", SP_REPLACE, 0, -1, "initWithUnsignedInt:"},
+    {"integerValue", SP_REPLACE, 0, -1, "s32_guestIntegerValue"},
+    {"scanInteger:", SP_REPLACE, 0, -1, "scanInt:"},
+    {"availableStringEncodings", SP_REPLACE, 0, -1, "s32_guestAvailableStringEncodings"},
+    {"methodSignatureForSelector:", SP_REPLACE, 0, -1, "s32_guestMethodSignatureForSelector:"},
+    {"instanceMethodSignatureForSelector:", SP_REPLACE, 0, -1, "s32_guestInstanceMethodSignatureForSelector:"},
+    {"signatureWithObjCTypes:", SP_REPLACE, 0, -1, "s32_guestSignatureWithObjCTypes:"},
+    {"getArgumentTypeAtIndex:", SP_REPLACE, 0, -1, "s32_guestArgumentType:"},
+    {"methodReturnType", SP_REPLACE, 0, -1, "s32_guestReturnType"},
+    {"methodReturnLength", SP_REPLACE, 0, -1, "s32_guestReturnLength"},
+    {"frameLength", SP_REPLACE, 0, -1, "s32_guestFrameLength"},
+    {"setArgument:atIndex:", SP_REPLACE, 0, -1, "s32_guestSetArgument:atIndex:"},
+    {"getArgument:atIndex:", SP_REPLACE, 0, -1, "s32_guestGetArgument:atIndex:"},
+    {"setReturnValue:", SP_REPLACE, 0, -1, "s32_guestSetReturnValue:"},
+    {"getReturnValue:", SP_REPLACE, 0, -1, "s32_guestGetReturnValue:"},
+    {"encodeValueOfObjCType:at:", SP_REPLACE, 0, -1, "s32_guestEncode:at:"},
+    {"decodeValueOfObjCType:at:", SP_REPLACE, 0, -1, "s32_guestDecode:at:"},
+    {"encodeArrayOfObjCType:count:at:", SP_REPLACE, 0, -1, "s32_guestEncodeArray:items:at:"},
+    {"decodeArrayOfObjCType:count:at:", SP_REPLACE, 0, -1, "s32_guestDecodeArray:items:at:"},
+    {"decodeBytesWithReturnedLength:", SP_REPLACE, 0, -1, "s32_guestDecodeBytes:"},
+    {"decodeBytesForKey:returnedLength:", SP_REPLACE, 0, -1, "s32_guestDecodeBytesForKey:size:"},
+    {"getRectsBeingDrawn:count:", SP_REPLACE, 0, -1, "s32_guestRectsBeingDrawn:number:"},
+    {"getRectsExposedDuringLiveResize:count:", SP_REPLACE, 0, -1, "s32_guestRectsExposed:number:"},
+    {"rectArrayForCharacterRange:withinSelectedCharacterRange:inTextContainer:rectCount:", SP_REPLACE, 0, -1, "s32_guestRectsForCharacters:selected:in:number:"},
+    {"rectArrayForGlyphRange:withinSelectedGlyphRange:inTextContainer:rectCount:", SP_REPLACE, 0, -1, "s32_guestRectsForGlyphs:selected:in:number:"},
+    {"getBitmapDataPlanes:", SP_REPLACE, 0, -1, "s32_guestDataPlanes:"},
+    {"getTIFFCompressionTypes:count:", SP_REPLACE, 0, -1, "s32_guestTIFFCompressionTypes:number:"},
+    {"initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bitmapFormat:bytesPerRow:bitsPerPixel:", SP_REPLACE, 0, -1, "s32_guestInitWithPlanes:wide:high:bits:samples:alpha:planar:space:format:row:pixel:"},
+    {"initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:", SP_REPLACE, 0, -1, "s32_guestInitWithPlanes:wide:high:bits:samples:alpha:planar:space:row:pixel:"},
+    {"supportedWindowDepths", SP_REPLACE, 0, -1, "s32_guestWindowDepths"},
+    {"matrix", SP_REPLACE, 0, -1, "s32_guestMatrix"},
+    {"components", SP_REPLACE, 0, -1, "s32_guestComponents"},
+    {"encodeValuesOfObjCTypes:", SP_CODE_VALUES, 0, -1, NULL},
+    {"decodeValuesOfObjCTypes:", SP_CODE_VALUES, 1, -1, NULL},
+};
+
+static struct umap special_by_sel;
+static struct umap plans;
+
+enum { SEND_SLOTS = 1024, SUPER_SLOTS = 256, PLAN_SLOTS = 512, SEL_SLOTS = 512 };
+
+struct sel_entry {
+    uint32_t raw;
+    uint32_t canonical;
+    SEL host;
+};
+
+struct send_entry {
+    uint32_t cls;
+    uint32_t sel;
+    struct gmethod *method;
+};
+
+struct plan_entry {
+    Class cls;
+    SEL sel;
+    struct plan *plan;
+};
+
+enum { FIND_SLOTS = 512, HOST_SLOTS = 512 };
+
+struct host_entry {
+    Class cls;
+    uint32_t sel;
+    struct gmethod *method;
+};
+
+struct thread_cache {
+    uint32_t generation;
+    struct send_entry send[SEND_SLOTS];
+    struct send_entry super[SUPER_SLOTS];
+    struct send_entry finds[FIND_SLOTS];
+    struct host_entry hosts[HOST_SLOTS];
+    struct plan_entry plans[PLAN_SLOTS];
+    struct sel_entry sels[SEL_SLOTS];
+    void *spare_frame;
+};
+
+static pthread_key_t thread_cache_key;
+static int thread_cache_ready;
+
+static void thread_cache_free(void *cache)
+{
+    struct thread_cache *t = cache;
+    if (t) free(t->spare_frame);
+    free(t);
+}
+
+static struct thread_cache *thread_cache(uint32_t generation)
+{
+    if (__builtin_expect(!thread_cache_ready, 0)) return NULL;
+    struct thread_cache *t = pthread_getspecific(thread_cache_key);
+    if (__builtin_expect(!t, 0)) {
+        t = calloc(1, sizeof(*t));
+        if (!t) return NULL;
+        pthread_setspecific(thread_cache_key, t);
+        t->generation = generation;
+    } else if (t->generation != generation) {
+        memset(t->send, 0, sizeof(t->send));
+        memset(t->super, 0, sizeof(t->super));
+        memset(t->finds, 0, sizeof(t->finds));
+        memset(t->hosts, 0, sizeof(t->hosts));
+        t->generation = generation;
+    }
+    return t;
+}
+
+static inline uint32_t send_slot(uint32_t cls, uint32_t sel, uint32_t slots)
+{
+    return ((cls * 0x9e3779b1u) ^ (sel * 0x85ebca6bu)) >> 16 & (slots - 1);
+}
+
+static uint32_t selector_pair_in(struct thread_cache *t, uint32_t raw, int *stable, SEL *host)
+{
+    struct sel_entry *e = t && raw ? &t->sels[(raw * 0x9e3779b1u) >> 23 & (SEL_SLOTS - 1)] : NULL;
+    if (e && e->raw == raw) {
+        *stable = 1;
+        if (host) *host = e->host;
+        return e->canonical;
+    }
+    uint32_t canonical = sel_canonical_stable(raw, stable);
+    SEL h = canonical ? sel_host(canonical) : NULL;
+    if (host) *host = h;
+    if (e && *stable && h) {
+        e->raw = raw;
+        e->canonical = canonical;
+        e->host = h;
+    }
+    return canonical;
+}
+
+static struct gmethod *find_cached(struct gclass *g, uint32_t gsel)
+{
+    if (!g || !gsel) return gclass_find(g, gsel);
+    uint32_t generation = __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE);
+    struct thread_cache *t = thread_cache(generation);
+    if (!t) return gclass_find(g, gsel);
+    struct send_entry *e = &t->finds[send_slot(g->addr, gsel, FIND_SLOTS)];
+    if (e->cls == g->addr && e->sel == gsel) return e->method;
+    struct gmethod *m = gclass_find(g, gsel);
+    if (t->generation == generation && __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation) {
+        e = &t->finds[send_slot(g->addr, gsel, FIND_SLOTS)];
+        e->cls = g->addr;
+        e->sel = gsel;
+        e->method = m;
+    }
+    return m;
+}
+
+static inline uint32_t plan_slot(Class cls, SEL sel)
+{
+    uint64_t v = (uint64_t)(uintptr_t)cls * 0x9e3779b97f4a7c15ull ^ (uint64_t)(uintptr_t)(void *)sel * 0xc2b2ae3d27d4eb4full;
+    return (uint32_t)(v >> 40) & (PLAN_SLOTS - 1);
+}
+static uint32_t forwarders[2];
+static uint32_t super_forwarders[2];
+static __thread Class pending_super;
+static __thread id releasing;
+static __thread id focus_bracket;
+static pthread_mutex_t finished_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct umap finished;
+static uint32_t class_forwarder(Class cls, SEL sel);
+static uint32_t throw_trampoline;
+static int objc_trace;
+
+static const char *const double_words[] = {"interval", "time", "date", "delay", "double", "duration",
+                                            "second", "uptime", "period", NULL};
+static const char *const wide_words[] = {"longlong", "int64", "filesize", "datasize", "offsetinfile", "seektoendoffile",
+                                          "seektofileoffset", "physicalmemory", NULL};
+
+static int keyword_matches(const char *selector, int index, const char *const *words)
+{
+    const char *k = selector;
+    for (int i = 0; i < index && k; ++i) {
+        k = strchr(k, ':');
+        if (k) ++k;
+    }
+    if (!k || !*k) return 0;
+    char lower[128];
+    size_t n = 0;
+    while (k[n] && k[n] != ':' && n + 1 < sizeof(lower)) {
+        lower[n] = (char)tolower((unsigned char)k[n]);
+        ++n;
+    }
+    lower[n] = '\0';
+    for (int w = 0; words[w]; ++w) {
+        if (strstr(lower, words[w])) return 1;
+    }
+    return 0;
+}
+
+static int keyword_index(const char *selector, const char *word)
+{
+    const char *k = selector;
+    size_t length = strlen(word);
+    for (int index = 0; k && *k; ++index) {
+        const char *colon = strchr(k, ':');
+        size_t n = colon ? (size_t)(colon - k) : strlen(k);
+        if (n >= length && !strncasecmp(k + n - length, word, length)) return index;
+        k = colon ? colon + 1 : NULL;
+    }
+    return -1;
+}
+
+static int class_uses_time(Class cls)
+{
+    static Class date, timer;
+    if (!date) {
+        date = objc_getClass("NSDate");
+        timer = objc_getClass("NSTimer");
+    }
+    if (class_isMetaClass(cls)) cls = objc_getClass(class_getName(cls));
+    for (Class c = cls; c; c = class_getSuperclass(c)) {
+        if (c == date || c == timer) return 1;
+    }
+    return 0;
+}
+
+static char *dup_type(const char *type)
+{
+    char buffer[1024];
+    otype_copy(type, buffer, sizeof(buffer));
+    return strdup(buffer);
+}
+
+/* one plain integer for each 32 bits of bit fields, which NSInvocation does not pack */
+static void pack_bit_fields(char *types)
+{
+    char *out = types;
+    unsigned bits = 0;
+    for (const char *t = types; *t;) {
+        if (*t == '"') {
+            const char *end = strchr(t + 1, '"');
+            while (end && t <= end) *out++ = *t++;
+            if (end) continue;
+        }
+        if (*t != 'b' || !isdigit((unsigned char)t[1]) || (t > types && !strchr("}])0123456789{=IiCcSsQqfd*@#:?^", t[-1]))) {
+            bits = 0;
+            if (*t == '{' || *t == '(') while (*t && *t != '=' && *t != '}' && *t != ')') *out++ = *t++;
+            if (*t) *out++ = *t++;
+            continue;
+        }
+        char *end;
+        unsigned width = (unsigned)strtoul(t + 1, &end, 10);
+        if (!bits || bits + width > 32) {
+            *out++ = 'I';
+            bits = 0;
+        }
+        bits += width;
+        t = end;
+    }
+    *out = '\0';
+}
+
+/* an array parameter is a pointer; NSInvocation would copy the array instead */
+char *objc_callable_types(const char *types)
+{
+    const char *parts[48];
+    int n = otype_method_args(types, parts, 48);
+    char *out = calloc(1, 2 * strlen(types) + 1);
+    for (int k = 0; k < n; ++k) {
+        char part[1024];
+        otype_copy(parts[k], part, sizeof(part));
+        const char *t = otype_skip_qualifiers(part);
+        if (strlen(part) > 900 && !strncmp(t, "^{", 2)) {
+            size_t name = strcspn(t, "=}");
+            memcpy(part + (t - part) + name, "}", 2);
+        }
+        size_t length = strlen(t);
+        if (k && *t == '[' && length > 2 && t[length - 1] == ']') {
+            part[t - part + length - 1] = '\0';
+            strcat(out, "^");
+            t += 1 + strspn(t + 1, "0123456789");
+            strcat(out, t);
+        } else {
+            strcat(out, part);
+        }
+    }
+    pack_bit_fields(out);
+    return out;
+}
+
+static char *synth_type(const char *host, int wide, int dbl)
+{
+    char buffer[1024];
+    otype_synthesize_guest(host, wide, dbl, buffer, sizeof(buffer));
+    return strdup(buffer);
+}
+
+static int cgl_type(const char *type)
+{
+    const char *t = otype_skip_qualifiers(type);
+    if (!strncmp(t, "^{_CGLContextObject", 19)) return K_CGL_CONTEXT;
+    if (!strncmp(t, "^{_CGLPixelFormatObject", 23)) return K_CGL_FORMAT;
+    return 0;
+}
+
+static const char *const alignment_keywords[] = {"alignment", "setAlignment", "titleAlignment", "setTitleAlignment",
+                                                  "setTextAlignment", "initWithTextAlignment", NULL};
+
+static int alignment_class(Class cls)
+{
+    static const char *const names[] = {"NSParagraphStyle", "NSTextTab", "NSCell", "NSControl", "NSText",
+                                        "NSAttributedString", NULL};
+    static Class classes[8];
+    static int ready;
+    if (!ready) {
+        for (int k = 0; names[k]; ++k) classes[k] = objc_getClass(names[k]);
+        ready = 1;
+    }
+    if (!cls) return 0;
+    if (class_isMetaClass(cls)) cls = objc_getClass(class_getName(cls));
+    for (Class c = cls; c; c = class_getSuperclass(c))
+        for (int k = 0; names[k]; ++k)
+            if (c == classes[k]) return 1;
+    return 0;
+}
+
+static int alignment_keyword(const char *selector, int index)
+{
+    const char *k = selector;
+    for (int i = 0; i < index && k; ++i) {
+        k = strchr(k, ':');
+        if (k) ++k;
+    }
+    if (!k || !*k) return 0;
+    size_t n = strcspn(k, ":");
+    for (int w = 0; alignment_keywords[w]; ++w)
+        if (strlen(alignment_keywords[w]) == n && !strncmp(k, alignment_keywords[w], n)) return 1;
+    return 0;
+}
+
+static int alignment_value(Class cls, const char *selector, int index, const char *type)
+{
+    const char *t = otype_skip_qualifiers(type);
+    if (!strchr("qQiIlL", *t) || t[1]) return 0;
+    return alignment_keyword(selector, index) && alignment_class(cls);
+}
+
+static int64_t alignment_to_host(int64_t v)
+{
+    return v == 1 ? NSTextAlignmentRight : v == 2 ? NSTextAlignmentCenter : v;
+}
+
+static int64_t alignment_to_guest(int64_t v)
+{
+    return v == NSTextAlignmentRight ? 1 : v == NSTextAlignmentCenter ? 2 : v;
+}
+
+static int return_kind(const char *gtype, uint32_t gsize)
+{
+    const char *t = otype_skip_qualifiers(gtype);
+    if (*t == 'v' || !*t) return R_VOID;
+    if (otype_float_class(t)) return R_FLOAT;
+    if (otype_is_struct(t)) return gsize == 1 || gsize == 2 || gsize == 4 || gsize == 8 ? R_STRUCT_REGS : R_STRUCT_MEM;
+    return R_INT;
+}
+
+static int cf_pointer_type(const char *type);
+
+static const char *recorded_widths(Class cls, const char *selector)
+{
+    size_t low = 0, high = sizeof(method_widths) / sizeof(method_widths[0]);
+    while (low < high) {
+        size_t middle = (low + high) / 2;
+        if (strcmp(method_widths[middle].selector, selector) < 0) low = middle + 1;
+        else high = middle;
+    }
+    const struct method_widths *first = &method_widths[low], *end = method_widths + sizeof(method_widths) / sizeof(method_widths[0]);
+    if (first == end || strcmp(first->selector, selector)) return NULL;
+    if (!first->cls) return first->widths;
+    for (Class k = cls; k; k = class_getSuperclass(k))
+        for (const struct method_widths *w = first; w < end && !strcmp(w->selector, selector); ++w)
+            if (!strcmp(w->cls, class_getName(k))) return w->widths;
+    return NULL;
+}
+
+/* how many items a pointer argument covers when no integer argument says so */
+enum { N_ONE, N_NUMBER, N_RANGE, N_FIXED, N_COUNT, N_LENGTH, N_COMPONENTS, N_DASH, N_POINTS, N_ITEMS_OF, N_INSERTIONS };
+
+static const struct array_argument {
+    const char *selector;
+    int arg;
+    int kind;
+    int from;
+    int out_only;
+} array_arguments[] = {
+    {"getObjects:", 0, N_COUNT, 0, 1},
+    {"getObjects:range:", 0, N_RANGE, 1, 1},
+    {"getObjects:andKeys:", 0, N_COUNT, 0, 1},
+    {"getObjects:andKeys:", 1, N_COUNT, 0, 1},
+    {"getIndexes:", 0, N_LENGTH, 0, 1},
+    {"getIndexes:maxCount:inIndexRange:", 0, N_NUMBER, 1, 0},
+    {"indexPathWithIndexes:length:", 0, N_NUMBER, 1, 0},
+    {"initWithIndexes:length:", 0, N_NUMBER, 1, 0},
+    {"removeObjectsFromIndices:numIndices:", 0, N_NUMBER, 1, 0},
+    {"getComponents:", 0, N_COMPONENTS, 0, 1},
+    {"getLineDash:count:phase:", 0, N_DASH, 0, 1},
+    {"elementAtIndex:associatedPoints:", 1, N_POINTS, 0, 1},
+    {"setAssociatedPoints:atIndex:", 0, N_POINTS, 1, 0},
+    {"initWithColors:atLocations:colorSpace:", 1, N_ITEMS_OF, 0, 0},
+    {"fontWithName:matrix:", 1, N_FIXED, 6, 0},
+    {"positionsForCompositeSequence:numberOfGlyphs:pointArray:", 2, N_NUMBER, 1, 0},
+    {"getAdvancements:forPackedGlyphs:length:", 0, N_NUMBER, 2, 0},
+    {"setLocation:withAdvancements:forStartOfGlyphRange:", 1, N_RANGE, 2, 0},
+    {"getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits:", 2, N_RANGE, 0, 1},
+    {"getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits:", 3, N_RANGE, 0, 1},
+    {"getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits:bidiLevels:", 2, N_RANGE, 0, 1},
+    {"getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits:bidiLevels:", 3, N_RANGE, 0, 1},
+    {"getLineFragmentInsertionPointsForCharacterAtIndex:alternatePositions:inDisplayOrder:positions:characterIndexes:", 3, N_INSERTIONS, 0, 1},
+    {"getLineFragmentInsertionPointsForCharacterAtIndex:alternatePositions:inDisplayOrder:positions:characterIndexes:", 4, N_INSERTIONS, 0, 1},
+};
+
+static void find_array_count(struct parg *a, const char *selector, int arg)
+{
+    for (size_t k = 0; k < sizeof(array_arguments) / sizeof(array_arguments[0]); ++k) {
+        const struct array_argument *r = &array_arguments[k];
+        if (r->arg != arg || strcmp(r->selector, selector)) continue;
+        a->count_arg = -1;
+        a->count_kind = r->kind;
+        a->count_from = r->from;
+        a->out_only = r->out_only;
+        return;
+    }
+}
+
+static struct plan *build_plan(Class cls, SEL sel, const char *types)
+{
+    const char *parts[48];
+    char *htypes = objc_callable_types(types);
+    int n = otype_method_args(htypes, parts, 48);
+    if (n < 3) {
+        free(htypes);
+        return NULL;
+    }
+    struct plan *p = calloc(1, sizeof(*p));
+    p->sel = sel;
+    p->htypes = htypes;
+    p->nargs = n - 3;
+    p->args = calloc((size_t)(p->nargs ? p->nargs : 1), sizeof(*p->args));
+    const char *name = sel_getName(sel);
+    int time_class = class_uses_time(cls);
+    const char *widths = recorded_widths(cls, name);
+    if (widths && strlen(widths) != (size_t)p->nargs + 1) widths = NULL;
+    int count_index = keyword_index(name, "count");
+    uint32_t offset = 0;
+    int fast = p->nargs <= 6;
+    for (int i = 0; i < p->nargs; ++i) {
+        struct parg *a = &p->args[i];
+        a->htype = dup_type(parts[3 + i]);
+        a->gtype = widths ? synth_type(a->htype, widths[i + 1] == 'w' ? OTYPE_EXACT : 0, 0)
+                          : synth_type(a->htype, keyword_matches(name, i, wide_words),
+                                       time_class || keyword_matches(name, i, double_words));
+        a->hsize = otype_size(a->htype, 0, NULL);
+        a->gsize = otype_size(a->gtype, 1, NULL);
+        a->goff = offset;
+        offset += (a->gsize + 3) & ~3u;
+        a->count_arg = -1;
+        const char *h = otype_skip_qualifiers(a->htype);
+        a->readonly = a->htype[0] == 'r';
+        if (h[0] == '@' && h[1] == '?') a->kind = K_BLOCK;
+        if (*h == '^' && h[1] != 'v' && h[1] != '?') {
+            const char *g = otype_skip_qualifiers(a->gtype);
+            a->hpointee = dup_type(h + 1);
+            a->gpointee = dup_type(g + 1);
+            a->pointee_hsize = otype_size(a->hpointee, 0, NULL);
+            a->pointee_gsize = otype_size(a->gpointee, 1, NULL);
+            if (a->pointee_hsize && otype_pair_differs(a->hpointee, a->gpointee)) {
+                a->kind = K_POINTER_CONVERT;
+                a->count_arg = count_index != i ? count_index : -1;
+                find_array_count(a, name, i);
+            } else if (h[1] == '{' && !a->pointee_hsize) {
+                a->kind = K_OPAQUE;
+            } else {
+                a->kind = K_POINTER;
+            }
+        }
+        if (cgl_type(a->htype)) a->kind = cgl_type(a->htype);
+        if (alignment_value(cls, name, i, a->htype)) a->kind = K_TEXT_ALIGNMENT;
+        if (!otype_integer_class(a->htype)) fast = 0;
+        uint32_t leaf_size;
+        if (!otype_single_leaf(a->htype, 0, &a->hleaf, &leaf_size) || leaf_size != a->hsize ||
+            !otype_single_leaf(a->gtype, 1, &a->gleaf, &leaf_size) || leaf_size != a->gsize)
+            a->hleaf = a->gleaf = 0;
+        a->hcode = *otype_skip_qualifiers(a->htype);
+    }
+    for (int i = 0; i < p->nargs; ++i)
+        if (p->args[i].count_arg >= 0 && (p->args[i].count_arg >= p->nargs || !otype_integer_class(p->args[p->args[i].count_arg].htype) ||
+                                          strchr("^@#:*", *otype_skip_qualifiers(p->args[p->args[i].count_arg].htype))))
+            p->args[i].count_arg = -1;
+    p->ret.htype = dup_type(parts[0]);
+    p->ret.gtype = widths ? synth_type(p->ret.htype, widths[0] == 'w' ? OTYPE_EXACT : 0, 0)
+                          : synth_type(p->ret.htype, keyword_matches(name, 0, wide_words),
+                                       time_class || keyword_matches(name, 0, double_words));
+    p->ret.hsize = otype_size(p->ret.htype, 0, NULL);
+    p->ret.gsize = otype_size(p->ret.gtype, 1, NULL);
+    p->ret_kind = return_kind(p->ret.gtype, p->ret.gsize);
+    p->ret_alignment = !strchr(name, ':') && alignment_value(cls, name, 0, p->ret.htype);
+    p->ret_float = *otype_skip_qualifiers(p->ret.htype);
+    p->ret_cgl = cgl_type(p->ret.htype);
+    p->ret_cf = cf_pointer_type(p->ret.htype);
+    uint32_t ret_leaf_size;
+    if (!otype_single_leaf(p->ret.htype, 0, &p->ret_hleaf, &ret_leaf_size) || ret_leaf_size != p->ret.hsize ||
+        !otype_single_leaf(p->ret.gtype, 1, &p->ret_gleaf, &ret_leaf_size) || ret_leaf_size != p->ret.gsize)
+        p->ret_hleaf = p->ret_gleaf = 0;
+    if (p->ret_kind != R_VOID && p->ret_kind != R_INT) fast = 0;
+    p->fast = fast;
+    int simple = fast && (p->ret_kind == R_VOID || (p->ret_hleaf && !p->ret_alignment && !p->ret_cgl && !p->ret_cf));
+    for (int i = 0; simple && i < p->nargs; ++i)
+        simple = p->args[i].hleaf && (p->args[i].kind == K_VALUE || p->args[i].kind == K_POINTER);
+    p->fresh = p->ret.htype[0] == '@' ? objc_defaults_for(cls, name) : NULL;
+    p->adopt = p->ret.htype[0] == '@' ? objc_memory_for(cls, name) : NULL;
+    p->simple = simple && !p->fresh && !p->adopt;
+    p->guest_bytes = offset;
+    uint64_t v;
+    if (umap_get(&special_by_sel, (uintptr_t)(void *)sel, &v)) {
+        const struct special *s = &specials[v - 1];
+        p->special = s->kind;
+        p->special_arg = s->arg;
+        p->special_arg2 = s->arg2;
+        p->replacement = s->replacement ? sel_registerName(s->replacement) : NULL;
+    }
+    return p;
+}
+
+static struct plan *plan_lookup(Class cls, SEL sel, id target);
+
+static struct plan *plan_for_in(struct thread_cache *t, Class cls, SEL sel, id target)
+{
+    struct plan_entry *e = t ? &t->plans[plan_slot(cls, sel)] : NULL;
+    if (e && e->cls == cls && e->sel == sel && e->plan) return e->plan;
+    struct plan *p = plan_lookup(cls, sel, target);
+    if (p && t) {
+        e = &t->plans[plan_slot(cls, sel)];
+        e->cls = cls;
+        e->sel = sel;
+        e->plan = p;
+    }
+    return p;
+}
+
+static struct plan *plan_for(Class cls, SEL sel, id target)
+{
+    return plan_for_in(thread_cache(__atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE)), cls, sel, target);
+}
+
+static struct plan *plan_lookup(Class cls, SEL sel, id target)
+{
+    s32_rlock_lock(&objc_lock);
+    uint64_t inner = 0, v = 0;
+    if (umap_get(&plans, (uintptr_t)cls, &inner) && umap_get((struct umap *)(uintptr_t)inner, (uintptr_t)(void *)sel, &v)) {
+        s32_rlock_unlock(&objc_lock);
+        return (struct plan *)(uintptr_t)v;
+    }
+    s32_rlock_unlock(&objc_lock);
+    const char *types = NULL;
+    char built[1024];
+    Method m = class_getInstanceMethod(cls, sel);
+    if (m) types = method_getTypeEncoding(m);
+    if (!types && target) {
+        NSMethodSignature *signature = nil;
+        @try {
+            signature = [target methodSignatureForSelector:sel];
+        } @catch (id e) {
+            signature = nil;
+        }
+        if (signature) {
+            size_t n = (size_t)snprintf(built, sizeof(built), "%s", [signature methodReturnType]);
+            for (NSUInteger k = 0; k < [signature numberOfArguments] && n < sizeof(built); ++k) {
+                n += (size_t)snprintf(built + n, sizeof(built) - n, "%s", [signature getArgumentTypeAtIndex:k]);
+            }
+            types = built;
+        }
+    }
+    if (!types) return NULL;
+    struct plan *p = build_plan(cls, sel, types);
+    if (!p) return NULL;
+    s32_rlock_lock(&objc_lock);
+    if (!umap_get(&plans, (uintptr_t)cls, &inner)) {
+        struct umap *created = calloc(1, sizeof(*created));
+        inner = (uintptr_t)created;
+        umap_put(&plans, (uintptr_t)cls, inner);
+    }
+    umap_put((struct umap *)(uintptr_t)inner, (uintptr_t)(void *)sel, (uintptr_t)p);
+    s32_rlock_unlock(&objc_lock);
+    return p;
+}
+
+static int core_graphics_class(Class cls)
+{
+    const char *name = class_getName(cls);
+    return !strncmp(name, "CA", 2) || !strncmp(name, "CI", 2) || !strncmp(name, "IK", 2);
+}
+
+static struct gmethod *guest_method_for(id self, SEL sel, uint32_t *gself);
+
+char *objc_method_types_for_signature(id self, Class cls, SEL sel)
+{
+    uint32_t gself = 0;
+    struct gmethod *m = self && object_getClass(self) == cls ? guest_method_for(self, sel, &gself) : NULL;
+    struct gclass *g = m ? NULL : gclass_for_host_class(cls);
+    if (g) m = gclass_find(g, sel_guest(sel));
+    if (m && m->types) return strdup(g2h(m->types));
+    return objc_guest_method_types(cls, sel);
+}
+
+char *objc_guest_method_types(Class cls, SEL sel)
+{
+    struct plan *p = plan_for(cls, sel, nil);
+    if (!p) return NULL;
+    char text[4096], named[4096];
+    size_t n = (size_t)snprintf(text, sizeof(text), "%s%u@0:4", p->ret.gtype, 8 + p->guest_bytes);
+    for (int k = 0; k < p->nargs && n < sizeof(text); ++k)
+        n += (size_t)snprintf(text + n, sizeof(text) - n, "%s%u", p->args[k].gtype, 8 + p->args[k].goff);
+    if (core_graphics_class(cls)) return strdup(text);
+    otype_old_struct_names(text, named, sizeof(named));
+    return strdup(named);
+}
+
+static uint64_t host_code_word(char code, const void *buffer)
+{
+    switch (code) {
+    case 'c': return (uint64_t)(int64_t) * (const int8_t *)buffer;
+    case 'C': case 'B': return *(const uint8_t *)buffer;
+    case 's': { int16_t v; memcpy(&v, buffer, 2); return (uint64_t)(int64_t)v; }
+    case 'S': { uint16_t v; memcpy(&v, buffer, 2); return v; }
+    case 'i': case 'l': { int32_t v; memcpy(&v, buffer, 4); return (uint64_t)(int64_t)v; }
+    case 'I': case 'L': { uint32_t v; memcpy(&v, buffer, 4); return v; }
+    default: { uint64_t v; memcpy(&v, buffer, 8); return v; }
+    }
+}
+
+static uint64_t host_word(const char *htype, const void *buffer)
+{
+    return host_code_word(*otype_skip_qualifiers(htype), buffer);
+}
+
+void objc_throw_to_guest(struct gcall *c, id exception)
+{
+    if (!throw_trampoline) throw_trampoline = loader_lookup_global("_s32_objc_throw_eax");
+    exception = objc_old_exception(exception);
+    objc_note_exception(exception);
+    if (!throw_trampoline) {
+        fflush(stdout);
+        fprintf(stderr, "*** Terminating app due to uncaught exception '%s', reason: '%s'\n",
+                [exception isKindOfClass:[NSException class]] ? [[exception name] UTF8String] : object_getClassName(exception),
+                [exception isKindOfClass:[NSException class]] ? [[exception reason] UTF8String] : "");
+        abort();
+    }
+    [exception retain];
+    c->eax = objc_to_guest(exception);
+    c->edx = 0;
+    c->fp = 0;
+    c->pop = 0;
+    c->ret = throw_trampoline;
+    gw32(c->sp, throw_trampoline);
+}
+
+static IMP super_imp(Class start, SEL sel, const struct plan *p)
+{
+#if defined(__x86_64__)
+    if (otype_is_struct(p->ret.htype) && p->ret.hsize > 16) return class_getMethodImplementation_stret(start, sel);
+#else
+    (void)p;
+#endif
+    return class_getMethodImplementation(start, sel);
+}
+
+static int cf_pointer_type(const char *type)
+{
+    const char *t = otype_skip_qualifiers(type);
+    if (t[0] != '^' || t[1] != '{') return 0;
+    return !strncmp(t + 2, "__CF", 4) || (!strncmp(t + 2, "CG", 2) && strncmp(t + 2, "CGL", 3) != 0) ||
+           !strncmp(t + 2, "__CG", 4) || !strncmp(t + 2, "__CV", 4) || !strncmp(t + 2, "opaqueCM", 8) ||
+           !strncmp(t + 2, "OpaqueCM", 8) || !strncmp(t + 2, "__IOSurface", 11) || !strncmp(t + 2, "__CT", 4);
+}
+
+static void return_to_guest(struct gcall *c, const struct plan *p, const void *hret, uint32_t hidden, int stret)
+{
+    uint8_t gbuf[64];
+    memset(gbuf, 0, sizeof(gbuf));
+    switch (p->ret_kind) {
+    case R_VOID:
+        break;
+    case R_FLOAT: {
+        double v;
+        if (p->ret_float == 'f') {
+            float f;
+            memcpy(&f, hret, 4);
+            v = f;
+        } else if (p->ret_float == 'D') {
+            long double ld;
+            memcpy(&ld, hret, sizeof(ld));
+            v = (double)ld;
+        } else {
+            memcpy(&v, hret, 8);
+        }
+        RD(c, v);
+        break;
+    }
+    case R_INT:
+    case R_STRUCT_REGS:
+        if (p->ret_alignment) {
+            int64_t host = 0;
+            memcpy(&host, hret, p->ret.hsize < sizeof(host) ? p->ret.hsize : sizeof(host));
+            int32_t v = (int32_t)alignment_to_guest(host);
+            memcpy(gbuf, &v, 4);
+        } else if (p->ret_cgl) {
+            void *host;
+            memcpy(&host, hret, sizeof(host));
+            uint32_t v = p->ret_cgl == K_CGL_CONTEXT ? s32_cgl_guest_context(host) : s32_cgl_pf_guest(host);
+            memcpy(gbuf, &v, 4);
+        } else if (p->ret_cf) {
+            id object;
+            memcpy(&object, hret, sizeof(object));
+            uint32_t v = objc_to_guest(object);
+            memcpy(gbuf, &v, 4);
+        } else if (p->ret_hleaf) {
+            otype_leaf_h2g(p->ret_hleaf, hret, p->ret_gleaf, gbuf, p->ret.gsize);
+        } else if (p->ret.gsize <= sizeof(gbuf)) {
+            otype_h2g(p->ret.htype, hret, p->ret.gtype, gbuf);
+        }
+        if (stret && hidden) {
+            memcpy(g2h(hidden), gbuf, p->ret.gsize);
+        } else {
+            memcpy(&c->eax, gbuf, 4);
+            memcpy(&c->edx, gbuf + 4, 4);
+        }
+        break;
+    case R_STRUCT_MEM:
+        if (stret && hidden) {
+            uint8_t *temp = malloc(p->ret.gsize + 16);
+            otype_h2g(p->ret.htype, hret, p->ret.gtype, temp);
+            memcpy(g2h(hidden), temp, p->ret.gsize);
+            free(temp);
+        }
+        break;
+    }
+    if (stret) {
+        c->eax = hidden;
+        c->pop = 4;
+    }
+}
+
+static NSString *escaped(NSString *text)
+{
+    return [text stringByReplacingOccurrencesOfString:@"%" withString:@"%%"];
+}
+
+static id format_locale(const struct plan *p, SEL sel, uint32_t args)
+{
+    if (sel == @selector(localizedStringWithFormat:)) return [NSLocale currentLocale];
+    if (sel == @selector(initWithFormat:locale:) || sel == @selector(initWithFormat:locale:arguments:))
+        return objc_from_guest(gr32(args + p->args[1].goff));
+    return nil;
+}
+
+static NSString *format_guest(uint32_t format, uint32_t va_address, id locale)
+{
+    struct gva va = {va_address};
+    CFStringRef s = s32_objc_create_string_with_format(format, &va, locale);
+    return [(NSString *)s autorelease];
+}
+
+static uint32_t block_symbols[6];
+
+static void resolve_block_symbols(void)
+{
+    if (block_symbols[0]) return;
+    static const char *names[] = {"__NSConcreteStackBlock", "__NSConcreteMallocBlock", "__NSConcreteGlobalBlock",
+                                  "__Block_copy", "__Block_release", "_s32_block_self"};
+    for (int k = 5; k >= 0; --k) block_symbols[k] = loader_lookup_global(names[k]);
+}
+
+static int guest_block(uint32_t value)
+{
+    if (!value || handle_is(value) || !gmem_is_mapped(value, 20)) return 0;
+    resolve_block_symbols();
+    uint32_t isa = gr32(value);
+    return isa && (isa == block_symbols[0] || isa == block_symbols[1] || isa == block_symbols[2]);
+}
+
+@interface S32GuestBlock : NSObject {
+@public
+    uint32_t block;
+    char *signature;
+}
+@end
+
+@implementation S32GuestBlock
+- (void)dealloc
+{
+    if (block && block_symbols[4]) cpu_call(block_symbols[4], &block, 1);
+    free(signature);
+    [super dealloc];
+}
+@end
+
+static uintptr_t call_guest_block(S32GuestBlock *holder, const uintptr_t *in)
+{
+    uint32_t words[16] = {holder->block};
+    unsigned count = 1;
+    const char *parts[16];
+    int n = holder->signature ? otype_method_args(holder->signature, parts, 16) : 0;
+    char host[256];
+    uint32_t temps[6] = {0};
+    void *targets[6] = {0};
+    char pointees[6][256];
+    if (n >= 2) {
+        uint32_t offset = 0;
+        for (int i = 2; i < n && i - 2 < 6; ++i) {
+            char guest[256];
+            otype_copy(parts[i], guest, sizeof(guest));
+            otype_host_from_guest(guest, host, sizeof(host));
+            const char *g = otype_skip_qualifiers(guest);
+            void *pointer = (void *)in[i - 2];
+            uint32_t pointee_size = *g == '^' ? otype_size(g + 1, 1, NULL) : 0;
+            if (*g == '*' && pointer && !h_in_guest(pointer)) {
+                size_t length = strnlen(pointer, 65535) + 1;
+                temps[i - 2] = gcalloc(1, (uint32_t)length);
+                memcpy(g2h(temps[i - 2]), pointer, length);
+                targets[i - 2] = pointer;
+                snprintf(pointees[i - 2], sizeof(pointees[i - 2]), "[%zuc]", length);
+                memcpy((uint8_t *)&words[1] + offset, &temps[i - 2], 4);
+            } else if (pointee_size && pointer && !h_in_guest(pointer)) {
+                const char *h = otype_skip_qualifiers(host);
+                otype_copy(g + 1, pointees[i - 2], sizeof(pointees[i - 2]));
+                temps[i - 2] = gcalloc(1, pointee_size + 8);
+                targets[i - 2] = pointer;
+                otype_h2g(h + 1, pointer, pointees[i - 2], g2h(temps[i - 2]));
+                memcpy((uint8_t *)&words[1] + offset, &temps[i - 2], 4);
+            } else {
+                otype_h2g(host, &in[i - 2], guest, (uint8_t *)&words[1] + offset);
+            }
+            offset += (otype_size(guest, 1, NULL) + 3) & ~3u;
+        }
+        count = 1 + offset / 4;
+    } else {
+        for (int i = 0; i < 6; ++i) {
+            words[count++] = in[i] >= 0x100000000ull ? objc_to_guest((id)in[i]) : (uint32_t)in[i];
+        }
+    }
+    uint64_t r = cpu_call(gr32(holder->block + 12), words, count);
+    for (int i = 0; i < 6; ++i) {
+        if (!temps[i]) continue;
+        char widened[256];
+        otype_host_from_guest(pointees[i], widened, sizeof(widened));
+        otype_g2h(pointees[i], g2h(temps[i]), widened, targets[i]);
+        gfree(temps[i]);
+    }
+    if (n < 1) return (uintptr_t)(uint32_t)r;
+    char guest_ret[256];
+    otype_copy(parts[0], guest_ret, sizeof(guest_ret));
+    otype_host_from_guest(guest_ret, host, sizeof(host));
+    uint64_t out = 0;
+    if (otype_size(host, 0, NULL) <= 8) otype_g2h(guest_ret, &r, host, &out);
+    return (uintptr_t)host_word(host, &out);
+}
+
+static id host_block(uint32_t value)
+{
+    if (!guest_block(value)) return objc_from_guest(value);
+    if (!block_symbols[3]) return nil;
+    S32GuestBlock *holder = [[S32GuestBlock alloc] init];
+    holder->block = (uint32_t)cpu_call(block_symbols[3], &value, 1);
+    uint32_t flags = gr32(value + 4), descriptor = gr32(value + 16);
+    if ((flags & (1u << 30)) && descriptor) {
+        uint32_t signature = gr32(descriptor + ((flags & (1u << 25)) ? 16 : 8));
+        if (signature) holder->signature = strdup(g2h(signature));
+    }
+    uintptr_t (^wrapper)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t) =
+        ^uintptr_t(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4, uintptr_t a5) {
+            const uintptr_t in[6] = {a0, a1, a2, a3, a4, a5};
+            return call_guest_block(holder, in);
+        };
+    id copy = [[wrapper copy] autorelease];
+    [holder release];
+    return copy;
+}
+
+static uint32_t items_covered(const struct plan *p, const struct parg *a, uint32_t args, id target)
+{
+    uint32_t other = a->count_from < p->nargs ? args + p->args[a->count_from].goff : 0;
+    switch (a->count_kind) {
+    case N_NUMBER: return gr32(other);
+    case N_RANGE: return gr32(other + 4);
+    case N_FIXED: return (uint32_t)a->count_from;
+    case N_COUNT: return (uint32_t)[target count];
+    case N_LENGTH: return (uint32_t)[(NSIndexPath *)target length];
+    case N_COMPONENTS: return (uint32_t)[(NSColor *)target numberOfComponents];
+    case N_DASH: {
+        NSInteger count = 0;
+        [(NSBezierPath *)target getLineDash:NULL count:&count phase:NULL];
+        return (uint32_t)count;
+    }
+    case N_POINTS: return (int)[(NSBezierPath *)target elementAtIndex:(int)gr32(other)] == 2 ? 3 : 1;
+    case N_ITEMS_OF: return (uint32_t)[objc_from_guest(gr32(other)) count];
+    case N_INSERTIONS:
+        return (uint32_t)[(NSLayoutManager *)target getLineFragmentInsertionPointsForCharacterAtIndex:gr32(args)
+                                                                                  alternatePositions:gr8(args + 4)
+                                                                                      inDisplayOrder:gr8(args + 8)
+                                                                                           positions:NULL
+                                                                                    characterIndexes:NULL];
+    }
+    uint32_t count = a->count_arg >= 0 ? gr32(args + p->args[a->count_arg].goff) : 1;
+    return count ? count : 1;
+}
+
+static int marshal_args(const struct plan *p, uint32_t args, uint8_t *arena, size_t *offsets, void **temps, uint32_t *counts, id target)
+{
+    size_t used = 0;
+    for (int i = 0; i < p->nargs; ++i) {
+        const struct parg *a = &p->args[i];
+        offsets[i] = used;
+        uint8_t *h = arena + used;
+        used += (a->hsize + 15) & ~(size_t)15;
+        if (used > 4096) return -1;
+        memset(h, 0, a->hsize);
+        temps[i] = NULL;
+        if (a->kind == K_BLOCK) {
+            id block = host_block(gr32(args + a->goff));
+            memcpy(h, &block, sizeof(block));
+            continue;
+        }
+        if (a->kind == K_TEXT_ALIGNMENT) {
+            int64_t v = alignment_to_host((int32_t)gr32(args + a->goff));
+            memcpy(h, &v, a->hsize < sizeof(v) ? a->hsize : sizeof(v));
+            continue;
+        }
+        if (a->kind == K_CGL_CONTEXT || a->kind == K_CGL_FORMAT) {
+            uint32_t g = gr32(args + a->goff);
+            void *host = a->kind == K_CGL_CONTEXT ? (void *)s32_cgl_host_context(g)
+                                                  : (void *)s32_cgl_pf_host(s32_cgl_pf_from_handle(g));
+            memcpy(h, &host, sizeof(host));
+            continue;
+        }
+        if (a->kind == K_OPAQUE) {
+            uint32_t g = gr32(args + a->goff);
+            const void *host = g ? objc_from_guest(g) : NULL;
+            if (!host && g && !handle_is(g)) host = g2h(g);
+            memcpy(h, &host, sizeof(host));
+            continue;
+        }
+        if (a->kind == K_POINTER_CONVERT) {
+            uint32_t g = gr32(args + a->goff);
+            void *host = NULL;
+            if (g && handle_is(g)) {
+                host = handle_host(g);
+            } else if (g) {
+                uint32_t count = 0;
+                @try {
+                    count = items_covered(p, a, args, target);
+                } @catch (id e) {
+                    count = 0;
+                }
+                if (count > 1u << 20) count = 1u << 20;
+                counts[i] = count;
+                host = calloc(count < 16 ? 16 : count, a->pointee_hsize);
+                for (uint32_t k = 0; k < count && !a->out_only; ++k) {
+                    otype_g2h(a->gpointee, g2h(g + k * a->pointee_gsize), a->hpointee,
+                              (uint8_t *)host + k * a->pointee_hsize);
+                }
+                temps[i] = host;
+            }
+            memcpy(h, &host, sizeof(host));
+            continue;
+        }
+        if (a->hleaf) otype_leaf_g2h(a->gleaf, g2h(args + a->goff), a->hleaf, h, a->hsize);
+        else otype_g2h(a->gtype, g2h(args + a->goff), a->htype, h);
+    }
+    return 0;
+}
+
+static void unmarshal_args(const struct plan *p, uint32_t args, void **temps, const uint32_t *counts)
+{
+    for (int i = 0; i < p->nargs; ++i) {
+        const struct parg *a = &p->args[i];
+        if (!temps[i]) continue;
+        if (!a->readonly) {
+            uint32_t g = gr32(args + a->goff);
+            for (uint32_t k = 0; k < counts[i]; ++k) {
+                otype_h2g(a->hpointee, (uint8_t *)temps[i] + k * a->pointee_hsize, a->gpointee,
+                          g2h(g + k * a->pointee_gsize));
+            }
+        }
+        free(temps[i]);
+    }
+}
+
+typedef uintptr_t (*int_msg)(void *, SEL, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+
+static int invoke(const struct plan *p, id target, Class start, SEL sel, uint8_t *arena, size_t *offsets,
+                  void *hret, id *exception)
+{
+    @try {
+        if (p->fast) {
+            uintptr_t w[6] = {0};
+            for (int i = 0; i < p->nargs; ++i) w[i] = (uintptr_t)host_code_word(p->args[i].hcode, arena + offsets[i]);
+            uintptr_t r;
+            if (start) {
+                struct objc_super sup = {target, start};
+                r = ((int_msg)objc_msgSendSuper)(&sup, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
+            } else {
+                r = ((int_msg)objc_msgSend)(target, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
+            }
+            memcpy(hret, &r, sizeof(r));
+        } else {
+            NSMethodSignature *signature = [NSMethodSignature signatureWithObjCTypes:p->htypes];
+            NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
+            [invocation setTarget:target];
+            [invocation setSelector:sel];
+            for (int i = 0; i < p->nargs && (NSUInteger)(i + 2) < [signature numberOfArguments]; ++i) {
+                [invocation setArgument:arena + offsets[i] atIndex:(NSInteger)i + 2];
+            }
+            if (start) [invocation invokeUsingIMP:super_imp(start, sel, p)];
+            else [invocation invoke];
+            if ([signature methodReturnLength] && p->ret_kind != R_VOID) [invocation getReturnValue:hret];
+        }
+    } @catch (id e) {
+        *exception = e;
+        return -1;
+    }
+    return 0;
+}
+
+static void call_host_simple(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                             uint32_t hidden, int stret)
+{
+    uintptr_t w[6] = {0};
+    for (int i = 0; i < p->nargs; ++i) {
+        const struct parg *a = &p->args[i];
+        uint64_t h[2] = {0, 0};
+        otype_leaf_g2h(a->gleaf, g2h(args + a->goff), a->hleaf, h, a->hsize);
+        w[i] = (uintptr_t)host_code_word(a->hcode, h);
+    }
+    uint64_t hret[8] = {0};
+    id exception = nil;
+    @try {
+        uintptr_t r;
+        if (start) {
+            struct objc_super sup = {target, start};
+            r = ((int_msg)objc_msgSendSuper)(&sup, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
+        } else {
+            r = ((int_msg)objc_msgSend)(target, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
+        }
+        memcpy(hret, &r, sizeof(r));
+    } @catch (id e) {
+        exception = e;
+    }
+    if (exception) {
+        objc_throw_to_guest(c, exception);
+        return;
+    }
+    objc_sync_app();
+    return_to_guest(c, p, hret, hidden, stret);
+}
+
+static void call_host_general(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                              uint32_t hidden, int stret, NSString *format_override) __attribute__((noinline));
+
+static void call_host(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                      uint32_t hidden, int stret, NSString *format_override)
+{
+    s32_gl_changed();
+    if (p->simple && !format_override) call_host_simple(c, p, target, start, sel, args, hidden, stret);
+    else call_host_general(c, p, target, start, sel, args, hidden, stret, format_override);
+}
+
+static void call_host_general(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                              uint32_t hidden, int stret, NSString *format_override)
+{
+    uint8_t arena[4096] __attribute__((aligned(16)));
+    size_t offsets[48];
+    void *temps[48];
+    uint32_t counts[48];
+    uint8_t hret_inline[64] __attribute__((aligned(16)));
+    void *hret = p->ret.hsize > sizeof(hret_inline) ? calloc(1, p->ret.hsize + 16) : hret_inline;
+    memset(hret_inline, 0, sizeof(hret_inline));
+    if (p->nargs > 48 || marshal_args(p, args, arena, offsets, temps, counts, target) != 0) {
+        s32_warn("objc: cannot marshal the arguments of %s", sel_getName(sel));
+        return_to_guest(c, p, hret, hidden, stret);
+        if (hret != hret_inline) free(hret);
+        return;
+    }
+    if (format_override) memcpy(arena + offsets[p->special_arg], &format_override, sizeof(format_override));
+    id exception = nil;
+    invoke(p, target, start, sel, arena, offsets, hret, &exception);
+    unmarshal_args(p, args, temps, counts);
+    if (exception) {
+        objc_throw_to_guest(c, exception);
+    } else {
+        objc_sync_app();
+        if (p->fresh && *(id *)hret) p->fresh(*(id *)hret);
+        if (p->adopt) *(id *)hret = p->adopt(*(id *)hret);
+        return_to_guest(c, p, hret, hidden, stret);
+    }
+    if (hret != hret_inline) free(hret);
+}
+
+struct enum_state {
+    NSFastEnumerationState host;
+    uint32_t items;
+    uint32_t capacity;
+    uint32_t mutations;
+};
+
+static struct umap enum_states;
+
+static void fast_enumeration(struct gcall *c, id target, uint32_t args)
+{
+    uint32_t gstate = gr32(args), length = gr32(args + 8);
+    s32_rlock_lock(&objc_lock);
+    uint64_t v = 0;
+    struct enum_state *s = umap_get(&enum_states, gstate, &v) ? (struct enum_state *)(uintptr_t)v : NULL;
+    if (!s) {
+        s = calloc(1, sizeof(*s));
+        s->mutations = gcalloc(1, 4);
+        umap_put(&enum_states, gstate, (uintptr_t)s);
+    }
+    s32_rlock_unlock(&objc_lock);
+    if (gr32(gstate) == 0) memset(&s->host, 0, sizeof(s->host));
+    if (length == 0) length = 1;
+    id *buffer = calloc(length, sizeof(id));
+    NSUInteger n = 0;
+    id exception = nil;
+    @try {
+        n = [target countByEnumeratingWithState:&s->host objects:buffer count:length];
+    } @catch (id e) {
+        exception = e;
+    }
+    if (exception) {
+        free(buffer);
+        objc_throw_to_guest(c, exception);
+        return;
+    }
+    if (n > s->capacity) {
+        if (s->items) gfree(s->items);
+        s->items = gcalloc((uint32_t)n, 4);
+        s->capacity = (uint32_t)n;
+    }
+    for (NSUInteger k = 0; k < n; ++k) gw32(s->items + 4 * (uint32_t)k, objc_to_guest(s->host.itemsPtr[k]));
+    gw32(gstate, s->host.state ? (uint32_t)s->host.state : 1);
+    gw32(gstate + 4, s->items);
+    gw32(s->mutations, s->host.mutationsPtr ? (uint32_t)*s->host.mutationsPtr : 0);
+    gw32(gstate + 8, s->mutations);
+    for (int k = 0; k < 5; ++k) gw32(gstate + 12 + 4 * k, (uint32_t)s->host.extra[k]);
+    free(buffer);
+    if (n == 0) {
+        s32_rlock_lock(&objc_lock);
+        umap_del(&enum_states, gstate);
+        s32_rlock_unlock(&objc_lock);
+        if (s->items) gfree(s->items);
+        gfree(s->mutations);
+        free(s);
+    }
+    R32(c, (uint32_t)n);
+}
+
+static int pointer_return(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                          uint32_t hidden, int stret)
+{
+    (void)p;
+    (void)args;
+    (void)hidden;
+    (void)stret;
+    void *pointer = NULL;
+    size_t length = 0;
+    id exception = nil;
+    @try {
+        struct objc_super sup = {target, start};
+        pointer = start ? ((void *(*)(struct objc_super *, SEL))objc_msgSendSuper)(&sup, sel)
+                        : ((void *(*)(id, SEL))objc_msgSend)(target, sel);
+        if (pointer && !h_in_guest(pointer)) {
+            if (p->special == SP_BITMAP && [target respondsToSelector:@selector(bytesPerPlane)]) {
+                NSInteger planes = [target isPlanar] ? [target numberOfPlanes] : 1;
+                length = (size_t)[target bytesPerPlane] * (size_t)planes;
+            } else if ([target respondsToSelector:@selector(length)]) {
+                length = (size_t)[target length];
+            }
+        }
+    } @catch (id e) {
+        exception = e;
+    }
+    if (exception) {
+        objc_throw_to_guest(c, exception);
+        return 1;
+    }
+    if (!pointer) R32(c, 0);
+    else if (h_in_guest(pointer)) R32(c, h2g(pointer));
+    else if (p->special == SP_BYTES && length && [target isKindOfClass:[NSData class]])
+        R32(c, cf_guest_copy((CFTypeRef)target, CF_COPY_BYTES, pointer, (uint32_t)length));
+    else if (p->special == SP_BYTES) R32(c, objc_guest_bytes(pointer, length));
+    else if (p->special == SP_BITMAP && [target isKindOfClass:[NSBitmapImageRep class]]) R32(c, objc_bitmap_planes(target));
+    else R32(c, objc_guest_mutable_bytes(pointer, length, target));
+    return 1;
+}
+
+struct guest_sort {
+    uint32_t function;
+    uint32_t context;
+};
+
+enum { TEXT_EDITING_SLOTS = 16 };
+
+static struct {
+    id storage;
+    int depth;
+} text_editing_slots[TEXT_EDITING_SLOTS];
+static unsigned text_editing_count;
+static pthread_mutex_t text_editing_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void note_text_editing(id storage, int delta)
+{
+    pthread_mutex_lock(&text_editing_lock);
+    int k, free_slot = -1;
+    for (k = 0; k < TEXT_EDITING_SLOTS && text_editing_slots[k].storage != storage; ++k)
+        if (!text_editing_slots[k].storage && free_slot < 0) free_slot = k;
+    if (k == TEXT_EDITING_SLOTS && delta > 0 && free_slot >= 0) {
+        k = free_slot;
+        text_editing_slots[k].storage = storage;
+        text_editing_slots[k].depth = 0;
+        ++text_editing_count;
+    }
+    if (k < TEXT_EDITING_SLOTS) {
+        text_editing_slots[k].depth += delta;
+        if (text_editing_slots[k].depth <= 0) {
+            text_editing_slots[k].storage = nil;
+            --text_editing_count;
+        }
+    }
+    pthread_mutex_unlock(&text_editing_lock);
+}
+
+static int text_editing(id storage)
+{
+    pthread_mutex_lock(&text_editing_lock);
+    int found = 0;
+    for (int k = 0; k < TEXT_EDITING_SLOTS && !found; ++k) found = storage && text_editing_slots[k].storage == storage;
+    pthread_mutex_unlock(&text_editing_lock);
+    return found;
+}
+
+static NSInteger guest_compare(id a, id b, void *info)
+{
+    struct guest_sort *s = info;
+    uint32_t args[3] = {objc_to_guest(a), objc_to_guest(b), s->context};
+    return (NSInteger)(int32_t)(uint32_t)cpu_call(s->function, args, 3);
+}
+
+static id system_file_argument(id value)
+{
+    if ([value isKindOfClass:[NSURL class]]) {
+        if (![(NSURL *)value isFileURL]) return nil;
+        NSString *mapped = system_file_argument([(NSURL *)value path]);
+        return mapped ? [NSURL fileURLWithPath:mapped] : nil;
+    }
+    if (![value isKindOfClass:[NSString class]]) return nil;
+    const char *path = [(NSString *)value fileSystemRepresentation];
+    const char *mapped = s32_system_file(path);
+    return mapped && mapped != path ? [NSString stringWithUTF8String:mapped] : nil;
+}
+
+static int needs_main_thread(id target, SEL sel);
+static int handle_special(struct gcall *c, struct plan *p, id target, Class start, SEL sel, uint32_t self,
+                          uint32_t args, uint32_t hidden, int stret)
+{
+    switch (p->special) {
+    case SP_PIXEL: {
+        if (![target isKindOfClass:[NSBitmapImageRep class]]) return 0;
+        uint32_t pixel = gr32(args);
+        NSInteger x = (int32_t)gr32(args + 4), y = (int32_t)gr32(args + 8);
+        NSInteger count = [(NSBitmapImageRep *)target samplesPerPixel];
+        if (count < 1) count = 1;
+        if (count > 16) count = 16;
+        NSUInteger host[16] = {0};
+        int setting = sel == @selector(setPixel:atX:y:);
+        for (NSInteger k = 0; setting && pixel && k < count; ++k) host[k] = gr32(pixel + 4 * (uint32_t)k);
+        id exception = nil;
+        @try {
+            if (setting) [(NSBitmapImageRep *)target setPixel:host atX:x y:y];
+            else [(NSBitmapImageRep *)target getPixel:host atX:x y:y];
+        } @catch (id e) {
+            exception = e;
+        }
+        for (NSInteger k = 0; !setting && pixel && k < count; ++k) gw32(pixel + 4 * (uint32_t)k, (uint32_t)host[k]);
+        if (exception) objc_throw_to_guest(c, exception);
+        else R32(c, 0);
+        return 1;
+    }
+    case SP_SORT_FUNCTION: {
+        struct guest_sort sort = {gr32(args), gr32(args + 4)};
+        if (!sort.function) return 0;
+        id result = nil, exception = nil;
+        int subviews = sel == @selector(sortSubviewsUsingFunction:context:);
+        int in_place = subviews || sel == @selector(sortUsingFunction:context:);
+        @try {
+            if (subviews) [(NSView *)target sortSubviewsUsingFunction:guest_compare context:&sort];
+            else if (in_place) [(NSMutableArray *)target sortUsingFunction:guest_compare context:&sort];
+            else result = [(NSArray *)target sortedArrayUsingFunction:guest_compare context:&sort];
+        } @catch (id e) {
+            exception = e;
+        }
+        if (exception) objc_throw_to_guest(c, exception);
+        else R32(c, in_place ? 0 : objc_to_guest(result));
+        return 1;
+    }
+    case SP_FORMAT: {
+        uint32_t format = gr32(args + p->args[p->special_arg].goff);
+        NSString *text = escaped(format_guest(format, args + p->guest_bytes, format_locale(p, sel, args)));
+        call_host(c, p, target, start, sel, args, hidden, stret, text);
+        return 1;
+    }
+    case SP_VALIST: {
+        uint32_t format = gr32(args + p->args[p->special_arg].goff);
+        uint32_t va = gr32(args + p->args[p->special_arg2].goff);
+        NSString *text = escaped(format_guest(format, va, format_locale(p, sel, args)));
+        struct plan *other = plan_for(start ? start : object_getClass(target), p->replacement, target);
+        if (!other) return 0;
+        call_host(c, other, target, start, p->replacement, args, hidden, stret, text);
+        return 1;
+    }
+    case SP_LIST:
+    case SP_PAIRS: {
+        uint32_t first = args;
+        uint32_t n = 0;
+        while (gr32(first + 4 * n)) ++n;
+        uint32_t items = p->special == SP_PAIRS ? n / 2 : n;
+        id *objects = calloc(items ? items : 1, sizeof(id));
+        id *keys = calloc(items ? items : 1, sizeof(id));
+        for (uint32_t k = 0; k < items; ++k) {
+            if (p->special == SP_PAIRS) {
+                objects[k] = objc_from_guest(gr32(first + 8 * k));
+                keys[k] = objc_from_guest(gr32(first + 8 * k + 4));
+            } else {
+                objects[k] = objc_from_guest(gr32(first + 4 * k));
+            }
+        }
+        if (objc_trace > 1) {
+            for (uint32_t k = 0; k < items; ++k) {
+                fprintf(stderr, "32silicon: objc:   item %u %s (0x%08x)%s%s\n", k, objects[k] ? object_getClassName(objects[k]) : "nil",
+                        gr32(first + (p->special == SP_PAIRS ? 8 : 4) * k), p->special == SP_PAIRS ? " for key " : "",
+                        p->special == SP_PAIRS && keys[k] ? [[keys[k] description] UTF8String] : "");
+            }
+        }
+        id result = nil, exception = nil;
+        @try {
+            if (p->special == SP_PAIRS) {
+                result = ((id(*)(id, SEL, id *, id *, NSUInteger))objc_msgSend)(target, p->replacement, objects, keys, items);
+            } else {
+                result = ((id(*)(id, SEL, id *, NSUInteger))objc_msgSend)(target, p->replacement, objects, items);
+            }
+        } @catch (id e) {
+            exception = e;
+        }
+        free(objects);
+        free(keys);
+        if (exception) objc_throw_to_guest(c, exception);
+        else R32(c, objc_to_guest(result));
+        return 1;
+    }
+    case SP_TEXT_EDITING:
+        if ([target isKindOfClass:[NSTextStorage class]]) note_text_editing(target, p->special_arg);
+        return 0;
+    case SP_STRING_VALUE: {
+        if (!__atomic_load_n(&text_editing_count, __ATOMIC_ACQUIRE) || start) return 0;
+        if (![target isKindOfClass:[NSControl class]]) return 0;
+        NSText *editor = [(NSControl *)target currentEditor];
+        if (![editor isKindOfClass:[NSTextView class]] || !text_editing([(NSTextView *)editor textStorage])) return 0;
+        R32(c, objc_to_guest([[[editor string] copy] autorelease]));
+        return 1;
+    }
+    case SP_GRADIENT: {
+        if (![target isKindOfClass:[NSGradient class]]) return 0;
+        NSMutableArray *colors = [NSMutableArray array];
+        CGFloat locations[256];
+        for (uint32_t a = args; colors.count < 256 && gr32(a); a += 12) {
+            id color = objc_from_guest(gr32(a));
+            if (!color) break;
+            double location;
+            memcpy(&location, g2h(a + 4), sizeof(location));
+            locations[colors.count] = location;
+            [colors addObject:color];
+        }
+        id result = nil, exception = nil;
+        @try {
+            result = [(NSGradient *)target initWithColors:colors atLocations:locations
+                                               colorSpace:[NSColorSpace genericRGBColorSpace]];
+        } @catch (id e) {
+            exception = e;
+        }
+        if (exception) objc_throw_to_guest(c, exception);
+        else R32(c, objc_to_guest(result));
+        return 1;
+    }
+    case SP_FASTENUM:
+        if (p->nargs != 3) return 0;
+        fast_enumeration(c, target, args);
+        return 1;
+    case SP_METHOD_FOR:
+        R32(c, objc_lookup_imp(self, gr32(args), 0));
+        return 1;
+    case SP_INSTANCE_METHOD_FOR: {
+        uint32_t gsel = sel_canonical(gr32(args));
+        struct gclass *g = gclass_at(self);
+        struct gmethod *m = g && !g->meta ? gclass_find(g, gsel) : NULL;
+        if (!m && object_isClass(target)) {
+            for (Class k = (Class)target; k && !m; k = class_getSuperclass(k)) {
+                struct gclass *cat = objc_host_category_record(k, 0);
+                m = cat ? gclass_find_own(cat, gsel) : NULL;
+            }
+        }
+        if (m) R32(c, m->imp);
+        else R32(c, object_isClass(target) ? class_forwarder((Class)target, sel_host(gsel)) : forwarders[0]);
+        return 1;
+    }
+    case SP_BYTES:
+    case SP_MUTABLE_BYTES:
+    case SP_BITMAP:
+        if (p->nargs != 0) return 0;
+        return pointer_return(c, p, target, start, sel, args, hidden, stret);
+    case SP_NEXT_EVENT: {
+        if (stret || p->nargs != 4 || target != NSApp || !pthread_main_np()) return 0;
+        static id distant_past;
+        if (!distant_past) distant_past = [[NSDate distantPast] retain];
+        int skip = s32_event_poll_skip();
+        id until = objc_from_guest(gr32(args + p->args[p->special_arg].goff));
+        if (!until || until == distant_past ||
+            ([until isKindOfClass:[NSDate class]] && [until timeIntervalSinceNow] <= 0)) {
+            id mode = skip ? nil : objc_from_guest(gr32(args + p->args[2].goff));
+            if (skip || ([mode isKindOfClass:[NSString class]] && s32_event_poll_empty((CFStringRef)mode))) {
+                R32(c, 0);
+                return 1;
+            }
+        }
+        s32_event_poll_reset();
+        call_host(c, p, target, start, sel, args, hidden, stret, nil);
+        if (c->eax) s32_event_peek_found(objc_from_guest(c->eax));
+        s32_event_poll_done(c->eax != 0);
+        return 1;
+    }
+    case SP_POST_EVENT:
+        s32_event_poll_reset();
+        return 0;
+    case SP_CONTENT_VIEW: {
+        if (stret || p->nargs) return 0;
+        id view = objc_full_screen_content_view(target);
+        if (!view) view = objc_lost_content_view(target);
+        if (!view) return 0;
+        R32(c, objc_to_guest(view));
+        return 1;
+    }
+    case SP_IN_FULL_SCREEN: {
+        if (stret || p->nargs) return 0;
+        int state = objc_full_screen_state(target);
+        if (state < 0) return 0;
+        R32(c, (uint32_t)state);
+        return 1;
+    }
+    case SP_FILE: {
+        if (p->special_arg >= p->nargs || *otype_skip_qualifiers(p->args[p->special_arg].htype) != '@') return 0;
+        id value = objc_from_guest(gr32(args + p->args[p->special_arg].goff));
+        id file = nil;
+        @try {
+            file = value ? system_file_argument(value) : nil;
+        } @catch (id e) {
+            file = nil;
+        }
+        if (!file) return 0;
+        call_host(c, p, target, start, sel, args, hidden, stret, file);
+        return 1;
+    }
+    case SP_PERFORM: {
+        if (stret || p->nargs != p->special_arg + 1) return 0;
+        SEL inner = sel_host(gr32(args));
+        struct plan *other = inner ? plan_for(start ? start : object_getClass(target), inner, target) : NULL;
+        if (!other || other->special || other->nargs != p->special_arg) return 0;
+        for (int i = 0; i < other->nargs; ++i)
+            if (other->args[i].gsize != 4) return 0;
+        if (!pthread_main_np() && needs_main_thread(target, inner)) {
+            dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, other, target, start, inner, args + 4, hidden, 0, nil); });
+        } else {
+            call_host(c, other, target, start, inner, args + 4, hidden, 0, nil);
+        }
+        return 1;
+    }
+    case SP_CODE_VALUES: {
+        id exception = nil;
+        @try {
+            objc_code_values(target, args, p->special_arg);
+        } @catch (id e) {
+            exception = e;
+        }
+        if (exception) objc_throw_to_guest(c, exception);
+        return 1;
+    }
+    case SP_REDRAW:
+        if (sel == @selector(setNeedsDisplayInRect:) || sel == @selector(displayRect:)) {
+            float r[4];
+            memcpy(r, g2h(args), sizeof(r));
+            NSRect rect = NSMakeRect(r[0], r[1], r[2], r[3]);
+            s32_window_surface_redraw(target, &rect);
+        } else if (sel != @selector(setNeedsDisplay:) || (uint8_t)gr32(args)) {
+            s32_window_surface_redraw(target, NULL);
+        }
+        return 0;
+    case SP_REPLACE:
+        if (!p->replacement || ![target respondsToSelector:p->replacement]) return 0;
+        {
+            struct plan *other = plan_for(start ? start : object_getClass(target), p->replacement, target);
+            if (!other) return 0;
+            call_host(c, other, target, Nil, p->replacement, args, hidden, stret, nil);
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static void report_unknown(uint32_t self, uint32_t gsel)
+{
+    static int reported;
+    if (reported++ < 16) {
+        const char *name = gsel && gmem_is_mapped(gsel, 1) ? (const char *)g2h(gsel) : "?";
+        s32_warn("objc: message %s sent to 0x%08x, which is not an object this runtime knows", name, self);
+    }
+}
+
+IMP objc_native_imp(id self, SEL sel);
+
+static int finish_explicit_dealloc(id target)
+{
+    if (target == releasing || object_isClass(target)) return 0;
+    struct gclass *g = gclass_for_host_class(object_getClass(target));
+    if (!g || g->meta) return 0;
+    IMP release = objc_native_imp(target, @selector(release));
+    if (!release) return 0;
+    pthread_mutex_lock(&finished_lock);
+    umap_put(&finished, (uintptr_t)target, 1);
+    pthread_mutex_unlock(&finished_lock);
+    s32_debug("objc: %s was sent dealloc directly; it is freed once the host lets go of it", object_getClassName(target));
+    ((void (*)(id, SEL))release)(target, @selector(release));
+    return 1;
+}
+
+static int take_finished(id object)
+{
+    pthread_mutex_lock(&finished_lock);
+    int found = umap_get(&finished, (uintptr_t)object, NULL);
+    if (found) umap_del(&finished, (uintptr_t)object);
+    pthread_mutex_unlock(&finished_lock);
+    return found;
+}
+
+static int needs_main_thread(id target, SEL sel)
+{
+    static Class window_class;
+    if (object_isClass(target) || strncmp(sel_getName(sel), "init", 4)) return 0;
+    if (!window_class) window_class = [NSWindow class];
+    return [target isKindOfClass:window_class];
+}
+
+static void forward(struct gcall *c, int stret, int super)
+{
+    unsigned base = stret ? 1 : 0;
+    uint32_t hidden = stret ? A(c, 0) : 0;
+    uint32_t self = A(c, base);
+    int stable;
+    SEL sel;
+    struct thread_cache *t = thread_cache(__atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE));
+    uint32_t gsel = selector_pair_in(t, A(c, base + 1), &stable, &sel);
+    Class start = Nil;
+    if (super) {
+        start = pending_super;
+        pending_super = Nil;
+    }
+    if (stret) {
+        c->eax = hidden;
+        c->pop = 4;
+    }
+    id target = objc_from_guest(self);
+    if (!target) {
+        report_unknown(self, gsel);
+        return;
+    }
+    Class cls = start ? start : object_getClass(target);
+    if (objc_trace) {
+        fprintf(stderr, "32silicon: objc: guest sends %c[%s %s]%s\n", object_isClass(target) ? '+' : '-',
+                object_getClassName(target), sel_getName(sel), start ? " to super" : "");
+    }
+    if (start && sel == @selector(dealloc) && finish_explicit_dealloc(target)) return;
+    if (start && target == focus_bracket && (sel == @selector(lockFocus) || sel == @selector(unlockFocus))) return;
+    struct plan *p = plan_for_in(t, cls, sel, target);
+    if (!p) {
+        @try {
+            [target doesNotRecognizeSelector:sel];
+        } @catch (id exception) {
+            objc_throw_to_guest(c, exception);
+        }
+        return;
+    }
+    uint32_t args = c->sp + 4 + 4 * (base + 2);
+    if (p->special && handle_special(c, p, target, start, sel, self, args, hidden, stret)) return;
+    if (!pthread_main_np() && needs_main_thread(target, sel)) {
+        dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
+        return;
+    }
+    call_host(c, p, target, start, sel, args, hidden, stret, nil);
+}
+
+BRIDGE(b_forward)
+{
+    forward(c, 0, 0);
+}
+
+BRIDGE(b_forward_stret)
+{
+    forward(c, 1, 0);
+}
+
+BRIDGE(b_forward_super)
+{
+    forward(c, 0, 1);
+}
+
+BRIDGE(b_forward_super_stret)
+{
+    forward(c, 1, 1);
+}
+
+static pthread_mutex_t class_forwarders_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct umap class_forwarders, class_of_forwarder;
+
+static void forward_from_class(struct gcall *c, int stret)
+{
+    uint64_t v = 0;
+    pthread_mutex_lock(&class_forwarders_lock);
+    int found = umap_get(&class_of_forwarder, c->id, &v);
+    pthread_mutex_unlock(&class_forwarders_lock);
+    pending_super = found ? (Class)(uintptr_t)v : Nil;
+    forward(c, stret, found);
+}
+
+BRIDGE(b_forward_class)
+{
+    forward_from_class(c, 0);
+}
+
+BRIDGE(b_forward_class_stret)
+{
+    forward_from_class(c, 1);
+}
+
+static uint32_t class_forwarder(Class cls, SEL sel)
+{
+    struct plan *p = sel && class_getInstanceMethod(cls, sel) ? plan_for(cls, sel, nil) : NULL;
+    int stret = p && p->ret_kind == R_STRUCT_MEM;
+    uint64_t key = (uint64_t)(uintptr_t)cls | (uint64_t)stret, v = 0;
+    pthread_mutex_lock(&class_forwarders_lock);
+    if (!umap_get(&class_forwarders, key, &v)) {
+        v = bridge_callback(stret ? b_forward_class_stret : b_forward_class, "objc forward from class");
+        umap_put(&class_forwarders, key, v);
+        umap_put(&class_of_forwarder, ((uint32_t)v - STUB_BASE) / STUB_SIZE, (uintptr_t)cls);
+    }
+    pthread_mutex_unlock(&class_forwarders_lock);
+    return (uint32_t)v;
+}
+
+uint32_t objc_forwarder(int stret)
+{
+    return forwarders[stret ? 1 : 0];
+}
+
+static uint32_t block_method(uint32_t gsel)
+{
+    const char *name = g2h(gsel);
+    if (!strcmp(name, "copy") || !strcmp(name, "retain") || !strcmp(name, "copyWithZone:")) return block_symbols[3];
+    if (!strcmp(name, "release")) return block_symbols[4];
+    if (!strcmp(name, "autorelease") || !strcmp(name, "self")) return block_symbols[5];
+    return 0;
+}
+
+static unsigned kvo_observed;
+static struct umap kvo_blocks;
+static int kvo_is_observed(uint32_t block);
+static int kvo_routes_to_host(uint32_t block, struct gclass *g, uint32_t gsel);
+
+uint32_t objc_lookup_imp(uint32_t self, uint32_t gsel, int stret)
+{
+    uint32_t raw = gsel, isa = 0;
+    uint32_t generation = __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE);
+    struct thread_cache *t = thread_cache(generation);
+    int handle = self >= HANDLE_BASE && handle_is(self);
+    int cached = 0;
+    int observed = !handle && __atomic_load_n(&kvo_observed, __ATOMIC_ACQUIRE) && kvo_is_observed(self);
+    if (self && t && objc_trace <= 1 && !handle && !observed && gmem_is_mapped(self, 4)) {
+        isa = gr32(self);
+        struct send_entry *e = isa ? &t->send[send_slot(isa, raw, SEND_SLOTS)] : NULL;
+        if (e && e->cls == isa && e->sel == raw) return e->method ? e->method->imp : forwarders[stret ? 1 : 0];
+        cached = 1;
+    }
+    int stable;
+    gsel = selector_pair_in(t, gsel, &stable, NULL);
+    struct gclass *g = handle ? NULL : objc_receiver_class(self);
+    if (!g && !handle && guest_block(self)) {
+        uint32_t imp = block_method(gsel);
+        if (imp) return imp;
+    }
+    if (g) {
+        struct gclass *k = g->meta ? g->peer : g;
+        if (__atomic_load_n(&k->init_state, __ATOMIC_ACQUIRE) != 2) gclass_ensure_initialized(k);
+        if (observed && !g->meta && kvo_routes_to_host(self, g, gsel)) return forwarders[stret ? 1 : 0];
+        struct gmethod *m = gclass_find(g, gsel);
+        if (objc_trace > 1 && m) {
+            fprintf(stderr, "32silicon: objc: guest sends %c[%s %s] (guest)\n", g->meta ? '+' : '-', g->name,
+                    gmem_is_mapped(gsel, 1) ? (const char *)g2h(gsel) : "?");
+        }
+        if (cached && stable && isa == g->addr && __atomic_load_n(&k->init_state, __ATOMIC_ACQUIRE) == 2 &&
+            t->generation == generation && __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation) {
+            struct send_entry *e = &t->send[send_slot(isa, raw, SEND_SLOTS)];
+            e->cls = isa;
+            e->sel = raw;
+            e->method = m;
+        }
+        return m ? m->imp : forwarders[stret ? 1 : 0];
+    }
+    if (objc_host_categories_exist()) {
+        id object = objc_from_guest(self);
+        if (!object) return forwarders[stret ? 1 : 0];
+        Class cls = object_getClass(object);
+        struct host_entry *e = t && stable ? &t->hosts[send_slot((uint32_t)((uintptr_t)cls >> 3), raw, HOST_SLOTS)] : NULL;
+        if (e && e->cls == cls && e->sel == raw) return e->method ? e->method->imp : forwarders[stret ? 1 : 0];
+        struct gmethod *m = objc_host_category_find(object, gsel, 0);
+        if (e && t->generation == generation && __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation) {
+            e->cls = cls;
+            e->sel = raw;
+            e->method = m;
+        }
+        if (m) return m->imp;
+    }
+    return forwarders[stret ? 1 : 0];
+}
+
+static uint32_t lookup_super(uint32_t super_struct, uint32_t gsel, int stret)
+{
+    uint32_t start = gr32(super_struct + 4);
+    uint32_t raw = gsel;
+    uint32_t generation = __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE);
+    struct thread_cache *t = start ? thread_cache(generation) : NULL;
+    if (t) {
+        struct send_entry *e = &t->super[send_slot(start, raw, SUPER_SLOTS)];
+        if (e->cls == start && e->sel == raw && e->method) return e->method->imp;
+    }
+    int stable;
+    gsel = sel_canonical_stable(gsel, &stable);
+    struct gclass *g = gclass_at(start);
+    Class host;
+    if (g) {
+        struct gmethod *m = gclass_find(g, gsel);
+        if (m && t && stable && t->generation == generation &&
+            __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation) {
+            struct send_entry *e = &t->super[send_slot(start, raw, SUPER_SLOTS)];
+            e->cls = start;
+            e->sel = raw;
+            e->method = m;
+        }
+        if (m) return m->imp;
+        host = g->native;
+    } else {
+        host = objc_class_host(start);
+        for (Class k = host; k && objc_host_categories_exist(); k = class_getSuperclass(k)) {
+            struct gclass *cat = objc_host_category_record(k, 0);
+            struct gmethod *m = cat ? gclass_find_own(cat, gsel) : NULL;
+            if (m) return m->imp;
+        }
+    }
+    pending_super = host;
+    return super_forwarders[stret ? 1 : 0];
+}
+
+BRIDGE(b_lookup)
+{
+    R32(c, objc_lookup_imp(A(c, 0), A(c, 1), 0));
+}
+
+BRIDGE(b_lookup_stret)
+{
+    R32(c, objc_lookup_imp(A(c, 0), A(c, 1), 1));
+}
+
+BRIDGE(b_lookup_super)
+{
+    R32(c, lookup_super(A(c, 0), A(c, 1), 0));
+}
+
+BRIDGE(b_lookup_super_stret)
+{
+    R32(c, lookup_super(A(c, 0), A(c, 1), 1));
+}
+
+BRIDGE(b_nesting)
+{
+    struct gthread *t = gthread_current();
+    R32(c, t ? (uint32_t)t->depth : 0);
+}
+
+BRIDGE(b_escape)
+{
+    static int warned;
+    if (!warned++) {
+        id exception = objc_from_guest(A(c, 0));
+        s32_warn("objc: exception %s is caught across host frames (handler at depth %d, thrown at %d); "
+                 "those host frames are abandoned",
+                 exception ? object_getClassName(exception) : "nil", (int)A(c, 1),
+                 gthread_current() ? gthread_current()->depth : 0);
+    }
+}
+
+BRIDGE(b_report_uncaught)
+{
+    id exception = objc_from_guest(A(c, 0));
+    fflush(stdout);
+    if ([exception isKindOfClass:[NSException class]]) {
+        fprintf(stderr, "*** Terminating app due to uncaught exception '%s', reason: '%s'\n",
+                [[exception name] UTF8String], [[exception reason] UTF8String]);
+    } else {
+        fprintf(stderr, "*** Terminating app due to uncaught exception of class %s\n",
+                exception ? object_getClassName(exception) : "nil");
+    }
+    fflush(stderr);
+}
+
+void objc_note_exception(id exception)
+{
+    if ([exception isKindOfClass:[NSException class]]) {
+        s32_debug("objc: host exception %s: %s", [[exception name] UTF8String], [[exception reason] UTF8String]);
+    }
+}
+
+struct hplan {
+    int nargs;
+    char **htypes;
+    char **gtypes;
+    uint32_t *goff;
+    uint32_t gbytes;
+    char *hret;
+    char *gret;
+    uint32_t hret_size;
+    uint32_t gret_size;
+    int ret_kind;
+    int ret_alignment;
+    uint8_t *alignment;
+    char *hleaf;
+    char *gleaf;
+    uint32_t *hsize;
+    uint32_t *gsize;
+    uint8_t *pointer;
+    struct hbuffer *buffers;
+    char ret_hleaf;
+    char ret_gleaf;
+    char gret_code;
+    char hret_code;
+};
+
+/* a buffer a host caller hands to a program's method */
+enum { TO_GUEST = 1, FROM_GUEST = 2 };
+struct hbuffer {
+    int kind, from, way;
+    uint32_t hsize, gsize;
+};
+
+static const struct {
+    const char *selector;
+    int arg, kind, from, way;
+} host_buffers[] = {
+    {"getCharacters:", 0, N_LENGTH, 0, FROM_GUEST},
+    {"getCharacters:range:", 0, N_RANGE, 1, FROM_GUEST},
+    {"initWithCharacters:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"stringWithCharacters:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"getCString:maxLength:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"getCString:maxLength:encoding:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"getCString:maxLength:range:remainingRange:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"getBytes:maxLength:usedLength:encoding:options:range:remainingRange:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"getBytes:", 0, N_LENGTH, 0, FROM_GUEST},
+    {"getBytes:length:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"getBytes:range:", 0, N_RANGE, 1, FROM_GUEST},
+    {"initWithBytes:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"initWithBytes:length:encoding:", 0, N_NUMBER, 1, TO_GUEST},
+    {"dataWithBytes:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"appendBytes:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"replaceBytesInRange:withBytes:", 1, N_RANGE, 0, TO_GUEST},
+    {"replaceBytesInRange:withBytes:length:", 1, N_NUMBER, 2, TO_GUEST},
+    {"read:maxLength:", 0, N_NUMBER, 1, FROM_GUEST},
+    {"write:maxLength:", 0, N_NUMBER, 1, TO_GUEST},
+    {"encodeBytes:length:", 0, N_NUMBER, 1, TO_GUEST},
+    {"encodeBytes:length:forKey:", 0, N_NUMBER, 1, TO_GUEST},
+    {"showPackedGlyphs:length:glyphRange:atPoint:font:color:printingAdjustment:", 0, N_NUMBER, 1, TO_GUEST},
+};
+
+static struct hbuffer buffer_for(const char *selector, int arg, const char *htype, const char *gtype, int nargs)
+{
+    struct hbuffer b = {N_ONE, 0, TO_GUEST | FROM_GUEST, 1, 1};
+    const char *h = otype_skip_qualifiers(htype), *g = otype_skip_qualifiers(gtype);
+    if ((*h != '^' && *h != '*') || (*g != '^' && *g != '*') || h[1] == '?') return b;
+    for (size_t k = 0; k < sizeof(host_buffers) / sizeof(host_buffers[0]); ++k)
+        if (host_buffers[k].arg == arg && !strcmp(host_buffers[k].selector, selector)) {
+            b.kind = host_buffers[k].kind;
+            b.from = host_buffers[k].from;
+            b.way = host_buffers[k].way;
+        }
+    for (size_t k = 0; b.kind == N_ONE && k < sizeof(array_arguments) / sizeof(array_arguments[0]); ++k)
+        if (array_arguments[k].arg == arg && array_arguments[k].kind <= N_LENGTH && !strcmp(array_arguments[k].selector, selector)) {
+            b.kind = array_arguments[k].kind;
+            b.from = array_arguments[k].from;
+            if (array_arguments[k].out_only) b.way = FROM_GUEST;
+        }
+    int count = keyword_index(selector, "count");
+    if (b.kind == N_ONE && count >= 0 && count != arg && count < nargs && *h == '^' && h[1] != 'v') {
+        b.kind = N_NUMBER;
+        b.from = count;
+    }
+    if (b.kind == N_ONE) return b;
+    if (*htype == 'r') b.way = TO_GUEST;
+    if (*h == '^' && h[1] != 'v' && *g == '^' && g[1] != 'v') {
+        b.hsize = otype_size(h + 1, 0, NULL);
+        b.gsize = otype_size(g + 1, 1, NULL);
+        if (!b.hsize || !b.gsize) b.kind = N_ONE;
+    }
+    return b;
+}
+
+static uint32_t buffer_count(const struct hplan *p, const struct hbuffer *b, void **host_args, uint32_t gself)
+{
+    uint64_t v = 0;
+    switch (b->kind) {
+    case N_NUMBER:
+        memcpy(&v, host_args[b->from], otype_size(p->htypes[b->from], 0, NULL) == 8 ? 8 : 4);
+        break;
+    case N_RANGE: v = ((const NSRange *)host_args[b->from])->length; break;
+    case N_FIXED: v = (uint64_t)b->from; break;
+    case N_COUNT: v = [(id)objc_from_guest(gself) count]; break;
+    case N_LENGTH: v = [(id)objc_from_guest(gself) length]; break;
+    default: v = 1;
+    }
+    return v > 0x7fffffff ? 0 : (uint32_t)v;
+}
+
+static struct hplan *hplan_for(struct gmethod *m)
+{
+    if (m->plan) return m->plan;
+    const char *hparts[48], *gparts[48];
+    int hn = otype_method_args(m->host_types ? m->host_types : "v@:", hparts, 48);
+    int gn = otype_method_args(m->types ? (const char *)g2h(m->types) : "v@:", gparts, 48);
+    struct hplan *p = calloc(1, sizeof(*p));
+    p->nargs = (hn < gn ? hn : gn) - 3;
+    if (p->nargs < 0) p->nargs = 0;
+    p->htypes = calloc((size_t)p->nargs + 1, sizeof(char *));
+    p->gtypes = calloc((size_t)p->nargs + 1, sizeof(char *));
+    p->goff = calloc((size_t)p->nargs + 1, sizeof(uint32_t));
+    p->alignment = calloc((size_t)p->nargs + 1, 1);
+    p->hleaf = calloc((size_t)p->nargs + 1, 1);
+    p->gleaf = calloc((size_t)p->nargs + 1, 1);
+    p->hsize = calloc((size_t)p->nargs + 1, sizeof(uint32_t));
+    p->gsize = calloc((size_t)p->nargs + 1, sizeof(uint32_t));
+    p->pointer = calloc((size_t)p->nargs + 1, 1);
+    p->buffers = calloc((size_t)p->nargs + 1, sizeof(*p->buffers));
+    const char *name = m->sel ? (const char *)g2h(m->sel) : "";
+    Class owner = m->owner ? (m->owner->shadow ? m->owner->shadow : m->owner->native) : Nil;
+    uint32_t offset = 0;
+    for (int i = 0; i < p->nargs; ++i) {
+        p->htypes[i] = dup_type(hparts[3 + i]);
+        p->gtypes[i] = dup_type(gparts[3 + i]);
+        p->alignment[i] = (uint8_t)alignment_value(owner, name, i, p->htypes[i]);
+        p->buffers[i] = buffer_for(name, i, p->htypes[i], p->gtypes[i], p->nargs);
+        p->goff[i] = offset;
+        offset += (otype_size(p->gtypes[i], 1, NULL) + 3) & ~3u;
+        const char *h = otype_skip_qualifiers(p->htypes[i]);
+        p->pointer[i] = (*h == '^' && h[1] != 'v' && h[1] != '?') || p->buffers[i].kind;
+        if (!otype_single_leaf(p->htypes[i], 0, &p->hleaf[i], &p->hsize[i]) ||
+            !otype_single_leaf(p->gtypes[i], 1, &p->gleaf[i], &p->gsize[i]))
+            p->hleaf[i] = p->gleaf[i] = 0;
+    }
+    p->gbytes = offset;
+    p->hret = dup_type(hn ? hparts[0] : "v");
+    p->gret = dup_type(gn ? gparts[0] : "v");
+    p->hret_size = otype_size(p->hret, 0, NULL);
+    p->gret_size = otype_size(p->gret, 1, NULL);
+    p->ret_kind = return_kind(p->gret, p->gret_size);
+    p->ret_alignment = !strchr(name, ':') && alignment_value(owner, name, 0, p->hret);
+    uint32_t leaf_size;
+    if (!otype_single_leaf(p->hret, 0, &p->ret_hleaf, &leaf_size) || leaf_size != p->hret_size ||
+        !otype_single_leaf(p->gret, 1, &p->ret_gleaf, &leaf_size) || leaf_size != p->gret_size)
+        p->ret_hleaf = p->ret_gleaf = 0;
+    p->gret_code = *otype_skip_qualifiers(p->gret);
+    p->hret_code = p->hret[0] == 'v' ? 'Q' : *otype_skip_qualifiers(p->hret);
+    m->plan = p;
+    return p;
+}
+
+struct guest_frame {
+    uint32_t words[260];
+    unsigned count;
+    uint32_t hidden;
+    uint32_t temps[48];
+    uint32_t counts[48];
+    void *host_pointers[48];
+};
+
+static void build_guest_frame(struct hplan *p, struct gmethod *m, uint32_t gself, void **host_args,
+                              struct guest_frame *f)
+{
+    memset(f->temps, 0, sizeof(f->temps));
+    unsigned base = 0;
+    f->hidden = 0;
+    if (p->ret_kind == R_STRUCT_MEM) {
+        f->hidden = gcalloc(1, p->gret_size + 16);
+        f->words[base++] = f->hidden;
+    }
+    f->words[base++] = gself;
+    f->words[base++] = m->sel;
+    uint8_t *gargs = (uint8_t *)&f->words[base];
+    memset(gargs, 0, p->gbytes);
+    for (int i = 0; i < p->nargs && i < 48; ++i) {
+        f->host_pointers[i] = NULL;
+        if (p->hleaf[i] && !p->pointer[i] && !p->alignment[i]) {
+            otype_leaf_h2g(p->hleaf[i], host_args[i], p->gleaf[i], gargs + p->goff[i], p->gsize[i]);
+            continue;
+        }
+        const char *h = otype_skip_qualifiers(p->htypes[i]);
+        const struct hbuffer *b = &p->buffers[i];
+        if (b->kind) {
+            uint8_t *host = NULL;
+            memcpy(&host, host_args[i], sizeof(host));
+            if (host && !h_in_guest(host)) {
+                uint32_t n = buffer_count(p, b, host_args, gself), temp = gcalloc(n + 1, b->gsize);
+                const char *g = otype_skip_qualifiers(p->gtypes[i]);
+                if (b->way & TO_GUEST) {
+                    if (b->hsize == b->gsize) memcpy(g2h(temp), host, (size_t)n * b->hsize);
+                    else for (uint32_t k = 0; k < n; ++k) otype_h2g(h + 1, host + (size_t)k * b->hsize, g + 1, g2h(temp + k * b->gsize));
+                }
+                f->temps[i] = temp;
+                f->counts[i] = n;
+                f->host_pointers[i] = host;
+                memcpy(gargs + p->goff[i], &temp, 4);
+                continue;
+            }
+        }
+        if (*h == '^' && h[1] != 'v' && h[1] != '?') {
+            void *host = NULL;
+            memcpy(&host, host_args[i], sizeof(host));
+            const char *g = otype_skip_qualifiers(p->gtypes[i]);
+            if (host && !h_in_guest(host)) {
+                uint32_t gsize = otype_size(g + 1, 1, NULL);
+                if (gsize) {
+                    uint32_t temp = gcalloc(1, gsize + 16);
+                    otype_h2g(h + 1, host, g + 1, g2h(temp));
+                    f->temps[i] = temp;
+                    f->host_pointers[i] = host;
+                    memcpy(gargs + p->goff[i], &temp, 4);
+                    continue;
+                }
+            }
+        }
+        if (p->alignment[i]) {
+            int64_t v = 0;
+            uint32_t size = otype_size(p->htypes[i], 0, NULL);
+            memcpy(&v, host_args[i], size < sizeof(v) ? size : sizeof(v));
+            int32_t g = (int32_t)alignment_to_guest(v);
+            memcpy(gargs + p->goff[i], &g, 4);
+            continue;
+        }
+        otype_h2g(p->htypes[i], host_args[i], p->gtypes[i], gargs + p->goff[i]);
+    }
+    f->count = base + p->gbytes / 4;
+}
+
+static void finish_guest_frame(struct hplan *p, struct guest_frame *f)
+{
+    for (int i = 0; i < p->nargs && i < 48; ++i) {
+        if (!f->temps[i]) continue;
+        const char *h = otype_skip_qualifiers(p->htypes[i]);
+        const char *g = otype_skip_qualifiers(p->gtypes[i]);
+        const struct hbuffer *b = &p->buffers[i];
+        if (b->kind) {
+            uint8_t *host = f->host_pointers[i];
+            if ((b->way & FROM_GUEST) && b->hsize == b->gsize) memcpy(host, g2h(f->temps[i]), (size_t)f->counts[i] * b->hsize);
+            else if (b->way & FROM_GUEST)
+                for (uint32_t k = 0; k < f->counts[i]; ++k) otype_g2h(g + 1, g2h(f->temps[i] + k * b->gsize), h + 1, host + (size_t)k * b->hsize);
+        } else if (p->htypes[i][0] != 'r') otype_g2h(g + 1, g2h(f->temps[i]), h + 1, f->host_pointers[i]);
+        gfree(f->temps[i]);
+    }
+}
+
+static void call_guest_method(struct hplan *p, struct gmethod *m, uint32_t gself, void **host_args, void *hret)
+{
+    struct thread_cache *t = thread_cache(__atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE));
+    struct guest_frame *f = t && t->spare_frame ? t->spare_frame : malloc(sizeof(*f));
+    if (t && t->spare_frame == f) t->spare_frame = NULL;
+    build_guest_frame(p, m, gself, host_args, f);
+    uint8_t gret[16] = {0};
+    if (p->ret_kind == R_FLOAT) {
+        double v = cpu_call_fp(m->imp, f->words, f->count);
+        if (p->gret_code == 'f') {
+            float x = (float)v;
+            memcpy(gret, &x, 4);
+        } else {
+            memcpy(gret, &v, 8);
+        }
+    } else {
+        uint64_t r = cpu_call(m->imp, f->words, f->count);
+        memcpy(gret, &r, 8);
+    }
+    finish_guest_frame(p, f);
+    if (hret && p->ret_kind != R_VOID) {
+        if (p->ret_kind == R_STRUCT_MEM) {
+            otype_g2h(p->gret, g2h(f->hidden), p->hret, hret);
+        } else if (p->ret_alignment) {
+            int32_t g;
+            memcpy(&g, gret, 4);
+            int64_t v = alignment_to_host(g);
+            memcpy(hret, &v, p->hret_size < sizeof(v) ? p->hret_size : sizeof(v));
+        } else if (p->ret_hleaf) {
+            otype_leaf_g2h(p->ret_gleaf, gret, p->ret_hleaf, hret, p->hret_size);
+        } else {
+            otype_g2h(p->gret, gret, p->hret, hret);
+        }
+    }
+    if (f->hidden) gfree(f->hidden);
+    if (t && !t->spare_frame) t->spare_frame = f;
+    else free(f);
+}
+
+static struct umap original_imps;
+
+static struct gmethod *guest_method_for(id self, SEL sel, uint32_t *gself)
+{
+    uint32_t gsel = sel_guest(sel);
+    if (object_isClass(self)) {
+        uint32_t gcls = objc_mirror((Class)self);
+        *gself = gcls;
+        struct gclass *g = gclass_at(gcls);
+        if (g && !g->meta) {
+            struct gmethod *m = find_cached(g->peer, gsel);
+            if (m) return m;
+        }
+        return objc_host_category_find(self, gsel, 1);
+    }
+    uint32_t block = twin_guest(self);
+    if (block) {
+        *gself = block;
+        struct gclass *g = gclass_at(gr32(block));
+        struct gmethod *m = g ? find_cached(g, gsel) : NULL;
+        if (m) return m;
+    }
+    struct gmethod *m = objc_host_category_find(self, gsel, 0);
+    if (m) *gself = objc_to_guest(self);
+    return m;
+}
+
+static struct umap own_cache;
+
+static uint64_t sel_key(SEL sel)
+{
+    return (uint64_t)(uintptr_t)(void *)sel;
+}
+
+static IMP lookup_two_level(struct umap *outer, Class cls, SEL sel, int *found)
+{
+    uint64_t inner = 0, v = 0;
+    *found = umap_get(outer, (uintptr_t)cls, &inner) && umap_get((struct umap *)(uintptr_t)inner, sel_key(sel), &v);
+    return (IMP)(uintptr_t)v;
+}
+
+static void store_two_level(struct umap *outer, Class cls, SEL sel, IMP imp)
+{
+    uint64_t inner = 0;
+    if (!umap_get(outer, (uintptr_t)cls, &inner)) {
+        inner = (uintptr_t)calloc(1, sizeof(struct umap));
+        umap_put(outer, (uintptr_t)cls, inner);
+    }
+    umap_put((struct umap *)(uintptr_t)inner, sel_key(sel), imp ? (uintptr_t)imp : 1);
+}
+
+static void flush_own_cache(void)
+{
+    s32_rlock_lock(&objc_lock);
+    for (uint32_t k = 0; k < own_cache.capacity; ++k) {
+        if (!own_cache.keys[k]) continue;
+        struct umap *inner = (struct umap *)(uintptr_t)own_cache.values[k];
+        free(inner->keys);
+        free(inner->values);
+        free(inner);
+    }
+    free(own_cache.keys);
+    free(own_cache.values);
+    memset(&own_cache, 0, sizeof(own_cache));
+    s32_rlock_unlock(&objc_lock);
+}
+
+static IMP own_imp(Class cls, SEL sel)
+{
+    int found;
+    s32_rlock_lock(&objc_lock);
+    IMP imp = lookup_two_level(&own_cache, cls, sel, &found);
+    s32_rlock_unlock(&objc_lock);
+    if (found) return (uintptr_t)imp == 1 ? NULL : imp;
+    imp = NULL;
+    unsigned count = 0;
+    Method *list = class_copyMethodList(cls, &count);
+    for (unsigned k = 0; k < count && !imp; ++k) {
+        if (method_getName(list[k]) == sel) imp = method_getImplementation(list[k]);
+    }
+    free(list);
+    s32_rlock_lock(&objc_lock);
+    store_two_level(&own_cache, cls, sel, imp);
+    s32_rlock_unlock(&objc_lock);
+    return imp;
+}
+
+static IMP original_for(Class cls, SEL sel)
+{
+    int found;
+    s32_rlock_lock(&objc_lock);
+    IMP imp = lookup_two_level(&original_imps, cls, sel, &found);
+    s32_rlock_unlock(&objc_lock);
+    return found && (uintptr_t)imp != 1 ? imp : NULL;
+}
+
+static void remember_original(Class cls, SEL sel, IMP imp)
+{
+    s32_rlock_lock(&objc_lock);
+    store_two_level(&original_imps, cls, sel, imp);
+    s32_rlock_unlock(&objc_lock);
+}
+
+static int our_imp(IMP imp);
+
+IMP objc_native_imp(id self, SEL sel)
+{
+    Class cls = object_getClass(self);
+    struct gclass *g = gclass_for_host_class(cls);
+    for (Class k = g && g->native ? g->native : cls; k; k = class_getSuperclass(k)) {
+        IMP imp = own_imp(k, sel);
+        if (!imp) continue;
+        if (!our_imp(imp)) return imp;
+        IMP original = original_for(k, sel);
+        if (original) return original;
+    }
+    return NULL;
+}
+
+static int kvo_is_observed(uint32_t block)
+{
+    s32_rlock_lock(&objc_lock);
+    int found = umap_get(&kvo_blocks, block, NULL);
+    s32_rlock_unlock(&objc_lock);
+    return found;
+}
+
+static int kvo_routes_to_host(uint32_t block, struct gclass *g, uint32_t gsel)
+{
+    id host = twin_host(block);
+    Class cls = host ? object_getClass(host) : Nil;
+    if (!cls || cls == g->shadow) return 0;
+    SEL sel = sel_host(gsel);
+    if (sel == @selector(class) || sel == @selector(dealloc)) return 0;
+    IMP imp = own_imp(cls, sel);
+    return imp && !our_imp(imp);
+}
+
+static void shadow_set_observation_info(id self, SEL _cmd, void *info)
+{
+    IMP imp = objc_native_imp(self, _cmd);
+    if (imp) ((void (*)(id, SEL, void *))imp)(self, _cmd, info);
+    uint32_t block = twin_guest(self);
+    if (!block) return;
+    s32_rlock_lock(&objc_lock);
+    int had = umap_get(&kvo_blocks, block, NULL);
+    if (info && !had) {
+        umap_put(&kvo_blocks, block, 1);
+        __atomic_add_fetch(&kvo_observed, 1, __ATOMIC_RELEASE);
+    } else if (!info && had) {
+        umap_del(&kvo_blocks, block);
+        __atomic_sub_fetch(&kvo_observed, 1, __ATOMIC_RELEASE);
+    }
+    s32_rlock_unlock(&objc_lock);
+}
+
+static int repeated_activation(SEL sel, uintptr_t note)
+{
+    static _Atomic int active;
+    static uintptr_t delivered;
+    if (sel == @selector(applicationDidBecomeActive:) && note != delivered) {
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+            [[NSNotificationCenter defaultCenter] addObserverForName:NSApplicationDidResignActiveNotification object:nil
+                                                               queue:nil usingBlock:^(NSNotification *n) { active = 0; }];
+        });
+        if (active) {
+            s32_debug("appkit: not passing on a second activation without a deactivation");
+            return 1;
+        }
+        active = 1;
+        [(id)delivered release];
+        delivered = (uintptr_t)[(id)note retain];
+    }
+    return 0;
+}
+
+static uintptr_t shadow_int_imp(id self, SEL _cmd, uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3,
+                                uintptr_t a4, uintptr_t a5)
+{
+    if (repeated_activation(_cmd, a0)) return 0;
+    uintptr_t in[6] = {a0, a1, a2, a3, a4, a5};
+    uint32_t gself = 0;
+    struct gmethod *m = guest_method_for(self, _cmd, &gself);
+    if (!m) {
+        IMP imp = objc_native_imp(self, _cmd);
+        if (!imp) return 0;
+        return ((uintptr_t(*)(id, SEL, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t))imp)(
+            self, _cmd, a0, a1, a2, a3, a4, a5);
+    }
+    struct hplan *p = hplan_for(m);
+    if (objc_trace) fprintf(stderr, "32silicon: objc: host calls guest -[%s %s]\n", object_getClassName(self), sel_getName(_cmd));
+    void *args[6];
+    for (int i = 0; i < 6; ++i) args[i] = &in[i];
+    uint64_t out = 0;
+    call_guest_method(p, m, gself, args, &out);
+    uintptr_t result = (uintptr_t)host_code_word(p->hret_code, &out);
+    if (_cmd == @selector(window:willUseFullScreenPresentationOptions:)) result = s32_unlocked_presentation(result);
+    return result;
+}
+
+/* for ... in over a collection of the program's own: extra[0..2] keep its extra words, extra[4] its mutation count */
+static NSUInteger shadow_enumerate(id self, SEL _cmd, NSFastEnumerationState *state, id __unsafe_unretained *buffer, NSUInteger length)
+{
+    uint32_t gself = 0;
+    struct gmethod *m = guest_method_for(self, _cmd, &gself);
+    if (!m) {
+        IMP imp = objc_native_imp(self, _cmd);
+        return imp ? ((NSUInteger(*)(id, SEL, NSFastEnumerationState *, id __unsafe_unretained *, NSUInteger))imp)(self, _cmd, state, buffer, length) : 0;
+    }
+    uint32_t room = (uint32_t)(length ? length : 1), gstate = gcalloc(1, 32 + 4 * room), gbuffer = gstate + 32;
+    gw32(gstate, (uint32_t)state->state);
+    memcpy(g2h(gstate + 12), state->extra, 20);
+    const uint32_t args[] = {gself, m->sel, gstate, gbuffer, (uint32_t)length};
+    uint32_t n = (uint32_t)cpu_call(m->imp, args, 5), items = gr32(gstate + 4), changes = gr32(gstate + 8);
+    state->state = gr32(gstate);
+    memcpy(state->extra, g2h(gstate + 12), 20);
+    state->extra[4] = changes ? gr32(changes) : 0;
+    state->mutationsPtr = &state->extra[4];
+    if (!items) n = 0;
+    id __unsafe_unretained *out = n <= length ? buffer : [[NSMutableData dataWithLength:n * sizeof(id)] mutableBytes];
+    for (uint32_t k = 0; k < n; ++k) out[k] = objc_from_guest(gr32(items + 4 * k));
+    state->itemsPtr = out;
+    gfree(gstate);
+    return n;
+}
+
+static void shadow_forward_invocation(id self, SEL _cmd, NSInvocation *invocation)
+{
+    SEL sel = [invocation selector];
+    uint32_t gself = 0;
+    struct gmethod *m = guest_method_for(self, sel, &gself);
+    if (!m) {
+        struct gmethod *custom = guest_method_for(self, _cmd, &gself);
+        if (custom) {
+            const uint32_t args[] = {gself, custom->sel, objc_to_guest(invocation)};
+            cpu_call(custom->imp, args, 3);
+            return;
+        }
+        IMP imp = objc_native_imp(self, _cmd);
+        if (imp) ((void (*)(id, SEL, NSInvocation *))imp)(self, _cmd, invocation);
+        else [self doesNotRecognizeSelector:sel];
+        return;
+    }
+    struct hplan *p = hplan_for(m);
+    NSMethodSignature *signature = [invocation methodSignature];
+    if (objc_trace) fprintf(stderr, "32silicon: objc: host invokes guest -[%s %s]\n", object_getClassName(self), sel_getName(sel));
+    void *args[48];
+    uint8_t *storage = calloc((size_t)p->nargs + 1, 64);
+    for (int i = 0; i < p->nargs && i < 48; ++i) {
+        args[i] = storage + 64 * i;
+        if ((NSUInteger)(i + 2) < [signature numberOfArguments]) [invocation getArgument:args[i] atIndex:(NSInteger)i + 2];
+    }
+    NSUInteger length = [signature methodReturnLength];
+    void *hret = calloc(1, length + 16);
+    uint32_t unused = 0;
+    if (sel == @selector(drawRect:) && p->nargs == 1 && [self isKindOfClass:[NSView class]]) s32_window_surface_view_draws(self, *(NSRect *)args[0]);
+    int bracket = sel == @selector(drawRect:) && focus_bracket != self && [self isKindOfClass:[NSView class]] &&
+                  guest_method_for(self, @selector(lockFocus), &unused);
+    id outer = focus_bracket;
+    if (bracket) {
+        static Class logged;
+        if (logged != object_getClass(self)) {
+            logged = object_getClass(self);
+            s32_debug("appkit: %s overrides lockFocus; it gets lockFocus and unlockFocus around drawRect:, as on 10.6",
+                      object_getClassName(self));
+        }
+        focus_bracket = self;
+        ((void (*)(id, SEL))objc_msgSend)(self, @selector(lockFocus));
+    }
+    call_guest_method(p, m, gself, args, hret);
+    if (bracket) {
+        if (guest_method_for(self, @selector(unlockFocus), &unused))
+            ((void (*)(id, SEL))objc_msgSend)(self, @selector(unlockFocus));
+        focus_bracket = outer;
+    }
+    if (length) [invocation setReturnValue:hret];
+    free(hret);
+    free(storage);
+}
+
+static void shadow_dealloc(id self, SEL _cmd)
+{
+    uint32_t gself = 0;
+    int done = take_finished(self);
+    if (done) s32_debug("objc: freeing %s %p, which its program had already sent dealloc", object_getClassName(self), self);
+    struct gmethod *m = done ? NULL : guest_method_for(self, _cmd, &gself);
+    id outer = releasing;
+    releasing = self;
+    if (m) {
+        const uint32_t args[] = {gself, m->sel};
+        cpu_call(m->imp, args, 2);
+    } else {
+        IMP imp = objc_native_imp(self, _cmd);
+        if (imp) ((void (*)(id, SEL))imp)(self, _cmd);
+    }
+    releasing = outer;
+    twin_release_block(self);
+}
+
+static void shadow_initialize(Class self, SEL _cmd)
+{
+    struct gclass *g = gclass_at(objc_mirror(self));
+    if (g && !g->meta) gclass_ensure_initialized(g);
+}
+
+static uint32_t keyed_ivar(id self, NSString *key, uint32_t *block, const char **type)
+{
+    *block = twin_guest(self);
+    struct gclass *g = *block ? gclass_at(gr32(*block)) : NULL;
+    const char *text = [key UTF8String];
+    if (!g || !text || ![object_getClass(self) accessInstanceVariablesDirectly]) return 0;
+    char name[256];
+    for (int k = 0; k < 4; ++k) {
+        snprintf(name, sizeof(name), k == 1 ? "_is%s" : k == 3 ? "is%s" : k ? "%s" : "_%s", text);
+        if (k & 1) {
+            char *first = name + (k == 1 ? 3 : 2);
+            *first = (char)toupper((unsigned char)*first);
+        }
+        uint32_t encoding = 0, ivar = gclass_find_ivar(g, name, &encoding);
+        if (ivar && encoding) {
+            *type = otype_skip_qualifiers(g2h(encoding));
+            return ivar;
+        }
+    }
+    return 0;
+}
+
+/* a nib sets an outlet without keeping it; setValue:forKey: keeps the new value */
+static int setting_from_nib(void)
+{
+    static uintptr_t connect;
+    if (!connect) {
+        Method m = class_getInstanceMethod(objc_getClass("NSNibOutletConnector"), sel_registerName("establishConnection"));
+        connect = m ? (uintptr_t)ptrauth_strip((void *)method_getImplementation(m), ptrauth_key_function_pointer) : 1;
+    }
+    void *frames[24];
+    int n = backtrace(frames, 24);
+    for (int k = 0; k < n; ++k)
+        if ((uintptr_t)frames[k] - connect < 0x1000) return 1;
+    return 0;
+}
+
+static NSValue *boxed_struct(const char *type, const void *guest)
+{
+    const float *f = guest;
+    const uint32_t *u = guest;
+    if (!strncmp(type, "{_NSPoint", 9) || !strncmp(type, "{CGPoint", 8)) return [NSValue valueWithPoint:NSMakePoint(f[0], f[1])];
+    if (!strncmp(type, "{_NSSize", 8) || !strncmp(type, "{CGSize", 7)) return [NSValue valueWithSize:NSMakeSize(f[0], f[1])];
+    if (!strncmp(type, "{_NSRect", 8) || !strncmp(type, "{CGRect", 7)) return [NSValue valueWithRect:NSMakeRect(f[0], f[1], f[2], f[3])];
+    if (!strncmp(type, "{_NSRange", 9)) return [NSValue valueWithRange:NSMakeRange(u[0], u[1])];
+    return nil;
+}
+
+static int unbox_struct(const char *type, id value, void *guest)
+{
+    float *f = guest;
+    uint32_t *u = guest;
+    if (![value isKindOfClass:[NSValue class]] || !boxed_struct(type, guest)) return 0;
+    if (!strncmp(type, "{_NSRange", 9)) {
+        NSRange r = [value rangeValue];
+        u[0] = (uint32_t)r.location;
+        u[1] = (uint32_t)r.length;
+    } else if (strstr(type, "Rect") && strstr(type, "Rect") < strchr(type, '=')) {
+        NSRect r = [value rectValue];
+        f[0] = (float)r.origin.x, f[1] = (float)r.origin.y, f[2] = (float)r.size.width, f[3] = (float)r.size.height;
+    } else if (type[1] == '_' ? type[4] == 'P' : type[3] == 'P') {
+        NSPoint p = [value pointValue];
+        f[0] = (float)p.x, f[1] = (float)p.y;
+    } else {
+        NSSize z = [value sizeValue];
+        f[0] = (float)z.width, f[1] = (float)z.height;
+    }
+    return 1;
+}
+
+static int set_keyed_ivar(id self, id value, NSString *key)
+{
+    uint32_t block;
+    const char *type = NULL;
+    uint32_t ivar = keyed_ivar(self, key, &block, &type);
+    if (!ivar) return 0;
+    uint32_t at = block + gr32(ivar + 8);
+    if (*type == '@') {
+        if (setting_from_nib()) {
+            gw32(at, objc_to_guest(value));
+            return 1;
+        }
+        id old = objc_from_guest(gr32(at));
+        gw32(at, objc_to_guest([value retain]));
+        [old autorelease];
+        return 1;
+    }
+    if (!strchr("cCsSiIlLqQfdB{", *type)) return 0;
+    if (!value) {
+        [self setNilValueForKey:key];
+        return 1;
+    }
+    float f = 0;
+    double d = 0;
+    switch (*type) {
+    case 'c': gw8(at, (uint8_t)[value charValue]); break;
+    case 'C': case 'B': gw8(at, [value unsignedCharValue]); break;
+    case 's': gw16(at, (uint16_t)[value shortValue]); break;
+    case 'S': gw16(at, [value unsignedShortValue]); break;
+    case 'i': case 'l': gw32(at, (uint32_t)[value intValue]); break;
+    case 'I': case 'L': gw32(at, [value unsignedIntValue]); break;
+    case 'q': gw64(at, (uint64_t)[value longLongValue]); break;
+    case 'Q': gw64(at, [value unsignedLongLongValue]); break;
+    case 'f': f = [value floatValue]; memcpy(g2h(at), &f, 4); break;
+    case 'd': d = [value doubleValue]; memcpy(g2h(at), &d, 8); break;
+    default: return unbox_struct(type, value, g2h(at));
+    }
+    return 1;
+}
+
+static void shadow_set_undefined(id self, SEL _cmd, id value, NSString *key)
+{
+    if (set_keyed_ivar(self, value, key)) return;
+    IMP imp = objc_native_imp(self, _cmd);
+    if (imp) ((void (*)(id, SEL, id, NSString *))imp)(self, _cmd, value, key);
+}
+
+static id shadow_get_undefined(id self, SEL _cmd, NSString *key)
+{
+    uint32_t block;
+    const char *type = NULL;
+    uint32_t ivar = keyed_ivar(self, key, &block, &type), at = ivar ? block + gr32(ivar + 8) : 0;
+    float f;
+    double d;
+    if (ivar) switch (*type) {
+    case '@': return objc_from_guest(gr32(at));
+    case 'c': return [NSNumber numberWithChar:(char)gr8(at)];
+    case 'C': return [NSNumber numberWithUnsignedChar:(unsigned char)gr8(at)];
+    case 'B': return [NSNumber numberWithBool:gr8(at)];
+    case 's': return [NSNumber numberWithShort:(short)gr16(at)];
+    case 'S': return [NSNumber numberWithUnsignedShort:gr16(at)];
+    case 'i': case 'l': return [NSNumber numberWithInt:(int)gr32(at)];
+    case 'I': case 'L': return [NSNumber numberWithUnsignedInt:gr32(at)];
+    case 'q': return [NSNumber numberWithLongLong:(long long)gr64(at)];
+    case 'Q': return [NSNumber numberWithUnsignedLongLong:gr64(at)];
+    case 'f': memcpy(&f, g2h(at), 4); return [NSNumber numberWithFloat:f];
+    case 'd': memcpy(&d, g2h(at), 8); return [NSNumber numberWithDouble:d];
+    case '{': {
+        NSValue *value = boxed_struct(type, g2h(at));
+        if (value) return value;
+    }
+    }
+    IMP imp = objc_native_imp(self, _cmd);
+    return imp ? ((id(*)(id, SEL, NSString *))imp)(self, _cmd, key) : nil;
+}
+
+static void shadow_outlet_setter(id self, SEL _cmd, id value)
+{
+    const char *name = sel_getName(_cmd);
+    size_t length = strlen(name);
+    if (length < 5) return;
+    char key[256];
+    snprintf(key, sizeof(key), "%.*s", (int)(length - 4), name + 3);
+    key[0] = (char)tolower((unsigned char)key[0]);
+    set_keyed_ivar(self, value, [NSString stringWithUTF8String:key]);
+}
+
+static void add_outlet_setter(Class cls, struct gclass *rec, Class parent, const char *key)
+{
+    if (!*key) return;
+    char selector[256];
+    snprintf(selector, sizeof(selector), "set%c%s:", toupper((unsigned char)*key), key + 1);
+    SEL sel = sel_registerName(selector);
+    if (gclass_find(rec, sel_guest(sel)) || objc_find_method_quietly(parent, sel)) return;
+    class_addMethod(cls, sel, (IMP)shadow_outlet_setter, "v@:@");
+}
+
+static void add_outlet_setters(Class cls, struct gclass *rec, Class parent)
+{
+    uint32_t list = rec->ivars;
+    uint32_t count = list ? gr32(list) : 0;
+    for (uint32_t k = 0; k < count; ++k) {
+        uint32_t name = gr32(list + 4 + 12 * k), type = gr32(list + 8 + 12 * k);
+        if (!name || !type || *(const char *)g2h(type) != '@') continue;
+        const char *key = g2h(name);
+        if (*key == '_') add_outlet_setter(cls, rec, parent, key);
+        add_outlet_setter(cls, rec, parent, *key == '_' ? key + 1 : key);
+    }
+}
+
+static int integer_shaped(const char *types)
+{
+    const char *parts[48];
+    int n = otype_method_args(types, parts, 48);
+    if (n < 3 || n > 9) return 0;
+    const char *r = otype_skip_qualifiers(parts[0]);
+    if (*r != 'v' && !otype_integer_class(r)) return 0;
+    for (int k = 3; k < n; ++k) {
+        if (!otype_integer_class(parts[k])) return 0;
+    }
+    return 1;
+}
+
+static IMP forwarding_imp(const char *types)
+{
+#if defined(__x86_64__)
+    if (otype_is_struct(types) && otype_size(types, 0, NULL) > 16) return (IMP)_objc_msgForward_stret;
+#else
+    (void)types;
+#endif
+    return _objc_msgForward;
+}
+
+static Protocol *__unsafe_unretained *host_protocols;
+static unsigned host_protocol_count;
+
+static int type_category(const char *t)
+{
+    t = otype_skip_qualifiers(t);
+    switch (*t) {
+    case '@': case '#': return 1;
+    case ':': return 2;
+    case '^': case '*': case '?': return 3;
+    case 'f': case 'd': case 'D': return 5;
+    case '{': case '(': case '[': return 6;
+    case 'v': return 7;
+    default: return 4;
+    }
+}
+
+static int types_compatible(const char *host, const char *guest)
+{
+    const char *h[48], *g[48];
+    int hn = otype_method_args(host, h, 48), gn = otype_method_args(guest, g, 48);
+    if (hn != gn) return 0;
+    for (int k = 0; k < hn; ++k) {
+        int a = type_category(h[k]), b = type_category(g[k]);
+        if (a != b) return 0;
+        if (a == 6) {
+            uint32_t hs = otype_size(h[k], 0, NULL), gs = otype_size(g[k], 1, NULL);
+            if ((hs == 0) != (gs == 0)) return 0;
+        }
+    }
+    return 1;
+}
+
+static const char *protocol_types(SEL sel, BOOL instance, const char *guest)
+{
+    if (!host_protocols) host_protocols = objc_copyProtocolList(&host_protocol_count);
+    for (unsigned k = 0; k < host_protocol_count; ++k) {
+        for (int required = 1; required >= 0; --required) {
+            struct objc_method_description d = protocol_getMethodDescription(host_protocols[k], sel, required, instance);
+            if (d.name && d.types && types_compatible(d.types, guest)) return d.types;
+        }
+    }
+    return NULL;
+}
+
+Method objc_find_method_quietly(Class cls, SEL sel)
+{
+    for (Class c = cls; c; c = class_getSuperclass(c)) {
+        unsigned count = 0;
+        Method *list = class_copyMethodList(c, &count);
+        Method found = NULL;
+        for (unsigned k = 0; k < count && !found; ++k) {
+            if (method_getName(list[k]) == sel) found = list[k];
+        }
+        free(list);
+        if (found) return found;
+    }
+    return NULL;
+}
+
+static __thread int forwarding_represented;
+
+static void represented_url_imp(id self, SEL _cmd, NSURL *url)
+{
+    Class c = object_getClass(self);
+    while (c && own_imp(c, _cmd) != (IMP)represented_url_imp) c = class_getSuperclass(c);
+    IMP original = c ? class_getMethodImplementation(class_getSuperclass(c), _cmd) : NULL;
+    if (original) ((void (*)(id, SEL, NSURL *))original)(self, _cmd, url);
+    if (forwarding_represented) return;
+    forwarding_represented = 1;
+    NSString *path = [url isFileURL] ? [url path] : nil;
+    @try {
+        [(NSWindow *)self setRepresentedFilename:path ? path : @""];
+    } @finally {
+        forwarding_represented = 0;
+    }
+}
+
+static void install_window_hooks(Class target, SEL sel)
+{
+    if (class_isMetaClass(target) || sel != @selector(setRepresentedFilename:)) return;
+    if (![target isSubclassOfClass:[NSWindow class]]) return;
+    if (own_imp(target, @selector(setRepresentedURL:))) return;
+    class_addMethod(target, @selector(setRepresentedURL:), (IMP)represented_url_imp, "v@:@");
+}
+
+void objc_install_method(Class target, struct gmethod *m, Class parent, int replace)
+{
+    const char *name = g2h(m->sel);
+    int meta = class_isMetaClass(target);
+    int shadow = gclass_for_host_class(target) != NULL;
+    if (!strcmp(name, ".cxx_construct") || !strcmp(name, ".cxx_destruct") || !strcmp(name, "forwardInvocation:"))
+        return;
+    if (meta && (!strcmp(name, "initialize") || !strcmp(name, "load"))) return;
+    if (!meta && !strcmp(name, "dealloc")) return;
+    SEL sel = sel_host(m->sel);
+    const char *types = NULL;
+    Method existing = parent ? objc_find_method_quietly(parent, sel) : NULL;
+    const char *guest_types = m->types ? (const char *)g2h(m->types) : "v@:";
+    if (existing) types = method_getTypeEncoding(existing);
+    if (types && !types_compatible(types, guest_types)) types = NULL;
+    if (!types) types = protocol_types(sel, !meta, guest_types);
+    char built[1024];
+    if (!types) {
+        otype_host_from_guest(guest_types, built, sizeof(built));
+        types = built;
+    }
+    free(m->host_types);
+    m->host_types = strdup(types);
+    m->plan = NULL;
+    int simple = integer_shaped(types);
+    IMP imp = simple ? (IMP)shadow_int_imp : forwarding_imp(types);
+    if (sel == @selector(countByEnumeratingWithState:objects:count:)) {
+        imp = (IMP)shadow_enumerate;
+        simple = 1;
+    }
+    if (!shadow) {
+        IMP own = own_imp(target, sel);
+        if (own && !our_imp(own)) remember_original(target, sel, own);
+        SEL forward_sel = @selector(forwardInvocation:);
+        IMP forward = own_imp(target, forward_sel);
+        if (!simple && forward != (IMP)shadow_forward_invocation) {
+            if (forward) remember_original(target, forward_sel, forward);
+            class_replaceMethod(target, forward_sel, (IMP)shadow_forward_invocation, "v@:@");
+        }
+    }
+    if (replace) class_replaceMethod(target, sel, imp, types);
+    else class_addMethod(target, sel, imp, types);
+    flush_own_cache();
+    install_window_hooks(target, sel);
+    flush_own_cache();
+}
+
+static int our_imp(IMP imp)
+{
+    return imp == (IMP)shadow_int_imp || imp == (IMP)shadow_enumerate || imp == (IMP)shadow_forward_invocation || imp == (IMP)shadow_dealloc ||
+           imp == (IMP)shadow_set_observation_info ||
+           imp == (IMP)shadow_set_undefined || imp == (IMP)shadow_get_undefined || imp == (IMP)shadow_initialize ||
+           imp == (IMP)shadow_outlet_setter || imp == (IMP)represented_url_imp || imp == forwarding_imp("v") ||
+#if defined(__x86_64__)
+           imp == (IMP)_objc_msgForward_stret ||
+#endif
+           0;
+}
+
+void objc_adopt_on_host(Class cls, uint32_t list)
+{
+    for (int depth = 0; list && depth < 16; list = gr32(list), ++depth) {
+        uint32_t count = gr32(list + 4);
+        for (uint32_t k = 0; k < count; ++k) {
+            Protocol *host = objc_protocol_host(gr32(list + 8 + 4 * k));
+            if (host) class_addProtocol(cls, host);
+        }
+    }
+}
+
+void objc_shadow_install(struct gclass *rec)
+{
+    if (rec->shadow || rec->meta) return;
+    Class parent = rec->super ? rec->super->shadow : rec->native;
+    if (!parent) return;
+    char name[512];
+    snprintf(name, sizeof(name), "%s", rec->name);
+    for (int k = 1; objc_getClass(name); ++k) snprintf(name, sizeof(name), "S32_%s_%d", rec->name, k);
+    Class cls = objc_allocateClassPair(parent, name, 0);
+    if (!cls) {
+        s32_warn("objc: could not create a host class for %s", rec->name);
+        return;
+    }
+    Class meta = object_getClass((id)cls);
+    class_addMethod(cls, @selector(forwardInvocation:), (IMP)shadow_forward_invocation, "v@:@");
+    class_addMethod(meta, @selector(forwardInvocation:), (IMP)shadow_forward_invocation, "v@:@");
+    class_addMethod(cls, @selector(dealloc), (IMP)shadow_dealloc, "v@:");
+    class_addMethod(meta, @selector(initialize), (IMP)shadow_initialize, "v@:");
+    class_addMethod(cls, @selector(setValue:forUndefinedKey:), (IMP)shadow_set_undefined, "v@:@@");
+    class_addMethod(cls, @selector(valueForUndefinedKey:), (IMP)shadow_get_undefined, "@@:@");
+    class_addMethod(cls, @selector(setObservationInfo:), (IMP)shadow_set_observation_info, "v@:^v");
+    for (struct gclass *g = rec; g; g = g->super) objc_adopt_on_host(cls, g->protocols);
+    add_outlet_setters(cls, rec, parent);
+    objc_register_shadow(rec, cls);
+    for (uint32_t k = 0; k < rec->methods.capacity; ++k) {
+        if (rec->methods.keys[k]) objc_install_method(cls, (struct gmethod *)(uintptr_t)rec->methods.values[k], parent, 1);
+    }
+    struct gclass *m = rec->peer;
+    for (uint32_t k = 0; k < m->methods.capacity; ++k) {
+        if (m->methods.keys[k]) {
+            objc_install_method(meta, (struct gmethod *)(uintptr_t)m->methods.values[k], object_getClass((id)parent), 1);
+        }
+    }
+    objc_registerClassPair(cls);
+}
+
+static const struct bridge_def objc_msg_bridges[] = {
+    BFN("_s32_objc_lookup", b_lookup),
+    BFN("_s32_objc_lookup_stret", b_lookup_stret),
+    BFN("_s32_objc_lookup_super", b_lookup_super),
+    BFN("_s32_objc_lookup_super_stret", b_lookup_super_stret),
+    BFN("_s32_objc_nesting", b_nesting),
+    BFN("_s32_objc_escape", b_escape),
+    BFN("_s32_objc_report_uncaught", b_report_uncaught),
+};
+
+void objc_msg_register(void)
+{
+    const char *trace = getenv("S32_OBJC_TRACE");
+    objc_trace = trace && trace[0] && strcmp(trace, "0") != 0 ? (atoi(trace) > 1 ? 2 : 1) : 0;
+    thread_cache_ready = pthread_key_create(&thread_cache_key, thread_cache_free) == 0;
+    bridge_register(objc_msg_bridges, sizeof(objc_msg_bridges) / sizeof(objc_msg_bridges[0]));
+    forwarders[0] = bridge_callback(b_forward, "objc forward");
+    forwarders[1] = bridge_callback(b_forward_stret, "objc forward stret");
+    super_forwarders[0] = bridge_callback(b_forward_super, "objc forward super");
+    super_forwarders[1] = bridge_callback(b_forward_super_stret, "objc forward super stret");
+    for (size_t k = 0; k < sizeof(specials) / sizeof(specials[0]); ++k) {
+        umap_put(&special_by_sel, (uintptr_t)(void *)sel_registerName(specials[k].name), k + 1);
+    }
+}

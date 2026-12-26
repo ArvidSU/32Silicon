@@ -1,0 +1,61 @@
+900/600 "0:00:00:01.300/600" interval 1 1.5000 record 1 0.900/600 back 900/600 indefinite 0
+1001/30000 "0:00:00:00.1001/30000" interval 1 0.0334 record 1 0.1001/30000 back 1001/30000 indefinite 0
+-90/600 "-0:00:00:00.90/600" interval 1 -0.1500 record 1 -1.4294967206/600 back -90/600 indefinite 0
+155520007/600 "3:00:00:00.07/600" interval 1 259200.0117 record 1 0.155520007/600 back 155520007/600 indefinite 0
+0/1 "0:00:00:00.00/1" interval 1 0.0000 record 1 0.0/1 back 0/1 indefinite 0
+0/1! "(null)" interval 0 0.0000 record 0 0.0/1 back 0/1 indefinite 1
+scaled 1500/1000 20/600 -1/7 23328001050/90000
+interval 1500000/1000000 333333/1000000 -2250000/1000000
+sum 46001/30000 46001/30000 difference 43999/30000 -43999/30000
+sum with indefinite 0/1! 0/1!
+compare 1 0 -1
+"0:00:00:01.500/600" 1100/600
+"1:02:03:04.00/600" 56270400/600
+"0:00:00:01.300/600" 900/600
+"00:00:10.0/30" 0/1
+"-0:00:00:01.300/600" -900/600
+"12" 0/1
+"nonsense" 0/1
+"" 0/1
+union 0/3000 + 7500/3000
+union apart 0/600 + 9600/600
+intersection 1500/3000 + 1500/3000
+intersection apart 0/1! + 0/1
+intersection touching 600/600 + 0/600
+end 2500/1000 in 1 0 1 equal 1 0
+same in another scale 1
+range "0:00:00:00.500/1000~0:00:00:02.00/1000"
+range from string 500/1000 + 2000/1000
+range from nonsense 0/1 + 0/1
+smpte "01:02:03:04"
+smpte drop "01:02:03;04"
+values 900/600 500/1000 + 2000/1000
+QTMovieBalanceDidChangeNotification QTMovieBalanceDidChangeNotification
+QTMovieBassDidChangeNotification QTMovieBassDidChangeNotification
+QTMovieControllerDidChangeNotification QTMovieControllerDidChangeNotification
+QTMovieErrorNotificationParameter QTMovieErrorNotificationParameter
+QTMovieExportFlags QTMovieExportFlags
+QTMovieExportName QTMovieExportName
+QTMovieExportSettingsPresetName QTMovieExportSettingsPresetName
+QTMovieExportSubType QTMovieExportSubType
+QTMovieFrameImageForceNoVisualContexts QTMovieFrameImageForceNoVisualContexts
+QTMoviePrerollCompleteNotification QTMoviePrerollCompleteNotification
+QTMovieTrebleDidChangeNotification QTMovieTrebleDidChangeNotification
+QTMovieVisualBackgroundColorAttribute QTMovieVisualBackgroundColorAttribute
+QTMovieVisualDrawsMovieBoxBackgroundColorAttribute QTMovieVisualDrawsMovieBoxBackgroundColorAttribute
+QTMovieVisualMovieBoxBackgroundColorAttribute QTMovieVisualMovieBoxBackgroundColorAttribute
+QTTrackBalanceAttribute QTTrackBalanceAttribute
+QTTrackChapterlistAttribute QTTrackChapterlistAttribute
+QTTrackContentsAttribute QTTrackContentsAttribute
+QTTrackDeinterlaceVideoAttribute QTTrackDeinterlaceVideoAttribute
+QTTrackHighQualityVideoAttribute QTTrackHighQualityVideoAttribute
+QTTrackHrefAttribute QTTrackHrefAttribute
+QTTrackMaskAttribute QTTrackMaskAttribute
+QTTrackMatrixAttribute QTTrackMatrixAttribute
+QTTrackNeverPurgeTrackAttribute QTTrackNeverPurgeTrackAttribute
+QTTrackOperationColorAttribute QTTrackOperationColorAttribute
+QTTrackPreloadTrackAttribute QTTrackPreloadTrackAttribute
+QTTrackSingleFieldVideoAttribute QTTrackSingleFieldVideoAttribute
+QTTrackSourceDimensionsAttribute QTTrackSourceDimensionsAttribute
+QTTrackSourcePositionAttribute QTTrackSourcePositionAttribute
+QTTrackTransferModeAttribute QTTrackTransferModeAttribute

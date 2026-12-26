@@ -1,0 +1,40 @@
+diff --git a/libavcodec/qdm2.c b/libavcodec/qdm2.c
+index 796321f..18902c9 100644
+--- a/libavcodec/qdm2.c
++++ b/libavcodec/qdm2.c
+@@ -1098,7 +1098,7 @@ static int process_subpacket_12(QDM2Context *q, QDM2SubPNode *node)
+     int length = 0;
+ 
+     if (node) {
+-        int ret = init_get_bits8(&gb, node->packet->data, length);
++        int ret = init_get_bits8(&gb, node->packet->data, node->packet->size);
+         if (ret < 0)
+             return ret;
+         length = node->packet->size * 8;
+@@ -1462,7 +1462,7 @@ static int qdm2_decode_fft_packets(QDM2Context *q)
+         if ((type >= 17 && type < 24) || (type >= 33 && type < 40)) {
+             int duration = q->sub_sampling + 5 - (type & 15);
+ 
+-            if (duration >= 0 && duration < 4)
++            if (duration >= 0 && duration < 5)
+                 qdm2_fft_decode_tones(q, duration, &gb, unknown_flag);
+         } else if (type == 31) {
+             for (j = 0; j < 4; j++)
+@@ -1545,7 +1545,7 @@ static void qdm2_fft_tone_synthesizer(QDM2Context *q, int sub_packet)
+ 
+ 
+     /* apply FFT tones with duration 4 (1 FFT period) */
+-    if (q->fft_coefs_min_index[4] >= 0)
++    if (q->fft_coefs_min_index[4] >= 0) {
+         for (i = q->fft_coefs_min_index[4]; i < q->fft_coefs_max_index[4]; i++) {
+             float level;
+             AVComplexFloat c;
+@@ -1563,6 +1563,8 @@ static void qdm2_fft_tone_synthesizer(QDM2Context *q, int sub_packet)
+             q->fft.complex[ch][q->fft_coefs[i].offset + 1].re -= c.re;
+             q->fft.complex[ch][q->fft_coefs[i].offset + 1].im -= c.im;
+         }
++        q->fft_coefs_min_index[4] = i;
++    }
+ 
+     /* generate existing FFT tones */
+     for (i = q->fft_tone_end; i != q->fft_tone_start; ) {

@@ -1,0 +1,66 @@
+fat_header 8: 2x4
+mach_header 28: 7x4
+mach_header_64 32: 8x4
+load_command 8: 2x4
+segment_command 56: 2x4 16x1 8x4
+segment_command_64 72: 2x4 16x1 4x8 4x4
+symtab_command 24: 6x4
+dysymtab_command 80: 20x4
+symseg_command 16: 4x4
+fvmlib_command 20: 5x4
+dylib_command 24: 6x4
+sub_framework_command 12: 3x4
+sub_umbrella_command 12: 3x4
+sub_library_command 12: 3x4
+sub_client_command 12: 3x4
+prebound_dylib_command 20: 5x4
+dylinker_command 12: 3x4
+fvmfile_command 16: 4x4
+thread_command 8: 2x4
+ident_command 8: 2x4
+routines_command 40: 10x4
+routines_command_64 72: 2x4 8x8
+prebind_cksum_command 12: 3x4
+uuid_command 24: 2x4 16x1
+little 0c000000 18000000
+fat_arch 40: 10x4
+section 136: 32x1 9x4 32x1 9x4
+section_64 160: 32x1 2x8 8x4 32x1 2x8 8x4
+nlist 24: 1x4 2x1 1x2 2x4 2x1 1x2 1x4
+nlist_64 32: 1x4 2x1 1x2 1x8 1x4 2x1 1x2 1x8
+ranlib 16: 4x4
+relocation_info 16: 1x4 [e9 at 4] 1x1 [9f at 6] [70 at 7] 2x4
+indirect_symbols 8: 2x4
+dylib_reference 8: [55 at 0] 1x1 [0b at 2] 1x1 [e9 at 4] 1x1 [9f at 6] 1x1
+dylib_module 104: 26x4
+dylib_module_64 112: 12x4 1x8 12x4 1x8
+dylib_table_of_contents 16: 4x4
+i386_thread_state 64: 16x4
+i386_float_state 524: 2x4 [cc at 8] [20 at 9] [be at 10] [51 at 11] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+i386_exception_state 12: [00 at 0] [00 at 1] 2x1 2x4
+x86_thread_state64 168: 21x8
+x86_state_hdr 8: 2x4
+x86_float_state64 524: 2x4 [cc at 8] [20 at 9] [be at 10] [51 at 11] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+x86_exception_state64 16: [00 at 0] [00 at 1] 2x1 1x4 1x8
+x86_debug_state32 32: 8x4
+x86_debug_state64 64: 8x8
+ppc_thread_state_t 160: 40x4
+ppc_float_state_t 264: 32x8 2x4
+ppc_exception_state_t 32: 8x4
+1 1 x86_thread_state x86_THREAD_STATE32 176: 8x1 16x4 104x1
+1 1 x86_thread_state x86_THREAD_STATE32 176: 8x1 16x4 104x1
+1 1 x86_thread_state x86_THREAD_STATE64 176: 8x1 21x8
+1 1 x86_thread_state x86_THREAD_STATE64 176: 8x1 21x8
+1 1 x86_float_state x86_FLOAT_STATE32 532: 8x1 2x4 [d8 at 16] [00 at 17] 1x1 [47 at 19] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+1 1 x86_float_state x86_FLOAT_STATE32 532: 8x1 2x4 [5a at 16] [82 at 17] 1x1 [53 at 19] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+1 1 x86_float_state x86_FLOAT_STATE64 532: 8x1 2x4 [d8 at 16] [00 at 17] 1x1 [47 at 19] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+1 1 x86_float_state x86_FLOAT_STATE64 532: 8x1 2x4 [5a at 16] [82 at 17] 1x1 [53 at 19] 2x1 1x2 1x4 2x2 1x4 2x2 2x4 480x1 1x4
+1 1 x86_exception_state x86_EXCEPTION_STATE32 24: 8x1 [00 at 8] [00 at 9] 2x1 2x4 4x1
+1 1 x86_exception_state x86_EXCEPTION_STATE32 24: 8x1 [00 at 8] [00 at 9] 2x1 2x4 4x1
+1 1 x86_exception_state x86_EXCEPTION_STATE64 24: 8x1 [00 at 8] [00 at 9] 2x1 1x4 1x8
+1 1 x86_exception_state x86_EXCEPTION_STATE64 24: 8x1 [00 at 8] [00 at 9] 2x1 1x4 1x8
+1 1 x86_debug_state x86_DEBUG_STATE32 72: 8x1 8x4 32x1
+1 1 x86_debug_state x86_DEBUG_STATE32 72: 8x1 8x4 32x1
+1 1 x86_debug_state x86_DEBUG_STATE64 72: 8x1 8x8
+1 1 x86_debug_state x86_DEBUG_STATE64 72: 8x1 8x8
+none 64: 64x1

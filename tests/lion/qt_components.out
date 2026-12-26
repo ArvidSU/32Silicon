@@ -1,0 +1,25 @@
+registered 1, register messages 0
+count by type 1
+found by type 1
+flags match 1
+flags mismatch 1
+no next 1
+info err 0, subtype match 1, flags 80000004
+name "Test Component"
+info "For 32Silicon"
+open err 0, opens 2, instance matches 1
+instances 1
+version 20003
+can do set gworld 1, can do 99 0
+set gworld: storage 4242, port 1111, device 2222
+set gworld result 0
+delegate opened 1
+set gworld: storage 4242, port 3333, device 4444
+delegated result 0
+unregister while open -3001
+close 0, closes 2
+unregister 0
+gone 1
+failing open err -50, instance 1, closes 1
+open returns null 1
+microsecond clock found 1

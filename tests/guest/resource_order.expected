@@ -1,0 +1,11 @@
+txt: Contents/Resources/Alpha.txt Contents/Resources/beta.txt Contents/Resources/zeta.txt Contents/Resources/en.lproj/Bee.txt Contents/Resources/en.lproj/loc.txt
+png: Contents/Resources/Img1.png Contents/Resources/img10.png Contents/Resources/img9.png
+sub: Contents/Resources/Sub/A.txt Contents/Resources/Sub/m.txt Contents/Resources/Sub/z.txt
+all: Contents/Resources/Alpha.txt Contents/Resources/beta.txt Contents/Resources/en.lproj Contents/Resources/Img1.png Contents/Resources/img10.png Contents/Resources/img9.png Contents/Resources/noext Contents/Resources/Sub Contents/Resources/zeta.txt Contents/Resources/en.lproj/Bee.txt Contents/Resources/en.lproj/loc.txt
+sub all: Contents/Resources/Sub/A.txt Contents/Resources/Sub/m.txt Contents/Resources/Sub/z.txt
+plugins: Contents/PlugIns/a.bundle Contents/PlugIns/M.bundle Contents/PlugIns/Z.bundle
+cf txt: Contents/Resources/Alpha.txt Contents/Resources/beta.txt Contents/Resources/zeta.txt Contents/Resources/en.lproj/Bee.txt Contents/Resources/en.lproj/loc.txt
+cf sub: Contents/Resources/Sub/A.txt Contents/Resources/Sub/m.txt Contents/Resources/Sub/z.txt
+cf in dir: Contents/Resources/Alpha.txt Contents/Resources/beta.txt Contents/Resources/zeta.txt Contents/Resources/en.lproj/Bee.txt Contents/Resources/en.lproj/loc.txt
+bundles: a.bundle M.bundle Z.bundle
+cf loc: Contents/Resources/Alpha.txt Contents/Resources/beta.txt Contents/Resources/zeta.txt Contents/Resources/en.lproj/Bee.txt Contents/Resources/en.lproj/loc.txt

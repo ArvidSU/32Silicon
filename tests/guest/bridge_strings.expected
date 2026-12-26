@@ -1,0 +1,4 @@
+C: set 1, characters 0, strings 0, wide 0, 0xe9 is a letter 0, compares equal to 0xc9 0
+en_US.ISO8859-1: set 1, characters 0, strings 0, wide 0, 0xe9 is a letter 1, compares equal to 0xc9 1
+en_US.UTF-8: set 1, characters 0, strings 0, wide 0, 0xe9 is a letter 1, compares equal to 0xc9 1
+,two /c the word 0

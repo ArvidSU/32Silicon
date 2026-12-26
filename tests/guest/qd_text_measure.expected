@@ -1,0 +1,23 @@
+measure first 1, last is TextWidth 1, each is TextWidth so far 1, nondecreasing 1, nothing after 1
+fractional each is TextWidth so far 1, space extra widens the one space by 3 1
+char to pixel is the measure for every direction 1, past the end 1
+pixel to char at each caret 1, leading edge 0, inside remaining -1 0, at the end remaining -65536, right halves give the next offset 0
+before the text 0 0 -65536, after it 12 1 7
+justified up to the space 1, after it +10 1
+no space ignores the slop 1, two spaces get 5 10, negative slop -2
+portion positive 1, two spaces twice one 1, no spaces 0
+draw justified advances by the justified width 1, ink past the plain end 1
+visible length 3 3 0 3 2
+hilite 3 1, second pair empty 1, third pair empty 1
+format order left to right 0 1 3 2
+format order right to left 3 2 0 1
+format order all roman 0 1 2 3
+format order from run 1 1 3 2
+direction upp is the routine 1, invoke 1 0
+text bounds above the baseline 1, within the ascent 1, on the baseline 1, within the advance 1, descender 1, empty 0 0 0 0
+stdtext advance 1, text flags agree 1
+antialiasing default 1 minimum 12
+antialiased text has gray 1; off: status 0 enabled 0 ink 1 gray 0
+minimum 20: enabled 1 minimum 20, 12 point gray 0, 24 point gray 1
+char extra: space unchanged 1, letter +2 0, string +4 0
+outline advances integral 1, equal to CharWidth 1, bounds y up 0

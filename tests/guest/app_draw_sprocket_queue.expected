@@ -1,0 +1,21 @@
+startup 0
+find 0 0 different 1
+frequency 0
+frequency of nothing -30442
+queue before reserving -30442
+switch before reserving -30442
+not reserved: states 0 2 0 2 current 0 none
+reserve 0
+queue 0 nothing -30442 behind nothing -30442
+queued: states 0 2 0 0 current 0 none
+active 0
+first active: states 0 0 0 0 current 0 first
+switch 0
+switched: states 0 0 0 0 current 0 second
+switch back 0
+back: states 0 0 0 0 current 0 first
+inactive 0 0
+release 0 -30445
+dispose nothing -30442
+shutdown 0
+shutdown again 0

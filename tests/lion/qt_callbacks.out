@@ -1,0 +1,49 @@
+type 1: type 1 same base 1
+type 2: type 2 same base 1
+type 3: type 3 same base 1
+type 4: type 4 same base 1
+type 5: type 5 same base 1
+type 0: none, err 0
+type 6: none, err 0
+type 4d: none, err 0
+type 101: none, err 0
+type 8001: type 8001 same base 1
+type 4001: type 4001 same base 1
+no proc -50 no process -50
+ahead 0 twice -50: stopped 0 moved past 0 moved back 0 running 1 refcon 7 once 0
+behind: stopped 0 running 1
+from 300 to 250 at -1, flags 2: 1
+from 300 to 250 at -1, flags 1: 0
+from 300 to 250 at -1, flags 3: 1
+from 200 to 250 at 1, flags 2: 0
+from 200 to 250 at 1, flags 3: 1
+from 200 to 250 at 2, flags 1: 1
+from 200 to 250 at -1, flags 2: 1
+from 200 to 250 at 1, flags 0: 0
+cancelled 0
+asked again when called 4 refcon 4
+past the stop time: soon 0 later 1
+rate change 1.0: 1 1 1 1 1
+rate less 1.0: 1 1 0 0 0
+rate greater 1.0: 0 0 0 1 1
+rate equal 1.0: 0 0 1 0 0
+rate less or equal 1.0: 1 1 1 0 0
+rate greater or equal 1.0: 0 0 1 1 1
+rate not equal 1.0: 1 1 0 1 1
+same rate 0
+jump to the same time 1 once 0
+ends from 250 at 1, flags 2: 1, rate 1 time 300
+ends from 250 at 1, flags 1: 0, rate 1 time 300
+ends from 50 at -1, flags 1: 1, rate -1 time 0
+ends from 50 at -1, flags 2: 0, rate -1 time 0
+ends from 300 at 0, flags 2: 0, rate 0 time 300
+ends from 300 at 1, flags 2: 1, rate 1 time 300
+ends from 0 at 1, flags 1: 0, rate 1 time 0
+ends from 250 at 1, flags 0: 0, rate 1 time 300
+ends from 250 at 1, flags 3: 1, rate 1 time 300
+moved to the stop 0
+looping: time 1 jump 0 already past 1
+palindrome: rate -1 then 1
+without MoviesTask: plain 0 interrupt 0 1 on the main thread 0
+at interrupt: rate change at once 1 on the main thread 1
+at interrupt: jump at once 1 on the main thread 1

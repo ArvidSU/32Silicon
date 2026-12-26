@@ -1,0 +1,29 @@
+upp callback 3 4 1
+upp new returns the routine 1, setting now 7
+thread entry got xyz
+thread entry returned yz
+context path 10.0 10.0 150.0 80.0
+page box 0.0 0.0 200.0 100.0
+page dictionary 5 entries: Contents:9 MediaBox:7 Parent:8 Resources:8 Type:5
+media box width 200.0 count 4
+path lines 10.0 10.0 80.0 80.0
+path is rect 0
+path is rect 1 100.0 10.0 20.0 20.0
+slice 0.0 0.0 30.0 40.0
+remainder 30.0 0.0 70.0 40.0
+rect from dictionary 1 1.5 2.5 3.5 4.5
+attribute 1 range 6 5
+attribute 0 range 0 6
+store 1 retained 1
+released 1
+fd context version 0 info pipe info
+fd callback flags 1 read 1 '!' info pipe info
+disk appeared callbacks 1, disk0 1
+matching notification 0 first IOPlatformExpertDevice later callbacks 0
+invalidation callback round trip 1
+port context 0 port info retain 1 release 1 free 0
+invalidated 1
+port retains 1 releases 1
+tree child child count 1 root root describe 1
+sorted fonts (callback used 1): Times-Roman Helvetica Courier
+line bounds positive 1 1 1 1

@@ -1,0 +1,15 @@
+begun at 10,10: 255 0 0
+after the main thread's resize at 10,10: 255 0 0
+after the main thread's resize at 150,90: 255 0 0
+next frame at 10,10: 0 255 0
+next frame at 290,190: 0 0 0
+begun at 10,10: 255 0 0
+after the main thread's resize at 10,10: 255 0 0
+after the main thread's resize at 150,90: 255 0 0
+next frame at 10,10: 0 255 0
+next frame at 390,290: 0 0 0
+begun at 10,10: 255 0 0
+after the main thread's resize at 10,10: 255 0 0
+after the main thread's resize at 150,90: 255 0 0
+next frame at 10,10: 0 255 0
+next frame at 490,390: 0 0 0

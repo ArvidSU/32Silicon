@@ -1,0 +1,25 @@
+300:
+  before scale 300 lasts 300 media 600 600 0+300 300+0 poster 150 selection 75 150
+  convert 0
+  after scale 300 lasts 300 media 600 600 0+300 300+0 poster 150 selection 75 150
+  file scale 600 lasts 600 media 600 600 0+600 600+0 poster 0 selection 0 0
+600:
+  before scale 600 lasts 600 media 600 600 0+600 600+0 poster 300 selection 150 300
+  convert 0
+  after scale 600 lasts 600 media 600 600 0+600 600+0 poster 300 selection 150 300
+  file scale 600 lasts 600 media 600 600 0+600 600+0 poster 0 selection 0 0
+1000:
+  before scale 1000 lasts 1000 media 600 600 0+1000 1000+0 poster 500 selection 250 500
+  convert 0
+  after scale 1000 lasts 1000 media 600 600 0+1000 1000+0 poster 500 selection 250 500
+  file scale 600 lasts 600 media 600 600 0+600 600+0 poster 0 selection 0 0
+1200:
+  before scale 1200 lasts 1200 media 600 600 0+1200 1200+0 poster 600 selection 300 600
+  convert 0
+  after scale 1200 lasts 1200 media 600 600 0+1200 1200+0 poster 600 selection 300 600
+  file scale 600 lasts 600 media 600 600 0+600 600+0 poster 0 selection 0 0
+44100:
+  before scale 44100 lasts 44100 media 600 600 0+44100 44100+0 poster 22050 selection 11025 22050
+  convert 0
+  after scale 44100 lasts 44100 media 600 600 0+44100 44100+0 poster 22050 selection 11025 22050
+  file scale 600 lasts 600 media 600 600 0+600 600+0 poster 0 selection 0 0

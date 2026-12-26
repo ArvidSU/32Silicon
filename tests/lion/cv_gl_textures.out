@@ -1,0 +1,12 @@
+context 1
+cache 0
+argb texture 0 rectangle 1
+argb: named 1 size 16 x 8 bottom 0040ff top ff4000 error 0
+bgra texture 0 rectangle 1
+bgra: named 1 size 16 x 8 bottom 0040ff top ff4000 error 0
+2vuy texture 0 rectangle 1
+2vuy: named 1 size 16 x 8 bottom 000000 top ffffff error 0
+three at once, all different 1
+first: named 1 size 16 x 8 bottom 0020ff top ff2000 error 0
+third: named 1 size 16 x 8 bottom 00a0ff top ffa000 error 0
+second: named 1 size 16 x 8 bottom 0060ff top ff6000 error 0

@@ -1,0 +1,20 @@
+master port 0 valid 1 again 0
+by name: count 1 IONameMatch=disk retained 1
+by class: count 1 IOProviderClass=IOMedia retained 1
+by bsd name: count 2 BSD Name=disk0 IOProviderClass=IOService retained 1
+root 1 name 0 Root class IORegistryEntry conforms 1 0
+retain 0 count 2 release 0 count 1
+from path 1 same as root 0 bad path 0 bad plane 0
+child 0 1 parent of root e00002c0 bad plane e00002c0
+parent of child 0 is root 1
+properties 0 has build version 1 planes 1
+missing property 1 null entry 10000003
+iterator 0 valid 1 first is the child 1 more siblings than 100 0 first again after reset 1
+recursive 0 more than 20 1 null valid 0 entry valid 0 bad plane e00002c2
+services: none 0 empty iterator -1 null dictionary e00002c2 expert 0
+platform expert 1 only one 1
+notification source 1 the same again 1 mach port 1
+on the run loop 1
+notification 0 nothing there 1 called 0
+power 1 port 1 notifier 1 source 1 allow a change nobody asked for 0 deregister 0 cleared 1 close 0
+null: allow e00002bc close 10000003 retain 0 release 0

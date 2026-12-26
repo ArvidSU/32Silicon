@@ -1,0 +1,63 @@
+bool 'c'
+char 'i'
+uchar 's'
+short 'i'
+ushort 'i'
+int 'i'
+uint 'i'
+uint big 'q'
+long 'i'
+ulong 'i'
+integer 'i'
+uinteger 'i'
+long long 'i'
+ulong long 'i'
+float 'f'
+double 'd'
+decimal 'd'
+rect '{_NSRect={_NSPoint=ff}{_NSSize=ff}}'
+point '{_NSPoint=ff}'
+size '{_NSSize=ff}'
+range '{_NSRange=II}'
+pointer '^v'
+object '^v'
+compare 1 1 1 1
+getValue rect 2 4 guard 1234
+bytes rect '{_NSRect={_NSPoint=ff}{_NSSize=ff}}' 3 equal 1
+getValue int -9 guard 77
+getValue integer -10 guard 77
+getValue long -11 guard 77
+getValue float 2.5 guard 77
+pair '{?=if}' 5 1.5
+mixed '{?=cd[3s]}' x 2.25 3
+int value 'i' 42
+pointer 1 object 1
+signature add:to: args 4 frame 16 returns 'i' length 4 '@' ':' 'i' 's'
+signature scale:by: args 4 frame 20 returns 'd' length 8 '@' ':' 'f' 'd'
+signature grow:by: args 4 frame 32 returns '{_NSRect={_NSPoint=ff}{_NSSize=ff}}' length 16 '@' ':' '{_NSRect={_NSPoint=ff}{_NSSize=ff}}' 'f'
+signature range:plus: args 4 frame 20 returns '{_NSRange=II}' length 8 '@' ':' '{_NSRange=II}' 'I'
+signature pair: args 3 frame 16 returns '{?=if}' length 8 '@' ':' '{?=if}'
+signature join:with: args 4 frame 16 returns '@' length 4 '@' ':' '@' '@'
+signature flip: args 3 frame 12 returns 'c' length 1 '@' ':' 'c'
+signature big: args 3 frame 16 returns 'q' length 8 '@' ':' 'q'
+signature fill:with: args 4 frame 16 returns 'v' length 0 '@' ':' '^i' 'i'
+system signature '@' '{_NSRange=II}' frame 16
+system signature 'S' 'I' 2
+system signature 'I' 4
+system signature 'd' 8
+own signature 5 frame 36 's' oneway 0
+invoke add 42 kept 12
+invoke scale 6
+invoke grow 0 1 5 6 guard 55
+invoke range 4 11
+invoke pair 8 5
+invoke join leftright retained 1
+invoke flip 1 guard!
+invoke big 10000000000
+invoke fill 99
+invoke system 5 4
+forwarded unknown:with: 14 words
+forward result 42
+archive 149
+read 1 4 guard 66 pair 5 1.5 long -123456 values 65000 1.5 list 4 88 2 end 3 raw
+size 20 alignment 4 next 'i'

@@ -1,0 +1,4 @@
+thread: 15 characters, main loop here 0
+main: library 1, main loop here 1
+main: 15 characters, main loop here 1
+AppKit 1

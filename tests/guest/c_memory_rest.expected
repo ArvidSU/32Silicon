@@ -1,0 +1,53 @@
+MD2 ea0db54a7590419c56c4ee9f6a41ebd5
+  same in parts 1 results 4
+MD4 d4559d26c7203ec400e382fd1c8a6092
+  same in parts 1 results 4
+MD5 a2004f37730b9445670a738fa0fc9ee5
+  same in parts 1 results 4
+SHA1 c519c1a06cdbeb2bc499e22137fb48683858b345
+  same in parts 1 results 4
+SHA224 146129bd31db775c819f4c28929cc5ac7130d4bac470e97134857c1a
+  same in parts 1 results 4
+SHA256 5cac4f980fedc3d3f1f99b4be3472c9b30d56523e632d151237ec9309048bda9
+  same in parts 1 results 4
+SHA384 2e45933dd1a1e6a6928a732d58abeb180c225e5e7b99c64eb6f233a7b99ee4635c17f44ca544cf620cf4289deb4c08cf
+  same in parts 1 results 4
+SHA512 015e6d23e760f612cca616c54f110cb12dd54213f1e046c7607081372402eff4936b379296ed549236020afb37bd3e728a044a4243754f095498c98bc24f77e0
+  same in parts 1 results 4
+returns its buffer 1 sizes 92 96 208
+long text 0d0c9c4db6953fee9e03f528cafd7d3e
+hmac sha1 521677c580722c5c52fa15d978e8656341c4f3c5
+hmac md5 2a0a6eb2a7d9a5950041231edeffdc88
+hmac sha224 dda8d62dc41a40f23bdd4a19732397b38649b75c37e8f3748265a285
+hmac sha256 01add3f98ce4d49403d98362a046c6cca2c79d778426282c53e4f628f648c12b
+hmac sha384 2add47816a780323e0cface6e240e2c8c85e466bce38f6caff075f992ad98f1a9e1d9740728045a922e7253794263251
+hmac sha512 a4395229cfa2aa0ae1a7f2cd63ec399401533bd22fb1939bfa79355696d18e29ab5adea110492e1e4c2007ae77a4c1e57ceddfb736eb5eace75ebb7385d30f80
+from data 0 used 1 output for 5 16 16 for 32 48 48 update 0 16 final 0 16
+aes 2448c6422333a69f410460984665a2c2cc417eedc30059e05605b9e4a8e8d833
+reset 0 e3eab373125c9ce4b4344f83f1a40fbf
+output length encrypt: 0/0 1/1 15/15 16/16 17/17 32/32 33/33 holding 5: 5/5 6/6 20/20 21/21 22/22 37/37 38/38
+output length decrypt: 0/0 1/1 15/15 16/16 17/17 32/32 33/33 holding 5: 5/5 6/6 20/20 21/21 22/22 37/37 38/38
+output length encrypt padded: 16/16 16/16 16/16 32/32 32/32 48/48 48/48 holding 5: 16/16 16/16 32/32 32/32 32/32 48/48 48/48
+output length decrypt padded: 0/0 1/1 15/15 16/16 17/17 32/32 33/33 holding 5: 5/5 6/6 20/20 21/21 22/22 37/37 38/38
+output length rc4: 0/0 1/1 15/15 16/16 17/17 32/32 33/33 holding 5: 0/0 1/1 15/15 16/16 17/17 32/32 33/33
+output length rc4: 0/0 1/1 15/15 16/16 17/17 32/32 33/33 holding 5: 0/0 1/1 15/15 16/16 17/17 32/32 33/33
+0 des 7a47e8345eb25a0de6204d286e14fa63
+0 3des f6fe15a922546f378bbb68272c8c40f7
+0 cast ccfd029e928e29fc673d15cd7f68cd1f
+0 rc4 f4042130936ed4fd71827af6a5e136
+0 rc2 c4117cc027b545ac64783f8525805499
+add64 8589934591 and f000 and orig f000 3000 or 3001 3001 3003 xor 30fc 30fc 30fd 30fe
+swap int 1 0 long 1 1 9 pointer 1 1
+zone mine 1 of it 1 zeroed 1 grown kept 1 calloc 0 valloc aligned 1
+reallocf 1 too much 0
+heapsort 0 1 3 3 5 7 9 by nothing -1 qsort_r 9 7 5 3 3 1 asked 1
+mkstemps 1 .txt aio_write 0 13 cancel 1 readv 13 written| later
+fcopyfile 0 fds 0 1 1 name 0 1 unknown -1 22 free 0
+size 13 fchmod 0 fchflags 0 0 lchflags 0 chflags 0 640 1 lchown 0
+fchdir 0 inside is there 0 back 0 removefile state 0 1 cancel 0 removed 0 -1 free 0
+callback 0 1 mine: 2.1 />/copy mine -1; 2.2 />/copy mine -1; 1.1 /file>/file mine -1; 4.4 /file>/file mine 8; 1.2 /file>/file mine -1; 3.1 />/copy mine -1; 3.2 />/copy mine -1; result 0 there 0
+one file: result 0 there 0
+remove a file: asked /file result 0 there -1
+keep a file: asked /kept result 0 there 0
+remove a tree: done /other done /copy done / result 0 there -1
+uuid versions 4 1 copied 0 0123ABCD-EF01-2345-6789-ABCDEF012345

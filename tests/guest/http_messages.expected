@@ -1,0 +1,28 @@
+request 1 version HTTP/1.1 method POST url http://example.com:8080/a%20b/c?x=1#part status 200 line (null)
+complete 0 headers 0
+X-TEST is two missing (null) headers 2 [Accept=*/*] [x-test=two]
+body before (null) after a=1&b=2 headers 2 [Accept=*/*] [x-test=two]
+serialized:POST /a%20b/c?x=1 HTTP/1.1\r\nAccept: */*\r\nx-test: two\r\n\r\na=1&b=2
+copy none original */*
+response 0 404 HTTP/1.0 404 Not Found HTTP/1.0
+  method (null) url (null)
+serialized:HTTP/1.1 299 Fine\r\nContent-Length: 2\r\n\r\nok
+empty: request 0 complete 0 status 200 version (null)
+append 1 complete 0
+append 1 complete 0
+append 1 complete 0
+append 1 complete 1
+append 1 complete 1
+status 301 line HTTP/1.1 301 Moved Permanently version HTTP/1.1 body body headers 4 [Location=http://a/b] [Set-Cookie=a=1, b=2] [X-Empty=] [X-Folded=one two]
+request append 1 complete 1 method GET url /path?q version HTTP/1.0 headers 2 [Authorization=Basic dTpw] [Host=h.example]
+garbage append 1 complete 1 status 200
+basic 1 headers 1 [Authorization=Basic dXNlcjpwYXNz]
+Basic realm="The Realm": 1 valid 0 error 4 -1000 method (null) realm (null) user 1 domain 0 ordered 0 domains -1 applies 0
+  apply 0 4 -1000 headers 0
+Digest realm="dig", nonce="abc", qop="auth": 1 valid 0 error 4 -1000 method (null) realm (null) user 1 domain 0 ordered 0 domains -1 applies 0
+NTLM: 1 valid 0 error 4 -1000 method (null) realm (null) user 1 domain 0 ordered 0 domains -1 applies 0
+Unknown realm="u": 1 valid 0 error 4 -1000 method (null) realm (null) user 1 domain 0 ordered 0 domains -1 applies 0
+none: 0
+persistent 1 open 1 status 200 body hello stream 5 complete 1 bytes written 0 final url 1
+streamed 1 open 1 status 201 body abcde stream 5 complete 1 bytes written 13 final url 1
+requests 2 first GET /first has host 1 second POST /first body 1

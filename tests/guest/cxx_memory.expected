@@ -1,0 +1,13 @@
+nothrow 4 array 1 empty 1 too big 1 1 thrown 1
+array of eight stops at 5, destroyed 4
+handler before 0 asked 3 gave 0
+static failed 1 static failed 2 made once 3 seen 12
+pure virtual: exit 6 signal 0
+abort: exit 6 signal 0
+abort, blocked: exit 6 signal 0
+handler returns
+abort, handler returns: exit -1 signal 6
+terminate called
+uncaught: exit 9 signal 0
+terminate called
+through throw(): exit 9 signal 0

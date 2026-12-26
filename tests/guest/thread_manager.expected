@@ -1,0 +1,30 @@
+current 0 1
+main state 0 2
+default stack 0 524288
+new 0 0
+stack space 0 1 new thread 0 1
+ids distinct 1 not special 1
+new state 0 trace ''
+trace 'm a0 b0 m a1 b1 m a2 b2 m m '
+results a b gone -618
+suspended 1 trace ''
+still suspended ''
+ready 0
+stopped itself 1 trace 's0 '
+wake 0
+after wake 's0 ' result 0
+after a yield 's0 s1 ' result 7
+stop main alone -619
+bad thread -618 -618
+switcher in 1 terminated 1 same 1 trace 'q '
+scheduler picked 'y ' called 1
+then 'y x '
+dispose other 0 result 42 terminated 2 debugger 1 1
+dispose again -618 main -619
+pool 0 free 2 after 1 premade 0 then 0
+preemptive -50
+task 0 1
+given task 1 ready 0 now 0 again 0 bad task -619
+critical 0 0 -619
+run loop gave time 0
+disposed looper stopped 1

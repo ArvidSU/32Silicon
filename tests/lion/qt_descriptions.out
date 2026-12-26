@@ -1,0 +1,93 @@
+ARGB 0: gamma 0 wanted 0, row bytes fit 1
+  set 1cccc: 0 0 gives 1cccc wanted 0
+  set 23333: 0 0 gives 23333 wanted 10000
+  set 10000: 0 0 gives 10000 wanted 23333
+  set 0: 0 0 gives 0 wanted 1cccc
+BGRA 0: gamma 0 wanted 0, row bytes fit 1
+  set 1cccc: 0 0 gives 1cccc wanted 0
+  set 23333: 0 0 gives 23333 wanted 10000
+  set 10000: 0 0 gives 10000 wanted 23333
+  set 0: 0 0 gives 0 wanted 1cccc
+ 0: gamma 0 wanted 0, row bytes fit 1
+  set 1cccc: 0 0 gives 1cccc wanted 0
+  set 23333: 0 0 gives 23333 wanted 10000
+  set 10000: 0 0 gives 10000 wanted 23333
+  set 0: 0 0 gives 0 wanted 1cccc
+ 0: gamma 0 wanted 0, row bytes fit 1
+  set 1cccc: 0 0 gives 1cccc wanted 0
+  set 23333: 0 0 gives 23333 wanted 10000
+  set 10000: 0 0 gives 10000 wanted 23333
+  set 0: 0 0 gives 0 wanted 1cccc
+twice and half: 20000 0 0 0 8000 0 0 0 40000000 type 2
+moved, then twice: 40000 0 0 0 10000 0 200000 100000 40000000 type 3
+about 16, 4 and flipped: 60000 0 0 0 ffff0000 0 280000 fff80000 40000000 type 3
+a third about 3, 3: 5555 0 0 0 5555 0 20001 20001 40000000 type 3
+and back: ffff 0 0 0 ffff 0 3 3 40000000 type 3
+turned, then scaled: 0 30000 0 fffe0000 0 0 ffff0000 fffc0000 40000000 type 5
+no width: 0 30000 0 0 0 0 0 fffc0000 40000000 type 5
+begin 0 frame 0 rrgg.... rrgg.... bbww.... bbww.... ........ ........ ........ ........
+set 0 get 0: 20000 0 0 0 20000 0 0 0 40000000 type 2
+frame 0 rrr.gggg rrr.gggg rrr.gggg ....gggg bbbbwwww bbbbwwww bbbbwwww bbbbwwww
+moved 0 frame 0 ........ ........ ...rrgg. ...rrgg. ...bbww. ...bbww. ........ ........
+no matrix 0 frame 0 rrgg.... rrgg.... bbww.... bbww.... ........ ........ ........ ........
+end 0 then set -50
+  encw info 0 long 4 flags a get 0 2d0
+  ench info 0 long 4 flags a get 0 1e0
+  clap info 0 clap 32 flags a get -8971
+  pasp info 0 pasp 8 flags a get 0 1 1
+  cadi info 0 fpnt 8 flags 8 get 0 2d00000 1e00000
+  prdi info 0 fpnt 8 flags 8 get 0 2d00000 1e00000
+  endi info 0 fpnt 8 flags 8 get 0 2d00000 1e00000
+  disw info 0 long 4 flags 8 get 0 2d0
+  dish info 0 long 4 flags 8 get 0 1e0
+  pdsw info 0 long 4 flags 8 get 0 2d0
+  pdsh info 0 long 4 flags 8 get 0 1e0
+  nclc info 0 nclc 10 flags a get -8971
+  gama info 0 fixd 4 flags a get -8971
+  fiel info 0 fiel 2 flags a get -8971
+  rowb info 0 long 4 flags a get 0 0
+  claw info 0 fixd 4 flags 8 get 0 2d00000
+  clah info 0 fixd 4 flags 8 get 0 1e00000
+  step info 0 trcd 16 flags a get -8971
+  cacr info 0 frct 16 flags 8 get 0 0 0 2d00000 1e00000
+  camx info 0 matr 36 flags 8 get 0 10000 0 0 0 10000 0 0 0 40000000
+  pamx info 0 matr 36 flags 8 get 0 10000 0 0 0 10000 0 0 0 40000000
+set encw: 0, now 86 bytes
+  encw info 0 long 4 flags a get 0 2c0
+width 704
+set clap: 0, now 130 bytes
+  clap info 0 clap 32 flags a get 0 280 1 1cc 1 8 1 fffffffc 1
+set pasp: 0, now 146 bytes
+  pasp info 0 pasp 8 flags a get 0 a b
+set nclc: 0, now 164 bytes
+  nclc info 0 nclc 10 flags a get 0 6e636c63 10001
+set gama: 0, now 176 bytes
+  gama info 0 fixd 4 flags a get 0 23333
+set fiel: 0, now 186 bytes
+  fiel info 0 fiel 2 flags a get 0
+set rowb: 0, now 198 bytes
+  rowb info 0 long 4 flags a get 0 b40
+too small -2184 read only -2191 unknown -2195
+  encw info 0 long 4 flags a get 0 2c0
+  ench info 0 long 4 flags a get 0 1e0
+  clap info 0 clap 32 flags a get 0 280 1 1cc 1 8 1 fffffffc 1
+  pasp info 0 pasp 8 flags a get 0 a b
+  cadi info 0 fpnt 8 flags 8 get 0 245d174 1cc0000
+  prdi info 0 fpnt 8 flags 8 get 0 2800000 1e00000
+  endi info 0 fpnt 8 flags 8 get 0 2c00000 1e00000
+  disw info 0 long 4 flags 8 get 0 246
+  dish info 0 long 4 flags 8 get 0 1cc
+  pdsw info 0 long 4 flags 8 get 0 280
+  pdsh info 0 long 4 flags 8 get 0 1e0
+  nclc info 0 nclc 10 flags a get 0 6e636c63 10001
+  gama info 0 fixd 4 flags a get 0 23333
+  fiel info 0 fiel 2 flags a get 0
+  rowb info 0 long 4 flags a get 0 b40
+  claw info 0 fixd 4 flags 8 get 0 2800000
+  clah info 0 fixd 4 flags 8 get 0 1e00000
+  step info 0 trcd 16 flags a get -8971
+  cacr info 0 frct 16 flags 8 get 0 280000 60000 2a80000 1d20000
+  camx info 0 matr 36 flags 8 get 0 e8ba 0 0 0 10000 0 ffdba2f0 fffa0000 40000000
+  pamx info 0 matr 36 flags 8 get 0 e8ba 0 0 0 10000 0 0 0 40000000
+file 0 reference 0 type alis name 0 qt-descriptions.mov same kind as from a path 1
+a file that is gone 1 reference 0 type none

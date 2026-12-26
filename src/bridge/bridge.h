@@ -1,0 +1,329 @@
+#ifndef S32_BRIDGE_H
+#define S32_BRIDGE_H
+
+#include "../cpu/cpu.h"
+#include "../gmem.h"
+
+#include <stddef.h>
+#include <stdio.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <string.h>
+
+struct gimage;
+
+struct bridge_def {
+    const char *name;
+    bridge_fn fn;
+    uint32_t data_size;
+    void (*data_init)(uint32_t address);
+};
+
+typedef uint32_t (*bridge_leaf_fn)(const uint32_t *args);
+
+struct bridge_leaf {
+    bridge_fn fn;
+    bridge_leaf_fn leaf;
+};
+
+/* for an answer in edx:eax */
+struct bridge_wide_leaf {
+    bridge_fn fn;
+    uint64_t (*leaf)(const uint32_t *args);
+};
+
+/* leaves the translator can write out at the call */
+enum bridge_code { BC_NONE, BC_TOLOWER, BC_TOUPPER, BC_STRLEN, BC_MEMCPY, BC_MEMSET, BC_MEMCMP, BC_STRCMP };
+struct bridge_coded {
+    bridge_fn fn;
+    enum bridge_code code;
+};
+extern const struct bridge_coded bridge_coded[];
+extern const unsigned bridge_coded_count;
+extern int bridge_ascii_case; /* no locale in use changes the case of ASCII in its own way */
+uint32_t bridge_strcmp_from(const uint32_t *args, uint32_t from); /* strcmp of strings equal up to there */
+
+extern const struct bridge_leaf bridge_leaves[];
+extern const unsigned bridge_leaf_count;
+extern const struct bridge_leaf bridge_low_leaves[]; /* these go on at page zero, as the bridges that are not leaves do */
+extern const unsigned bridge_low_leaf_count;
+extern const struct bridge_leaf bridge_thread_leaves[];
+extern const unsigned bridge_thread_leaf_count;
+extern const struct bridge_leaf bridge_gl_leaves[];
+extern const struct bridge_wide_leaf bridge_wide_leaves[];
+extern const unsigned bridge_wide_leaf_count;
+extern const unsigned bridge_gl_leaf_count;
+
+#define BFN(symbol, function) {symbol, function, 0, NULL}
+#define BDATA(symbol, size, init) {symbol, NULL, size, init}
+#define BRIDGE(name) static void name(struct gcall *c)
+
+/* counts everything that may change what a GL texture or framebuffer holds, other than draws, clears and blits,
+   which gl.c follows to the objects they write */
+extern uint64_t s32_gl_epoch;
+static inline void s32_gl_changed(void) { __atomic_fetch_add(&s32_gl_epoch, 1, __ATOMIC_RELAXED); }
+void s32_gl_drawn(void);
+
+typedef void (*bridge_check_fn)(const char *name, const char *library, int weak, int provided);
+
+void bridge_init(void);
+void bridge_set_check(bridge_check_fn fn);
+int s32_objc_is_host_string_constant(const char *name);
+int s32_objc_host_class_exists(const char *name);
+void bridge_register(const struct bridge_def *defs, size_t count);
+uint32_t bridge_resolve(const char *name, const char *library, int weak);
+uint32_t bridge_resolve_call(const char *name, const char *library, int weak, int later);
+void bridge_need_host(void);
+uint32_t bridge_fail_soft(const char *name);
+uint32_t bridge_lookup(const char *name);
+bridge_fn bridge_function(const char *name);
+uint32_t bridge_callback(bridge_fn fn, const char *label);
+const char *bridge_name(uint32_t id);
+int bridge_known(uint32_t id);
+void bridge_notify_image_added(struct gimage *image);
+bridge_leaf_fn bridge_leaf(uint32_t id);
+int bridge_faults_low(uint32_t id);
+enum bridge_code bridge_code(uint32_t id);
+uint64_t (*bridge_wide_leaf(uint32_t id))(const uint32_t *args);
+const char *bridge_current_name(const struct gcall *c);
+uint32_t bridge_data_alloc(uint32_t size);
+uint32_t s32_static_string(const char *text);
+void bridge_upp_new(struct gcall *c);
+void bridge_upp_dispose(struct gcall *c);
+void bridge_upp_invoke0(struct gcall *c);
+void bridge_upp_invoke1(struct gcall *c);
+void bridge_upp_invoke2(struct gcall *c);
+void bridge_upp_invoke3(struct gcall *c);
+void bridge_upp_invoke4(struct gcall *c);
+void bridge_upp_invoke5(struct gcall *c);
+void bridge_upp_invoke6(struct gcall *c);
+void bridge_upp_invoke7(struct gcall *c);
+uint32_t s32_dyld_all_image_infos(void);
+uint32_t s32_tsd_key_create(uint32_t destructor);
+uint32_t s32_tlv_register(uint32_t start, uint32_t size);
+void s32_host_framework_preload(const char *path);
+uint32_t s32_steamclient_open(const char *path);
+int s32_steamclient_handle(uint32_t handle);
+uint32_t s32_steamclient_symbol(const char *name);
+int s32_steamclient_dladdr(uint32_t address, uint32_t *fname, uint32_t *fbase, uint32_t *sname, uint32_t *saddr);
+void s32_input_script_init(void);
+int s32_iohid_key(uint32_t usage, int down);
+int s32_event_poll_skip(void);
+void s32_event_poll_done(int got_event);
+void s32_event_poll_reset(void);
+int s32_event_poll_empty(const void *mode);
+void s32_event_peek_found(const void *event);
+void s32_input_script_take_delta(int32_t *dx, int32_t *dy);
+void s32_input_warp(double h, double v);
+void s32_input_hold_point(double h, double v);
+void carbon_live_mouse(double *h, double *v);
+void carbon_live_mouse_moved(void);
+void s32_input_hold_button(uint32_t button, int down);
+void s32_input_hold_key(uint32_t code, int down);
+int bridge_cancel_point_begin(void);
+void bridge_cancel_point_end(int enabled);
+int s32_thread_start(uint32_t (*run)(void *), void (*finished)(void *), void *opaque, uint32_t stack_size, pthread_t *out);
+void bridge_report_unused(void);
+int bridge_imported(const char *name);
+void bridge_list(FILE *out);
+
+uint32_t s32_handle_new(uint32_t size, int clear);
+uint32_t s32_handle_new_empty(void);
+void s32_handle_set_resource_bit(uint32_t h, int on);
+void s32_handle_set_state(uint32_t h, uint8_t set);
+void s32_process_mac_name(uint8_t out[32]);
+uint32_t s32_rnd_seed_cell(void);
+void s32_handle_dispose(uint32_t h);
+uint32_t s32_handle_size(uint32_t h);
+int32_t s32_handle_resize(uint32_t h, uint32_t size);
+
+void bridge_generated_register(void);
+void bridge_libc_register(void);
+void bridge_malloc_register(void);
+void bridge_stdio_register(void);
+void bridge_system_register(void);
+void bridge_pthread_register(void);
+void bridge_math_register(void);
+void bridge_cxx_register(void);
+void bridge_posix_register(void);
+void bridge_iokit_register(void);
+void bridge_accelerate_register(void);
+void bridge_zlib_register(void);
+void bridge_bzip2_register(void);
+void bridge_gcd_register(void);
+void bridge_longdouble_register(void);
+void bridge_signals_register(void);
+void bridge_process_register(void);
+void bridge_mach_more_register(void);
+void bridge_files_more_register(void);
+void bridge_attrlist_register(void);
+void bridge_net_more_register(void);
+void bridge_stdio_more_register(void);
+void bridge_libc_more_register(void);
+uint32_t s32_signal_handler(int sig);
+void s32_guest_abort(void) __attribute__((noreturn));
+uintptr_t s32_signals_host_thread(uint32_t guest);
+int s32_signals_with_thread(uint32_t guest, void (*use)(struct gthread *t, void *context), void *context);
+uint32_t s32_signals_guest_for_port(uint32_t port);
+int s32_signals_thread_state(uint32_t port, uint32_t regs[16], uint8_t fx[288]);
+uint32_t s32_signals_thread_ports(uint32_t *ports, uint32_t capacity);
+void s32_os_version(int *minor, int *bugfix);
+const char *s32_os_build(void);
+void s32_framework_versions(double *corefoundation, double *foundation, double *appkit);
+/* the version of a library ("System" is libSystem.B.dylib) the image was linked against, or UINT32_MAX */
+uint32_t s32_linked_version(const struct gimage *image, const char *name);
+uint32_t s32_program_malloc(uint32_t size);
+float s32_toolbox_version(void);
+#define S32_CPU_FAMILY 0x426f69ef
+uint64_t s32_time_to_guest(uint64_t host);
+uint64_t s32_time_to_host(uint64_t guest);
+int s32_time_is_host(void);
+static inline void s32_time_field_to_guest(void *base, size_t offset)
+{
+    uint64_t v;
+    memcpy(&v, (char *)base + offset, 8);
+    v = s32_time_to_guest(v);
+    memcpy((char *)base + offset, &v, 8);
+}
+static inline void s32_time_field_to_host(void *base, size_t offset)
+{
+    uint64_t v;
+    memcpy(&v, (char *)base + offset, 8);
+    v = s32_time_to_host(v);
+    memcpy((char *)base + offset, &v, 8);
+}
+int s32_try_on_main(void (^block)(void));
+const char *s32_system_file(const char *path);
+struct stat;
+void s32_stat_out(uint32_t address, const struct stat *s, int wide);
+uint32_t s32_dir_adopt(void *host);
+void *s32_dir_host(uint32_t guest);
+void s32_add_exit_handler(uint32_t function, uint32_t argument, int with_argument);
+struct tm;
+void s32_tm_to_guest(const struct tm *h, uint32_t address);
+void s32_tm_from_guest(uint32_t address, struct tm *h);
+void bridge_objc_register(void);
+void bridge_carbon_core_register(void);
+void bridge_carbon_services_register(void);
+void bridge_carbon_avl_register(void);
+void bridge_carbon_files_register(void);
+void bridge_carbon_fsspec_register(void);
+void bridge_carbon_aliases_register(void);
+void bridge_carbon_folders_register(void);
+void bridge_carbon_resources_register(void);
+void bridge_ns_functions_register(void);
+void bridge_ns_tables_register(void);
+void bridge_corevideo_register(void);
+void bridge_coremedia_register(void);
+void bridge_carbon_misc_register(void);
+void bridge_ot_utilities_register(void);
+void bridge_open_transport_register(void);
+void bridge_glut_register(void);
+void bridge_glut_draw_register(void);
+void bridge_glut_tubes_register(void);
+void bridge_glu_context_register(void);
+void bridge_agl_memory_register(void);
+void bridge_video_decode_register(void);
+void bridge_opencl_register(void);
+void bridge_javascript_register(void);
+void bridge_draw_sprocket_register(void);
+void bridge_vimage_register(void);
+void bridge_power_register(void);
+void bridge_carbon_events_register(void);
+void bridge_carbon_windows_register(void);
+void bridge_carbon_menus_register(void);
+void bridge_carbon_collections_register(void);
+void bridge_carbon_controls_register(void);
+void bridge_carbon_hiview_register(void);
+void bridge_carbon_control_text_register(void);
+void bridge_carbon_appearance_register(void);
+void bridge_carbon_control_views_register(void);
+void bridge_carbon_control_hiviews_register(void);
+void bridge_carbon_control_rest_register(void);
+void bridge_carbon_hiobject_register(void);
+void bridge_carbon_drag_toolbar_register(void);
+void bridge_carbon_ui_misc_register(void);
+void bridge_carbon_displays_register(void);
+void bridge_graphics_register(void);
+void bridge_cf_register(void);
+void bridge_audio_register(void);
+void bridge_quicktime_register(void);
+void bridge_quicktime_prewarm(void);
+void bridge_text_register(void);
+void bridge_colorsync_register(void);
+void bridge_printing_register(void);
+void bridge_carbon_textedit_register(void);
+void bridge_carbon_dialogs_register(void);
+void bridge_cg_events_register(void);
+void bridge_carbon_lists_register(void);
+void bridge_carbon_tsm_register(void);
+void bridge_nav_services_register(void);
+void bridge_mlte_register(void);
+void bridge_data_browser_register(void);
+void bridge_color_picker_register(void);
+void bridge_icons_register(void);
+void bridge_security_register(void);
+void bridge_aec_register(void);
+void bridge_cfm_register(void);
+
+static inline uint32_t A(const struct gcall *c, unsigned i)
+{
+    return c->args[i];
+}
+
+static inline const char *AS(const struct gcall *c, unsigned i)
+{
+    return (const char *)gp(c->args[i]);
+}
+
+static inline void *AP(const struct gcall *c, unsigned i)
+{
+    return gp(c->args[i]);
+}
+
+static inline double AD(const struct gcall *c, unsigned i)
+{
+    double v;
+    memcpy(&v, &c->args[i], 8);
+    return v;
+}
+
+static inline float AF(const struct gcall *c, unsigned i)
+{
+    float v;
+    memcpy(&v, &c->args[i], 4);
+    return v;
+}
+
+static inline int64_t AQ(const struct gcall *c, unsigned i)
+{
+    int64_t v;
+    memcpy(&v, &c->args[i], 8);
+    return v;
+}
+
+static inline void R32(struct gcall *c, uint32_t v)
+{
+    c->eax = v;
+}
+
+static inline void R64(struct gcall *c, uint64_t v)
+{
+    c->eax = (uint32_t)v;
+    c->edx = (uint32_t)(v >> 32);
+}
+
+static inline void RD(struct gcall *c, double v)
+{
+    c->fp = 1;
+    c->fpv = v;
+}
+
+void guest_set_errno(int value);
+int guest_errno_value(void);
+uint32_t guest_errno_address(void);
+int bridge_errno_to_guest(int host);
+
+extern int s32_trace_gate;
+
+#endif

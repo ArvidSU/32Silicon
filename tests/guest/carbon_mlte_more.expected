@@ -1,0 +1,21 @@
+object 0
+activate 0
+undo 0 redo 0 changes 0 0
+after text: undo 1 changes 0 1
+after clearing: undo 1 size 0 undone 22 redo 1 redone 0
+clear the count 0 0 one kind 0
+mapper 0 none 0
+offset to point 0 later 0 to the right 1 same line 1 beyond -50
+at the end 0 and the end of the text -50
+point to offset -22018 6
+bounds 0 view 0,0 400x300 text 1
+moved view 10,10 140x90
+line metrics 0 1 1 beyond -50
+lines 1
+selection 2..4
+draw 0 sleep 1 activate 0 window 0 1 spelling 0 set 0 1
+font defaults 0 count 1 set 0 get 0 count 1 size 14
+accessible 0 event target 0
+types 0 public.plain-text public.rtf
+text box 0
+font menu 0 handle 0 same 1 items 1 prepare 0 choose 0 dispose 0

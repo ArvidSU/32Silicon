@@ -1,0 +1,26 @@
+quads with colors: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+the color of the caller: lit 1 same same same same
+  color 0.25 0.50 0.75 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+a color from the middle on: lit 1 same same same same
+  color 1.00 0.30 0.69 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+strips, lines and points: lit 1 same same same same
+  color 1.00 1.00 0.00 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+moved, turned and nested: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 1.00 0.00 texture 0.50 0.25
+a list without its glEnd: lit same same error 0
+a list for inside glBegin: lit same same error 0
+lit: lit 1 same same same same
+  color 0.25 0.50 0.75 1.00 normal 0.75 0.75 0.50 texture 0.00 0.00
+lit with the color as material: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+flat: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 1.00 0.00 texture 0.50 0.25
+flat and smooth differ
+outlines: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+selected 1 1 1
+after selecting: lit 1 same same same same
+  color 1.00 1.00 0.88 1.00 normal 0.00 0.00 1.00 texture 0.00 0.00
+remade 40 times, most moved: 1
+deleted: dark error 0

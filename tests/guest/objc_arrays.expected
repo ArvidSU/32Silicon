@@ -1,0 +1,25 @@
+draw 0 0 60 40 rects 1 (0 0 60 40) guards 41 42 needs 1 0
+subclass 3 by 2
+own memory 1 byte 5
+shared 99
+meshed planes 1 0 24
+color parts 4
+planar 1 1 1 3 6
+pixel 14 24 34 guard 77
+owned 1 1 1 0 row 64
+compression 6: 1 5 6 32773 3 4
+encodings 1 1 1
+depths 1
+matrix 14 0 0 14 0 0
+components 4 0.25 0.5 0.75 1
+text rects 2 guard 43: (17.0 0 278.0 12) (5.0 12 36.0 12) glyph rects 1 30.0
+keyed 10 some bytes guard 44 4 1.25 2.5 -5 5000000000 8 array 4 5 6 guard 45
+dash 3 1.5 2.5 3.5 0.5 guard 67
+path 1 5 7 bounds 4 5
+boxes 10 15
+gradient 3 0.5 1
+unichars aract
+indexes 4: 3 4 5 20 guard 88 left 21 79
+index path 3: 3 4 5 guard 89
+objects 1 1 guard 85 range y
+dictionary 1

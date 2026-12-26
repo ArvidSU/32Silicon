@@ -1,0 +1,161 @@
+version expat_2.0.1 2.0.1
+ feature 6 sizeof(XML_Char) 1
+ feature 7 sizeof(XML_LChar) 1
+ feature 3 XML_DTD 0
+ feature 4 XML_CONTEXT_BYTES 1024
+ feature 8 XML_NS 0
+-, out of memory, syntax error, no element found, not well-formed (invalid token), unclosed token, partial character, mismatched tag, duplicate attribute, junk after document element, illegal parameter entity reference, undefined entity, recursive entity reference, asynchronous entity, reference to invalid character number, reference to binary entity, reference to external entity in attribute, XML or text declaration not at start of entity, unknown encoding, encoding specified in XML declaration is incorrect, unclosed CDATA section, error in processing external entity reference, document is not standalone, unexpected parser state - please send a bug report, entity declared in parameter entity, requested feature requires XML_DTD support in Expat, cannot change setting once parsing has begun, unbound prefix, must not undeclare prefix, incomplete markup in parameter entity, XML declaration not well-formed, text declaration not well-formed, illegal character(s) in public id, parser suspended, parser not suspended, parsing aborted, parsing finished, cannot suspend in external parameter entity, reserved prefix (xml) must not be undeclared or bound to another namespace name, reserved prefix (xmlns) must not be declared or undeclared, prefix must not be bound to one of the reserved namespace names, -
+base 1 http://example.com/
+xml 1.0 utf-8 0
+default [\n]
+not standalone
+doctype doc doc.dtd - 1
+default [\n]
+element doc
+  6 0 - 3
+    4 1 head 0
+    5 2 - 2
+      4 0 item 0
+      4 0 note 0
+    4 3 tail 0
+default [\n]
+element item
+  3 2 - 1
+    4 0 b 0
+default [\n]
+element note
+  1 0 - 0
+default [\n]
+element any
+  2 0 - 0
+default [\n]
+attribute item kind (one|two) one 0
+attribute item id ID - 1
+attribute item note CDATA - 0
+default [\n]
+entity inside 0 [some <b>bold</b> text] http://example.com/ - - -
+default [\n]
+entity away 0 - http://example.com/ system.xml public -
+default [\n]
+notation gif http://example.com/ - viewer
+default [\n]
+entity picture 0 - http://example.com/ a.gif - gif
+default [\n]
+entity part 1 [x] http://example.com/ - - -
+default [\n]
+doctype end
+default [\n]
+user start doc
+user text [\n]
+comment [ a comment ]
+instruction target [some data]
+user text [\n]
+user start item id=x1 kind=one
+user text [café ]
+user text [<]
+user text [ ]
+user text [some ]
+user start b
+user text [bold]
+user end b
+user text [ text]
+user text [ ]
+user text [€]
+user end item
+user text [\n]
+cdata
+user text [raw <stuff>]
+cdata end
+outside context http://example.com/ system.xml public
+user start inner a=1
+user text [from outside]
+user end inner
+inner 1 0 same data 1
+user text [\n]
+user start tail
+user end tail
+user end doc
+default [\n]
+document 1 error 0 - at 19:0 byte 601 of 0
+namespace - urn:one
+namespace t urn:two
+ns start urn:one|a
+ns start urn:two|b urn:two|c=1 d=2
+ns end urn:two|b
+ns end urn:one|a
+namespace end t
+namespace end -
+spaces 1 error 0 - at 1:61 byte 61 of 0
+reset 1 data 0
+triplet start urn:two|a|t urn:two|c|t=1
+triplet 1 error 0 - at 1:32 byte 32 of 0
+unbound 0 error 27 unbound prefix at 1:0 byte 0 of 0
+wrong 0 error 3 no element found at 1:0 byte -1 of 0
+wrong 0 error 3 no element found at 1:3 byte 3 of 0
+wrong 0 error 7 mismatched tag at 1:5 byte 5 of 0
+wrong 0 error 8 duplicate attribute at 1:9 byte 9 of 0
+wrong 0 error 11 undefined entity at 1:3 byte 3 of 0
+wrong 0 error 9 junk after document element at 1:4 byte 4 of 0
+wrong 0 error 2 syntax error at 1:0 byte 0 of 0
+wrong 0 error 4 not well-formed (invalid token) at 1:3 byte 3 of 0
+wrong 0 error 4 not well-formed (invalid token) at 1:5 byte 5 of 0
+wrong 1 error 0 - at 1:23 byte 23 of 0
+wrong 0 error 14 reference to invalid character number at 1:3 byte 3 of 0
+wrong 0 error 20 unclosed CDATA section at 1:17 byte 17 of 0
+parts start a
+parts text [on]
+part 0 1
+parts text [e]
+part 1 1
+part 2 1
+parts end a
+part 3 1
+after the end 0 36
+default [<!DOCTYPE]
+default [ ]
+default [a]
+default [ ]
+default [[]
+default [<!ATTLIST]
+default [ ]
+default [a]
+default [ ]
+default [id]
+default [ ]
+default [ID]
+default [ ]
+default [#IMPLIED]
+default [ ]
+default [z]
+default [ ]
+default [CDATA]
+default [ ]
+default ['d']
+default [>]
+default []]
+default [>]
+default [\n]
+own a line 2 specified 4 id 2 context 1 <a q=' data given data
+default [<a q='5' id='7'/>]
+own 1 error 0 - at 2:17 byte 72 of 0
+stop at b
+  1 status 3 1
+suspended 2 0
+stop at c
+  1 status 2 1
+resumed 0 parsing aborted
+again 0 parser not suspended
+encoding for me x-own
+coded start a
+coded text [x͡Ӂ]
+coded end a
+encoding 1 error 0 - at 1:48 byte 49 of 0
+release own data
+strange 0 error 18 unknown encoding at 1:0 byte -1 of 0
+too late 0
+parameters 1 foreign 0
+skipped gone 0
+skipped 1 error 0 - at 1:47 byte 47 of 0
+memory start u+a
+memory 1 error 0 - at 1:18 byte 18 of 0
+allocated 1 freed 1

@@ -1,0 +1,46 @@
+open from a pointer: 0 opened
+header: 0 size 488 version 02100000 class mntr space RGB  maker S32t model mod1
+test profile built: 488 bytes
+elements: 9, desc 1, zzzz 0
+white point size: 0 20
+white point: XYZ  0000f6d6 00010000 0000d32d
+missing element: -4200
+description: 0 "SCP Test RGB" script -1
+validate: 0 valid 1
+ICC data: the same bytes
+location size: 0 6
+location: 0 type 3 same pointer yes
+handle profile: 0, size before update unchanged
+update: 0, handle grew yes
+reopened: 0 8 bytes same
+open from a path: 0
+path profile: 0 "SCP Test RGB" script -1
+copy over a file: -48 none
+copy to a file: 0, file size matches yes
+copy header: 0 size 488 version 02100000 class mntr space RGB  maker S32t model mod1
+new temporary profile: 0 size 132 version 02000000 class  space  maker  model 
+flatten: 0 calls owc, 488 bytes the same, preferred CMM not found 0
+unflatten: 0 calls orc, handle holds the profile
+system profile: 0 found
+default RGB profile: set 0 get 0
+default RGB profile: 0 "SCP Test RGB" script -1
+default from a pointer profile: -4205
+default for an unknown space: -50
+set system profile: 0
+system profile now: 0 "SCP Test RGB" script -1
+display profile: set 0 get 0
+display profile: 0 "SCP Test RGB" script -1
+ColorSync folder: 0, profile written in ~/Library/ColorSync/Profiles yes
+search: 0 1 match
+first match: 0
+first match: 0 "SCP Search RGB" script -1
+second match: -4201
+first match file: 0 "scp-search.icc"
+iterate: 0, ours 1
+identifier size: 0 159
+identifier: 0 description "SCP Search RGB"
+identifier folder search: 0 1 match
+identifier list search: 0 1 match
+preferred CMM: 0 6170706c not found 0
+set preferred CMM: 0 now appl
+close: 0

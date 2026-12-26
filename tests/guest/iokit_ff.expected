@@ -1,0 +1,14 @@
+is ff 0 80000003
+create 0 80000003 device 0x55
+guest effect size 56 custom size 16 escape size 24
+create effect null device 80000003 ref 0x0
+null device caps 80000003 property 80000003 state 80000003 escape 80000003 command 80000003
+null effect start 80000003 get 80000003 release 80000003 release device 80000003
+constant: size 80/80 flags 12 duration 2000000 period 1000 gain 9000 button 4294967295 repeat 0 axes 2/1 dir 1 env 1 params 4/1 custom 0 0 0 0 0 delay 25
+constant back gain 9001 envelope 0x0 axes 1 params 4/1 delay 25
+custom: size 80/80 flags 12 duration 2000000 period 1000 gain 9001 button 4294967295 repeat 0 axes 2/1 dir 1 env 1 params 24/1 custom 1 2 500 4 1 delay 25
+custom back params 16/1 channels 2 samples 5 data 1
+short: size 72/80 flags 12 duration 2000000 period 1000 gain 9002 button 4294967295 repeat 0 axes 2/1 dir 1 env 1 params 4/1 custom 0 0 0 0 0 delay 0
+short back delay 77
+escape: size 40/40 command 42 in 1/4 out 1/16
+escape back out 3 in 1

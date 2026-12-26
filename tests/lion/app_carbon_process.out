@@ -1,0 +1,34 @@
+current 0, the same as the constant 0 1, as no process 0 0, nowhere -50 -50
+pid 0 1, of an unknown process -600 -7, of no process -600 -7
+for the pid 0 mine, for another -600 5 5
+processes found 1, mine 1 times, all known 1, at the end -600 0 0
+after an unknown process -600
+name 0 app_carbon_process
+name of an unknown process -600 0
+bundle 0 app_carbon_process.app
+bundle of an unknown process -600 -
+information 0 mine, name app_carbon_process, type 4150504c signature 3f3f3f3f mode 12e0
+size 0 free 0, launched 1, launcher given 1
+file 0 app_carbon_process
+in 0 MacOS
+information about an unknown process -600
+
+at first: visible 1, front 0 mine
+hide 0 [107] [2] [7 other]
+hidden: visible 0, front 0 other
+show 0 [108]
+shown: visible 1, front 0 other
+set front 0 [7 mine] [1] [108]
+in front: visible 1, front 0 mine
+hide 0 [107] [2] [7 other]
+hidden: visible 0, front 0 other
+set front 0 [7 mine] [108] [1]
+in front: visible 1, front 0 mine
+hide command 0 [107] [2] [7 other]
+hidden: visible 0, front 0 other
+cps current 0 mine, foreground 0, set front 0 [7 mine] [108] [1]
+in front: visible 1, front 0 mine
+unknown process: set front -600, show -600, visible 0, wake up -600
+transform an unknown process -600, none -50, into an unknown type -50
+notification 0, removed 0, of an unknown type -50 -50
+leaving

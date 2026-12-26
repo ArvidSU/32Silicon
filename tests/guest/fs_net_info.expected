@@ -1,0 +1,10 @@
+statfs 0 bsize 1 blocks 1 type 1 on /
+fstatfs 0 same 1
+statfs missing -1 errno 1
+getfsstat 1 root 1
+statvfs 0 frsize 1 blocks 1 namemax 255
+copyfile 0 copied text
+getifaddrs 0 lo0 inet 1 link data 1
+times 1
+kevent error 1 ident -1 flags 0x4000 data 9
+sandbox_init 0 error 1

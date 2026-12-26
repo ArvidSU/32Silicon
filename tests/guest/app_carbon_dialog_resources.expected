@@ -1,0 +1,56 @@
+dlgx native order 1
+dftb native order (proposed amendment) 1
+styl native order (proposed amendment) 1
+ictb native order 1
+GetNewDialog 128 1
+movableDBoxProc gives class 4
+title Resource
+noAutoCenter keeps the rectangle 50 60 210 360
+refcon 11223344, visible 1
+CountDITL 5
+item 1 type 4 rect 120 210 140 290
+item 2 type 4 rect 120 110 140 190
+item 3 type 136 rect 10 10 30 290
+item 4 type 144 rect 40 10 56 150
+item 5 type 7 rect 70 10 90 150
+item 3 "Hello ^0"
+item 4 "Edit"
+dlgx gives a control hierarchy 1
+dftb gives item 3 size 18 face 1, flags have size and face 1
+item 3 holds "Hello ^0"
+resource control item kind appl cbox
+its value 1, at the place of its item 70 10 86 138
+its title Res box
+AppendDialogItemList 130 0, count 7
+GetNewDialog 129 1, invisible 1
+alertPositionMainScreen centres it 1, in the upper half 1
+dctb content colour ffff 0000 0000
+picture item type 192, its handle is the PICT 129 resource 1
+GetNewDialog 132 1
+ictb item 2: font 3 face 1 size 18 mode 2, flags font face size colours mode 1
+ictb item 2: text ffff 0000 0000, background 0000 0000 ffff
+ictb item 3: the named font 1, adds 2 to the size 1
+ictb edit text item 4: size 14, its TERec's size 14
+default style for item 5 without an entry 1, for button item 1 with a control colour table 1
+icon item 6 is ICON 140 as PlotIcon draws it 1, drawn 1
+icon item 7 is cicn 141 as PlotCIcon draws it 1, drawn 1
+with a dftb 133, ictb 133 is not applied (decision) 1
+missing DLOG NULL 1, missing DITL NULL 1
+Alert 128, Return: item 1, stage 1
+again: item 1, stage 2
+ResetAlertStage: stage 0
+Alert 129, Return: item 1, stage 1
+Alert 129, Return: item 1, stage 2
+Alert 129, Return: item -1, stage 3
+Alert 129, Return: item 2, stage 3
+Alert 129, Return: item 2, stage 3
+missing ALRT -1
+StopAlert with a filter: item 2
+alrx: class 2, title Movable, hierarchy 1, static text holds "Alert ^1"
+ictb 129 gives the alert's item 3 size 16
+without an icon 0 resource, StopAlert shows an icon 1
+NoteAlert, Escape: item 2
+CautionAlert, Enter: item 1
+ALRT alertPositionMainScreen centres the alert 1
+TEStyleInsert with the styl resource: length 6, face 1, size 14
+done

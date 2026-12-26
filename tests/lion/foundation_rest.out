@@ -1,0 +1,66 @@
+NSCurrentLocaleDidChangeNotification 'kCFLocaleCurrentLocaleDidChangeNotification'
+NSGenericException 'NSGenericException'
+NSMallocException 'NSMallocException'
+NSRangeException 'NSRangeException'
+NSRunLoopCommonModes 'kCFRunLoopCommonModes'
+NSSystemTimeZoneDidChangeNotification 'kCFTimeZoneSystemTimeZoneDidChangeNotification'
+NSURLFileSizeKey 'NSURLFileSizeKey'
+NSURLIsDirectoryKey 'NSURLIsDirectoryKey'
+kCFErrorUnderlyingErrorKey 'NSUnderlyingError'
+kCFLocaleCurrentLocaleDidChangeNotification 'kCFLocaleCurrentLocaleDidChangeNotification'
+kCFPreferencesAnyUser 'kCFPreferencesAnyUser'
+kCFStreamPropertySocketNativeHandle 'kCFStreamPropertySocketNativeHandle'
+kCFStreamPropertySocketRemoteHostName 'kCFStreamPropertySocketRemoteHostName'
+kCFStreamPropertySocketRemotePortNumber 'kCFStreamPropertySocketRemotePortNumber'
+kCFTimeZoneSystemTimeZoneDidChangeNotification 'kCFTimeZoneSystemTimeZoneDidChangeNotification'
+kCFURLCreationDateKey 'NSURLCreationDateKey'
+kCFURLFileLastModificationTime 'kCFURLFileLastModificationTime'
+kCFURLFileOwnerID 'kCFURLFileOwnerID'
+kCFURLFilePOSIXMode 'kCFURLFilePOSIXMode'
+kCFURLHTTPStatusCode 'kCFURLHTTPStatusCode'
+kCFURLHTTPStatusLine 'kCFURLHTTPStatusLine'
+kCFUserNotificationAlternateButtonTitleKey 'AlternateButtonTitle'
+kCFUserNotificationDefaultButtonTitleKey 'DefaultButtonTitle'
+kCFUserNotificationIconURLKey 'IconURL'
+kCFUserNotificationLocalizationURLKey 'LocalizationURL'
+kCFUserNotificationOtherButtonTitleKey 'OtherButtonTitle'
+kCFUserNotificationSoundURLKey 'SoundURL'
+NSArgumentDomain 'NSArgumentDomain'
+NSBundleDidLoadNotification 'NSBundleDidLoadNotification'
+NSCocoaErrorDomain 'NSCocoaErrorDomain'
+NSConnectionReplyMode 'NSConnection Seeking Reply'
+NSDestinationInvalidException 'NSDestinationInvalidException'
+NSFileBusy 'NSFileBusy'
+NSFileCreationDate 'NSFileCreationDate'
+NSFileHandleOperationException 'NSFileHandleOperationException'
+NSFileModificationDate 'NSFileModificationDate'
+NSFileOwnerAccountName 'NSFileOwnerAccountName'
+NSFilePathErrorKey 'NSFilePath'
+NSFileSize 'NSFileSize'
+NSFileType 'NSFileType'
+NSFileTypeDirectory 'NSFileTypeDirectory'
+NSGlobalDomain 'NSGlobalDomain'
+NSInvalidReceivePortException 'NSInvalidReceivePortException'
+NSMachErrorDomain 'NSMachErrorDomain'
+NSMetadataQueryDidFinishGatheringNotification 'NSMetadataQueryDidFinishGatheringNotification'
+NSObjectInaccessibleException 'NSObjectInaccessibleException'
+NSRegistrationDomain 'NSRegistrationDomain'
+NSThreadWillExitNotification 'NSThreadWillExitNotification'
+NSURLFileScheme 'file'
+NSUserDefaultsDidChangeNotification 'NSUserDefaultsDidChangeNotification'
+NSWillBecomeMultiThreadedNotification 'NSWillBecomeMultiThreadedNotification'
+with 25,30 100x10: intersection 25,30 15.75x10 union 10.25,20.5 114.75x40.75 intersects 1 empty 0
+with 200,200 5x5: intersection 0,0 0x0 union 10.25,20.5 194.75x184.5 intersects 0 empty 0
+with 12,22 0x10: intersection 0,0 0x0 union 10.25,20.5 30.5x40.75 intersects 0 empty 1
+with 10,10 -5x5: intersection 0,0 0x0 union 10.25,20.5 30.5x40.75 intersects 0 empty 1
+with 0,0 0x0: intersection 0,0 0x0 union 10.25,20.5 30.5x40.75 intersects 0 empty 1
+integral 10,20 31x42 of negative -4,-4 3x3 of empty 0,0 0x0 offset 8.75,120.5 30.5x40.75
+equal points 1 0 mouse in 1 0 0 1
+'{3, 4.5}' 3,4.5 3x4.5; '3 4' 3,4 3x4; '{-1e2,7' -100,7 -100x7; 'nothing' 0,0 0x0; '' 0,0 0x0; '{1}' 1,0 1x0; nil 0
+rect 1,2 3x4, 1,2 3x4, 1,2 0x0
+{1.5, -2} {1000000, 0.1} {{10.25, 20.5}, {30.5, 40.75}} {3, 4}
+{0.1, 1.2345679} {10000000, 16777216} {9.9999997e-06, 123456.79} {-0, 0.33333334} {1e+20, 100.05} {0.69999999, 2.1474836e+09}
+{{0.1, 0.2}, {100.3, 1e+09}}
+protocol NSCopying
+allocated Plain number 0 extra 0 more 1 count 2 was zero 0 again 1 gone
+copied 1 real memory 1 recorded full name 1 home 0 loaded classes key NSLoadedClasses

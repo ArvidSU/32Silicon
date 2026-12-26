@@ -1,0 +1,60 @@
+open application 1: modifiers 0000, no handler -1708, taken twice -608
+opened 1, resumed 1
+empty 0 what 0
+modifiers of a null event 0080
+post key down 0
+post key up, default mask 0
+post key up, every event 0
+avail 1 what 3 char a code 0
+still there 1 what 3 char a code 0
+next 1 what 3 char a code 0
+modifiers 0000, when in range 1, where is the mouse 1
+then 1 what 4 char a code 0
+then 1 what 4 char a code 0
+masked out 0 what 0
+left in the queue 1 what 3 char b code 11
+after flush 1 what 1
+after flush 1 what 3 char y code 16
+released 1 what 2
+order 1 what 8 window A active 0
+order 1 what 8 window B active 1
+order 1 what 3 char k code 40
+order 1 what 6 window B
+order 1 what 6 window A
+order 0 what 0
+one update 1 what 6 window A
+no second update 0 what 0
+pending 1
+invalidated again 1 what 6 window A
+pending in BeginUpdate 0
+check update 1 what 6 window B
+still queued 1 what 6 window B
+outside mouseRgn 1 what 15 message fa
+inside mouseRgn 0 what 0
+slept 0, at least 6 ticks 1
+convert mouse down 1 what 1 where 40 30 modifiers 0200
+convert mouse up 1 what 2 modifiers 0000
+convert secondary button 1 what 1 modifiers 1000
+convert key 1 what 3 message 0c71 modifiers 0100
+convert update 1 what 6 window A
+convert activated 1 what 8 window A active 1
+convert deactivated 1 what 8 window A active 0
+convert resume 1 what 15 message 01000001
+convert suspend 1 what 15 message 01000000
+convert custom 0 what 0
+in mask: mouse down 1, key down 0
+command-period 1, plain period 1, key q: q 1, Q 1, w 0
+button 0 still down 0 wait mouse up 0
+post again -9860
+pulled 1, button state 1, button 0, still down 0
+the mouse itself is still at 160 150
+still down with a mouse up queued 0
+wait mouse up 0, queued 0, button state 0
+last user event time set 1
+acquired 1, retained 1, still queued 1
+found by comparator 1
+flushed by comparator, queued 0
+copy as 1: class 1 kind 9 param 7
+remove parameter 0, again 0
+user cancel: escape 1, command-period 1, q 0
+cancel in queue 1, then 0

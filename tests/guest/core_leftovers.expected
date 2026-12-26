@@ -1,0 +1,21 @@
+queue 0 empty -29296 notify 0 wait 0 1 2 3 timeout -29296 reserve 0
+task 0 done 0 7 8 42
+next task 0 1 weight 0 preemptive 1
+held task 0
+delete 0 after -29299
+thread count 0 0
+thread state 0 2 unknown -618 yield 0 -618
+critical 0 0 set 0 stop -619
+timer active 1
+timer fired 1 active 0
+removed early fired 0 remaining 0
+install task 0 prime 0 remove 0 again 0
+add hdl 0 get hdl 0 5 hello replace 0 indexed 0 HELLO
+flatten hdl 0 size 1 unflatten 0 items 2
+flatten proc 0 same 1 unflatten proc 0 items 2
+exception proc same 1
+missing collection resource 1
+read partial 0  past end 0 write 0 0123456789 size 0 10
+component resource -192 string -192
+process visible 1 0 wake 0 -600 info pid 1 other 1
+kill other -600

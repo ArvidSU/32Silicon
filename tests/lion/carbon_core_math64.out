@@ -1,0 +1,33 @@
+[crashes in printf]
+[not in Lion: SInt64ToLongDouble]
+[not in Lion: SInt64ToLongDouble]
+SInt64ToLongDouble nan nan nan
+[not in Lion: UInt64ToLongDouble]
+[not in Lion: UInt64ToLongDouble]
+UInt64ToLongDouble nan nan
+[not in Lion: LongDoubleToSInt64]
+[not in Lion: LongDoubleToSInt64]
+[not in Lion: LongDoubleToSInt64]
+LongDoubleToSInt64 7700876355062 8800387982838 9899899610614
+[not in Lion: LongDoubleToUInt64]
+[not in Lion: LongDoubleToUInt64]
+LongDoubleToUInt64 12098922866166 13198434493942
+[not in Lion: SInt64ToLongDouble]
+[not in Lion: LongDoubleToSInt64]
+round trip 0
+drem -1.0 -1.0 1.0 -0.5
+drem by zero is nan 1
+gamma 24.0 1.772454 -3.544908
+gamma of -1 is nan 1
+rinttol 2 4 -2 -4
+rinttol overflow 2147483647 -2147483648 nan -2147483648
+roundtol 3 -3 2 -1
+roundtol overflow 2147483647 -2147483648 nan -2147483648
+significand 1.5000 -1.5000 1.1505236063118787
+significand of zero 0.0, of infinity infinite 1
+matherr 0
+[not in Lion: __infl]
+infinities 1 1 0, positive 1 1 0
+nan 1
+fpclassify long double: normal 1 zero 1 infinite 0 nan 1 negative normal 1
+values 4 3 1 1

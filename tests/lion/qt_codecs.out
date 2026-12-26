@@ -1,0 +1,15 @@
+find raw 0 compressor 1 decompressor 1
+find jpeg 0
+find unknown -8961
+codec info 0 named 1
+max size 0 enough 1
+raw compress 0 type raw  32x16
+raw round trip 0 1
+jpeg compress 0 smaller 1 marker 1
+jpeg decompress 0 red 1 blue 1
+extension add 0 count 1 read 0 abcd growth 16
+second: growth 27 handle fits 1 count 2 bytes 00 00 00 0c 74 65 73 74 61 62 63 64 00 00 00 0b 6d 6f 72 65 61 62 63 00 00 00 00
+removed both: growth 4 remove again -8971
+temporal quality for jpeg: any codec -8961 sequence 77, one codec 0 quality 200 200 end 0
+sequence begin 0 frame 0 size 1 end 0
+sequence decode 0 0 match 1 end 0

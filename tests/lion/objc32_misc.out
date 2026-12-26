@@ -1,0 +1,18 @@
+glyph position responds 1
+glyph above x 1 y 1 below y 1 advance 1 metrics 0
+print files responds 0
+does nothing: menu changed 1 select text 1 submenu action 0
+file handle read in background 1
+foundation inits: string 1 streams 3 xyz task waits 1
+cookie storage: made 0 cookies 0 file 0 reread 0 shared has it 0
+net service responds 1
+net service: txt 1 back 1
+webkit: file 1 1 1 isindex 1 1 1 notation 1 1
+image capture: device 1 shared 1 wifi 1 button 1 browser finish 0
+smpte responds 1
+smpte value: type 1 same 1
+smpte coder: same 1 missing is zero 1
+movie layer class 1
+movie layer: movie 1 rate 0.0 set 1 is a layer 1
+movie view actions 1 1 1 1
+not editable: cut QTMovieUneditableException trim QTMovieUneditableException add scaled QTMovieUneditableException

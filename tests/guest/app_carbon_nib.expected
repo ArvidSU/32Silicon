@@ -1,0 +1,6 @@
+nib that is not there -10960 0
+nib 0 1
+window that is not there -10962 0
+menu that is not there -10962, menu bar -10962, window as a menu -10961, as a menu bar -10961, set the menu bar -10962, without a nib -50, without a bundle -10960
+window 0, title Welcome, class 6, visible 0, 200 by 100
+button 0 at 60 100 80 180, command play

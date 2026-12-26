@@ -1,0 +1,13 @@
+home 1
+support /Library/Application Support library ~/Library
+tilde /Saves/a.dat abbreviated ~/x
+caches /Library/Caches
+documents /Documents
+standardized 1
+temporary 1
+literals 2 2 3 z
+sync 1
+defaults 42 Guest 1 0.75 1.50 fallback
+stored 42 Guest
+removed 1 4
+kvc High High cleared 1 missing 1

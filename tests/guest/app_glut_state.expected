@@ -1,0 +1,52 @@
+defaults -1 -1 300 300 mode 16
+time 1 1
+screen 1 1 1 1
+device 600: 1
+device 601: 1
+device 602: 0
+device 603: 0
+device 604: 0
+device 605: 1
+device 606: 0
+device 607: 0
+device 608: 0
+device 609: 0
+device 610: 0
+device 611: 1
+device 612: 0
+device 613: -1
+device 614: 0
+device 615: 0
+device 616: 0
+menu 0 items 0
+menu 1 is 1 items 2
+menu 2 is 2 items 2
+menu after destroying 0
+menu 1
+game mode active 0 changed 0
+window 1 double 0 depth 0 stencil 0 alpha 8 samples 0 buffer 32 cursor 100
+bits 8 8 8
+accum 0
+window 2 double 1 depth 1 stencil 1
+layer 800: 0
+layer 801: 0
+layer 802: 0
+layer 803: -1
+layer 804: 0
+layer 805: -1
+video 900: 0
+video 901: 0
+video 902: -1
+video 903: -1
+video 904: -1
+video 905: -1
+video 906: -1
+video 907: -1
+video 908: -1
+video 909: -1
+color -1
+extension 1 0
+proc 1 1 0
+window 2
+window 0
+window 3 unknown -1

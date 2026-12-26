@@ -1,0 +1,32 @@
+shared library -4 connection set error name 
+NULL outputs -4
+disk fragment -4 error name 
+powerpc memory fragment -4
+plain memory -4
+missing file -4
+count symbols -4 99
+find symbol -4
+indexed symbol -4
+close -4
+convert -4 where 6 offset 16 length 32
+convert a disk locator -4
+components 1 1
+set target 1234 calls 1 target ok 1
+set target on a component without it 0x80008002
+icon suite 0 set
+icon suite of a bad component -3000
+register missing file -43
+register a file without components 0
+register entries 0
+signal a full semaphore -29298
+delete a bad semaphore -29299
+enter a bad critical region -29299
+generated code returns 42
+rewritten code returns 43
+deferred task 0 runs 1 param 77 unlinked while running 1
+uninstall a task that already ran -1
+another queue type 0 runs 2
+WriteParam not implemented
+sys param 0x0, init util 0, write param -50
+write location returns
+nm upp 1 1

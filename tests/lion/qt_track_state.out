@@ -1,0 +1,52 @@
+world 1 device 1
+times are now: 1 1 1 1 1 1
+track matrix: 1.00 0.00 0.00 1.00 5.0 6.0
+movie matrix: 2.00 0.00 0.00 2.00 0.0 0.0
+display matrix 0
+display matrix: 2.00 0.00 0.00 2.00 10.0 12.0
+track clip: none err 0
+movie clip: none err 0
+display clip: none err 0
+track clip set: 0,0,10,12
+movie clip set: 0,0,30,25
+display clip set: 0,0,44,33
+layers 0 0
+layer set 7
+usage 14 then 10
+offset 0 then 300 duration 1500
+track movie 1
+language 0 quality 0
+language 2 quality 192
+play hints 0 101 100 with movie 102 err 0
+load settings 0 0 0 0
+load settings 60 120 1 100
+load into ram 0 0 0 0
+poster time 0 preview 0 0
+poster time 700 preview 120 240
+movie picture: 0,0,90,72
+movie picture past the end: 0,0,0,0
+poster picture: 0,0,90,72
+track picture: 10,12,90,72
+movie status 0 problem track 0
+track status 0 load state 100000
+cover procs 0 0 0 0 then 0 1 1 77
+progress proc 1 0 then 1 99 default 1 0
+movie data 22400 64 0 0:22400 track 9600 64 0 9600 media 14400 64 0 14400
+picture controls 0 0 0 0: 0.00 1.00 0.00 1.00
+set 0 0 0 0: 0.50 1.50 -0.25 0.00
+too much 0: 5.00
+visual context -9458 1 set to none 0 then 0 1 port 1
+back in a world: visual context -9458
+references: next none count 0
+added 0 1 0 1 next ssrc tmcd none
+changed 0 to itself 1 none 0 1 count 1 missing index 0 type 0
+after missing ones: tmcd 2 second 1 none 1 next none
+edit rate 10000 10000 past the end 0
+slowed 8000 8000 then 10000
+track to media 0 5 15 past -1 offset past 15
+aperture dimensions 0 advance 0
+sticky -2015 after a bad track -2009 -2015 after a good call 0 -2015 cleared 0
+attached 0 1 1 detached 0 0 0 used while detached 600 err 0 detached again -50 attached 0 1 1 again -50
+rate change constraints 0 scales 1000000 1000000
+preroll ahead 0 0
+media gone 1 err -2008 track still there 2

@@ -1,0 +1,31 @@
+default: 0, unit 1
+default: info 0 type aunt subtype out  from def 
+default: format 0: lpcm flags 9 size 40, 2 channels, 8 bytes a frame
+default: callback 0
+default: initialize 0
+default: start 0
+default: rendered 1 wrong 0
+default: stop 0
+default: uninitialize 0
+default: close 0
+version 1 default output 1
+found: 0, unit 1
+found: info 0 type aunt subtype out  from def 
+found: format 0: lpcm flags 9 size 40, 2 channels, 8 bytes a frame
+found: callback 0
+found: initialize 0
+found: start 0
+found: rendered 1 wrong 0
+found: stop 0
+found: uninitialize 0
+found: close 0
+system: 0, unit 1
+system: info 0 type aunt subtype out  from sys 
+system: format 0: lpcm flags 9 size 40, 2 channels, 8 bytes a frame
+system: callback 0
+system: initialize 0
+system: start 0
+system: rendered 1 wrong 0
+system: stop 0
+system: uninitialize 0
+system: close 0

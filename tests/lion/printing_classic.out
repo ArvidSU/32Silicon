@@ -1,0 +1,26 @@
+before PMBegin: -50, error -30871
+begin: 0, error 0
+page format: 0 0 0 changed 0
+print settings: 0 0 0
+page rectangle at the origin: yes, not empty: yes
+printer resolutions: 0 count at least 1 yes, default 0 positive yes
+first resolution: 0 positive yes
+PostScript driver: 0 1
+idle proc: 0
+old print record: 0 120 bytes
+converted: 0 settings format
+general getRotnOp: -50
+PostScript outside a page: -30879
+ColorSync outside a page: -30871
+begin document: -30872 none
+page: -1 port -1 none
+PostScript in a PDF job: -30879
+end page -1, end document -1, error 0
+headless printer job: -1 pages
+set error: 0, error now 128
+dispose: 0 0
+end: 0
+after PMEnd: 0, error -30871
+begin 0, begin again -30871
+defaults 0 0
+[the dialogs wait for a person]

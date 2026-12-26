@@ -1,0 +1,30 @@
+GetStandardAlertDefaultParams 0: version 1 movable 1 help 0
+default text is kAlertDefaultOKText 1, cancel NULL 1, other NULL 1
+default button 1, cancel button 0, position 0, flags 0
+CreateStandardAlert 0, alert 1, window 1
+items 6, type 4, type 4, type 4, type 4, type 8, type 8
+invisible until run 1
+window class 4
+the error string is retained 0
+button 1 title OK
+button 2 title Cancel
+button 3 title Don't Save
+RunStandardAlert with Escape 0: item 2
+the alert is destroyed 1, no net retain on the strings 0
+custom other button title Other
+RunStandardAlert with a filter 0: item 3, filter called with the alert 1
+help button present 1
+help with kStdAlertDoNotCloseOnHelp: item 4, window still up 1
+run again, Return: item 1
+StandardAlert with NULL parameters, Return 0: item 1
+StandardAlert with a cancel button, Command-period 0: item 2
+CreateStandardSheet 0, class 11, invisible 1
+ShowSheetWindow 0, returns at once with the sheet up 1
+Return in the sheet sends ok  , sheet already destroyed 1
+Escape in the sheet sends not!
+CloseStandardSheet 0 sends othr, sheet destroyed 1
+the stop alert shows an icon 1
+version 2 alert with an icon 0 0
+it shows another icon 1
+disposing the alert releases the icon 1
+done

@@ -1,0 +1,39 @@
+[crashes in printf]
+zopen for writing ok
+[crashes in fwrite$UNIX2003]
+[crashes in fclose]
+zclose -6666
+header 00 00 00
+[not in Lion: zopen]
+[crashes in fread]
+[crashes in fclose]
+read back -6666 same 0
+[not in Lion: zopen]
+mode a opened errno 0
+[not in Lion: zopen]
+17 bits opened errno 0
+[not in Lion: zopen]
+[crashes in fputs$UNIX2003]
+[crashes in fclose]
+12-bit header byte 00
+statx64_np 0 size 6
+lstatx64_np 0 link 1
+fstatx64_np 0 same inode 1
+statx64_np missing -1 errno 2
+getmntinfo64 count matches getfsstat 1, root listed 1
+same buffer 1
+profil -1 errno 22
+add_profil -1 errno 22
+map_fd 0 mapped 1 same 1
+map_fd unaligned offset 4
+map_fd size 0 0 mapped 0
+map_fd bad descriptor 9
+lock sets 268435459 268435459 268435459 268435459 268435459 268435459
+ledgers 268435459 268435459 268435459 268435459, new ledger 1
+[not in Lion: acl_valid_link_np]
+acl_valid_link_np -6666 errno 0
+[not in Lion: pfctlinput]
+pfctlinput returns
+[not in Lion: safe_gets]
+safe_gets leaves an empty string 0
+longjmperror returns

@@ -1,0 +1,14 @@
+create 0 1
+kind 6170706c 77627677 class com.apple.HIWebView
+web view 1 1
+new: view 0 0 0 0 web 400 400 visible 0
+add 0
+placed: view 20 30 300 200 web 300 200 visible 1
+title Hello
+loaded 1
+script some text 300
+narrower: view 20 30 250 200 web 250 200 visible 1
+hidden: view 20 30 250 200 web 250 200 visible 0
+none 0 0
+cocoa view class com.apple.HICocoaView
+image 1 8 4 kept 1 red 1 alpha 255

@@ -1,0 +1,54 @@
+regexec a(b*)c on xxabbbcyy: 0 sub 1 2-7 3-6
+regexec ^([a-z]+)=([0-9]+)$ on width=640: 0 sub 2 0-9 0-5 6-9
+regexec HELLO on say hello: 0 sub 0 4-9
+regexec nothere on text: 1 sub 0
+  regexec() failed to match
+regcomp a[: 7 28 brackets ([ ]) not balanced
+regcomp (: 8 25 parentheses not balanced
+regexec [[:alpha:]]{2,3} on 1abcd: 0 sub 0 1-4
+basename '/usr/lib' 'lib' dirname '/usr'
+basename '/usr/' 'usr' dirname '/'
+basename 'usr' 'usr' dirname '.'
+basename '/' '/' dirname '/'
+basename '.' '.' dirname '.'
+basename '..' '..' dirname '.'
+basename '' '.' dirname '.'
+basename 'a/b/c.txt' 'c.txt' dirname 'a/b'
+basename '//x//' 'x' dirname '/'
+basename null '.' dirname null '.'
+lfind 1 -1 lsearch 3 count 4 9
+hcreate 1 enter 1 find 1 missing 1
+insque 3 2 remque 2 1
+ftw 0 files 4 dirs 4 bytes 18
+nftw 0 deepest 3 bases 25
+ftw missing -1 errno 2
+fts 1 level 0 '' name 12 '-' access '' size -1 parent -1
+fts 1 level 1 '/a' name 1 'a' access '/a' size -1 parent 0
+fts_set 0
+fts 6 level 1 '/a' name 1 'a' access '/a' size -1 parent 0
+fts 1 level 1 '/b' name 1 'b' access '/b' size -1 parent 0
+  child deep 1
+  child two 8
+  number 0 pointer 0
+fts 1 level 2 '/b/deep' name 4 'deep' access '/b/deep' size -1 parent 1
+fts 8 level 3 '/b/deep/three' name 5 'three' access '/b/deep/three' size 5 parent 2
+fts 6 level 2 '/b/deep' name 4 'deep' access '/b/deep' size -1 parent 1
+fts 8 level 2 '/b/two' name 3 'two' access '/b/two' size 4 parent 1
+fts 6 level 1 '/b' name 1 'b' access '/b' size -1 parent 0
+  kept 77 1
+fts 12 level 1 '/link' name 4 'link' access '/link' size -1 parent 0
+fts 8 level 1 '/one' name 3 'one' access '/one' size 3 parent 0
+fts 6 level 0 '' name 12 '-' access '' size -1 parent -1
+fts end errno 0 close 0
+utime 0 1000000000 1100000000
+utime missing -1 2
+ftime 0 1 1
+copyfile state 1 0 free 0
+removefile 0 gone -1
+vis 
+ 1 \351 4
+strvis 16 tab\there \^A \\
+strvisx 4 a\0b
+strunvis 5 9 10
+wordexp 0 3 [one] [value] [two three] last 1
+wordexp bad 1

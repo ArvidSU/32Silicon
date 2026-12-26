@@ -1,0 +1,33 @@
+vide: mhlr vide same 1 "Apple Video Media Handler" appl: eyes vsnd step apmd vfrr
+soun: mhlr soun same 1 "Apple Sound Media Handler" appl: ears
+text: mhlr text same 1 "Apple Text Media Handler" app2: eyes vsnd step
+sprt: mhlr sprt same 1 "Sprite Animation Media Handler" appl: eyes vsnd step
+musi: mhlr musi same 1 "Apple Music Media Handler" appl: ears
+MPEG: mhlr MPEG same 1 "Apple MPEG Media Handler" appl:
+m1v : mhlr m1v  same 1 "Apple elementary video MPEG Media Handler" appl:
+m1a : mhlr m1a  same 1 "Apple elementary audio MPEG Media Handler" appl:
+tmcd: mhlr tmcd same 1 "Time Code Media Handler" appl:
+gnrc: mhlr gnrc same 1 "Apple Generic Media Handler" appl:
+twen: mhlr twen same 1 "Apple Tween Media Handler" appl: step
+moov: mhlr moov same 1 "Apple Movie Media Handler" appl: eyes vsnd step
+flsh: mhlr flsh same 1 "Flash Media Handler" appl: eyes ears vsnd step keyf
+qtvr: mhlr qtvr same 1 "QTVR Media Handler" appl:
+pano: mhlr pano same 1 "QTVR Panorama Media Handler" appl: eyes vsnd step
+obje: mhlr obje same 1 "QTVR Object Media Handler" appl:
+qtz : mhlr qtz  same 1 "Quartz Composer Media Handler" appl: eyes vsnd step apmd
+hint: mhlr hint same 1 "hint media handler" appl:
+sbtl: mhlr sbtl same 1 "Apple Subtitle Media Handler" appl: eyes
+clcp: mhlr clcp same 1 "Apple Closed Caption Media Handler" appl: eyes
+skin: mhlr skin same 1 "Apple Skin Media Handler" appl: skin
+odsm: mhlr odsm same 1 "Apple MPEG-4 ODSM Media Handler" appl:
+sdsm: mhlr sdsm same 1 "Apple MPEG-4 Scene Media Handler" appl:
+zzzz: none, err -2003
+mpeg: none, err -2003
+url : none, err -2003
+tracks that are visual 1 audible 1 with a frame rate 1
+no media: handler 0 err -2008 display duration 0 err -2008
+no handler: -2147450879 output 7
+empty media: display duration 0 err 0
+three samples: display duration 600 err 0, duration 600
+public info idfq: get -2147450878 size 4 info -1 set -2147450878
+public info zzzz: get -2147450878 size 4 info -1 set -2147450878

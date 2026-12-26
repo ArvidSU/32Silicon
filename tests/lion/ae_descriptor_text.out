@@ -1,0 +1,16 @@
+snoc 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536 }
+dcba 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536 }
+gisc 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536, &'csig':65536 }
+nart 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536, &'csig':65536 }
+rter 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536, &'csig':65536, &'retr':65536 }
+borf 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536, &'csig':65536, &'retr':65536, &'frob':65536 }
+xxxx 0 event 0 'aevt'\'odoc'{ '----':"p", &'cons':65536, &'abcd':65536, &'csig':65536, &'retr':65536, &'frob':65536, &'xxxx':65536 }
+fsref 0 'fsrf'("/usr")
+fsspec 0 'fss '(/usr)
+alias 'alis'($0000
+fsref file 0 'fsrf'("/bin/ls")
+bad fsref 0 'fsrf'($616263$)
+no params 0 'aevt'\'odoc'{  }
+optional 0 'aevt'\'odoc'{ ~'----':"p" }
+list of event 0 [ 'aevt'\'odoc'{ ~'----':"p" } ]
+flat 370

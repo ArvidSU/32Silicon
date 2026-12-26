@@ -1,0 +1,21 @@
+battery status -4
+modem status -4
+delay idle -4 disable wakeup -4
+wakeup -4 set -4
+last activity -4
+mixer -4 -4
+startup timer -4 -4
+hard disk queue -4 -4
+state queue -4 -4
+upps called 2
+setters return
+timeouts 0 0 0
+controls 0 0 0 0
+processor full 1 cycling 0 set speed 0
+disk powered 0 scsi 0 modem 0x0
+features 0x0 selectors 0
+battery info 85 85 85 85
+battery times 1431655765 1431655765 1431655765 1431655765
+voltage 0
+wakeup timer 1431655765 85
+idle update -1

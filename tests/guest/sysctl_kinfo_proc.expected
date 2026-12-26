@@ -1,0 +1,6 @@
+own process 0 size 1 pid 1 named 1
+parent recorded 1
+guard after the first record untouched 1
+parent process 0 size 1 pid 1
+guard still untouched 1
+size query 0 leaves room for more processes 1

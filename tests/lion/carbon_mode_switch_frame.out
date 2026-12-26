@@ -1,0 +1,5 @@
+create 0 title bar 1
+switch 1007 now 1152x720
+same frame 1
+content 0,44 640x480
+released, same frame 1

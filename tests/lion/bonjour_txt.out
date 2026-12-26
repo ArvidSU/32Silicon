@@ -1,0 +1,38 @@
+empty 0: 
+set 0 0 0 0
+four 33: <9>players=4<10>map=castle<4>open<6>blank=
+again 0
+replaced 30: <9>players=4<4>open<6>blank=<7>MAP=sea
+remove 0 -65556
+removed 20: <4>open<6>blank=<7>MAP=sea
+wrong -65549 -65549 -65549 -65549 -65549 0 275 0
+count 3 contains 1 1 0 0
+value map 1 3 sea
+value open 0 77 
+value blank 1 0 
+value none 0 77 
+item 0: 0 open 0 0 
+item 1: 0 blank 0 2 
+item 2: 0 MAP 3 2 sea
+item 3: -65549 unset 77 1 
+item 4: -65549 unset 77 1 
+small key -65539 un
+empty record 0 1
+torn 0 0
+own buffer 1
+own buffer 1
+own buffer 0
+grown 40: <9>one=12345<13>two=123456789<15>three=123456789
+name 0 My\032Game._game._tcp.local.
+name 0 My\032Game._game._tcp.local.
+name 0 dots\.\032and\032\\\032here._game._udp.example.com.
+name 0 _game._tcp.local.
+name 0 _game._tcp.local.
+name 0 caf<195><169>\032\001._g._tcp.local.
+name -65540 untouched
+name -65540 untouched
+name -65540 untouched
+name -65540 untouched
+name -65540 untouched
+name -65540 untouched
+property 0 1 4

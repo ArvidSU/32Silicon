@@ -1,0 +1,8 @@
+[gives up in IOTrySpinLock]
+[gives up in IOTrySpinLock]
+[gives up in IOSpinUnlock]
+[gives up in IOSpinLock]
+[gives up in IOSpinUnlock]
+spin: try -6666 set 0 again -6666 unlock clears 1 lock holds 0
+[gives up in ev_lock]
+ev: try 1 again 0 unlock clears 1 lock holds 0

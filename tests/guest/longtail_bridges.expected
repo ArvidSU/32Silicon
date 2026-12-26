@@ -1,0 +1,11 @@
+autoredirect on 1 off 1
+proxy entries 2 host 1 port 8080
+security tls1 placed 1 read 1 write 1
+security negotiated placed 1 read 1 write 1
+security none placed 1 read 1 write 1
+security unknown 0
+md item 1 attributes 1 name 1
+md size 5
+keychain from spec -25295 ref 0 type 0
+no keychain file made 1
+trusted roots of no context -50 untouched 1

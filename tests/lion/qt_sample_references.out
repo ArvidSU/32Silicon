@@ -1,0 +1,30 @@
+add 0 at 0 64 0 at 550 one 0 at 700
+duration 800 samples 10 descriptions 2
+reference at 0: 0 offset 0 size 16 start 0 each 100 description 1 samples 1 flags 0 depth 32
+reference at 0: 0 offset 0 size 32 start 0 each 100 description 1 samples 2 flags 0 depth 32
+reference at 120: 0 offset 16 size 16 start 100 each 100 description 1 samples 1 flags 0 depth 32
+reference at 210: 0 offset 64 size 40 start 200 each 50 description 1 samples 1 flags 1 depth 32
+reference at 560: 0 offset 400 size 32 start 550 each 100 description 2 samples 1 flags 0 depth 16
+reference at 900: -2015 offset -1 size -1 start -1 each -1 description -1 samples -1 flags -1 depth -1
+reference at 5000: -2015 offset -1 size -1 start -1 each -1 description -1 samples -1 flags -1 depth -1
+references at 0: 0 start 0 description 1 entries 3 [0 32 100 x2 0] [64 40 50 x1 1] [200 30 100 x3 0]
+  64: 0 start 0 entries 3 [0 32 100 x2] [64 40 50 x1] [200 30 100 x3]
+references at 0: 0 start 0 description 1 entries 2 [0 32 100 x2 0] [64 40 50 x1 1]
+  64: 0 start 0 entries 2 [0 32 100 x2] [64 40 50 x1]
+references at 220: 0 start 200 description 1 entries 2 [64 40 50 x1 1] [200 30 100 x3 0]
+  64: 0 start 200 entries 2 [64 40 50 x1] [200 30 100 x3]
+references at 650: 0 start 650 description 2 entries 1 [500 16 25 x2 0]
+  64: 0 start 650 entries 1 [500 16 25 x2]
+data refs 0 1 added 0 2 again 0 2 count 2 default 0 missing -2050
+second 0 hndl same 1 attributes 0 set attributes 0 1 set back 0
+editing 0 sample for 0: 0 grown 0 32 sample for 1: 0 grown 32 0 sample for 2: 0 grown 0 32 end 0
+change ref 0 now the first 1 missing -2050
+data handler hndl Apple Handle Data Handler appl open 1 err 0 3 alis Apple Alias Data Handler appl missing 0 err -2050
+set data handler 0 media handler 0
+chunk 0 32768 set 0 4096 nothing 0 32768
+change description 0 vendor test missing -2039
+input map 0 1 atoms 0 set 0 atoms 1 none 0
+scale 600 duration 1100 track 1100 then 300 duration 1100 track 1100 err 0 media at 400 400 rate 20000
+reference at 210: 0 offset 64 size 40 start 200 each 50 description 1 samples 1 flags 1 depth 32
+scale 1200 rate 8000 at 400 400
+track sound settings 0 0 set 0 get 0 size 16

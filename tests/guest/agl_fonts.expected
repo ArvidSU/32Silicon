@@ -1,0 +1,20 @@
+context 1 pbuffer 1 attached 1 current 1
+family found 1
+use font 1 error 0 gl error 0 lists 1 1 1
+unpack alignment 8
+plain "H": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+plain "HH": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+plain "Hi g": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+plain " ": nothing drawn next 1 on the line 1 error 0
+bold 1
+bold "HH": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+small 1
+small "HH": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+italic 1
+italic "HH": left edge 1 right 1 bottom 1 top 1 next 1 on the line 1 error 0
+no characters 1 error 0
+size 0 1 error 0
+negative 1 error 0
+unknown family 0 error 10008
+no context 0 error 10008
+context given but none current 1 error 0

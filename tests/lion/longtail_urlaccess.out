@@ -1,0 +1,54 @@
+version -50 0x00000000
+available 1
+new reference -50 set 0
+bad url -50
+gopher -50 ftp -50
+null reference -50
+url property -50 same 0
+url property size -50 0
+small buffer -50
+size not known yet -50 0
+unknown property -50
+set user name -50
+set resource size -50
+state before -50 99
+download to handle -50 size 0 same 0
+state after 99
+resource size -50 0
+resource name -50 ""
+mime type -50 ""
+download again -50
+dispose -50
+into folder -50 size -1
+into folder again -50 numbered -1
+into folder replacing -50 no source2 1
+existing file -50 kept 1
+existing file replaced -50 size 1
+new file -50 size -1
+missing source -50 nothing made 1
+buffer before open -50
+open -50 read -1 same 0 state 99
+events 
+callback info version -1 ref 0
+release a stranger -50
+open twice -50
+open to file -50 size -1 events 
+buffer of a file transfer -50
+failed open -50 error 0 events 
+file info -50 '????' '????'
+upload -50
+open for upload -50
+upload by reference -50
+idle -50
+http -50 size 0 same 0
+http resource size 0
+http mime type -50 ""
+http host -50 ""
+response header -50 status line 0 length field 0
+http not found -50 size -1
+echo -50 size -1
+echo body post -50 body 
+redirect -50 size 0 final url 0
+no auto redirect -50 size -1
+abort -50 read -1 state 99 error 0 events 
+outside loopback needs S32_NO_NETWORK

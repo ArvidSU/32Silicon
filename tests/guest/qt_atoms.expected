@@ -1,0 +1,15 @@
+new 0 size 32
+root size 20 type sean id 1 children 0
+insert 0 at 32
+size 56, root size 44, root children 1
+child size 24 type abcd id 1 children 0 data WXYZ
+count 1, found 1 index 1
+data ptr 0 size 4 text WXYZ
+unique id 1, count 2
+index 1 id 7
+nested count 1
+first child 1 type chld id 5
+copy 0 actual 5 text hello
+exact size required 1
+after remove count 2, id 1 still there 1
+dispose 0

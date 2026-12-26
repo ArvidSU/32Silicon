@@ -1,0 +1,50 @@
+movie duration 600
+begin err 0 session 1
+default format err 0 used 40
+default: rate 8000 format lpcm float 1 nonint 1 bigendian 0 signed 0 bytes/packet 4 frames/packet 1 bytes/frame 4 channels 1 bits 32
+layout info err 0 size ok 1 can get 1 can set 1
+unknown property info -2195
+start: time err 0 value 0 scale 600; remaining err 0 frames 8000
+first fill frames 1000 flags 0 mismatches 0
+second fill frames 500 flags 0 mismatches 0
+seek err 0
+after seek frames 100 mismatches 0
+after seek: time err 0 value 4100 scale 8000; remaining err 0 frames 3900
+rest frames 3900 mismatches 0 complete 1
+past end frames 0 complete 1
+format after filling -2191
+end 0
+set integer stereo format 0 layout 0
+integer: rate 8000 format lpcm float 0 nonint 0 bigendian 0 signed 1 bytes/packet 4 frames/packet 1 bytes/frame 4 channels 2 bits 16
+integer fill err 0 frames 200 bytes 800 mismatches 0
+compressed output fails 0
+two tracks: rate 16000 channels 1
+create err 0 0 0
+lowest: size 52 version 1 format twos channels 2 bits 16 rate ac440000 per packet 1 bytes/packet 2 bytes/frame 4 bytes/sample 2
+version 1: size 52 version 1 format twos channels 2 bits 16 rate ac440000 per packet 1 bytes/packet 2 bytes/frame 4 bytes/sample 2
+version 2: size 72 version 2 format lpcm always 3 16 -2 0 65536 struct 72 rate 44100 channels 2 7F 7f000000 bits 16 flags e bytes 4 frames 1
+little-endian lowest: size 52 version 1 format sowt channels 1 bits 16 rate 56220000 per packet 1 bytes/packet 2 bytes/frame 2 bytes/sample 2
+asbd err 0 used 40
+from version 0: rate 44100 format lpcm float 0 nonint 0 bigendian 1 signed 1 bytes/packet 4 frames/packet 1 bytes/frame 4 channels 2 bits 16
+bit rate err 0 1411200
+set asbd -2191 unknown -2195
+text err 0 string 1
+convert err 0 0
+converted down: size 52 version 1 format twos channels 2 bits 16 rate ac440000 per packet 1 bytes/packet 2 bytes/frame 4 bytes/sample 2
+converted up: size 72 version 2 format lpcm always 3 16 -2 0 65536 struct 72 rate 44100 channels 2 7F 7f000000 bits 16 flags e bytes 4 frames 1
+aac err 0
+aac: size at least 1 version 2 format mp4a always 3 16 -2 0 65536 struct 72 rate 44100 channels 2 7F 7f000000 bits 0 flags 0 bytes 0 frames 1024
+cookie size 27 err 0 used 27 same 1 can set 1
+aac asbd: rate 44100 format aac  frames/packet 1024 channels 2
+layout create err 0 get err 0 stereo 1
+8-bit flags 0 channels 1: create 0 version 1 add 0 fill 0 frames 386 mismatches 0
+8-bit flags 4 channels 1: create 0 version 1 add 0 fill 0 frames 386 mismatches 0
+8-bit flags 6 channels 2: create 0 version 1 add 0 fill 0 frames 368 mismatches 0
+16-bit flags 6 channels 2: create 0 version 1 add 0 fill 0 frames 368 mismatches 0
+16-bit flags 4 channels 2: create 0 version 2 add 0 fill 0 frames 368 mismatches 0
+24-bit flags 6 channels 2: create 0 version 1 add 0 fill 0 frames 368 mismatches 0
+24-bit flags 4 channels 1: create 0 version 2 add 0 fill 0 frames 368 mismatches 0
+32-bit flags 4 channels 2: create 0 version 1 add 0 fill 0 frames 400 mismatches 0
+32-bit flags 3 channels 2: create 0 version 2 add 0 fill 0 frames 400 mismatches 0
+32-bit flags 1 channels 1: create 0 version 1 add 0 fill 0 frames 400 mismatches 0
+done

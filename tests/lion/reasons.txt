@@ -1,0 +1,446 @@
+# machine     the answer describes the machine: screen, graphics card, clock, battery, network, installed files
+# version     10.7 or its system files differ from the 10.6.8 programs are told they run on
+# removed     10.7 no longer does this, and programs from 10.4 to 10.6 could rely on it
+# input       the program sends itself clicks and keys, which 10.7 only takes from real devices
+# person      10.7 waits for a person here
+# argument    the program passes a value 10.7 does not accept, and answers differently or crashes
+# unset       10.7 leaves the output as it was, and the program prints it anyway
+# sound       the virtual Mac's sound or input device, or a sound capture only 32Silicon has
+# opengl      the virtual Mac passes OpenGL to the host
+# cpu         the virtual Mac's processor is emulated
+# hook        a function of 32Silicon's own that only its tests call
+# after       follows from an earlier difference in the same program
+# better      32Silicon does what the documentation says and 10.7 does not
+# hidden      the tests run without showing a window, so macOS gives it no events and no front place
+# open        a real difference that is not fixed yet
+
+# windows, events, dialogs, displays
+carbon_windows_misc: machine ^backing location valid
+carbon_windows_misc: removed ^extended list
+carbon_windows_tracking: better ^zoomed back to the user state
+carbon_mode_switch_frame: machine ^(switch|content)
+app_carbon_ui_resources: better ^(content colour from wctb|registered WDEF)
+carbon_dialogs: better ^(dialog is its window|SetDialogFont applies)
+carbon_alerts: better the strings|string is retained
+app_carbon_dialog_resources: better ^(ictb|icon item 6)
+carbon_hiview: better ^(centred in NULL|scaled to half the width of NULL|next focus wired)
+cg_more: machine ^best mode
+cg_display_functions: machine ^switch
+carbon_cursor: better ^(shown when the mouse moves|hidden twice and shown twice)
+carbon_drag_toolbar: better ^(wait mouse moved|moved before asking)
+cg_display: machine ^(best 800x600|switch 0|switch 16 bit)
+display_gpu_identity: machine ^(class|video memory|vendor-id|model)
+display_service_none: hook ^(display service|video memory found)
+app_activation_pairs: hook ^became active
+alert_sheets: person ^(ended|dismissed|relative panel)
+panel_sheets: person ^(ended|open ended|save ended)
+# menus, controls, text, lists and the data browser
+carbon_menus_model: version application menu items 9$
+carbon_menus_context: removed ^plug-ins: examine
+app_carbon_menus_resources: better ^item 3: More
+app_carbon_menus_mdef: better ^pop-up message: .*draw menu 1
+carbon_controls_tracking: version ^(scroll bar arrows|up arrow:)
+carbon_lists: better ^indent inside the cell
+carbon_lists: argument ^(IconRef icon|the cell's icon is PlotIconRef)
+carbon_textedit: better ^TEUpdate draws inside the update rectangle
+carbon_textedit_styles: better ^addSize 6
+carbon_colorpicker: person ^(pick|npick|getcolor|answers left)
+carbon_mlte: better ^(typed in front|group named|echo 0 copy)
+carbon_mlte: person ^print
+carbon_mlte: better ^rtf (read|written)
+carbon_mlte_files: better ^  leaves size
+carbon_mlte_files: better ^(rich text|  rich character)
+carbon_mlte_files: better ^  (utf8|bom8)\.txt
+carbon_mlte_files: better ^  after TXNSetDataFromCFURLRef
+# objects, layouts and arrays
+objc_arrays: version ^boxes 10 15$
+# system: objective-c, appkit, libsystem, iokit, security, opengl contexts
+iokit_shared_lock: removed .*
+mach_arch_64: version .*
+mach_more: better ^_host_page_size
+mach_more: open ^thread_(set_state other|create):
+mach_more: version ^task_set_ras_pc
+longtail_system: version ^zone info
+sysctl_identity: version ^(sysname|release|version names|kern\.os(release|version)|hw\.machine)
+sysctl_clock: machine 1000000000
+sysctl_x86: cpu ^(hw\.optional|machdep\.cpu\.features)
+os_version_default: version .*
+nswindow_represented: removed ^(document window|no file)
+signals_process: better ^waitid
+cf_timezone_names: open ^UTC:
+nswindow_windowref: better ^first viewport
+bridge_calls: unset ^edx after strlen
+cond_lost_wakeup: better ^a wait after a lost signal
+gcd_dispatch: unset ^data or: .* mask
+generated_outputs: version ^text encodings
+generated_system: version ^uti declared
+gl_backing_size: opengl ^beyond 640x480
+longdouble_math: unset ^lrintl big
+longdouble_math: better ^update merges
+objc_appmain: better ^launched
+cf_prefs: machine ^global sync
+net_more: better ^inet6_rth_getaddr
+objc32_menuview: better ^(hit|item (added|changed|removed)|updated|attach):
+objc32_misc: removed ^(print files|does nothing|cookie storage|image capture)
+agl_pbuffers: opengl ^agl teximage
+ct_frames: machine ^display link
+ct_frames: open ^gl buffer
+gl_ct_more: opengl ^(gl extensions|teximage)
+nsopengl_fullscreen: machine ^mode
+cgl_offscreen: opengl ^(set offscreen|bad offscreen|viewport|left|after flush|read back|flush drawable|error|get offscreen|still current|query renderers)
+agl_offscreen: opengl ^(offscreen|viewport|swapped|dispatch|renderers)
+agl_offscreen: argument ^bad context
+gl_tess_control_points: opengl .*
+gl_arb_programs: opengl .*
+gl_arb_programs_mgl: opengl .*
+gl_depth_feedback: opengl .*
+gl_render: opengl ^vendor
+gl_macro: opengl ^vendor
+gl_program: opengl ^shadow target
+fail_soft: hook ^(SessionGetInfo|SecCodeCopySelf)
+cf_more: person ^notification
+keychain_kc: argument .*
+security_auth: person ^(mismatch (copy|create) unknown interactive|authd block|execute|right set|right remove|set user trust)
+security_auth: argument ^(info null ref|external null|free null)
+security_keychain: argument ^(find length only|export secure passphrase|import truncated)
+security_keychain: better ^domain
+security_keychain: open ^create 0
+security_objects: open ^(tp|cssm result|trust tp|keychain 0 listed)
+security_objects: person ^(set user trust|trust settings|system identity)
+iokit_connect: hook ^(open headless|probe headless|find pm headless|async rewritten|interest calls|mount calls)
+iokit_connect: version ^(catalogue get|not privileged)
+iokit_connect: argument ^power not privileged
+iokit_ff: hook ^(constant|custom|short|escape)
+iokit_hid: argument ^null device report
+iokit_hid: version ^saved
+iokit_hid: hook ^(plain calls|value context|device context|multiple context|report (in guest|copied)|total calls)
+iokit_surface: machine ^surface 1 alloc
+libsystem_data: version ^CoreFoundation version
+steam_input: machine .*
+stub_patch: hook .*
+weak_missing_call: argument ^calling it anyway
+objc32_menuview: person ^track nil
+appkit_constants: version ^versions
+appkit_active_more: hook ^(hide|unhide):
+sysconfig_store: hook ^0\.0\.0\.0: target 1 flags
+sysconfig_store: argument ^no target: flags|^ callback -?\d+ schedule 0 unschedule 0 error 1002
+security_tls: removed ^\[waits in SSLHandshake\]|^handshake client (0|-9803) server (0|-6666|-9807) states [12] [024]
+security_tls: after ^client certificate states [01] [01]|^server's certificates 0 count (-?1)( the same 1)? client's 0 count -1
+security_tls: after ^(version 0 4|write 0 12 read|write nothing|read with nothing|read half|the rest|late changes|close 0|server reads|client reads after|server closes)
+security_tls: better ^ssl3 0 [01] off
+cgl_locks: opengl ^(swap rectangle|swap limit|rasterization|surface backing size|display list optimization|threaded engine):
+cgl_locks: better ^full screen with a windowed format
+# Sound, music, MIDI, speech and OpenAL
+app_sound_resources: sound ^tap 1: |^capture: not enabled
+sound_manager: sound ^tap [12]: |^capture: not enabled
+sound_manager: sound ^sound input:
+sound_converter: better ^11025 Hz to 22050 Hz:
+sound_converter: argument ^no converter:
+sound_manager_info: sound ^(channel output|hardware format|output device): 
+sound_manager_info: sound ^after a (disabled )?beep:
+sound_manager_info: version ^preferences file:
+sound_input: sound ^no input configured:
+sound_input: sound ^samples from the file:
+sound_input: person ^record dialog:
+speech_channels: sound ^speech: 
+speech_channels: machine ^(phonemes from text|text to phonemes|use speech dictionary):
+speech_recognition: machine ^close 0
+audio_unit_sine: sound ^tap 1: |^capture: not enabled
+audio_graph: sound ^tap [12]: |^capture: not enabled
+audio_hal_ioproc: sound ^tap [12]: |^capture: not enabled
+audio_queue: sound ^(device queue: tap|input without a device|input device|recorded|input meter)
+audio_units_more: sound ^played synth:
+audio_unit_properties: better ^  quality: \[4 rw\] \[4 rw -10866
+bass_sample: machine .
+bassmod_music: machine .
+openal_source: machine .
+sdl_audio: machine .
+audiotoolbox_music: removed ^(save SMF|saved file starts with MThd|load SMF|reloaded|load SMF from NULL):
+audio_files_more: machine ^movie component:
+audio_files_more: machine ^(extension (mov|wav)|movie data|type name size|type name|extensions|fast dispatch table|format info before open|callback data is movie|open a missing movie|component create existing|file is this format, (bad refnum|movie fork)|close):
+audio_converter_properties: better ^more room than the input fills:
+midi_more: argument ^driver monitoring:
+midi_more: sound ^input port reads after a muted MIDIReceived:
+openal_capture: person ^no input configured:
+openal_capture: sound ^heard:
+openal_capture: better ^reading after the stop:
+# core foundation
+cf_text_more: version ^style [02] |^date 1 |^own date
+cf_urls_more: version ^(moved|bookmark of missing):
+url_parameters: version ^  absolute http://(h;p|base/one/;p) 
+libc_leftovers: version ^\t0 : (<CFString>|key)
+cf_objects: version ^(localizations|NSCocoaErrorDomain:|malloc zone)
+malloc_large: better ^trouble with it
+malloc_reuse: better ^smaller blocks are empty
+malloc_reuse: open ^freed is not mapped
+malloc_reuse: after ^(valloc of 124 KB|allocated over it|left alone|writable after|realloc|statistics|wrong in|and the blocks)
+cf_scheduled: version ^remove client 
+zlib_dictionary: version ^version 
+# the c library
+libm_floats: machine ^(acosf|sinf) 
+libc_checked: hook ^ids:
+# cocoa: new objects, formatters and a program's own classes
+objc_callbacks: version ^\[chars 1,3\]string
+cocoa_defaults: version ^  (borderColor|backgroundColor|gridColor|textColor|insertionPointColor) color
+cocoa_defaults: version ^  (textColor|backgroundColor|animations|identifier|frameAutosaveName|title) (nil|'?'|0 items)
+cocoa_defaults: version ^  (titleFont|keyEquivalentFont|font|titleWidth|usesScreenFonts|markedTextAttributes|typingAttributes) 
+cocoa_defaults: version ^  (format|positiveFormat|negativeFormat|formatWidth|(maximum|minimum)SignificantDigits) 
+cocoa_defaults: version ^  (preferredEdge|arrowPosition|rowHeight 32|ruleThickness|knobThickness|allowsEditingTextAttributes|layerContentsRedrawPolicy|view) ?
+cocoa_defaults: version ^  (displayMode|showsBaselineSeparator|sizeMode|maxSize|minSize) 
+cocoa_formatters: version big \[
+cocoa_formatters: version ^(  format '|lenient parses|pattern: \[(1 1 2|week|000 0))
+cocoa_archive: version ^    cell NSSegmentedCell value
+cocoa_archive: version ^    combo 2 items
+nsfont_lifetime: better .*
+# quickdraw, icons, fonts, printing, coregraphics
+quickdraw_regions: better ^(region size 10 handle 10|bigger than 10 1)
+quickdraw_modes: better ^CopyBits hilite
+quickdraw_ports: better ^pattern origin -5,-3
+quickdraw_gworld: better ^palette updates
+quickdraw_procs: better ^custom xfer set
+quickdraw_procs: argument ^system cursor name 1 out of range
+quickdraw_geometry: better ^UnpackBits skips -128
+icons_suites: better ^(right  2|centre 10|bottom right 18|region 0 bounds 10|region br 0|pt [01] 0|IM example)
+icons_families: better ^(cache right  2|method pt)
+icons_iconref: machine ^selected 000000
+icons_iconref: better ^(tile variant same|system zero type new)
+icons_iconref: version ^caution family elements
+app_icons_resources: better ^(plot icon  2|plot icon 20|pt id)
+font_manager_iter: better ^format 0 known 1; directory 0
+font_manager_iter: machine ^fonts: create 0
+atsui_more: better ^(skia default value|quadratic paths|highlight 1|family filter 1|enabled 1|auto 0)
+atsui_more: version ^curve paths small
+atsui_more: machine ^(iterator 0|family resource)
+longtail_atsui: better ^(set fallbacks|get fallbacks|baselines from roman|no override is roman)
+longtail_atsui: argument ^no layout
+printing_objects: better ^record: 120 bytes
+printing_sessions: machine ^headless printer job
+printing_classic: machine ^(PostScript driver|begin document: -?[0-9]+ |page: -?[0-9]|end page -?[0-9]|headless printer job)
+printing_classic: better ^general getRotnOp
+printing_classic: person ^(\[the dialogs|print dialog, no answer|page setup, ok|custom print dialogs|custom page setup)
+printing_dialogs: person ^(\[(waits|crashes) in PM|print dialog|page setup|print the job|saved PDF|sheet done|print sheet|custom p|dialog fields)
+colorsync_cf: removed ^calibrate
+colorsync_matching: better ^check (colors|bitmap)
+colorsync_convert: better ^(XYZ to L|L(ab|uv) to XYZ|H(SV|LS) to RGB, azure|fixed to XYZ)
+colorsync_profiles: better ^default (RGB profile: 0|from a pointer)
+colorsync_profiles: removed ^identifier folder search
+cg_extra: machine ^(gradient (left|right)|complete |cancel |\[waits in CGCompleteDisplayConfiguration)
+cg_extra: machine ^(wait |wait update|refreshed|headless tap|refresh register|\[waits in CGDisplayRestoreColorSyncSettings)
+nsquickdrawview: better ^painted
+ci_gl_context: opengl ^(objects|calls) image
+ink_manager: argument ^(\[crashes in Ink|([0-9.]+ )?\(.*InkInstanceText|flatten null|null text|modifiers )
+qd_port_context: argument ^(\[crashes in|no context)
+qd_port_context: machine ^(register|no mask) 
+ats_activate: better ^(memory|file): core text makes it
+# lp-core: files, resources, memory, time, threads, Apple events, text, networking
+carbon_core_files: removed ^(desktop path|open inform|no comment yet|set comment|get comment|remove comment|add appl|get appl|second appl|remove appl|get removed appl|add icon|get icon|icon info|missing icon|flush 0 reset|dt info|close down|delete the startup volume's)
+carbon_core_files: better ^wait for a finished request
+carbon_core_files: open ^(attributes: file ids|cat search)
+carbon_core_folders: better ^not enclosed 0 0
+carbon_core_folders: removed ^(descriptor 0|unknown descriptor|notification register|unregister 0)
+carbon_core_folders: better ^(open orphan|after UseResFile found|close orphan)
+find_folder_domains: better ^system disk application support
+find_folder_domains: machine ^local temporary items
+carbon_files: machine ^user (Movies|Music|Pictures|Downloads) folder
+core_leftovers: removed ^thread count
+thread_manager: machine ^stack space
+thread_manager: removed ^(dispose other|pool)
+fs_more: argument ^doc catalog search
+fs_pb_more: better ^(resolve|flush) async 0
+fs_pb_more: argument ^search bad iterator
+carbon_navservices: open ^window null
+carbon_navservices: removed ^translate
+carbon_navservices: person ^(cbrec|getfile|run again|cancel|multiple|filter|all rejected|uti|folder|put|complete|newfolder|extension|ask|negotiate|control|blocked|unknown selector|after end|dispose|sheet|classic|answers)
+longtail_dictionary: machine ^(access methods|access method by name|new dictionary)
+longtail_dictionary: after .*
+longtail_urlaccess: removed .*
+longtail_obsolete: removed ^(hr (version|new|go|free memory|fsref)|nsl |cssm)
+longtail_obsolete: version ^hr full cfurl
+longtail_obsolete: open ^fontsync
+longtail_obsolete: machine ^la environments
+longtail_obsolete: better ^ica open async
+longtail_obsolete: person ImportImage|^ica (import|register)
+longtail_obsolete: argument ^ink alternates
+carbon_core_lowmem: better ^tool scratch holds
+carbon_core_lowmem: argument ^level 2 vectors
+carbon_core_services: removed ^(shared library|NULL outputs|disk fragment|powerpc memory|plain memory|missing file|count symbols|find symbol|indexed symbol|close|convert)
+carbon_core_services: removed WriteParam|write param
+carbon_core_services: unset ^icon suite 0
+carbon_core_displays: machine ^(mode list|iterated|set first mode|set back inside|end 0|mode 0 keeps)
+carbon_core_displays: removed ^(current mode|block|main display|save prefs|name 0|enable by avid|power|panels|display component|graphic info)
+carbon_core_displays: better ^(register 0|after the|depth change|remove notify)
+ae_build: argument ^reclose
+ae_arrays: removed ^(put packed|put handle|get data|get small|get mixed|get packed|get as data|get desc|get key|get handle)
+ae_arrays: better ^range (past|negative|list)
+misc_more: argument ^(term past end|identity)
+misc_more: person ^(help|choose|bad choose)
+carbon_core_libsystem: removed ^(zclose|header|read back|mode a|17 bits|12-bit header|acl_valid_link_np|safe_gets)
+carbon_core_text: removed ^(upperstring|UppercaseText|LowercaseText|StripDiacritics|UppercaseStripDiacritics|words of)
+cf_net: machine ^remote (connect|pair open|reachability)
+cf_net: argument ^(identity commit|invoke fault)
+carbon_core_power: unset ^(battery info|battery times|wakeup timer)
+longtail_bridges: better ^autoredirect
+longtail_bridges: version ^md size
+cfnetwork_more: argument ^null service
+carbon_core_math64: removed ^(SInt64ToLongDouble|UInt64ToLongDouble|LongDoubleToSInt64|LongDoubleToUInt64|round trip|infinities|fpclassify long double|values)
+cs_misc: removed ^(relation|dec2numl|num2decl)
+cocoa_memory: better ^ copy 10,20,30,255 
+cocoa_game_values: version ^no copy same 1 1 seen Fixed copy same 0
+cocoa_exceptions: version ^(constant (character|substring)|from|to|remove (at|range|nil key)|exchange|dictionary nil (value|key)|change constant dictionary|set nil object|data replace|task no path|invocation index|signature nil|menu (item|insert)|color space|index past): 
+cocoa_exceptions: better ^(remove last|menu nil): nothing
+# missing functions: the system library
+macho_swap: better ^ppc_float_state_t
+system_calls_more: better ^no waiting 0$
+runes: better ^(plain|utf8): first|^  put 0 0 0 size 6 get 61 e9 20ac|^invalid fffd 3f
+resolver_packets: better ^send 136 asked 1
+foreign_calls: better ^single 0 args 1: 3.5$
+# quicktime
+qt_icm_rest: better ^(max size matches|sequence memory err|hit inside|field sequence err)
+qt_movie_rest: better ^typed handle err
+qt_temporal: machine ^(avc1|hvc1|hev1)
+qt_source_untouched: better ^(read-only update|media into a read-only file)
+qt_media_times: better ^(mutable copy err 0 samples|media description indexes)
+qt_sprites_tweens: open ^(effects list|extended list|speed)
+qt_sprites_tweens: better ^dont execute err
+qt_movie_view: better ^(create |hidden bar|control (natural|centred|top left|hidden bar|anchored))
+qt_vr_streaming: better ^buffer empty
+qt_vr_streaming: open ^packetizers err
+qt_export: better ^aiff
+qt_export_settings: machine ^  mpeg-4 movie video codec
+qt_dv: better ^  converted frame
+qt_playback: machine ^no video output
+qt_playback: sound ^(tap 1|capture)
+qt_movie_audio: better ^compressed output fails
+qt_metadata: argument ^remove err
+qt_movie_services: argument ^register insert
+qt_movie_services: machine ^(default connection speed|set preference)
+qt_movie_services: better ^(bandwidth request|specs 0 0 0 convert)
+qt_time: version ^gestalt 0 version
+qt_sg: machine ^(sound channel|DVFreeThread|None)
+qc_render: opengl ^(fill|second fill|timed|third fill|picture|resized) render
+qc_render: opengl ^(left|at (0\.5|2) )
+qtcapture_model: machine ^(devices|DVFreeThread|None)
+qtcapture_model: hook ^(camera|microphone|suspended|input before open|open 1|nested close|volume set|add camera)
+qtcapture_model: hook ^(connections|file output|running|audio buffers|kept buffer|released buffer|scaled frames)
+qtcapture_model: hook ^(record to|recording|finished|stopped|movie|compression set|view|layer|removed camera|closed)
+qt_old_video: better ^  frame [12] err 0 sum (5572979c|0c734be1|53ba513e|eb7455c1|915ad160|9001473e):
+
+# cocoa windows and events
+cocoa_game_events: hidden ^$
+cocoa_game_events: version ^(frame|window frame|aspect|moved|initial) .*
+cocoa_game_events: hidden ^(child|sheet) 1
+cocoa_game_events: hidden ^run modal -1001
+cocoa_game_events: version ^areas 1
+cocoa_game_events: hidden ^cursor 1 image 1 cursor 0
+cocoa_game_events: machine ^(me 1 named|visible inside)
+# frameworks that had no implementation
+audio_default_units: removed ^default:
+ot_edges: better ^resolve a host and port
+core_uncached: removed ^(no such )?volume
+gl_first_draw: opengl ^proxy .*far too large
+agl_memory: better ^(ubyte|zero|copy|ushort|uint|double|nothing|own zero used|  zero 2)
+opencl_kernels: better ^map: status
+vimage_filters: better ^(Scale_PlanarF|with it) 
+app_draw_sprocket: machine ^(reserve 0$|(active|back|front|swap|current|global|colors|set one color|the program is left|and used again|inactive|release):? )
+security_asn1: better ^(implicit left out|leading zeros, signed|empty string)
+javascript_core: open ^finalized as more are made
+toolbox_versions: version ^toolbox 463
+
+# faults given to signal handlers
+fault_instructions: cpu ^(fstpt|popal|lock; xaddl|xchgl %ecx,|  ends differently)
+fault_instructions: after ^0 wrong$
+format_order: argument ^%(\.1-6s|llhx|l ld)\|%d +cf
+
+# carbon and core services functions that no test asked about
+math64_wide: better ^WideCompare
+text_encoding_lists: version ^(00100|8000100) base
+text_encoding_lists: version ^region \d+ mail
+carbon_window_states: version ^shape 2:
+carbon_window_states: better ^floating visible
+carbon_controls_more: better ^popup menu id
+carbon_controls_more: better ^control background
+carbon_views_more: better ^text colour
+carbon_callbacks_table: better ^ComponentFunction:
+carbon_theme_geometry: version ^(separator|item 0|menu region|menu shape|tab \d region| region| thumb)
+carbon_theme_drawing: better ^(menu background|  window title)
+files_param_blocks: better ^(desktop|PBDT|  comment)
+alias_records: better ^item 1 0
+resource_chain: better ^(top wxyz|add folder|preferences|identify)
+carbon_events_more: better ^(symbolic keys|image 0 8x8)
+carbon_databrowser_data: better ^in the callback
+carbon_databrowser_data: open ^inset
+carbon_mlte_more: better ^(undo 0|point to offset|moved view|draw 0|font defaults)
+carbon_mlte_more: open ^types 0
+
+# functions no test asked about: core foundation, the c library, objective-c, foundation, corevideo, iosurface, vimage
+cf_formats_rest: version ^(ja_JP|calendar gregorian|day:|week:|ordinal:|default format|mar 5|own symbols|USD|  currency 'USD')
+cf_formats_rest: version ^styles? [02]
+cf_loops_rest: better ^memory at most
+objc_runtime_rest: open ^in a loop
+c_scan: better ^(key ?=.*|123abc|abcXYZ|wide) \| .*\[[0a]-[9z]\]
+c_scan: better ^(12 34|  7) \| .*%n
+c_wide_rest: better ^v?f?s?wscanf_l
+c_wide_rest: better ^vswscanf 
+c_places_rest: version ^inet6_option_space
+vimage_rest: better ^vImage(AffineWarp|Scale)_
+vimage_rest: open ^vImage(Rotate|HorizontalShear|VerticalShear)_
+vimage_rest: better ^vImagePremultipliedConstAlphaBlend_ARGBFFFF
+vimage_rest: better ^vImageRichardsonLucyDeConvolve
+vimage_rest: open ^vImageHistogramSpecification_(PlanarF|ARGBFFFF)
+corevideo_rest: open ^gl pool
+corevideo_rest: machine ^(link|time)[: ]
+iokit_hid_device: version ^(input holds|direction|value set|default set)
+iokit_power_rest: version ^(named|release 0|type unknown)
+
+# graphics and sound functions that no test asked about before
+quickdraw_color_search: better ^SaveEntries
+cg_image_files: removed ^writable
+cg_image_files: better ^ read type
+cg_image_files: version ^incremental status
+cg_image_formats: better ^(bmp 565|bmp version 4|tga 16 bit)
+cg_colour_spaces: better ^Lab:
+cg_colour_spaces: version ^named kCGColorSpaceGenericGrayGamma2_2
+ct_lines_frames: open ^setting 9 
+ct_font_lists: better ^(again|a missing file|descriptors of a missing file) 
+audio_clock_times: better ^(stopped at 4 beats|rate at first)
+openal_getters_setters: after ^extensions
+cg_event_objects: better ^(from junk|string of a new key|source of an event)
+small_font_measures: open ^  carets of a justified line
+small_font_measures: better ^(by name|  carets|without a context|ABC 10|center|half)
+
+# QuickTime functions
+qt_data_handler_calls: better ^free 
+qt_edit_calls: better ^pasted again: 
+qt_importer_calls: better ^defaults: 
+qt_import_export_calls: better ^  also 
+qt_music_synthesizer: better ^part name 
+qt_text_track: better ^text property 
+qt_leftover_calls: better ^(standalone|frequency levels) 
+qt_music_knobs: better ^(set atomic instrument|(control|program|note) packet|volume) 
+qt_curves: better ^draw 
+app_draw_sprocket_queue: better ^inactive 
+qt_data_handler_rest: better ^resolve 
+qt_xml_parser: better ^(cdata event|  cdata |  end |  detailed 0 line 0)
+qt_compression_options: better ^(at first|spatial at first|allowed)\b
+qt_midi_import: better ^(from memory|exported) 
+gl_utility: opengl ^(\S+ \S+  CGL(SetGlobalOption|CopyContext)|. .  what was copied)$
+carbon_drag_toolbar: person ^dropped on the desk
+
+# palettes, asynchronous file calls and other Carbon functions no test asked about, second round
+qd_palettes: better ^(animated entry|second window)
+files_async_more: removed ^(desktop|PBDT)
+carbon_databrowser_values: better ^checkbox states
+carbon_windows_painting: version ^(visible|after calcvis)
+carbon_drag_objects: open ^(control tracks|tracking enabled)
+carbon_toolbar_items: open ^toolbar view
+carbon_object_archive: open ^(archive ignored|open|data from)
+carbon_object_archive: version ^check box
+carbon_object_archive: argument ^no (view|shape)
+component_resources: better ^open -?\d
+component_resources: after ^call 
+low_memory_calls: open ^international
+low_memory_calls: better ^remote call
+sound_converter_wave: better ^(2 stereo block 512|17 stereo block 2048)
+carbon_window_leftovers: person ^proxy drag
+carbon_window_leftovers: better ^a text file
+core_volumes_and_identities: version ^register nothing

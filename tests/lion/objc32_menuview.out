@@ -1,0 +1,29 @@
+class 1 view 1
+menu bar height 22.0
+defaults: menu 0 horizontal 0 highlighted -1 needs sizing 1 torn off 0 attached 0
+default font is the menu font 1, padding 6.0, attached menu 0 view 0, flipped 1
+set menu: same 1 needs sizing 1
+cell: class 1 item 1 view 1
+sized: needs sizing 0 inner x 1 width 1 top 0.0 bottom 0.0
+rects: first at top 1 stacked 1 full width 1 fill all but the borders 1 separator shorter 1
+columns: state 1 title 1 key 1 width 1, key width 1, title fits 1
+hit: middle of item 1 1, top border 0, bottom border -1, below -1, right of it -1
+highlight 1 then -1
+item added: needs sizing 0
+updated: needs sizing 0 taller 0 fifth item 0
+item changed: needs sizing 0
+item removed: needs sizing 0
+back to four: height 1
+replaced cell: same 1 needs sizing 1 menu unchanged 1
+padding: state offset 1 wider by 6.0
+[crashes in objc_msgSend]
+attach: menu 0 view 0 its menu 0 attached 0
+detach: view 0 menu 0 highlighted -1
+perform: fired 1 highlighted -1
+[waits in objc_msgSend]
+track nil -10
+[crashes in objc_msgSend]
+horizontal: 1 row 1 starts at 8
+tear off: made 1 torn off 0
+[crashes in objc_msgSend]
+guest subclass: sized 1 height 1

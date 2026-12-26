@@ -1,0 +1,127 @@
+newhandle 1 err 0
+newhandle 0 1 err 0
+newhandle -1 0 err -116
+newhandleclear 0 err 0
+newemptyhandle 1 err 0
+newptr 1 err 0
+newptr 0 1 err 0
+newptr -1 0 err -116
+newptrclear 0 err 0
+newptr huge 0 err -116
+newhandle huge 0 err -116
+size 10 err 0
+ptr size 10 err 0
+ptr size nil 0 err -113
+size of 0 0 err 0
+ptr size 0 0 err 0
+ptr size 100 100 err 0
+ptr size 5 5 err 0
+sethandlesize err 0
+size 20 err 0
+sethandlesize nil err -109
+sethandlesize -1 err -116
+size 20 err 0
+sethandlesize 0 err 0
+size 0 err 0
+ptr nonnull 1 err 77
+grow err 0
+setptrsize grow err -108
+ptr size 10 err 0
+setptrsize shrink err 0
+ptr size 4 err 0
+setptrsize nil err -108
+setptrsize big err -108
+ptr size 4 err 0
+locked resize small err 0
+size 8 err 0
+locked resize big err -108
+size 8 err 0
+empty size 0 err -109
+empty setsize err -109
+now size 0 err -109
+emptyhandle err -109
+is empty 1 err 77
+emptyhandle again err -109
+emptyhandle nil err -109
+emptyhandle locked err -112
+emptied 0 err 77
+realloc err 0
+size 12 err 0
+realloc again err 0
+size 24 err 0
+realloc nil err -109
+realloc locked err 0
+size 30 err 0
+ptrtohand 0 err 0
+size 5 err 0
+ptrandhand 0 err 0
+abcdefgh
+ptrandhand nil -109 err -109
+ptrtoxhand 0 err 0
+size 2 err 0
+ptrtoxhand nil -109 err -109
+ptrtohand 0 0 err 0
+got 1 err 77
+ptrtohand nil 0 err 0
+handandhand 0 err 0
+size 32 err 0
+handandhand nil -109 err 77
+handandhand nil2 -109 err 77
+handtohand 0 err 0
+differs 1 err 77
+size 2 err 0
+handtohand nil -109 err -109
+handtohand empty -109 err -109
+ptrtohand neg -116 err -116
+ptrandhand 0 0 err 0
+munger err 0
+XYZb
+munger find 2 err 0
+munger miss -1 err 0
+munger delete 0 err 0
+size 2 err 0
+munger insert 3 err 0
+Z--b
+munger replace all 2 err 0
+Z!
+munger past -1 err 0
+munger neg -1 err -50
+munger partial -1 err 0
+ab
+recover 1 err 0
+recover nil 1 err -113
+recover bogus 1 err -115
+ishandlevalid 1 err 0
+nil valid 0 err 77
+bogus valid 0 err -115
+ptr valid 1 err 77
+nil ptr valid 0 err 77
+bogus ptr 0 err 77
+malloc valid 1 err 77
+disposeptr malloc err 0
+disposeptr nil err 0
+disposed size 0 err -115
+disposed state 0 err -115
+disposed lock err -115
+hsetrbit err 0
+state 32 err 0
+hclrrbit err 0
+state 0 err 0
+hsetstate ff err 0
+state 160 err 0
+bogus lock err -111
+align 16 1 err 77
+handle align 1 err 77
+memerr after success 1 err 0
+freemem 20971520 err 0
+maxblock 20971520 err 0
+compact 100 err 0
+compact max 2147483647 err 0
+purge 20971520 20971520
+tempfree 20971520 err 0
+maxmem 20971520 err 0
+grow 0
+stackspace 1 err 77
+memerr 5 5
+after blockmove 5
+0

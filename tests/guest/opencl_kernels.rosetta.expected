@@ -1,0 +1,49 @@
+platforms 0 1 1
+nothing asked -30 -30
+devices 0 1 1
+accelerators -1
+platform profile 0 FULL_PROFILE 1
+too small -30
+platform Apple
+device sizes 0 1 4 items 0 1 12 dimensions 0 3 4
+device platform 0 same 1 4
+memory 1 8
+unknown question -30
+no device -33
+context 1 0
+references 1 2 release 0
+its device 1 4
+its properties 12 1 1
+queue 1 0 context 1 properties 2
+program 1 0 build 0 status 0 0 log 0
+program 1 0 build -11 status 0 -2 log 1
+source 1 binary 1 4 got 0 1 4
+from its binary 1 0 0 build -11
+kernel 1 0 change 7 arguments 5
+no kernel 0 -46
+all kernels 0 2 1 1
+work group 0 1
+buffer 1 0 1 0 size 256 flags 36
+empty buffer 0 -61
+arguments 0 0 0 0 0 out of range -49
+run 0 read 0 wait 0 result 7 9 133
+kernel: status 0 type 11f0 queue 1 4 times 0 0 1 release 0
+read: status 0 type 11f3 queue 1 4 times 0 0 1 release 0
+map 1 0 values 15 29
+map: status 0 type 11fb queue 1 4 times 0 0 1 release 0
+unmap 0 copy 0 barrier 0 finish 0 values 13 100 107 100 107
+borrowed 0 pointer 1 4
+mapped in place 1 5 4
+destructor 0 release 0 called 1
+two dimensions 0 7 8 9 with an offset 0 7 51 53
+formats 0 1
+image 1 0 width 4 element 4
+sampler 1 0
+program 1 0 build -11 status 0 -2 log 1
+arguments -48 -48 -48 run -48 read 0 right 0
+map 1 0 row 1 values 1 1
+to a buffer 0 1
+extension 1 0
+build with a callback 0 called 1
+release 0 0
+bad objects -34 -38 -36

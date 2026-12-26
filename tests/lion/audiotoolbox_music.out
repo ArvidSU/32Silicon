@@ -1,0 +1,24 @@
+new sequence: 0 made
+load SMF data: 0
+loaded: track count 0 (1)
+loaded: first event at 0.00 note channel 0 note 60 velocity 100 release 64 duration 1.00
+loaded: one event: yes
+loaded: two beats last 1.000 s
+spec for the file: 0
+save SMF: -4
+saved file starts with MThd: no, division -1
+load SMF: -4
+reloaded: track count 0 (0)
+reloaded: no first track
+load SMF from NULL: -4
+controller: 0 made
+mixer: made
+map control 7: 0
+control 7 at 127: 0 volume 0.992, at 64: 0.500, at 1: 0.00781
+control 7 at 0: volume 0.000
+control 7 on channel 2 leaves it: volume 0.000
+control 8 leaves it: volume 0.000
+map a note: -50, a bend: 0
+map control 9 to a cutoff frequency: 0 10.0 124.6 1553.8 19367.4
+unmapped: 0 volume 0.000
+dispose controller: 0

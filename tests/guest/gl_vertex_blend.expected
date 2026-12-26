@@ -1,0 +1,42 @@
+context 1
+units 4 active 1, blend 0 unity 0 array 0 of 1 1406 0
+weights 1.0000 0.0000 0.0000 0.0000 error 0
+-1 units: error 501 active 1
+0 units: error 501 active 1
+1 units: error 0 active 1
+2 units: error 0 active 2
+3 units: error 0 active 3
+4 units: error 0 active 4
+5 units: error 501 active 4
+mode error 500
+matrix 1 0.5 0 error 0
+first weights: (16,16 255 255 255) 1 error 0
+halves: (20,16 255 255 255) 1 error 0
+quarters: (22,16 255 255 255) 1 error 0
+two: (20,16 255 255 255) 1 error 0
+one weight 0.7500 0.0000 0.0000 0.0000 error 0
+one weight: (16,16 255 255 255) 1 error 0
+the other is the rest: (18,16 255 255 255) 1 error 0
+four: (20,18 255 255 255) 1 error 0
+four again: (14,12 255 255 255) 1 error 0
+ubyte 0.2510 0.7490 0.0000 0.0000 error 0
+byte 0.5039 0.2520 0.0000 0.0000 error 0
+short 0.5000 0.2500 0.0000 0.0000 error 0
+int 0.5000 0.2500 0.0000 0.0000 error 0
+double 0.3000 0.7000 0.1000 0.0000 error 0
+ushort 0.2500 0.7500 0.0000 0.0000 error 0
+uint 0.2500 0.7500 0.0000 0.0000 error 0
+five weights error 501
+array 1 of 2 1406 8, 1
+arrays: (13,7 255 255 255) (7,16 255 255 255) (20,16 255 255 255) (24,22 255 255 255) 4 error 0
+elements: (13,7 255 255 255) (7,16 255 255 255) (20,16 255 255 255) (24,22 255 255 255) 4 error 0
+feedback (8.00 16.48) (20.48 16.48) (24.48 22.40) (14.00 8.00)
+byte arrays: (7,16 255 255 255) (24,16 255 255 255) (16,30 255 255 255) 3 error 0
+size error 501
+type error 500
+stride error 501
+list: (24,16 255 255 255) 1 error 0
+lit: (16,16 112 112 112) 1 error 0
+lit with normalized normals: (16,16 154 154 154) 1 error 0
+popped 2 1
+popped 1 error 0

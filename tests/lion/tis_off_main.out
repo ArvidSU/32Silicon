@@ -1,0 +1,4 @@
+layout found 1
+main in its run loop: worker matches main 1
+answered within half a second 1
+main in pthread_join: worker matches main 1

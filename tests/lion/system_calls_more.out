@@ -1,0 +1,28 @@
+list write 0 0 8 0 8 0 8
+list read 0 8 nothing to do 0 with a gap 0 0 8 8
+no waiting -1
+list read 8 8 signals 1 first.. [] third..
+wrong mode -1 1
+signalled 0 1 8
+sync 0 0 0
+wrong sync -1 22
+data sync 0 -1 1
+file port 0 1 other number 1 reads first
+no port -1
+backwards: closed closed(closed) b three a two one data
+  cannot read /closed/ 13
+glob 0 found 2 complaints 1
+  /a/two
+  /b/three
+glob stopped -2
+glob error -2
+  cannot read /closed/ 13
+glob function 0 found 2
+notify 0 post 0 late 0 heard 1 cancel 0
+transactions done
+segment 3
+read back 4 1
+through the segment 5678
+free 3
+far 4 -1 22 system segment -1 13
+leaving with 0

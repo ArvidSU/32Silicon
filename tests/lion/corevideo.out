@@ -1,0 +1,9 @@
+create 0 size 8 x 4 rows ok 1 format 1
+written pixel survives unlock 1
+encoded size 8 x 4
+with bytes 0 same memory 1
+release callback 1 base 1
+planar 0 planes 2 luma 8 x 4 chroma 4 x 2 distinct 1
+chroma write survives 1
+pool 0 buffer 0 size 16 x 8
+display link 0 callback 0 start 0 ticked 1 period 1

@@ -1,0 +1,62 @@
+observer order 7 activities 81 repeats 1 info same 1 valid 1 in loop 0 added 1 other mode 0 ran 2 invalidated: valid 0 in loop 0
+once: repeats 0 order -3
+timer order 9 next 4039289856 interval 2.5 repeats 1 moved 4039289856
+source order 11
+common timer in own mode 1 modes list it 1 default 1 now in mode (null) while running s32 mode waiting 0 after 0
+server 1 flags 82 peer (null) set 80
+connected 0 peer is server 1
+accepted 1 from 127.0.0.1
+client read 5 disabled 5 enabled 10
+name registry port 4321 registered nowhere -2 -1
+unregister -2
+no such port 0
+local 1 name same 1 remote 0 valid 1 free info 0
+remote 1 is 1 same object 0 name 1
+message 42 <3:616263> info mine
+one way 0 handled 1
+message 43 <3:616263> info mine
+with reply 0 <5:7265706c79>
+message 5 <0:> info mine
+empty reply 0 <0:>
+unnamed 1 (null) named 1 1 reachable 1
+invalidated mine
+after: valid 0
+remote valid 0 sending -3
+mach port 1 valid 1 after 0
+descriptor valid 1 same 1 after 0 closed 1
+darwin centre 1 its type 1 not the local 1
+note b to 1 object sender info {k=v}
+note a to 1 object nobody info {k=v}
+removed every observer 1
+note a to 2 object sender info (null)
+pair 1 1 open 1 1 wrote 16 can write 0 read 10 0123456789 rest 6 end 0 status 5
+memory at most 0: buffer 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 0 ''
+memory at most 4: buffer 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 0 ''
+file at most 0: NULL 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 9 'in a file'
+file at most 4: NULL 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 9 'in a file'
+pair at most 0: NULL 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 9 'in a pair'
+pair at most 4: NULL 0 '' NULL 0 '' NULL 0 '' NULL 0 '' then read 9 'in a pair'
+bad path open 0 error 1 2 reading 0 error 1 2
+factories before (null) registered 1 type 1 found 1factory called
+instance made
+old instance interface 1 known unknown 0 type 1
+instance gone data
+type unregistered 1 left 0 factory unregistered 1
+plug-in of the main bundle 0 made 1 bundle (null) on demand 0 set 0 factories in it 0 by name 1
+1 '' line 1 parser status -1
+  4 'xml' line 1 parser status -1
+  2 'game' line 2 parser status -1
+    2 'level' line 3 parser status -1
+      6 'one' line 3 parser status -1
+parsed 1 status -1 line 4 at 62 source (null) says nothing
+1 '' line 1 parser status -1
+  2 'game' line 1 parser status -1
+    2 'bad' line 3 parser status -1
+error 8
+parsed 0 status 8 line 3 at 20 source (null) says Encountered malformed close tag for <bad>
+1 '' line 1 parser status -1
+  2 'game' line 1 parser status -1
+    2 'stop' line 2 parser status -1
+error 9
+parsed 0 status 9 line 2 at 15 source (null) says asked to stop
+tree from URL 1 children 2 parser from URL 1 source same 1

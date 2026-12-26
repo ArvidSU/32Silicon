@@ -1,0 +1,31 @@
+shared library -2804 connection NULL error name CarbonLib
+NULL outputs -2804
+disk fragment -2806 error name frag
+powerpc memory fragment -2823
+plain memory -2806
+missing file -43
+count symbols -2801 99
+find symbol -2801
+indexed symbol -2801
+close -2801
+convert 0 where 5 offset 16 length 32
+convert a disk locator -50
+components 1 1
+set target 1234 calls 1 target ok 1
+set target on a component without it 0x80008002
+icon suite 0 NULL
+icon suite of a bad component -3000
+register missing file -43
+register a file without components 0
+register entries 0
+signal a full semaphore -29298
+delete a bad semaphore -29299
+enter a bad critical region -29299
+generated code returns 42
+rewritten code returns 43
+deferred task 0 runs 1 param 77 unlinked while running 1
+uninstall a task that already ran -1
+another queue type 0 runs 2
+sys param 0x0, init util 0, write param 0
+write location returns
+nm upp 1 1

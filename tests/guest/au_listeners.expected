@@ -1,0 +1,30 @@
+mixer: yes
+listener create: 0 non-null
+add parameter: 0
+set: 0
+heard 1 wrong 0 value 0.250 object matches yes
+unit value: 0.250
+set from the listener's own object: 0
+heard 1
+set from the listener itself: 0
+heard 1
+notify: 0
+heard 1 value 0.750
+remove parameter: 0
+heard after remove 0
+to linear 0.5: 0.5000
+from linear 0.5: 0.5000
+format: 0.12 returns the buffer yes
+event listener create: 0
+add property event: 0
+add value event: 0
+event notify of a property: -50
+change the stream format: 0
+events 2 property 1 value 1 wrong 0 value 0.625
+remove property event: 0
+events after remove 0
+dispatch listener create: 0
+dispatch heard 1 value 0.375 timed out no
+dispatch event listener create: 0
+dispatch events 1 timed out no
+dispose: 0 0 0 0

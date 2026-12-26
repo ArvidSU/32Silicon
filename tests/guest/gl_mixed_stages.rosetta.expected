@@ -1,0 +1,43 @@
+a fragment shader: lit b2ffffff
+a fragment shader: lit, separate specular b2ff33ff
+a fragment shader: clipped 00000000
+a fragment shader: not clipped ff8040ff
+a fragment shader: the back b21a00ff
+a fragment shader: flat 0000ffff
+a fragment shader: a point ff8040ff
+a fragment shader: the specular part 0000ffff
+a fragment shader: coordinates c34444ff
+a fragment shader: a texture matrix 624444ff
+a fragment shader: made coordinates 404444ff
+a fragment shader that samples: coordinates 00804080
+a fragment shader that samples: a texture matrix ff804080
+a fragment shader that samples: made coordinates ff804080
+a fragment shader: the fog coordinate 00000000
+a fragment shader: a given fog coordinate 40404040
+an ARB fragment program: lit b2ffffff
+an ARB fragment program: lit, separate specular b2ff33ff
+an ARB fragment program: clipped 00000000
+an ARB fragment program: not clipped ff8040ff
+an ARB fragment program: the back b21a00ff
+an ARB fragment program: flat 0000ffff
+an ARB fragment program: a point ff8040ff
+an ARB fragment program: coordinates c34444ff
+an ARB fragment program: a texture matrix 624444ff
+an ARB fragment program: made coordinates 404444ff
+a vertex shader: modulated 80802080
+a vertex shader: modulated, right 00802080
+a vertex shader: replaced ff804080
+a vertex shader: two textures ffff4080
+a vertex shader: in fog ffbf9f80
+a vertex shader: fails the alpha test 00000000
+a vertex shader: colour sum bfffbfff
+a vertex shader: a plain colour 80ff80ff
+two shaders: flat 0000ffff
+an ARB vertex program: modulated 80802080
+an ARB vertex program: modulated, right 00802080
+an ARB vertex program: replaced ff804080
+an ARB vertex program: two textures ffff4080
+an ARB vertex program: in fog ffbf9f80
+an ARB vertex program: fails the alpha test 00000000
+an ARB vertex program: colour sum bfffbfff
+an ARB vertex program: a plain colour 80ff80ff

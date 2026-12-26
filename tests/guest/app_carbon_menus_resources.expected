@@ -1,0 +1,15 @@
+menu 128: valid 1, id 128, title File, items 6, menu enabled 1
+item 1: Open key 79 command open modifiers 1 vkey 31 virtual 1 refcon 11111111 indent 2 encoding 4294967294
+item 2: Print enabled 0 icon 3 mark 18 style 1
+item 3: More cmd 27 submenu id 129 command more font 21
+item 4: - enabled 0
+item 5: Script cmd 28 encoding 1 icon 1
+item 6: Quit key 81 command quit modifiers 8 glyph 23 include in matching 1
+second GetMenu new 1, items 6
+menu 129: items 2, alpha command alph modifiers 2 refcon 22222222 encoding 4294967294, beta command beta submenu 130 glyph 24
+unregistered definition NULL 0, missing NULL 1, ResError 0
+menu 131: id 200, items 33, item 31 enabled 0, item 32 enabled 1, item 33 enabled 1, menu 1
+mbar: size 24, last menu 12, current menus 0
+menu bar set: menus 2, 128 title File, 129 items 2, retain 2 then 1
+submenu by id found 1
+incomplete mbar NULL 0, menus unchanged 2

@@ -1,0 +1,38 @@
+Unicode edit text: single line tag 0
+  option left: one two, three, 4 4
+  option right: one two, three, 7 7
+  option delete: (change 4 3 to 0) one , three, 4 4
+  forward delete: (change 3 1 to 0) one, three, 3 3
+  left: one, three, 5 5
+  command right: one, three, 10 10
+  right: one, three, 6 6
+  shift left: one, three, 5 6
+  shift left: one, three, 4 6
+  shift right: one, three, 5 6
+  command C: one, three, 0 3
+  command X: (change 0 3 to 0) , three, 0 0
+  command V: (change 0 0 to 3) one, three, 3 3
+  command G: one, three, 3 3
+  command A: one, three, 0 10
+  return: (change 1 0 to 1) (accepted) a|bc, 2 2
+  Q when locked: a|bc, 0 0, no focus
+single line: single line tag 0
+  return: (change 1 0 to 1) (accepted) a bc, 2 2
+classic edit text: single line tag -30581
+  option left: one two, three, 8 8
+  option right: one two, three, 7 7
+  option delete: one , three, 4 4
+  forward delete: one, three, 3 3
+  left: one, three, 5 5
+  command right: one, three, 5 5
+  right: one, three, 6 6
+  shift left: one, three, 5 6
+  shift left: one, three, 4 6
+  shift right: one, three, 5 6
+  command C: one, three, 0 3
+  command X: , three, 0 0
+  command V: one, three, 3 3
+  command G: one, three, 3 3
+  command A: one, three, 0 10
+  return: a|bc, 2 2
+  Q when locked: a|bc, 0 0, no focus

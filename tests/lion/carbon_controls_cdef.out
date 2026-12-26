@@ -1,0 +1,29 @@
+custom control 0, valid 1
+creation: init 1, then new-message test 1, then features 1
+drawn while the window is hidden 0
+features from the definition 1
+draw message 1 param 0
+draw controls reaches the definition 1
+test message point matches 1, result 7
+region from the definition 1, bounds 1
+set data message 1 0, get data 77
+unsupported tag through the definition -30581
+activate messages 0 1
+focus message -1, focused 1, part 1
+cleared: message 0, focus NULL 1
+key down message char a
+best rect height 30 width 120 at the control 1, baseline -5
+arbitrary message result 4660
+handler in front of the definition: handler 1, definition draws 0
+handler passes it on: definition draws 1
+custom tracking: start matches 1, modifiers 1, result 7, hit 7
+indicator: thumb message start matches 1, offset 0 10, part 129
+auto track messages with part 7: 1
+dispose message 1
+register CDEF 300 0
+registered: control 1, conversion calls 1, value 3 min 1 max 9 procID 4802 refcon 85 title Custom
+variant 0, init got a collection 1, GetControlVariant 2
+unregistered gives NULL 1
+object class: registered 0, created 0, initialize 1, draws 1, port is the window port 1, no context 1, hit test 9
+user pane appl upan
+user pane: draw proc 1, hit test proc 1, part 3, embed into it -30590

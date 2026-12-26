@@ -1,0 +1,125 @@
+NSView 0 0 600 500 mask 0 hidden 0 flipped 0 tag -1
+  NSScrollView 10 300 250 180 mask 0 hidden 0 flipped 1 tag -1
+    scroll content 248 162 border 2 bars 11 hides 1 background 1 line 19
+    NSClipView 1 17 248 162 mask 0 hidden 0 flipped 1 tag -1
+      NSTableView 0 0 248 162 mask 0 hidden 0 flipped 1 tag 0
+        cell none value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+        table rows 0 columns 2 height 17 spacing 3 2 stripes 1 multiple 1 highlight 0 header 1 corner 0 grid 0 autosize 4 source list 0
+        column first 'first' width 80 min 20 max 3.40282e+38 at 0 wide 83 data NSTextFieldCell
+        column second 'second' width 120 min 20 max 3.40282e+38 at 83 wide 123 data NSTextFieldCell
+    NSScroller 235 0 15 174 mask 0 hidden 1 flipped 1 tag 0
+      cell none value '' int 0 double 0 state 0 enabled 0 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    NSScroller 0 165 244 15 mask 0 hidden 1 flipped 1 tag 0
+      cell none value '' int 0 double 0 state 0 enabled 0 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    NSClipView 1 0 248 17 mask 0 hidden 0 flipped 1 tag -1
+      NSTableHeaderView 0 0 248 17 mask 0 hidden 0 flipped 1 tag -1
+  NSScrollView 270 300 200 180 mask 0 hidden 0 flipped 1 tag -1
+    scroll content 200 163 border 0 bars 10 hides 0 background 1 line 19
+    NSClipView 0 17 200 163 mask 0 hidden 0 flipped 1 tag -1
+      NSOutlineView 0 0 200 163 mask 0 hidden 0 flipped 1 tag 0
+        cell none value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+        table rows 0 columns 1 height 17 spacing 3 2 stripes 0 multiple 0 highlight 0 header 1 corner 0 grid 0 autosize 4 source list 0
+        column tree 'Field' width 150 min 16 max 3.40282e+38 at 0 wide 153 data NSTextFieldCell
+        outline indent 16 column tree
+    NSScroller 185 17 15 163 mask 0 hidden 0 flipped 1 tag 0
+      cell none value '' int 0 double 0 state 0 enabled 0 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    NSClipView 0 0 200 17 mask 0 hidden 0 flipped 1 tag -1
+      NSTableHeaderView 0 0 200 17 mask 0 hidden 0 flipped 1 tag -1
+  NSScrollView 10 200 200 90 mask 0 hidden 0 flipped 1 tag -1
+    scroll content 200 90 border 0 bars 10 hides 0 background 1 line 10
+    NSClipView 0 0 200 90 mask 0 hidden 0 flipped 1 tag -1
+      NSTextView 0 0 185 90 mask 0 hidden 0 flipped 1 tag -1
+        text 'Some text to keep.|A second line.' rich 0 font Helvetica 14 editable 1 inset 0 0 box 185 1e+07 follows 1 dash 0 quote 0
+    NSScroller 185 0 15 90 mask 0 hidden 0 flipped 1 tag 0
+      cell none value '' int 0 double 0 state 0 enabled 0 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+  NSButton 220 260 80 24 mask 0 hidden 0 flipped 1 tag 0
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b0' bezel 1 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 310 260 80 24 mask 0 hidden 0 flipped 1 tag 1
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b1' bezel 2 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 400 260 80 24 mask 0 hidden 0 flipped 1 tag 2
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b2' bezel 6 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 490 260 80 24 mask 0 hidden 0 flipped 1 tag 3
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b3' bezel 7 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 220 235 80 24 mask 0 hidden 0 flipped 1 tag 4
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b4' bezel 8 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 310 235 80 24 mask 0 hidden 0 flipped 1 tag 5
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b5' bezel 9 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 400 235 80 24 mask 0 hidden 0 flipped 1 tag 6
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b6' bezel 10 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 490 235 80 24 mask 0 hidden 0 flipped 1 tag 7
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b7' bezel 11 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 220 210 80 24 mask 0 hidden 0 flipped 1 tag 8
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b8' bezel 12 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 310 210 80 24 mask 0 hidden 0 flipped 1 tag 9
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b9' bezel 13 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 400 210 80 24 mask 0 hidden 0 flipped 1 tag 10
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b10' bezel 14 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 490 210 80 24 mask 0 hidden 0 flipped 1 tag 11
+    cell NSButtonCell value '0' int 0 double 0 state 0 enabled 1 align 2 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'b11' bezel 5 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+  NSButton 10 170 100 18 mask 0 hidden 0 flipped 1 tag -1
+    cell NSButtonCell value '-1' int -1 double -1 state -1 enabled 1 align 0 size 0 mode 0 font 12 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'check' bezel 0 key 'k' 100000 mixed 1 image 1 position 2 transparent 0 highlights 1 shows 1
+  NSTextField 120 170 80 22 mask 0 hidden 0 flipped 1 tag 0
+    cell NSTextFieldCell value '2.50' int 2 double 2.5 state 0 enabled 1 align 1 size 0 mode 0 font 12 fits 1 bezeled 1 bordered 0 editable 1 selectable 1 scrollable 0 continuous 0
+    field background 1 color set formatter NSNumberFormatter format '0.00' placeholder (null)
+  NSTextField 210 170 80 17 mask 0 hidden 0 flipped 1 tag 0
+    cell NSTextFieldCell value 'Label:' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 5 font 12 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    field background 0 color - formatter none format '' placeholder (null)
+  NSPopUpButton 300 165 120 26 mask 0 hidden 0 flipped 1 tag -1
+    cell NSPopUpButtonCell value '1' int 1 double 1 state 1 enabled 1 align 0 size 0 mode 4 font 13 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    button 'two' bezel 1 key '' 0 mixed 0 image 0 position 0 transparent 0 highlights 14 shows 0
+    popup 3 items selected 1 'two' tag 22 enabled 110 auto 1 down 0
+  NSSlider 10 140 150 21 mask 0 hidden 0 flipped 1 tag 0
+    cell NSSliderCell value '0' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 1
+    slider -5 to 15 ticks 5 only 1 knob 1
+  NSProgressIndicator 170 140 100 20 mask 0 hidden 0 flipped 1 tag -1
+    progress 0 of 0 to 8 indeterminate 0 style 0
+  NSSegmentedControl 280 135 150 24 mask 0 hidden 0 flipped 1 tag 0
+    cell NSSegmentedCell value '' int 2 double 2 state 0 enabled 1 align 0 size 0 mode 0 font 13 fits 1 bezeled 0 bordered 1 editable 0 selectable 0 scrollable 0 continuous 0
+    segments 3 selected 2: 's0' 40 0 's1' 45 0 's2' 50 1
+  NSBox 10 10 180 120 mask 0 hidden 0 flipped 0 tag -1
+    box 'Box' type 0 border 3 title 2 margins 5 5 content 7 7 166 98
+    NSView 7 7 166 98 mask 18 hidden 0 flipped 0 tag -1
+      NSMatrix 10 10 140 60 mask 0 hidden 0 flipped 1 tag 0
+        cell none value '1' int 1 double 1 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+        matrix 2 by 2 mode 0 selected 1,0 cells 60 18 spacing 4 2
+  NSTabView 200 10 200 120 mask 0 hidden 0 flipped 1 tag -1
+    tabs 2 selected 'tab 1' type 0 content 10 33 180 74
+    NSView 10 33 180 74 mask 0 hidden 0 flipped 0 tag -1
+  NSComboBox 410 100 120 26 mask 0 hidden 0 flipped 1 tag 0
+    cell NSComboBoxCell value 'green' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 2 font 12 fits 1 bezeled 1 bordered 0 editable 1 selectable 1 scrollable 1 continuous 0
+    field background 1 color set formatter none format '' placeholder (null)
+    combo 2 items show 4 selected -1 height 19 spacing 2 2
+  NSStepper 540 100 19 27 mask 0 hidden 0 flipped 0 tag 0
+    cell NSStepperCell value '6' int 6 double 6 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 1
+    stepper 0 to 9 by 3 wraps 1 repeats 1
+  NSColorWell 410 60 40 24 mask 0 hidden 0 flipped 0 tag 0
+    cell none value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 0 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 1
+    well 0.25 0.50 0.75 bordered 1
+  NSImageView 460 50 40 40 mask 0 hidden 0 flipped 0 tag 0
+    cell NSImageCell value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    image scaling 3 frame 2 alignment 0 animates 1
+  NSSearchField 410 20 120 22 mask 0 hidden 0 flipped 1 tag 0
+    cell NSSearchFieldCell value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 2 font 12 fits 1 bezeled 1 bordered 0 editable 1 selectable 1 scrollable 0 continuous 0
+    field background 0 color - formatter none format '' placeholder find
+  NSSecureTextField 480 135 80 22 mask 0 hidden 0 flipped 1 tag 0
+    cell NSSecureTextFieldCell value 'pw' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 12 fits 1 bezeled 1 bordered 0 editable 1 selectable 1 scrollable 0 continuous 0
+    field background 1 color set formatter none format '' placeholder (null)
+  NSLevelIndicator 480 165 80 18 mask 0 hidden 0 flipped 0 tag 0
+    cell NSLevelIndicatorCell value '3' int 3 double 3 state 0 enabled 1 align 0 size 0 mode 0 font 0 fits 1 bezeled 0 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    level style 3 0 to 5 warning 0 critical 0
+  NSDatePicker 480 200 100 27 mask 0 hidden 0 flipped 0 tag 0
+    cell NSDatePickerCell value '' int 0 double 0 state 0 enabled 1 align 0 size 0 mode 0 font 13 fits 1 bezeled 1 bordered 0 editable 0 selectable 0 scrollable 0 continuous 0
+    date 86400 style 0 mode 0 elements ee

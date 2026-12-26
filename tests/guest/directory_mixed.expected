@@ -1,0 +1,8 @@
+old open, old read: [a length 1 type 8 right file record 12] [a name of some length.txt length 25 type 8 right file record 36] 4 entries, close 0, other memory untouched
+old open, new read: [a length 1 type 8 right file record 28] [a name of some length.txt length 25 type 8 right file record 52] 4 entries, close 0, other memory untouched
+new open, old read: [a length 1 type 8 right file record 12] [a name of some length.txt length 25 type 8 right file record 36] 4 entries, close 0, other memory untouched
+new open, new read: [a length 1 type 8 right file record 28] [a name of some length.txt length 25 type 8 right file record 52] 4 entries, close 0, other memory untouched
+old open, old readdir_r: [a length 1 type 8 right file record 12] [a name of some length.txt length 25 type 8 right file record 36] 4 entries, close 0, other memory untouched
+old open, new readdir_r: [a length 1 type 8 right file record 28] [a name of some length.txt length 25 type 8 right file record 52] 4 entries, close 0, other memory untouched
+new open, old readdir_r: [a length 1 type 8 right file record 12] [a name of some length.txt length 25 type 8 right file record 36] 4 entries, close 0, other memory untouched
+new open, new readdir_r: [a length 1 type 8 right file record 28] [a name of some length.txt length 25 type 8 right file record 52] 4 entries, close 0, other memory untouched

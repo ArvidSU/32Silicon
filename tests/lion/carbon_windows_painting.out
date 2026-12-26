@@ -1,0 +1,27 @@
+visible: 0,0 300x200 rect 0
+after calcvis: 0,0 300x200 rect 0
+after calcvis behind: 0,0 300x200 rect 0
+clip: -32767,-32767 65534x65534 rect 1
+after clip above: -32767,-32767 65534x65534 rect 1
+narrow clip: 5,5 15x15 rect 1
+updated: nothing to update
+paint one: needs an update
+paint behind: needs an update
+highlighted 0 1
+highlight one 1 1
+neither 0 0 active 1
+owners 1 clone 0 now 2 valid 1 left 1 none -5600
+zoom region 0 none 0
+dragged without a button -32768,-32768
+no custom window 0 none -5600
+structure port 1 content 1
+structure port size 100x122
+theme text -5604 none -5600
+tile of an open window -5615 context 0 update 0 update none -5600
+detach a loose sheet -50 none -5600
+show sheet 0 parent 0 is it 1 detach 0 parent 0 visible 1
+transition 0 visible 1 hide 0 visible 0 no parent -5600
+proxy without a file: drag -5602 drag made 0 end -50 track -5602
+path select event 0 0 path select -30593 result 9
+app tile image 0 overlay 0 none -50 -50 restore 0
+app tile context 1 port 1 128x128 restore 0

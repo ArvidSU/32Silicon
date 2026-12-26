@@ -1,0 +1,18 @@
+x87: kept
+x87 swapped: kept
+x87 duplicated: kept
+x87 extended: kept
+x87 integer: kept
+x87 integers: kept
+sse scalar: kept
+sse registers: kept
+sse integer: kept
+sse halves: kept
+sse taken apart: kept
+mmx: kept
+function result: kept
+argument: kept
+choice: kept
+cmpxchg8b: kept
+atomic64: kept
+read while another thread writes: whole

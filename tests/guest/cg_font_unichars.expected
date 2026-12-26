@@ -1,0 +1,6 @@
+CGFontGetGlyphsForUnichars found 1
+CGFontGetGlyphsForUnichars ok 5 same as CoreText 1 nonzero 1
+CGFontGetGlyphsForUnichars one at a time 1
+CGFontGetGlyphsForUnicodes found 1
+CGFontGetGlyphsForUnicodes ok 5 same as CoreText 1 nonzero 1
+CGFontGetGlyphsForUnicodes one at a time 1

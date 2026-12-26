@@ -1,0 +1,54 @@
+icon 1 size 128 missing 1
+plot icon  2 RRRRRRRRRRRRRRRRR...............
+plot icon 20 .................RRRRRRRRRRRRRRR
+plot icon handle 0
+handle  2 RRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGG
+handle short 0 null -1000
+cicn 1 size 98 missing 1
+cicn bounds 0 0 4 4 row bytes 4 depth 8 mask 2 bitmap 2 data 16
+cicn table 2 red ffff 0000 0000 mask data f0 00
+plot cicn
+cicn 2 RRBB
+cicn 3 RRBB
+cicn 4 ..RR
+cicn 5 BBGG
+cicn colours
+coloured 2 RRBB
+coloured 4 ..RR
+cicn handle 0
+handle colours 2 RRBB
+cicn doubled 0
+doubled 0 RRRRBBBB
+doubled 7 BBBBGGGG
+cicn null 0
+sicn 0
+sicn 1 ########........
+sicn 10 ........########
+sicn 14 GGGGGGGGGGGGGGGG
+suite 0 ICN# 1 resource 1 ics8 1 icm# 0
+suite large1 0 icl8 0
+suite missing 0 plot -1000
+dispose 0 resource kept 256
+plot id 0 icl8 1
+plot id small 0 ics8 1
+plot id 8-bit 0 index 35
+plot id 4-bit 0 index 3
+plot id 1-bit 0 bit 1
+plot id no mask -1000
+plot id missing -1000
+id region 0 bounds 0 0 32 32
+id region small 0 bounds 0 0 16 16
+id region missing -1000 empty 0
+pt id 0 0
+rect id 1 0
+spec 0
+register resource 0 valid 1
+icns preferred  2 ....................
+register zero id -50
+register missing -5012
+override 0
+overridden  2 ########........GGGG
+remove override 0
+restored  2 ....................
+resources still open 1
+done

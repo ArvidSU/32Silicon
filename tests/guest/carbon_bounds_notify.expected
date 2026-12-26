@@ -1,0 +1,6 @@
+set button bounds
+button handler: subject button, 0 0 20 80 -> 30 10 50 93
+move button frame
+button handler: subject button, 30 10 50 93 -> 40 20 60 103
+grow the window
+content handler: subject content, 22 0 32 474 -> 22 0 224 474

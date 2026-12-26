@@ -1,0 +1,28 @@
+anon: 1, zero 1
+partial munmap: 0
+unmap twice: 0
+protect: 0
+file map: a b c d
+offset map: b b
+bad offset: 1 1
+msync: 0
+shared write-through: X Y
+written back at unmap: Z
+aligned shared write: Q
+shm_open: 1
+exclusive again fails: 1
+two views: 1234, distinct 1
+shm_unlink: 0
+sem: 1, trywait 0, trywait again 1
+sem wait: 0, close 0, unlink 0
+glob: 0, 2 matches: a.txt b.txt
+fnmatch: 0 1
+aio_read: 0
+aio: error 0, return 6, data aaaaaa
+div: -3 -2
+swprintf: 12 42-wide-2.50
+swprintf overflow: -1
+swscanf: 2 17 3.5
+wcstof: 1.25
+ecvt: 3142 1 1
+arch: i486 7

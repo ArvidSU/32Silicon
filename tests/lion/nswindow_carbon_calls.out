@@ -1,0 +1,20 @@
+new: content 0 100,200 320x200 structure 0 100,200 320x200 global port 0 100,200 320x200 port 0,0 320x200 window port 0,0 320x200 widths 0 0 0 0 0
+new: port's 0,0 is 0,0 from the content's corner
+class 0 6 attributes 0 close 0 collapse 0 resize 0
+valid 1 visible 0 window number 1
+title 0 
+set title 0 now a title
+shown: visible 1
+MoveWindow: frame 100 from the left, content top 200 below the screen's, 320x200
+moved: content 0 100,200 320x200 structure 0 100,200 320x200 global port 0 100,200 320x200 port 0,0 320x200 window port 0,0 320x200 widths 0 0 0 0 0
+SizeWindow: frame 100 from the left, content top 200 below the screen's, 320x200
+SetWindowBounds 0
+content: frame 100 from the left, content top 200 below the screen's, 320x200
+SetWindowBounds 0
+structure: frame 100 from the left, content top 200 below the screen's, 320x200
+MoveWindowStructure: frame 100 from the left, content top 200 below the screen's, 320x200
+HideWindow: visible 0
+ShowWindow: visible 1 1
+level group 1
+alpha 0 0 0.50
+event target 1

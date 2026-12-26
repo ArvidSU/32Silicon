@@ -1,0 +1,38 @@
+bytes: http://john:s%20cret@www.example.com:8080/a%20b/c.html;p?q=1#frag base (null) dir 0
+user john password s cret host www.example.com port 8080
+scheme http net john:s%20cret@www.example.com:8080 path /a%20b/c.html params p query q=1 fragment frag
+specifier ;p?q=1#frag
+relative: ../x/y.txt base http://john:s%20cret@www.example.com:8080/a%20b/c.html;p?q=1#frag dir 0
+absolute: http://john:s%20cret@www.example.com:8080/x/y.txt base (null) dir 0
+bad: a%20b base (null) dir 0
+data plain: http://john:s%20cret@www.example.com:8080/a%20b/c.html;p?q=1#frag [65]
+data escaped: http://john:s%20cret@www.example.com:8080/a%20b/c.html;p?q=1#frag [65]
+0:0,4/0,7 1:7,34/4,37 2:41,13/41,14 3:55,10/54,11 4:7,4/4,8 5:12,8/11,10 6:7,13/4,17 7:21,15/20,17 8:37,4/36,5 9:55,1/54,3 10:57,3/56,5 11:61,4/60,5 
+escapes: (null) | a b/céA | a%20b%2FcéA | a b/cÃ©A | a%20b%2Fc%C3%A9%41
+add escapes: a%20b/c?d=e&f%C3%A9%25 a b%2Fc%3Fd=e%26f caf%E9
+base: file://localhost/tmp/base/ base (null) dir 1
+child: in%20side/file.txt base file://localhost/tmp/base/ dir 0
+child path in side/file.txt absolute /tmp/base/in side/file.txt
+rooted: file://localhost/etc/ base (null) dir 1
+no base: file://localhost/etc/x base (null) dir 0
+hfs Macintosh HD:private:tmp:base:in side:file.txt windows \tmp\base\in side\file.txt
+append: file://localhost/tmp/base/more%20things/ base (null) dir 1
+extension: in%20side/file.txt.gz base file://localhost/tmp/base/ dir 0
+no extension: in%20side/file base file://localhost/tmp/base/ dir 0
+no last: in%20side/ base file://localhost/tmp/base/ dir 1
+folder extension: file://localhost/tmp/base.app/ base (null) dir 1
+folder without: file://localhost/tmp/base/ base (null) dir 1
+last file.txt extension txt
+folder extension of none (null)
+write 1 code 0
+read 1 code 0 properties 2 exists 1 length 5 hello [5]
+fsref 1 same file 1
+fsref of missing 0 web 0
+bookmark 1 error 0 found 1 stale 0
+moved: /two.txt stale 0
+deleted: 0 error NSCocoaErrorDomain 4
+bookmark of missing: 1 error none 0
+junk bookmark: 0 error NSCocoaErrorDomain 259
+file bookmark 1 written 1 read 1 found 1
+destroy missing 0 code -10
+type 1 CFURL

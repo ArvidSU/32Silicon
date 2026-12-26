@@ -1,0 +1,5 @@
+the class has fileName: 1
+empty movie: fileName nil (not a path), attribute nil
+movie of a file: fileName a sound.wav (whole path), attribute a sound.wav
+movie of a url: fileName a sound.wav (whole path), attribute a sound.wav
+movie of data: no movie

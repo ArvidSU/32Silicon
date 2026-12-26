@@ -1,0 +1,933 @@
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#import <objc/runtime.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <time.h>
+
+#include "encode.h"
+#include "mgl.h"
+#include "../cpu/cpu.h"
+
+enum {
+    OP_WRAP = 1,
+    OP_STOP,
+    OP_CMD_NEW,
+    OP_RENDER_BEGIN,
+    OP_RENDER_END,
+    OP_BLIT_BEGIN,
+    OP_BLIT_END,
+    OP_INVOKE,
+    OP_SIGNAL,
+    OP_COMMIT,
+    OP_PRESENT,
+    OP_PIPE,
+    OP_DS,
+    OP_VBUF,
+    OP_FBUF,
+    OP_VBYTES,
+    OP_FBYTES,
+    OP_VTEX,
+    OP_FTEX,
+    OP_VSAMP,
+    OP_FSAMP,
+    OP_VIEWPORT,
+    OP_SCISSOR,
+    OP_CULL,
+    OP_WINDING,
+    OP_FILL,
+    OP_BIAS,
+    OP_CLIP,
+    OP_STENCIL2,
+    OP_STENCIL1,
+    OP_BLEND_COLOR,
+    OP_VISIBILITY,
+    OP_DRAW,
+    OP_DRAW_INDEXED,
+    OP_GLCALL,
+    OP_BLIT_COPY,
+    OP_BLIT_MIPS,
+    OP_COMPUTE,
+};
+
+struct glcall {
+    mgl_w_fn fn;
+    struct mgl_ctx *ctx;
+    uint32_t nargs;
+    uint32_t size;
+    uint32_t args[];
+};
+
+enum { TARGET_RENDER, TARGET_BLIT0, TARGET_BLIT1, TARGET_CMD0, TARGET_CMD1 };
+
+struct header {
+    uint32_t op;
+    uint32_t size;
+};
+
+struct mgl_exec {
+    uint8_t *ring;
+    size_t size;
+    _Atomic size_t head;
+    _Atomic size_t tail;
+    _Atomic int sleeping;
+    _Atomic int producer_waiting;
+    unsigned unsignalled;
+    dispatch_semaphore_t wake;
+    dispatch_semaphore_t space;
+    pthread_t thread;
+    id<MTLCommandQueue> queue;
+    id<MTLCommandBuffer> cmd[2];
+    id<MTLRenderCommandEncoder> enc;
+    id<MTLBlitCommandEncoder> blit[2];
+};
+
+static size_t align16(size_t n) { return (n + 15) & ~(size_t)15; }
+
+static uint8_t *reserve(struct mgl_exec *x, size_t bytes, size_t *need_out)
+{
+    size_t need = align16(sizeof(struct header) + bytes);
+    size_t head = atomic_load_explicit(&x->head, memory_order_relaxed);
+    size_t pos = head % x->size;
+    size_t room = x->size - pos;
+    for (int pass = 0; pass < 2; ++pass) {
+        size_t want = pass == 0 && room < need ? room : need;
+        while (head + want - atomic_load_explicit(&x->tail, memory_order_acquire) > x->size) {
+            atomic_store(&x->producer_waiting, 1);
+            if (head + want - atomic_load(&x->tail) > x->size)
+                dispatch_semaphore_wait(x->space, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC));
+            atomic_store(&x->producer_waiting, 0);
+        }
+        if (pass == 0 && room < need) {
+            struct header *h = (struct header *)(x->ring + pos);
+            h->op = OP_WRAP;
+            h->size = (uint32_t)room;
+            head += room;
+            atomic_store_explicit(&x->head, head, memory_order_release);
+            pos = 0;
+            continue;
+        }
+        break;
+    }
+    *need_out = need;
+    return x->ring + pos;
+}
+
+static void publish(struct mgl_exec *x, uint8_t *at, uint32_t op, size_t need)
+{
+    struct header *h = (struct header *)at;
+    h->op = op;
+    h->size = (uint32_t)need;
+    size_t head = atomic_load_explicit(&x->head, memory_order_relaxed) + need;
+    atomic_store(&x->head, head);
+    int boundary = op == OP_COMMIT || op == OP_RENDER_END || op == OP_BLIT_END || op == OP_STOP || op == OP_PRESENT;
+    if (++x->unsignalled < 64 && !boundary) return;
+    x->unsignalled = 0;
+    if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+}
+
+#define RECORD(x, op, type, name)                                                                                       \
+    size_t need_##name;                                                                                                 \
+    uint8_t *at_##name = reserve(x, sizeof(type), &need_##name);                                                        \
+    type *name = (type *)(at_##name + sizeof(struct header));
+#define PUBLISH(x, op, name) publish(x, at_##name, op, need_##name)
+
+struct obj_args {
+    id obj;
+    NSUInteger a, b;
+};
+
+static void put_obj(struct mgl_exec *x, uint32_t op, id obj, NSUInteger a, NSUInteger b)
+{
+    RECORD(x, op, struct obj_args, p);
+    p->obj = [obj retain];
+    p->a = a;
+    p->b = b;
+    PUBLISH(x, op, p);
+}
+
+static void put_value(struct mgl_exec *x, uint32_t op, const void *value, size_t size)
+{
+    size_t need;
+    uint8_t *at = reserve(x, size, &need);
+    memcpy(at + sizeof(struct header), value, size);
+    publish(x, at, op, need);
+}
+
+struct bytes_args {
+    NSUInteger length, index;
+};
+
+static void put_bytes(struct mgl_exec *x, uint32_t op, const void *bytes, NSUInteger length, NSUInteger index)
+{
+    size_t need;
+    uint8_t *at = reserve(x, sizeof(struct bytes_args) + length, &need);
+    struct bytes_args *p = (struct bytes_args *)(at + sizeof(struct header));
+    p->length = length;
+    p->index = index;
+    memcpy(p + 1, bytes, length);
+    publish(x, at, op, need);
+}
+
+struct draw_args {
+    MTLPrimitiveType prim;
+    NSUInteger start, count, instances, base_instance;
+};
+
+struct draw_indexed_args {
+    MTLPrimitiveType prim;
+    NSUInteger count;
+    MTLIndexType type;
+    id<MTLBuffer> buffer;
+    NSUInteger offset, instances, base_instance;
+    NSInteger base_vertex;
+};
+
+struct copy_args {
+    id<MTLTexture> from, to;
+    NSUInteger slice, level, to_slice, to_level;
+    MTLOrigin origin, to_origin;
+    MTLSize size;
+    int slot;
+};
+
+struct invoke_args {
+    int target;
+    NSInvocation *invocation;
+};
+
+static NSMethodSignature *signature_from(Protocol *protocol, SEL sel)
+{
+    Protocol *chain[3] = {protocol, @protocol(MTLCommandEncoder), nil};
+    for (int k = 0; chain[k]; ++k) {
+        for (int required = 1; required >= 0; --required) {
+            struct objc_method_description d = protocol_getMethodDescription(chain[k], sel, required, YES);
+            if (d.types) return [NSMethodSignature signatureWithObjCTypes:d.types];
+        }
+    }
+    return nil;
+}
+
+static void forward(struct mgl_exec *x, int target, NSInvocation *invocation)
+{
+    if (invocation.methodSignature.methodReturnLength > 0 && strcmp(invocation.methodSignature.methodReturnType, "v")) {
+        fprintf(stderr, "32silicon: mgl: threaded encoder cannot defer %s, which returns a value\n",
+                sel_getName(invocation.selector));
+        abort();
+    }
+    [invocation retainArguments];
+    RECORD(x, OP_INVOKE, struct invoke_args, p);
+    p->target = target;
+    p->invocation = [invocation retain];
+    PUBLISH(x, OP_INVOKE, p);
+}
+
+@interface S32RenderProxy : NSObject {
+@public
+    struct mgl_exec *x;
+}
+@end
+
+@interface S32BlitProxy : NSObject {
+@public
+    struct mgl_exec *x;
+    int slot;
+}
+@end
+
+@interface S32CommandProxy : NSObject {
+@public
+    struct mgl_exec *x;
+    int slot;
+}
+@end
+
+@implementation S32RenderProxy
+- (void)setRenderPipelineState:(id<MTLRenderPipelineState>)s { put_obj(x, OP_PIPE, s, 0, 0); }
+- (void)setDepthStencilState:(id<MTLDepthStencilState>)s { put_obj(x, OP_DS, s, 0, 0); }
+- (void)setVertexBuffer:(id<MTLBuffer>)b offset:(NSUInteger)o atIndex:(NSUInteger)i { put_obj(x, OP_VBUF, b, o, i); }
+- (void)setFragmentBuffer:(id<MTLBuffer>)b offset:(NSUInteger)o atIndex:(NSUInteger)i { put_obj(x, OP_FBUF, b, o, i); }
+- (void)setVertexBytes:(const void *)p length:(NSUInteger)n atIndex:(NSUInteger)i { put_bytes(x, OP_VBYTES, p, n, i); }
+- (void)setFragmentBytes:(const void *)p length:(NSUInteger)n atIndex:(NSUInteger)i { put_bytes(x, OP_FBYTES, p, n, i); }
+- (void)setVertexTexture:(id<MTLTexture>)t atIndex:(NSUInteger)i { put_obj(x, OP_VTEX, t, i, 0); }
+- (void)setFragmentTexture:(id<MTLTexture>)t atIndex:(NSUInteger)i { put_obj(x, OP_FTEX, t, i, 0); }
+- (void)setVertexSamplerState:(id<MTLSamplerState>)s atIndex:(NSUInteger)i { put_obj(x, OP_VSAMP, s, i, 0); }
+- (void)setFragmentSamplerState:(id<MTLSamplerState>)s atIndex:(NSUInteger)i { put_obj(x, OP_FSAMP, s, i, 0); }
+- (void)setViewport:(MTLViewport)v { put_value(x, OP_VIEWPORT, &v, sizeof(v)); }
+- (void)setScissorRect:(MTLScissorRect)r { put_value(x, OP_SCISSOR, &r, sizeof(r)); }
+- (void)setCullMode:(MTLCullMode)m { put_value(x, OP_CULL, &m, sizeof(m)); }
+- (void)setFrontFacingWinding:(MTLWinding)w { put_value(x, OP_WINDING, &w, sizeof(w)); }
+- (void)setTriangleFillMode:(MTLTriangleFillMode)m { put_value(x, OP_FILL, &m, sizeof(m)); }
+- (void)setDepthClipMode:(MTLDepthClipMode)m { put_value(x, OP_CLIP, &m, sizeof(m)); }
+- (void)setDepthBias:(float)bias slopeScale:(float)slope clamp:(float)clamp
+{
+    float v[3] = {bias, slope, clamp};
+    put_value(x, OP_BIAS, v, sizeof(v));
+}
+- (void)setStencilFrontReferenceValue:(uint32_t)front backReferenceValue:(uint32_t)back
+{
+    uint32_t v[2] = {front, back};
+    put_value(x, OP_STENCIL2, v, sizeof(v));
+}
+- (void)setStencilReferenceValue:(uint32_t)value { put_value(x, OP_STENCIL1, &value, sizeof(value)); }
+- (void)setBlendColorRed:(float)r green:(float)g blue:(float)b alpha:(float)a
+{
+    float v[4] = {r, g, b, a};
+    put_value(x, OP_BLEND_COLOR, v, sizeof(v));
+}
+- (void)setVisibilityResultMode:(MTLVisibilityResultMode)mode offset:(NSUInteger)offset
+{
+    NSUInteger v[2] = {(NSUInteger)mode, offset};
+    put_value(x, OP_VISIBILITY, v, sizeof(v));
+}
+- (void)drawPrimitives:(MTLPrimitiveType)prim vertexStart:(NSUInteger)start vertexCount:(NSUInteger)count
+{
+    struct draw_args d = {prim, start, count, 1, 0};
+    put_value(x, OP_DRAW, &d, sizeof(d));
+}
+- (void)drawPrimitives:(MTLPrimitiveType)prim
+           vertexStart:(NSUInteger)start
+           vertexCount:(NSUInteger)count
+         instanceCount:(NSUInteger)instances
+          baseInstance:(NSUInteger)base
+{
+    struct draw_args d = {prim, start, count, instances, base};
+    put_value(x, OP_DRAW, &d, sizeof(d));
+}
+- (void)drawPrimitives:(MTLPrimitiveType)prim
+           vertexStart:(NSUInteger)start
+           vertexCount:(NSUInteger)count
+         instanceCount:(NSUInteger)instances
+{
+    struct draw_args d = {prim, start, count, instances, 0};
+    put_value(x, OP_DRAW, &d, sizeof(d));
+}
+- (void)drawIndexedPrimitives:(MTLPrimitiveType)prim
+                   indexCount:(NSUInteger)count
+                    indexType:(MTLIndexType)type
+                  indexBuffer:(id<MTLBuffer>)buffer
+            indexBufferOffset:(NSUInteger)offset
+                instanceCount:(NSUInteger)instances
+                   baseVertex:(NSInteger)base_vertex
+                 baseInstance:(NSUInteger)base_instance
+{
+    RECORD(x, OP_DRAW_INDEXED, struct draw_indexed_args, p);
+    p->prim = prim;
+    p->count = count;
+    p->type = type;
+    p->buffer = [buffer retain];
+    p->offset = offset;
+    p->instances = instances;
+    p->base_vertex = base_vertex;
+    p->base_instance = base_instance;
+    PUBLISH(x, OP_DRAW_INDEXED, p);
+}
+- (void)drawIndexedPrimitives:(MTLPrimitiveType)prim
+                   indexCount:(NSUInteger)count
+                    indexType:(MTLIndexType)type
+                  indexBuffer:(id<MTLBuffer>)buffer
+            indexBufferOffset:(NSUInteger)offset
+                instanceCount:(NSUInteger)instances
+{
+    [self drawIndexedPrimitives:prim indexCount:count indexType:type indexBuffer:buffer indexBufferOffset:offset
+                  instanceCount:instances baseVertex:0 baseInstance:0];
+}
+- (void)drawIndexedPrimitives:(MTLPrimitiveType)prim
+                   indexCount:(NSUInteger)count
+                    indexType:(MTLIndexType)type
+                  indexBuffer:(id<MTLBuffer>)buffer
+            indexBufferOffset:(NSUInteger)offset
+{
+    [self drawIndexedPrimitives:prim indexCount:count indexType:type indexBuffer:buffer indexBufferOffset:offset
+                  instanceCount:1 baseVertex:0 baseInstance:0];
+}
+- (void)endEncoding
+{
+    size_t need;
+    uint8_t *at = reserve(x, 0, &need);
+    publish(x, at, OP_RENDER_END, need);
+}
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
+{
+    NSMethodSignature *s = signature_from(@protocol(MTLRenderCommandEncoder), sel);
+    return s ? s : [super methodSignatureForSelector:sel];
+}
+- (void)forwardInvocation:(NSInvocation *)invocation { forward(x, TARGET_RENDER, invocation); }
+@end
+
+@implementation S32BlitProxy
+- (void)endEncoding
+{
+    size_t need;
+    uint8_t *at = reserve(x, sizeof(int), &need);
+    *(int *)(at + sizeof(struct header)) = slot;
+    publish(x, at, OP_BLIT_END, need);
+}
+- (void)copyFromTexture:(id<MTLTexture>)from
+             sourceSlice:(NSUInteger)slice
+             sourceLevel:(NSUInteger)level
+            sourceOrigin:(MTLOrigin)origin
+              sourceSize:(MTLSize)size
+               toTexture:(id<MTLTexture>)to
+        destinationSlice:(NSUInteger)to_slice
+        destinationLevel:(NSUInteger)to_level
+       destinationOrigin:(MTLOrigin)to_origin
+{
+    RECORD(x, OP_BLIT_COPY, struct copy_args, p);
+    *p = (struct copy_args){[from retain], [to retain], slice, level, to_slice, to_level, origin, to_origin, size, slot};
+    PUBLISH(x, OP_BLIT_COPY, p);
+}
+- (void)generateMipmapsForTexture:(id<MTLTexture>)t { put_obj(x, OP_BLIT_MIPS, t, (NSUInteger)slot, 0); }
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
+{
+    NSMethodSignature *s = signature_from(@protocol(MTLBlitCommandEncoder), sel);
+    return s ? s : [super methodSignatureForSelector:sel];
+}
+- (void)forwardInvocation:(NSInvocation *)invocation { forward(x, slot ? TARGET_BLIT1 : TARGET_BLIT0, invocation); }
+@end
+
+@implementation S32CommandProxy
+- (id<MTLRenderCommandEncoder>)renderCommandEncoderWithDescriptor:(MTLRenderPassDescriptor *)d
+{
+    RECORD(x, OP_RENDER_BEGIN, struct obj_args, p);
+    p->obj = [d copy];
+    PUBLISH(x, OP_RENDER_BEGIN, p);
+    S32RenderProxy *e = [[S32RenderProxy alloc] init];
+    e->x = x;
+    return (id<MTLRenderCommandEncoder>)[e autorelease];
+}
+- (id<MTLBlitCommandEncoder>)blitCommandEncoder
+{
+    size_t need;
+    uint8_t *at = reserve(x, sizeof(int), &need);
+    *(int *)(at + sizeof(struct header)) = slot;
+    publish(x, at, OP_BLIT_BEGIN, need);
+    S32BlitProxy *b = [[S32BlitProxy alloc] init];
+    b->x = x;
+    b->slot = slot;
+    return (id<MTLBlitCommandEncoder>)[b autorelease];
+}
+- (void)encodeSignalEvent:(id<MTLEvent>)event value:(uint64_t)value { put_obj(x, OP_SIGNAL, event, (NSUInteger)slot, (NSUInteger)value); }
+- (void)commit { put_obj(x, OP_COMMIT, nil, (NSUInteger)slot, 0); }
+- (void)presentDrawable:(id<MTLDrawable>)drawable { put_obj(x, OP_PRESENT, drawable, (NSUInteger)slot, 0); }
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
+{
+    NSMethodSignature *s = signature_from(@protocol(MTLCommandBuffer), sel);
+    return s ? s : [super methodSignatureForSelector:sel];
+}
+- (void)forwardInvocation:(NSInvocation *)invocation { forward(x, slot ? TARGET_CMD1 : TARGET_CMD0, invocation); }
+@end
+
+static void compute(id<MTLCommandBuffer> cmd, void (^encode)(id<MTLComputeCommandEncoder> e))
+{
+    id<MTLComputeCommandEncoder> e = [cmd computeCommandEncoder];
+    encode(e);
+    [e endEncoding];
+}
+
+void mgl_encode_compute(id<MTLCommandBuffer> cmd, void (^encode)(id<MTLComputeCommandEncoder> e))
+{
+    if (![(id)cmd isKindOfClass:[S32CommandProxy class]]) {
+        compute(cmd, encode);
+        return;
+    }
+    S32CommandProxy *proxy = (S32CommandProxy *)cmd;
+    id held = [encode copy];
+    put_obj(proxy->x, OP_COMPUTE, held, (NSUInteger)proxy->slot, 0);
+    [held release];
+}
+
+static id target_of(struct mgl_exec *x, int target)
+{
+    switch (target) {
+    case TARGET_RENDER: return x->enc;
+    case TARGET_BLIT0: return x->blit[0];
+    case TARGET_BLIT1: return x->blit[1];
+    case TARGET_CMD0: return x->cmd[0];
+    default: return x->cmd[1];
+    }
+}
+
+static int execute(struct mgl_exec *x, const struct header *h)
+{
+    const void *p = h + 1;
+    const struct obj_args *o = p;
+    switch (h->op) {
+    case OP_WRAP: break;
+    case OP_STOP: return 0;
+    case OP_CMD_NEW: {
+        int slot = *(const int *)p;
+        if (!x->cmd[slot]) x->cmd[slot] = [[x->queue commandBuffer] retain];
+        break;
+    }
+    case OP_RENDER_BEGIN:
+        x->enc = [[x->cmd[0] renderCommandEncoderWithDescriptor:(MTLRenderPassDescriptor *)o->obj] retain];
+        [o->obj release];
+        break;
+    case OP_RENDER_END:
+        [x->enc endEncoding];
+        [x->enc release];
+        x->enc = nil;
+        break;
+    case OP_BLIT_BEGIN: {
+        int slot = *(const int *)p;
+        x->blit[slot] = [[x->cmd[slot] blitCommandEncoder] retain];
+        break;
+    }
+    case OP_BLIT_END: {
+        int slot = *(const int *)p;
+        [x->blit[slot] endEncoding];
+        [x->blit[slot] release];
+        x->blit[slot] = nil;
+        break;
+    }
+    case OP_BLIT_COPY: {
+        const struct copy_args *a = p;
+        [x->blit[a->slot] copyFromTexture:a->from
+                              sourceSlice:a->slice
+                              sourceLevel:a->level
+                             sourceOrigin:a->origin
+                               sourceSize:a->size
+                                toTexture:a->to
+                         destinationSlice:a->to_slice
+                         destinationLevel:a->to_level
+                        destinationOrigin:a->to_origin];
+        [a->from release];
+        [a->to release];
+        break;
+    }
+    case OP_BLIT_MIPS:
+        [x->blit[o->a] generateMipmapsForTexture:o->obj];
+        [o->obj release];
+        break;
+    case OP_INVOKE: {
+        const struct invoke_args *a = p;
+        [a->invocation invokeWithTarget:target_of(x, a->target)];
+        [a->invocation release];
+        break;
+    }
+    case OP_COMPUTE:
+        @autoreleasepool {
+            compute(x->cmd[o->a], (void (^)(id<MTLComputeCommandEncoder>))o->obj);
+        }
+        [o->obj release];
+        break;
+    case OP_SIGNAL:
+        [x->cmd[o->a] encodeSignalEvent:(id<MTLEvent>)o->obj value:(uint64_t)o->b];
+        [o->obj release];
+        break;
+    case OP_COMMIT:
+        [x->cmd[o->a] commit];
+        [x->cmd[o->a] release];
+        x->cmd[o->a] = nil;
+        break;
+    case OP_PRESENT:
+        [x->cmd[o->a] presentDrawable:(id<MTLDrawable>)o->obj];
+        [o->obj release];
+        break;
+    case OP_PIPE:
+        [x->enc setRenderPipelineState:o->obj];
+        [o->obj release];
+        break;
+    case OP_DS:
+        [x->enc setDepthStencilState:o->obj];
+        [o->obj release];
+        break;
+    case OP_VBUF:
+        [x->enc setVertexBuffer:o->obj offset:o->a atIndex:o->b];
+        [o->obj release];
+        break;
+    case OP_FBUF:
+        [x->enc setFragmentBuffer:o->obj offset:o->a atIndex:o->b];
+        [o->obj release];
+        break;
+    case OP_VBYTES: {
+        const struct bytes_args *b = p;
+        [x->enc setVertexBytes:b + 1 length:b->length atIndex:b->index];
+        break;
+    }
+    case OP_FBYTES: {
+        const struct bytes_args *b = p;
+        [x->enc setFragmentBytes:b + 1 length:b->length atIndex:b->index];
+        break;
+    }
+    case OP_VTEX:
+        [x->enc setVertexTexture:o->obj atIndex:o->a];
+        [o->obj release];
+        break;
+    case OP_FTEX:
+        [x->enc setFragmentTexture:o->obj atIndex:o->a];
+        [o->obj release];
+        break;
+    case OP_VSAMP:
+        [x->enc setVertexSamplerState:o->obj atIndex:o->a];
+        [o->obj release];
+        break;
+    case OP_FSAMP:
+        [x->enc setFragmentSamplerState:o->obj atIndex:o->a];
+        [o->obj release];
+        break;
+    case OP_VIEWPORT: [x->enc setViewport:*(const MTLViewport *)p]; break;
+    case OP_SCISSOR: [x->enc setScissorRect:*(const MTLScissorRect *)p]; break;
+    case OP_CULL: [x->enc setCullMode:*(const MTLCullMode *)p]; break;
+    case OP_WINDING: [x->enc setFrontFacingWinding:*(const MTLWinding *)p]; break;
+    case OP_FILL: [x->enc setTriangleFillMode:*(const MTLTriangleFillMode *)p]; break;
+    case OP_CLIP: [x->enc setDepthClipMode:*(const MTLDepthClipMode *)p]; break;
+    case OP_BIAS: {
+        const float *v = p;
+        [x->enc setDepthBias:v[0] slopeScale:v[1] clamp:v[2]];
+        break;
+    }
+    case OP_STENCIL2: {
+        const uint32_t *v = p;
+        [x->enc setStencilFrontReferenceValue:v[0] backReferenceValue:v[1]];
+        break;
+    }
+    case OP_STENCIL1: [x->enc setStencilReferenceValue:*(const uint32_t *)p]; break;
+    case OP_BLEND_COLOR: {
+        const float *v = p;
+        [x->enc setBlendColorRed:v[0] green:v[1] blue:v[2] alpha:v[3]];
+        break;
+    }
+    case OP_VISIBILITY: {
+        const NSUInteger *v = p;
+        [x->enc setVisibilityResultMode:(MTLVisibilityResultMode)v[0] offset:v[1]];
+        break;
+    }
+    case OP_DRAW: {
+        const struct draw_args *d = p;
+        if (d->instances == 1 && d->base_instance == 0)
+            [x->enc drawPrimitives:d->prim vertexStart:d->start vertexCount:d->count];
+        else
+            [x->enc drawPrimitives:d->prim
+                       vertexStart:d->start
+                       vertexCount:d->count
+                     instanceCount:d->instances
+                      baseInstance:d->base_instance];
+        break;
+    }
+    case OP_GLCALL: {
+        const struct glcall *g = p;
+        struct gcall fake;
+        memset(&fake, 0, sizeof(fake));
+        fake.args = (uint32_t *)g->args;
+        mgl_current = g->ctx;
+        g->fn(&fake, g->args + g->nargs);
+        break;
+    }
+    case OP_DRAW_INDEXED: {
+        const struct draw_indexed_args *d = p;
+        if (d->instances == 1 && d->base_vertex == 0 && d->base_instance == 0)
+            [x->enc drawIndexedPrimitives:d->prim
+                               indexCount:d->count
+                                indexType:d->type
+                              indexBuffer:d->buffer
+                        indexBufferOffset:d->offset];
+        else
+            [x->enc drawIndexedPrimitives:d->prim
+                               indexCount:d->count
+                                indexType:d->type
+                              indexBuffer:d->buffer
+                        indexBufferOffset:d->offset
+                            instanceCount:d->instances
+                               baseVertex:d->base_vertex
+                             baseInstance:d->base_instance];
+        [d->buffer release];
+        break;
+    }
+    }
+    return 1;
+}
+
+static void *worker(void *arg)
+{
+    struct mgl_exec *x = arg;
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+    pthread_setname_np("32silicon metal encoder");
+    for (;;) {
+        size_t tail = atomic_load_explicit(&x->tail, memory_order_relaxed);
+        size_t head = atomic_load(&x->head);
+        if (tail == head) {
+            uint64_t until = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + 30000;
+            while (tail == head) {
+                for (int k = 0; k < 64 && tail == head; ++k) {
+                    __asm__ volatile("yield");
+                    head = atomic_load(&x->head);
+                }
+                if (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) > until) break;
+            }
+            if (tail == head) {
+                atomic_store(&x->sleeping, 1);
+                head = atomic_load(&x->head);
+                if (tail == head) dispatch_semaphore_wait(x->wake, DISPATCH_TIME_FOREVER);
+                atomic_store(&x->sleeping, 0);
+                continue;
+            }
+        }
+        int running = 1;
+        @autoreleasepool {
+            int n = 0;
+            while (tail != head) {
+                const struct header *h = (const struct header *)(x->ring + tail % x->size);
+                running = execute(x, h);
+                tail += h->size;
+                if (++n % 32 == 0) {
+                    atomic_store_explicit(&x->tail, tail, memory_order_release);
+                    if (atomic_load(&x->producer_waiting)) dispatch_semaphore_signal(x->space);
+                }
+                if (!running) break;
+            }
+        }
+        atomic_store_explicit(&x->tail, tail, memory_order_release);
+        if (atomic_load(&x->producer_waiting)) dispatch_semaphore_signal(x->space);
+        if (!running) break;
+    }
+    return NULL;
+}
+
+struct mgl_exec *mgl_exec_create(id<MTLCommandQueue> queue)
+{
+    struct mgl_exec *x = calloc(1, sizeof(*x));
+    x->size = 16u << 20;
+    x->ring = mmap(NULL, x->size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (x->ring == MAP_FAILED) {
+        free(x);
+        return NULL;
+    }
+    x->queue = [queue retain];
+    x->wake = dispatch_semaphore_create(0);
+    x->space = dispatch_semaphore_create(0);
+    if (pthread_create(&x->thread, NULL, worker, x) != 0) {
+        munmap(x->ring, x->size);
+        [x->queue release];
+        free(x);
+        return NULL;
+    }
+    return x;
+}
+
+void mgl_exec_drain(struct mgl_exec *x)
+{
+    if (!x || atomic_load(&x->tail) == atomic_load(&x->head)) return;
+    x->unsignalled = 0;
+    if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+    uint64_t start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    while (atomic_load_explicit(&x->tail, memory_order_acquire) != atomic_load(&x->head)) {
+        if (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start < 2000000) {
+            for (int k = 0; k < 32; ++k) __asm__ volatile("yield");
+        } else {
+            if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+            usleep(50);
+        }
+    }
+}
+
+void mgl_exec_destroy(struct mgl_exec *x)
+{
+    if (!x) return;
+    size_t need;
+    uint8_t *at = reserve(x, 0, &need);
+    publish(x, at, OP_STOP, need);
+    dispatch_semaphore_signal(x->wake);
+    pthread_join(x->thread, NULL);
+    for (int k = 0; k < 2; ++k) {
+        [x->blit[k] endEncoding];
+        [x->blit[k] release];
+        [x->cmd[k] release];
+    }
+    [x->enc endEncoding];
+    [x->enc release];
+    [x->queue release];
+    munmap(x->ring, x->size);
+    dispatch_release(x->wake);
+    dispatch_release(x->space);
+    free(x);
+}
+
+id<MTLCommandBuffer> mgl_exec_command_buffer(struct mgl_exec *x, int slot)
+{
+    size_t need;
+    uint8_t *at = reserve(x, sizeof(int), &need);
+    *(int *)(at + sizeof(struct header)) = slot;
+    publish(x, at, OP_CMD_NEW, need);
+    S32CommandProxy *c = [[S32CommandProxy alloc] init];
+    c->x = x;
+    c->slot = slot;
+    return (id<MTLCommandBuffer>)c;
+}
+
+void mgl_w_put(mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    struct mgl_exec *x = ctx->worker;
+    if (size > (1u << 20)) {
+        mgl_exec_drain(x);
+        fn(c, data);
+        return;
+    }
+    size_t need;
+    uint8_t *at = reserve(x, sizeof(struct glcall) + (size_t)nargs * 4 + size, &need);
+    struct glcall *g = (struct glcall *)(at + sizeof(struct header));
+    g->fn = fn;
+    g->ctx = ctx;
+    g->nargs = (uint32_t)nargs;
+    g->size = (uint32_t)size;
+    memcpy(g->args, c->args, (size_t)nargs * 4);
+    if (size) memcpy(g->args + nargs, data, size);
+    publish(x, at, OP_GLCALL, need);
+}
+
+void mgl_w_drain(struct mgl_ctx *ctx)
+{
+    if (ctx && ctx->worker) mgl_exec_drain(ctx->worker);
+}
+
+static void shadow_store(struct mgl_ctx *ctx)
+{
+    for (unsigned k = 0; k < ctx->sh_nvaos; ++k)
+        if (ctx->sh_vaos[k][0] == ctx->sh_vao) {
+            ctx->sh_vaos[k][1] = ctx->sh_element;
+            return;
+        }
+    unsigned slot = ctx->sh_nvaos < 32 ? ctx->sh_nvaos++ : ctx->sh_vao % 32;
+    ctx->sh_vaos[slot][0] = ctx->sh_vao;
+    ctx->sh_vaos[slot][1] = ctx->sh_element;
+}
+
+void mgl_w_refresh(struct mgl_ctx *ctx)
+{
+    ctx->sh_array = ctx->array_buffer ? ctx->array_buffer->name : 0;
+    ctx->sh_vao = ctx->vao ? ctx->vao->name : 0;
+    ctx->sh_element = ctx->vao && ctx->vao->elements ? ctx->vao->elements->name : 0;
+    ctx->sh_element_known = 1;
+    shadow_store(ctx);
+}
+
+static void demote(struct mgl_ctx *ctx, const char *why)
+{
+    mgl_exec_drain(ctx->worker);
+    ctx->worker_off = 1;
+    mgl_log("context leaves the gl worker thread: %s", why);
+}
+
+void mgl_w_note_buffer(uint32_t target, uint32_t name)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (target == GL_ARRAY_BUFFER) {
+        ctx->sh_array = name;
+    } else if (target == GL_ELEMENT_ARRAY_BUFFER) {
+        ctx->sh_element = name;
+        ctx->sh_element_known = 1;
+        shadow_store(ctx);
+    }
+}
+
+void mgl_w_note_vao(uint32_t name)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    ctx->sh_vao = name;
+    ctx->sh_element_known = 0;
+    for (unsigned k = 0; k < ctx->sh_nvaos; ++k)
+        if (ctx->sh_vaos[k][0] == name) {
+            ctx->sh_element = ctx->sh_vaos[k][1];
+            ctx->sh_element_known = 1;
+        }
+}
+
+int mgl_w_elements_ok(void)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx->sh_element_known) {
+        mgl_exec_drain(ctx->worker);
+        mgl_w_refresh(ctx);
+    }
+    if (ctx->sh_element) return 1;
+    demote(ctx, "indices from client memory");
+    return 0;
+}
+
+int mgl_w_array_ok(uint32_t index, uint32_t pointer)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    uint64_t bit = index < 64 ? 1ull << index : 0;
+    if (!pointer || ctx->sh_array) {
+        ctx->sh_client &= ~bit;
+        return 1;
+    }
+    if (!bit) {
+        demote(ctx, "fixed-function arrays in client memory");
+        return 0;
+    }
+    ctx->sh_client |= bit;
+    mgl_exec_drain(ctx->worker);
+    return 0;
+}
+
+void mgl_w_note_enable(uint32_t index, int on)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (index >= 64) return;
+    if (on) ctx->sh_enabled |= 1ull << index;
+    else ctx->sh_enabled &= ~(1ull << index);
+}
+
+void mgl_w_note_client_unit(uint32_t unit)
+{
+    mgl_current->sh_client_unit = unit >= GL_TEXTURE0 ? unit - GL_TEXTURE0 : 0;
+}
+
+uint32_t mgl_w_texcoord_index(void)
+{
+    return 8 + mgl_current->sh_client_unit;
+}
+
+void mgl_w_note_client_state(uint32_t cap, int on)
+{
+    uint32_t index;
+    switch (cap) {
+    case 0x8074 /* GL_VERTEX_ARRAY */: index = 0; break;
+    case 0x8075 /* GL_NORMAL_ARRAY */: index = 2; break;
+    case 0x8076 /* GL_COLOR_ARRAY */: index = 3; break;
+    case 0x845E /* GL_SECONDARY_COLOR_ARRAY */: index = 4; break;
+    case 0x8457 /* GL_FOG_COORD_ARRAY */: index = 5; break;
+    case 0x8078 /* GL_TEXTURE_COORD_ARRAY */: index = mgl_w_texcoord_index(); break;
+    default: return;
+    }
+    mgl_w_note_enable(index, on);
+}
+
+int mgl_w_draw_ok(void)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (!(ctx->sh_client & ctx->sh_enabled)) return 1;
+    mgl_exec_drain(ctx->worker);
+    return 0;
+}
+
+int s32_mgl_presync(void)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx || !ctx->worker || ctx->worker_off) return 0;
+    mgl_exec_drain(ctx->worker);
+    ++ctx->sh_syncs;
+    return 1;
+}
+
+void s32_mgl_postsync(int invalidate)
+{
+    struct mgl_ctx *ctx = mgl_current;
+    if (!ctx || !ctx->worker) return;
+    if (invalidate) ctx->sh_nvaos = 0;
+    mgl_w_refresh(ctx);
+}
+
+void mgl_w_frame(struct mgl_ctx *ctx)
+{
+    if (!ctx->worker || ctx->worker_off) return;
+    ctx->sh_heavy = ctx->sh_syncs > 400 ? ctx->sh_heavy + 1 : 0;
+    ctx->sh_syncs = 0;
+    if (ctx->sh_heavy >= 3) demote(ctx, "it waits for gl results too often");
+}

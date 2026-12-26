@@ -1,0 +1,37 @@
+find content: part 3, window right
+find close box: part 6, window right
+find zoom box: part 8, window right
+find collapse box: part 11, window right
+find grow box: part 5, window right
+find title bar: part 4, window right
+find desk: part 0, window right
+track go away released inside 1
+track go away released outside 0, button 0
+track box released inside 1
+dragged 120 130 320 430
+dragged beyond the limit 122 -188 322 112
+dragged over the menu bar 44 12 244 312
+grow: width 350 height 240, window unchanged 1
+grow without moving 13107500
+grow to the minimum: width 100 height 100
+resize 1, new content matches 1: 44 12 234 292
+in standard state 0
+zoomed out 50 50 450 650
+zoomed event 1, in standard state 1
+find zoom box when zoomed out: part 7, window right
+zoomed back to the user state 1 44 12 234 292
+track mouse location: result 5 at 15 25
+track mouse location global: result 2 at 20 30
+with a timeout 0 result 8
+with a timeout and the button down 0 result 8
+mouse up kept: result 2, queued 1
+track mouse region: result 4, in 1
+track mouse region: result 3, in 0
+tracking region 0: id 1 7, refcon 0x1234
+tracking events EX
+release tracking region 0
+pin outside 99 0, inside 50 60
+drag gray region 25 15
+drag gray region outside the slop 80008000
+standard handler drag d: 410 510 610 810
+standard handler close cC, window gone 1

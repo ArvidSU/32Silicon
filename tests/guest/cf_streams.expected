@@ -1,0 +1,21 @@
+data through allocator: 1 allocator matches 1
+data contents: 7 200
+freed: 1
+direct calls: 1 1
+context info: 1 allocate 1
+allocator released info: 1
+default allocator: 1
+null allocator gives nothing: 1
+default allocator identity: 1 1
+write open: 1 status 2
+plist written: 1 error 0
+raw write: 1
+read open: 1
+read back equal: 1 format 100
+first bytes: 5 <?xml more 1
+at end: 5
+no error: 0 0
+missing file opens: 0 status 7
+memory read: 22 [memory stream contents]
+allocated buffers: 13 [hello buffers]
+fixed buffer: 5 -1 [01234...] can accept 0

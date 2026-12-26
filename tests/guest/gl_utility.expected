@@ -1,0 +1,32 @@
+0 [0: 16x1x1 143c64ff] [4: 1x1x1 143c64ff]  gluBuild1DMipmaps
+0 [1: 4x1x1 143c64ff] [2: 2x1x1 143c64ff] [3: 0x0x0]  gluBuild1DMipmapLevels
+0 [0: 8x8x1 143c64ff] [1: 4x4x1 143c64ff] [2: 0x0x0]  gluBuild2DMipmapLevels
+0 [0: 8x4x2 143c64ff] [1: 4x2x1 143c64ff] [3: 1x1x1 143c64ff]  gluBuild3DMipmaps
+0 [1: 2x2x2 143c64ff] [2: 0x0x0]  gluBuild3DMipmapLevels
+100901  levels the wrong way round
+1 -0.250 0.000 0.000  gluUnProject
+1 -0.750 0.000 0.000 2.000  gluUnProject4
+0  gluUnProject, no way back
+1 0 1  gluCheckExtension
+1.3  gluGetString
+1  gluGetTessProperty
+1 1 1  gluBeginPolygon, gluNextContour, gluEndPolygon, gluTessNormal
+25  gluGetNurbsProperty
+16  a surface
+12  gluBeginTrim, gluPwlCurve, gluEndTrim
+1 1 1  gluNurbsCallbackData
+1 0  gluNurbsCallbackDataEXT
+1  gluQuadricOrientation, outside
+0  gluQuadricOrientation, inside
+0  gluQuadricNormals, none
+1  gluQuadricNormals, flat
+1  gluQuadricNormals, smooth
+1 1  CGLRetainPixelFormat, CGLGetPixelFormatRetainCount
+0  CGLReleasePixelFormat
+0 0  CGLGetVirtualScreen
+0 10008  CGLSetVirtualScreen
+0 1  CGLGetGlobalOption
+0 7  CGLSetGlobalOption
+0  CGLUpdateContext
+0 0  CGLCopyContext
+1 1  what was copied

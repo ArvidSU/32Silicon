@@ -1,0 +1,36 @@
+getaddrinfo v4: 0 family 2 socktype 1 len 16 port 80 addr 127.0.0.1 next 0
+getaddrinfo v6: 0 family 30 len 28 port 8080 addr ::1
+getaddrinfo localhost: 0 some 1 ssh port 1
+getaddrinfo bad service: 1
+getnameinfo numeric: 0 127.0.0.1 22
+getnameinfo service: 0 ssh
+gethostbyname2: 1 length 4 type 2 addr 127
+getipnodebyname: 1 length 16 last 1
+getipnodebyaddr: 1 name localhost
+getservbyname: ssh 22 tcp
+getservbyport: http
+getservent: 1
+getprotobyname: udp 17 aliases 1
+getprotobynumber: tcp
+getprotoent: 1
+getnetbyname: 1 net 127 type 2
+getnetbyaddr: loopback
+getnetent: 1
+getrpcbyname: 1 100003
+getrpcbynumber: nfs
+getrpcent: 1
+inet6_rth_init: 1 add 0 0 segments 2
+inet6_rth_getaddr: fe80::2 inside 1
+inet6_opt_append: 8 data inside 1
+inet6_opt_next: 1 type c2 len 4 same 1
+inet6_opt_find: 1 value 11223344
+inet6_option_init: 0 same 1
+inet6_option_alloc: 1
+inet6_option_next: 0 same 1
+inet6_option_find: 0
+inet6_rthdr_init: 1 add 0
+inet6_rthdr_getaddr: ::
+sendmsg: 11
+recvmsg: 11 hello world control 1 rights 1
+passed descriptor works: 1
+bindresvport_sa: 1

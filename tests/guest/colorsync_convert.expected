@@ -1,0 +1,25 @@
+XYZ to Lab, the white: 0 ok
+XYZ to Lab, half the white: 0 ok
+Lab to XYZ, L 100: 0 ok
+Lab to XYZ, L 50: 0 ok
+XYZ to Luv, the white: 0 ok
+Luv to XYZ, the white: 0 ok
+XYZ to Yxy, the white: -4214 ok
+Yxy to XYZ, equal energy at half: 0 ok
+RGB to HSV, red: 0 ok
+RGB to HSV, green: 0 ok
+RGB to HSV, grey: 0 ok
+RGB to HSV, azure: 0 ok
+HSV to RGB, red: 0 ok
+HSV to RGB, azure: 0 ok
+RGB to HLS, red: 0 ok
+RGB to HLS, grey: 0 ok
+HLS to RGB, red: 0 ok
+HLS to RGB, azure: 0 ok
+RGB to gray: 0 red wrong green wrong grey ok
+XYZ to fixed: 0 00010000 00008000 00000000 0001ffff 00000003 00004000
+fixed to XYZ: 0 32768 16384 0 65535 2 8192
+XYZ to XYZ, same illuminant: 0 ok
+XYZ to XYZ, D65 white to D50: 0 ok
+XYZ to Lab without a white: 0
+no colours: 0

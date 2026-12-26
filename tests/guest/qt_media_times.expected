@@ -1,0 +1,115 @@
+plain offsets 0 null media 0
+plain sample 2 decode 100+200 display 100+200
+plain sample 3 decode 300+300 display 300+300
+plain decode 250: sample 2 at 100 lasting 200
+plain decode 599: sample 3 at 300 lasting 300
+plain display 0: sample 1 at 0 lasting 100
+plain sample next decode from 0: 100 lasting 200
+plain sample edge next decode from 0: 0 lasting 100
+plain sync next decode from 50: -1
+plain sync back next decode from 250: 0 lasting 0
+plain data size 0+600: err 0 size 300
+plain data size 100+200: err 0 size 100
+plain extend err 0 changed 0 decode duration 600
+I err 0 at 0
+P err 0 at 100
+B err 0 at 200
+reordered offsets 1 decode duration 300 display 100..400
+reordered sample 1 decode 0+100 display 100+100
+reordered sample 2 decode 100+100 display 300+100
+reordered sample 3 decode 200+100 display 200+100
+reordered decode 150: sample 2 at 100 lasting 100
+reordered display 250: sample 3 at 200 lasting 100
+reordered display 350: sample 2 at 300 lasting 100
+reordered display 100: sample 1 at 100 lasting 100
+reordered sample next decode from 0: 100 lasting 100
+reordered sample edge next decode from 0: 0 lasting 100
+reordered sync next decode from 50: -1
+reordered sample next display from 100: 200 lasting 100
+reordered sample edge next display from 100: 100 lasting 100
+reordered sync back next display from 350: 100 lasting 0
+reordered data size 100+300: err 0 size 70
+reordered data size 200+100: err 0 size 70
+reordered data size 300+100: err 0 size 60
+reordered extend err 0 changed 1 decode duration 400 display end 400
+extended sample 3 decode 200+200 display 200+100
+again extend err 0 changed 0
+create err 0 table 1
+empty: 0 samples, scale 600
+descriptions err 0 0 ids nonzero 1 distinct 1
+add 2 err 0 first 1
+add 1 err 0 first 3
+add 1 err 0 first 4
+table: 4 samples, scale 600
+  1: offset 0 size 16 decode 100 display offset 0 flags 0
+  2: offset 16 size 16 decode 100 display offset 0 flags 0
+  3: offset 40 size 16 decode 200 display offset 0 flags 1
+  4: offset 56 size 16 decode 200 display offset 0 flags 1
+description ids 1 1 1 0
+out of range: offset 0 size 0 duration 0; null table: 0 samples offset 0 scale 0
+changes: duration 3 description 4 discontiguous 3 any 3 flags from 3 5
+properties: total 600 min offset 0 max offset 0
+info err 0 size 8 can get 1 can set 0
+set read-only -2195 unknown -2195 small buffer -210
+copy description err 0 index 0 width 4
+retain same 1
+type id nonzero 1
+mutable copy err 0 samples 4
+fill err 0 samples 4
+delete 2-3 err 0
+after delete: 2 samples, scale 600
+  1: offset 0 size 16 decode 100 display offset 0 flags 0
+  2: offset 56 size 16 decode 200 display offset 0 flags 1
+original still 4 samples
+insert err 0
+after insert: 4 samples, scale 600
+  1: offset 0 size 16 decode 100 display offset 0 flags 0
+  2: offset 40 size 16 decode 200 display offset 0 flags 1
+  3: offset 56 size 16 decode 200 display offset 0 flags 1
+  4: offset 56 size 16 decode 200 display offset 0 flags 1
+inserted descriptions differ 1
+rescale err 0
+rescaled: 4 samples, scale 300
+  1: offset 0 size 16 decode 50 display offset 0 flags 0
+  2: offset 40 size 16 decode 100 display offset 0 flags 1
+  3: offset 56 size 16 decode 100 display offset 0 flags 1
+  4: offset 56 size 16 decode 100 display offset 0 flags 1
+rescale to 1 err 0 durations 1 1
+add table err 0 at 0 none -50 past the end -2037
+add more err 0 at 300 samples 3 decode duration 500 descriptions 2
+sample at 150 err 0 size 16 at 100 lasting 200 offset 0 description 1 flags 1 first byte 40
+sample at 400 err 0 size 16 at 300 description 2 first byte 56
+copy media table err 0 start 100
+from media: 2 samples, scale 600
+  1: offset 40 size 16 decode 200 display offset 0 flags 1
+  2: offset 56 size 16 decode 200 display offset 0 flags 1
+media description indexes 1 2 width 4
+sound display offsets err 0
+display time in use err 0 at 100 samples 2
+display time in use sample 1 decode 0+100 display 100+100
+display time in use sample 2 decode 100+100 display 100+100
+earlier display time err 0 at 100 samples 2
+earlier display time sample 1 decode 0+100 display 200+100
+earlier display time sample 2 decode 100+100 display 100+100
+movie samples: -1:err -2015 0:200+50 150:200+50 200:250+100 250:350+100 300:350+100 500:600+100 600:700+100 650:700+100 700:800+100 900:-1+0 901:err -2015
+track samples: -1:-1+0 0:200+50 150:200+50 200:250+100 250:350+100 300:350+100 500:600+100 600:700+100 650:700+100 700:800+100 900:-1+0 901:-1+0
+movie samples back: -1:err -2015 0:-1+0 150:-1+0 200:-1+0 250:200+200 300:200+200 500:450+100 600:450+100 650:450+100 700:600+150 900:800+100 901:err -2015
+track samples back: -1:-1+0 0:-1+0 150:-1+0 200:-1+0 250:200+0 300:200+0 500:450+100 600:450+100 650:450+100 700:600+150 900:800+100 901:-1+0
+movie samples edge: -1:err -2015 0:200+50 150:200+50 200:200+50 250:250+100 300:350+100 500:600+100 600:600+100 650:700+100 700:700+100 900:-1+0 901:err -2015
+track samples edge: -1:-1+0 0:200+50 150:200+50 200:200+50 250:250+100 300:350+100 500:600+100 600:600+100 650:700+100 700:700+100 900:-1+0 901:-1+0
+movie samples back edge: -1:err -2015 0:-1+0 150:-1+0 200:200+200 250:250+50 300:250+50 500:450+100 600:600+150 650:600+150 700:700+100 900:800+100 901:err -2015
+track samples back edge: -1:-1+0 0:-1+0 150:-1+0 200:200+0 250:250+50 300:250+50 500:450+100 600:600+150 650:600+150 700:700+100 900:800+100 901:-1+0
+movie sync: -1:err -2015 0:200+250 150:200+250 200:450+150 250:450+150 300:450+150 500:600+100 600:700+200 650:700+200 700:-1+0 900:-1+0 901:err -2015
+movie sync back: -1:err -2015 0:-1+0 150:-1+0 200:-1+0 250:-1+0 300:-1+0 500:450+250 600:450+250 650:450+250 700:450+250 900:700+250 901:err -2015
+movie steps: -1:err -2015 0:200+50 150:200+50 200:250+100 250:350+100 300:350+100 500:600+100 600:700+100 650:700+100 700:800+100 900:-1+0 901:err -2015
+track steps: -1:-1+0 0:200+50 150:200+50 200:250+100 250:350+100 300:350+100 500:600+100 600:700+100 650:700+100 700:800+100 900:-1+0 901:-1+0
+movie steps back: -1:err -2015 0:-1+0 150:-1+0 200:-1+0 250:200+200 300:200+200 500:450+100 600:450+100 650:450+100 700:600+150 900:800+100 901:err -2015
+track steps back: -1:-1+0 0:-1+0 150:-1+0 200:-1+0 250:200+0 300:200+0 500:450+100 600:450+100 650:450+100 700:600+150 900:800+100 901:-1+0
+movie track edits: -1:err -2015 0:200+300 150:200+300 200:500+100 250:500+100 300:500+100 500:600+300 600:900+0 650:900+0 700:900+0 900:-1+0 901:err -2015
+track track edits: -1:-1+0 0:200+300 150:200+300 200:500+100 250:500+100 300:500+100 500:600+300 600:900+0 650:900+0 700:900+0 900:-1+0 901:-1+0
+movie track edits back: -1:err -2015 0:-1+0 150:0+0 200:0+0 250:200+200 300:200+200 500:200+200 600:500+300 650:600+100 700:600+100 900:600+100 901:err -2015
+track track edits back: -1:-1+0 0:-1+0 150:-1+0 200:0+0 250:0+0 300:0+0 500:200+200 600:500+300 650:500+300 700:500+300 900:600+100 901:-1+0
+active segment first 250+100 last 450+100 ignored 200+50
+sample outside an edit session -2043 error -2043 then 0
+no such track index -2028 id -2029
+done

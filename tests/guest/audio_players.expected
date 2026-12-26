@@ -1,0 +1,20 @@
+file player: 1, open 0, initialize 0
+  file IDs: -10879, get -10879
+  region: -10879, get -10879
+  prime: -10879, get -10879
+  start time: 0 64 bytes writable, get 0
+  play time: 0 64 bytes, get 0
+a region before its file: refused
+schedule: file 0, region 0, prime 0, time before the start -1, start 0
+render 0, time 3584, sound from 100, first samples 4000 4004, last 11996, then 0
+completion: called 1, with the region 1, result 0
+played twice: 0, 4000 6396, again 4000 6396, then 0
+slice player: 1, initialize 0
+  slice: 0 92 bytes writable, get -10879
+  start time: 0 64 bytes writable, get 0
+  file IDs: -10879, get -10879
+schedule slice 0: 0
+schedule slice 1: 0
+start 0, render 0: 0.00 0.25 0.25 0.00 0.50 0.00
+completion: called 2, with its slice 2, flags 3 3
+reset with a slice waiting: 0, called 3, flags 1

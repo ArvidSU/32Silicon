@@ -1,0 +1,89 @@
+1  glGenBuffersARB
+0  glIsBufferARB of a new name
+1 0  glBindBufferARB
+  glBufferDataARB
+  glBufferSubDataARB
+bXYZfg  glGetBufferSubDataARB
+8  glGetBufferParameterivARB
+abXYZfg  glMapBufferARB
+1  glGetBufferPointervARB
+1  mapped
+1  glUnmapBufferARB
+1  no pointer
+mapYZfg  what was written
+  glBufferParameteriAPPLE
+  glFlushMappedBufferRangeAPPLE
+FLUSHfg  what was flushed
+1  glObjectPurgeableAPPLE
+1  glGetObjectParameterivAPPLE
+8a1b  glObjectUnpurgeableAPPLE
+0  glDeleteBuffersARB
+0  unbound
+1  glGenQueriesARB
+0  glIsQueryARB of a new name
+1  glGetQueryivARB
+1 0  glEndQueryARB
+0  glGetQueryiv
+64  glGetQueryObjectivARB
+1  glGetQueryObjectuivARB
+64  glGetQueryObjectiv
+00000000  glBeginConditionalRenderNV, nothing passed
+ffffffff  glEndConditionalRenderNV, something passed
+0  glDeleteQueriesARB
+0  glDeleteQueries
+1 0 1 0  glIsShader, glIsProgram
+2 1  glGetAttachedShaders
+3 -1  glGetAttribLocationARB
+4 1 8b50 more  glGetActiveAttribARB
+93 1  glGetShaderSourceARB
+1  glGetInfoLogARB
+1  glGetObjectParameterfvARB
+1  glValidateProgram
+1  glValidateProgramARB
+1 1  glDetachShader
+0  glDetachObjectARB
+0  glDeleteShader
+  glBindFragDataLocationEXT
+-1  glGetFragDataLocationEXT
+1  glGetVertexAttribPointerv
+1  glGetVertexAttribPointervARB
+8  glGetVertexAttribivARB
+2  glGetVertexAttribfvARB
+1  glGetVertexAttribdv
+1 2 3 4  glGetVertexAttribdvARB
+ff00ffff  with two arrays
+00ffffff  glDisableVertexAttribArray
+1  glVertexAttribDivisorARB
+00ffffff  glDrawArraysInstancedARB
+ff00ffff  glDrawElementsInstancedARB
+0  glDisableVertexAttribArrayARB
+1  glGetProgramStringARB
+  glProgramParameteriEXT
+1  glGenFencesAPPLE
+1  glSetFenceAPPLE, glIsFenceAPPLE
+1  glFinishFenceAPPLE, glTestFenceAPPLE
+0  glDeleteFencesAPPLE
+1  glFinishObjectAPPLE, glTestObjectAPPLE
+  glVertexArrayRangeAPPLE
+  glVertexArrayParameteriAPPLE
+00000000 ffffffff  glFlushVertexArrayRangeAPPLE
+  glSwapAPPLE
+ff0000ff  glProvokingVertexEXT, the first
+0000ffff  glProvokingVertexEXT, the last
+0 0  glIsFramebuffer, glIsRenderbuffer of new names
+1 1 0  glIsFramebufferEXT, glIsRenderbufferEXT
+16  glGetRenderbufferParameteriv
+8  glGetRenderbufferParameterivEXT
+8  alpha bits
+8d41  glGetFramebufferAttachmentParameteriv
+4  glRenderbufferStorageMultisample
+8cd5 00ff00ff  glFramebufferTexture1D
+8cd7  glFramebufferTexture1DEXT
+ff0000ff  glFramebufferTexture3D
+0000ffff  glFramebufferTexture3DEXT
+255 255  the slices
+ffff00ff  glFramebufferTextureLayer
+  glBlitFramebuffer
+0  glDeleteFramebuffers
+0  glDeleteRenderbuffers
+0  glDeleteRenderbuffersEXT

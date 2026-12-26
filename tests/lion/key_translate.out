@@ -1,0 +1,47 @@
+dead code 80e state 0 -> 0 state 404
+dead up code 88e state 404 -> ab state 404
+e up code 8e state 404 -> 65 state 404
+shift down code 238 state 404 -> 0 state 404
+e code e state 404 -> 8e state 0
+dead ` code 832 -> 0 dead 1
+dead i code 822 -> 60 dead 1
+space -> f6 state 0
+fresh dead up code 88e state 0 -> ab state 0
+dead code 80e state 0 -> 0 state 404
+A code 200 state 404 -> e7 state 0
+dead code 80e state 0 -> 0 state 404
+return code 24 state 404 -> ab000d state 0
+dead code 80e state 0 -> 0 state 404
+f1 code 7a state 404 -> ab0010 state 0
+dead code 80e state 0 -> 0 state 404
+1 code 12 state 404 -> ab0031 state 0
+own a code 0 state 0 -> 41 state 0
+own shift code 200 state 0 -> 61 state 0
+own caps code 400 state 0 -> 41 state 0
+own dead code 5 state 0 -> 0 state 104
+own A code 0 state 104 -> 31 state 0
+own dead code 5 state 0 -> 0 state 104
+own C code 2 state 104 -> 230043 state 0
+own dead code 5 state 0 -> 0 state 104
+own shift b code 201 state 104 -> 32 state 0
+own dead2 code 206 state 0 -> 0 state 10e
+own C code 2 state 10e -> 33 state 0
+own dead2 code 206 state 0 -> 0 state 10e
+own D code 3 state 10e -> 25240044 state 0
+own dead2 code 206 state 0 -> 0 state 10e
+own dead1 code 5 state 10e -> 2524 state 104
+own A code 0 state 104 -> 31 state 0
+own dead up code 85 state 0 -> 23 state 0
+own zero not dead code 6 state 0 -> 47 state 0
+null a code 0 state 0 -> 61 state 0
+null dead code 80e state 0 -> 0 state 404
+null e code e state 404 -> 8e state 0
+41
+cache set 1 tables 8 plain as1 shift AS! dead keys 5
+rows bd8626e0 bd8626e0 70424927 1f0082e0 1b1b00a3 b770ab8b 102325a3 9f345a06
+modifiers 0: 61 73 64 66 68 67 7a 78 63 76 a4 62 71 77 65 72 79 74 31 32 33 34 36 35 3d 39 37 2d 38 30 5d 6f 75 5b 69 70 d 6c 6a 27 6b 3b 5c 2c 2f 6e 6d 2e 9 20 60 8
+modifiers 100: 61 73 64 66 68 67 7a 78 63 76 a4 62 71 77 65 72 79 74 31 32 33 34 36 35 3d 39 37 2d 38 30 5d 6f 75 5b 69 70 d 6c 6a 27 6b 3b 5c 2c 2f 6e 6d 2e 9 20 60 8
+modifiers 200: 41 53 44 46 48 47 5a 58 43 56 b1 42 51 57 45 52 59 54 21 40 23 24 5e 25 2b 28 26 5f 2a 29 7d 4f 55 7b 49 50 d 4c 4a 22 4b 3a 7c 3c 3f 4e 4d 3e 9 20 7e 8
+modifiers 400: 41 53 44 46 48 47 5a 58 43 56 a4 42 51 57 45 52 59 54 31 32 33 34 36 35 3d 39 37 2d 38 30 5d 4f 55 5b 49 50 d 4c 4a 27 4b 3b 5c 2c 2f 4e 4d 2e 9 20 60 8
+modifiers 800: 8c a7 b6 c4 fa a9 bd c5 8d c3 a4 ba cf b7 0 a8 b4 a0 c1 aa a3 a2 a4 b0 ad bb a6 d0 a5 bc d4 bf 0 d2 0 b9 d c2 c6 be fb c9 c7 b2 d6 0 b5 b3 9 ca 0 8
+modifiers 1000: 1 13 4 6 8 7 1a 18 3 16 30 2 11 17 5 12 19 14 31 32 33 34 36 35 3d 39 37 1f 38 30 1d f 15 1b 9 10 d c a 27 b 3b 1c 2c 2f e d 2e 9 20 60 8

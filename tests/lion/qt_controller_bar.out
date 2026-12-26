@@ -1,0 +1,25 @@
+movie lasts 6000 error 0
+controller 1
+movie by index 1 1 port 1 visible 1
+bounds 0 0 0 76 320
+slider 60 22 76 282
+draw 0 bar 1
+nothing there: 0 time 0 rate 0 actions
+step forward: 0 time 0 rate 0 actions
+step back: 0 time 0 rate 0 actions
+slider: 0 time 0 rate 0 actions
+play: 0 time 0 rate 0 actions
+stop: 0 time 0 rate 0 actions
+movie: 0 time 0 rate 0 actions
+click 0 steps 0
+set port 0 1 movie's 1
+interface element 1: 0 1 16 by 16
+interface element 2: 0 1 16 by 16
+interface element 3: 0 1 16 by 16
+interface element 4: 0 1 16 by 16
+interface element 5: 0 1 16 by 16
+interface element 6: 0 1 16 by 16
+interface element 7: 0 1 16 by 16
+interface element 128: 0 1 15 by 71
+interface element 129: 0 1 13 by 14
+interface element 256: 0 0

@@ -1,0 +1,14 @@
+2 mono block 256: open 0 sizes 0 16 4096 16004 convert 0 1000 2000 sum 8d70e259 first 0 0 80 -40 215 -482 963 3122
+2 stereo block 512: open 0 sizes 0 8 4096 16008 convert 0 1000 4000 sum 5850d6a6 first 0 0 0 0 16 16 144 0
+17 mono block 1024: open 0 sizes 0 4 4096 16332 convert 0 4082 8164 sum 20f72442 first 0 -1 0 -1 2 1 2 2
+17 stereo block 2048: open 0 sizes 0 2 4096 16336 convert 0 4082 16328 sum 07a108c3 first 0 0 0 0 8 1 11 0
+2 mono block 512: open 0 named 0 sizes 0 8 4096 16196 convert 0 2024 4048 sum 8d9cfd9c first 0 0 80 -40 215 -482 963 3122
+2 stereo block 1024: open 0 named 0 sizes 0 4 4096 16200 convert 0 2024 8096 sum f13f5707 first 0 0 0 0 16 16 144 0
+17 mono block 512: open 0 named 0 sizes 0 8 4096 16276 convert 0 2034 4068 sum 9fb2596c first 0 -1 0 -1 2 1 2 2
+17 stereo block 1024: open 0 named 0 sizes 0 4 4096 16280 convert 0 2034 8136 sum d24d6d14 first 0 0 0 0 8 1 11 0
+mp3 at once: open 0 parameters 0 sizes 0 3 2502 27656 first 0 184320 46080 1 silent 1 last flags 1
+  at once frames in all 46080
+mp3 by size: open 0 parameters 0 sizes 0 3 2502 27656 first 0 184320 46080 1 silent 1 last flags 1
+  by size frames in all 46080
+mp3 in parts: open 0 parameters 0 sizes 0 3 2502 27656 first 0 32768 8192 2 silent 1 last flags 1
+  in parts frames in all 46080

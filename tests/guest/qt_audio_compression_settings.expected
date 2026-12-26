@@ -1,0 +1,49 @@
+open 0
+input at first: 0 384000 lpcm flags 29 bytes 4 frames 1 4 channels 128 bits 32
+output at first: 0 44100 lpcm flags c bytes 4 frames 1 4 channels 2 bits 16
+client formats: 0 cod# size 0 flags 106
+formats: 0 cod# size 1 flags 108
+format names: 0 cfar size 4 flags 68
+options dialog: 0 bool size 1 flags 108
+constant rate only: 0 bool size 1 flags 10a
+rates: 0 avr# size 1 flags 108
+applicable rates: 0 avr# size 1 flags 108
+recommended: 0 bool size 1 flags 108
+cookie: 0 opaq size 0 flags 106
+bits: 0 u32# size 1 flags 108
+input layout: 0 aclo size 0 flags 106
+layout: 0 aclo size 32 flags 10a
+layout name: 0 cfst size 4 flags 168
+layouts: 0 alt# size 1 flags 10a
+flags: 0 ui64 size 8 flags 10a
+sound description: 0 snds size 4 flags 2a
+codec settings: 0 cfma size 4 flags 16a
+bit rate: 0 ui32 size 4 flags 8
+settings: 0 hndl size 4 flags 2a
+packet size: 0 ui32 size 4 flags 8
+framed: 0 bool size 1 flags 8
+quality: 0 ui32 size 4 flags 10a
+procs: 0 opaq size 44 flags 10a
+preferences: 0 long size 4 flags 10a
+window: 0 opaq size 12 flags 10a
+preview movie: 0 moov size 4 flags 10a
+listen 0
+set input 0 heard 1
+output after input: 0 44100 lpcm flags c bytes 2 frames 1 2 channels 1 bits 16
+set output 0 heard 1 osbd
+output: 0 22050 lpcm flags c bytes 2 frames 1 2 channels 1 bits 16
+listen no more 0
+sound description 0 sowt channels 1 bits 16 rate 22050
+converted 0 all frames level kept
+reset 0
+set aac 0
+aac: 0 44100 aac  flags 0 bytes 0 frames 1024 0 channels 1 bits 0
+bit rate 0 1
+externally framed 0 1
+set quality 0 0 60
+formats 0: lpcm 1 aac  1 ima4 1 ulaw 1 alaw 1 alac 1
+settings 0 1 as atoms 0 1
+back 0
+settings back: 0 44100 aac  flags 0 bytes 0 frames 1024 0 channels 1 bits 0
+sound info -2147450878 ...`
+not there -2195

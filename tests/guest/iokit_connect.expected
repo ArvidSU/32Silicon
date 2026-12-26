@@ -1,0 +1,36 @@
+master port default 0
+resources 1
+open null 10000003 conn 99
+open headless e00002e2 conn 99
+probe headless e00002e2
+probe null 10000003
+scalar 10000003
+struct 10000003 size 8
+method 10000003 size 8 count 2
+async scalar 10000003
+async struct 10000003
+async method 10000003 reference kept 1
+addref 00000000 release 00000000 addclient 10000003
+getservice 10000003 service 77
+setprop 10000003 setprops 10000003
+notification port 10000003
+map64 10000003 address 1234 size 5
+unmap64 10000003
+map 10000003 address 1234 size 5
+unmap 10000003
+trap0 e00002c2 trap1 e00002c2 trap3 e00002c2 trap6 e00002c2
+aggressiveness e00002bc value 0
+catalogue get 00000001 size 0
+find pm headless 0
+not privileged e00002c1 e00002c1 e00002c1 e00002c1
+power not privileged e00002c1 e00002c1 e00002c1 e00002c1
+registry set e00002c1 e00002c1
+compatibility 00000000 number 1
+interest 00000000 note 1
+add notification 00000000 iterator 1 next 0
+dispose 00000000
+dispatch unknown ok
+notification from message e00002c6 type 9 reference 9 content 0x9 size 9
+async rewritten 1 calls 1 refcon 0xbeef result 0 count 3 words 1 2 3
+interest calls 2 refcon 0x4321 service 1 type e0000010 argument 55
+mount calls 3 context 0x6789 disk 0 status f8da0008

@@ -1,0 +1,37 @@
+inserted [hashed kept 1 dropped 0]
+known absent [hashed kept 1 dropped 0]
+if absent 11 0 11 25 39 [hashed compared kept 1 dropped 0]
+get 39 0 [hashed compared kept 0 dropped 0]
+replaced 14 25 39 [hashed compared kept 1 dropped 1]
+known absent NSInvalidArgumentException
+copy 14 25 39 equal 1 kept 3 dropped 0
+removed 14 39 equal 0 [hashed compared kept 0 dropped 1]
+reset count 0 [kept 0 dropped 2]
+description has it 1 [hashed kept 1 dropped 0 told]
+freed [kept 0 dropped 1]
+no callbacks 5 6
+score 100 lives 3 none 0 [hashed compared kept 2 dropped 0]
+replaced 2 count 2 [hashed compared kept 1 dropped 2]
+if absent 100 [hashed compared kept 0 dropped 0]
+absent 0 now 60
+member 1 'score' 100 absent 0 -1 -1
+walked 510 removed 0 [hashed compared kept 0 dropped 2]
+freed [kept 0 dropped 2]
+zero key zero marker NSInvalidArgumentException
+mixed finds 8 retained 0
+int: hash 0 equal 0 retain 0 release 0 describe 0 count 2 retained 0 0 freed 0; integer: hash 0 equal 0 retain 0 release 0 describe 0 count 2 retained 0 0 freed 0; pointer: hash 0 equal 0 retain 0 release 0 describe 0 count 2 retained 0 0 freed 0; unretained: hash 1 equal 1 retain 0 release 0 describe 1 count 1 retained 0 0 freed 0; object: hash 1 equal 1 retain 1 release 1 describe 1 count 1 retained 0 1 freed 0; identity: hash 0 equal 0 retain 1 release 1 describe 1 count 2 retained 1 1 freed 0; owned: hash 0 equal 0 retain 0 release 1 describe 0 count 2 retained 0 0 freed 0; struct: hash 1 equal 1 retain 0 release 1 describe 0 count 1 retained 0 0 freed 0
+key 0 not a key -2147483648 hash 0 equal 0 retain 0 release 0 describe 0 count 2 kept 0 finds 1; key 1 not a key -2147483648 hash 0 equal 0 retain 0 release 0 describe 0 count 2 kept 0 finds 1; key 2 not a key 0 hash 0 equal 0 retain 0 release 0 describe 0 count 2 kept 0 finds 1; key 3 not a key -1 hash 0 equal 0 retain 0 release 0 describe 0 count 2 kept 0 finds 1; key 4 not a key 0 hash 1 equal 1 retain 0 release 0 describe 1 count 1 kept 0 finds 2; key 5 not a key 0 hash 1 equal 1 retain 1 release 1 describe 1 count 1 kept 0 finds 2; key 6 not a key 0 hash 0 equal 0 retain 0 release 1 describe 0 count 2 kept 0 finds 1
+value 0 retain 0 release 0 describe 0 kept 0 freed 0; value 1 retain 0 release 0 describe 0 kept 0 freed 0; value 2 retain 0 release 0 describe 0 kept 0 freed 0; value 3 retain 0 release 0 describe 1 kept 0 freed 0; value 4 retain 1 release 1 describe 1 kept 1 freed 0; value 5 retain 0 release 1 describe 0 kept 0 freed 0
+owned pointer held 1 removed 0 struct found by its first field 1 table freed 0
+keys 0: 9 9 raises  get marker 0; keys 1: raises  9 9 get marker 0; keys 2: 9 raises  9 get marker 0; keys 3: raises  get marker 0; keys 4: raises  get marker 0
+NULL item NSInvalidArgumentException; NULL item NSInvalidArgumentException; NULL item NSInvalidArgumentException
+should retain 1 1 0 constant 1
+no table: count 0 0
+map count 2 old two known absent NSInvalidArgumentException values one,two
+copy 2 equal 1 other value 0 removed 1 equal 0 reset 0
+keys a,b member 1 a 0 absent 0
+description names a key 1
+nil key NSInvalidArgumentException
+objects x,y as an object: count 2 has x 1 added 3 1
+made as objects: count 2 get v w message v weak q
+walked 4 hash 1

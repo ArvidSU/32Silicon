@@ -1,0 +1,94 @@
+int 1 4: fffffffe
+  back 1 at 4 -2
+u_int 1 4: fedcba98
+  back 1 at 4 fedcba98
+long 1 4: fffeee90
+  back 1 at 4 -70000
+u_long 1 4: 80000001
+  back 1 at 4 80000001
+short 1 4: fffffffd
+  back 1 at 4 -3
+u_short 1 4: 0000fff1
+  back 1 at 4 fff1
+int16 1 4: fffffffd
+  back 1 at 4 -3
+u_int16 1 4: 0000fff1
+  back 1 at 4 fff1
+int32 1 4: fffffffe
+  back 1 at 4 -2
+u_int32 1 4: fedcba98
+  back 1 at 4 fedcba98
+int64 1 8: fffffffe d5fa0e00
+  back 1 at 8 -5000000000
+u_int64 1 8: fedcba98 76543210
+  back 1 at 8 fedcba9876543210
+hyper 1 8: fffffffe d5fa0e00
+  back 1 at 8 -5000000000
+u_hyper 1 8: fedcba98 76543210
+  back 1 at 8 fedcba9876543210
+longlong 1 8: fffffffe d5fa0e00
+  back 1 at 8 -5000000000
+u_longlong 1 8: fedcba98 76543210
+  back 1 at 8 fedcba9876543210
+char 1 4: fffffffc
+  back 1 at 4 -4
+u_char 1 4: 000000f4
+  back 1 at 4 244
+bool 1 4: 00000001
+  back 1 at 4 1
+enum 1 4: 00000003
+  back 1 at 4 3
+float 1 4: 3fc00000
+  back 1 at 4 1.5
+double 1 8: c0020000 00000000
+  back 1 at 8 -2.25
+void 1 0:
+opaque 1 8: 61626364 65660000
+  back 1 at 8 abcdef
+string 1 12: 00000005 68656c6c 6f000000
+  back 1 at 12 hello
+freed 1 1 twice 1
+  back 0 at 4 too long 1
+  back 1 at 12 own space hello
+too long 0 4: 00000005
+wrapped 1 12: 00000005 68656c6c 6f000000
+  back 1 at 12 hello
+xdr_free 1
+bytes 1 12: 00000005 31323334 35000000
+  back 1 at 12 5 12345
+freed 1 1 5
+  back 0 at 4 limit 5 1
+netobj 1 8: 00000003 78797a00
+  back 1 at 8 3 xyz
+des 1 8: 01020304 05060708
+  back 1 at 8 1
+array 1 28: 00000002 00000001 00000003 6f6e6500 00000002 00000003 74776f00
+  back 1 at 28 2 one two
+freed 1 1
+too many 0 4: 00000002
+vector 1 12: 00000007 00000008 00000009
+  back 1 at 12 7 8 9
+list 1 24: 00000001 00000001 00000002 00000001 00000003 00000000
+  back 1 at 24 1 2 3 1
+list freed 1
+reference 1 4: 00000008
+  back 1 at 4 8
+union 1 12: 00000002 40120000 00000000
+  back 1 at 12 2 4.5
+no arm 0 4: 00000005
+other arm 1 8: 00000005 fffffff7
+small 1 at 4 inline 1 at 8 1 full 0 1 back 1 4 past 0
+file 1 at 24 inline 1 moved 1 read 1 hello -2.25 end 0
+record 1 at -1 end 1 [socket writes 28] now 1
+sent 28: 80000010 fffffffe 00000005 68656c6c 6f000000 80000004 fffffffe
+first 1 1 -2 hello past the end 0 eof 0 second 1 1 -2 eof 1
+[small writes 200][small writes 200][small writes 200][small writes 200][small writes 200] 1[small writes 24] 1 total 1024
+fragments joined 1 1 eof 1
+pmap 1 16: 000186a0 00000002 00000011 0000006f
+  back 1 at 16 100000 2 17 111
+pmaplist 1 44: 00000001 00000005 00000006 00000007 00000008 00000001 00000001 00000002 00000003 00000004 00000000
+  back 1 at 44 5 4 1
+remote call 1 20: 00000001 00000002 00000003 00000004 fffffffe
+ length 4
+remote answer 1 12: 000004d2 00000004 fffffffe
+  back 1 at 12 1234 4 -2

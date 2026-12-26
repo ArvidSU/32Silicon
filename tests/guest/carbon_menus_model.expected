@@ -1,0 +1,53 @@
+create 0, valid 1, id 128, attributes 00000001, items 0
+title File
+title after changing the mutable string Edit
+changed attributes 00000004, excludes mark 0
+attributes 00000005, id 200
+title icon errors -50 -50, get 0 type 0 icon 1
+items 3, new index 3
+texts New,Open,Close,Save,Revert,Quit
+commands new ,open,clos,save,rvrt,quit
+errors -50 -50 -5623, valid NULL 0
+revert enabled 0, disabled attribute 1
+enable revert: enabled 1, disabled attribute 0
+menu disabled: menu 0, open 1, close 0
+menu enabled: menu 1, open 1, close 0
+icon disabled: icon 0, item 1, attribute 1
+icon enabled 1
+item attributes 00000008
+items 40, item 40 enabled 0, item 39 enabled 1
+all disabled: any enabled 0, menu enabled 1, item 1 enabled 0
+all enabled: any enabled 1, item 40 enabled 1
+menu disabled: any enabled 1
+check mark 18, unchecked 0
+mark 42, command mark 65 65, missing command 0
+style 3
+key 79, item cmd 79, virtual 0
+virtual key 13, attribute 1
+return glyph 11
+F5 key 0, glyph 115
+modifiers 3, default 0, glyph 17
+indent 3, refcon 12345678, font 21, encoding 4294967294
+menu font 0 0, set 3 10
+font 0 none 1, attributed text 0 none 1
+submenu attached 0, same 1, id 0, item cmd 79, retain 2
+save count 2
+save 1: sub 0 item 4, save 2: file 0 item 2, save 3 -5622
+command C: disabled 0 0, enabled 1, unknown 0
+command property 0, item value 11223344, removed 0, after -5604, unknown command -5622
+menu property 0, size 6, partial 0 6 abc, attributes 1 then 1
+removed 0 then -5604, get missing -5604, bad item -50
+copy data 0, flags 000a0446, key 65, mark 18, command alph, enabled 0, indent 2, text Alpha
+menu data 0, flags 00008040, enabled 1, refcon 7
+set data: text Beta, set by command 0 mark 120, copy by command 0 indent 2, unknown -5622
+duplicate 0, different 1, id 129, items 6, texts New,Open,Close,Save,Revert,Quit, submenu shared 1, retain 3, parents 2
+copied 0, items New,Open,Beta, retain 4, errors -50 -50
+delete items -50, count 6, past end -50, delete 0 count 6, delete submenu item: New,Close,Save,Revert,Quit, retain 3
+size invalid 1 then 0, height 57, width positive 1
+hidden item: invalid 1, height 38
+set width 300 invalid 0, height -1 invalid 0, invalidated 1
+retain 1 2 3 3 2 1, valid after dispose 0
+root items 0, application menu items 9
+quit found 0, item 9, enabled 1; preferences found 0, item 1, same menu 1, enabled 0
+preferences enabled 1, hide key 0
+quit disabled 0, enabled 1

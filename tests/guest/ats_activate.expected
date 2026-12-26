@@ -1,0 +1,36 @@
+a font of 12 tables
+before: font 0 by name 1 family 0 atsui -8796 1 number 0
+before: core text makes it 0
+from memory 0
+memory: container 1 fonts 0 1 name 1
+memory: font 1 by name 1 family 1 atsui 0 1 number 1
+memory: core text makes it 1
+memory: metrics 0 ascent 1 advance 0
+memory: quickdraw width 48 dark 1
+deactivate 0
+after memory: font 0 by name 1 family 0 atsui -8796 1 number 0
+after memory: core text makes it 0
+from a file 0
+file: container 1 fonts 0 1 name 1
+file: font 1 by name 1 family 1 atsui 0 1 number 1
+file: core text makes it 1
+file: metrics 0 ascent 1 advance 0
+file: quickdraw width 48 dark 1
+deactivate 0
+after the file: font 0 by name 1 family 0 atsui -8796 1 number 0
+after the file: core text makes it 0
+junk works 0
+core graphics font 1 name 1 units 2048
+core graphics font of junk 0
+layout 0 empty: -8790 text 1 length 9 of 9
+without text: idle -8790 measure -8790 break -8790 run -8790 cache -8790 refcon 0 controls 0
+null layout: idle -50 run -50 refcon -50 dispose -50
+text 0 read back 0 same 1 handle 0 at 2 length 6 of 10
+run 0 second 0 outside -8792 partly outside -8792 empty -8792 no layout -50
+run at 2: 0 plain from 2 length 2
+run at 4: 0 large from 4 length 2
+run at 6: 0 plain from 6 length 2
+measured 0 wide 1 tall 1
+too long -50 no text -50
+made with a run 0 no style -8791 too long -50
+text markers 1 1

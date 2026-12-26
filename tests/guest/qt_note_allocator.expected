@@ -1,0 +1,46 @@
+allocator 1
+tone 1: 0 "Acoustic Grand Piano" number 1 gm 1
+tone 128: 0 "Gunshot" number 128 gm 128
+tone 200: 0 "(GS Instrument)" number 200 gm 200
+tone 0: -2147420191 "" number 0 gm 0
+tone 16385: 0 "Standard Kit" number 16385 gm 16385
+tone 16393: 0 "Room Kit" number 16393 gm 16393
+tone 16401: 0 "Power Kit" number 16401 gm 16401
+tone 16409: 0 "Electronic Kit" number 16409 gm 16409
+tone 16417: 0 "Jazz Kit" number 16417 gm 16417
+tone 16425: 0 "Brush Kit" number 16425 gm 16425
+tone 16433: 0 "Orchestra Kit" number 16433 gm 16433
+tone 16441: 0 "SFX Kit" number 16441 gm 16441
+tone 16410: 0 "Analog Kit" number 16410 gm 16410
+Acoustic Grand Piano, Bright Acoustic Piano, Electric Grand Piano, Honkytonk Piano, Electric Piano, Chorused Piano, Harpsichord, Clavi
+Celesta, Glockenspiel, Music Box, Vibraphone, Marimba, Xylophone, Tubular bells, Dulcimer
+Drawbar Organ, Percussive Organ, Rock Organ, Church Organ, Reed Organ, Accordion, Harmonica, Tango Accordion
+Acoustic Nylon Guitar, Acoustic Steel Guitar, Electric Jazz Guitar, Electric Clean Guitar, Electric Guitar Muted, Overdriven Guitar, Distortion Guitar, Guitar Harmonics
+Acoustic Fretless Bass, Electric Bass Fingered, Electric Bass Picked, Fretless Bass, Slap Bass 1, Slap Bass 2, Synth Bass 1, Synth Bass 2
+Violin, Viola, Cello, Contrabass, Tremolo Strings, Pizzicato Strings, Orchestral Harp, Timpani
+Acoustic String Ensemble, Acoustic String Ensemble 2 , SynthStrings 1, SynthStrings 2, Aah Choir, Ooh Choir, SynthVox, Orchestra Hit
+Trumpet, Trombone, Tuba, Muted Trumpet, French Horn, Brass Section, Synth Brass 1, Synth Brass 2
+Soprano Sax, Alto Sax, Tenor Sax, Baritone Sax, Oboe, English Horn, Bassoon, Clarinet
+Piccolo, Flute, Recorder, Pan Flute, Bottle Blow, Shakuhachi, Whistle, Ocarina
+Square Wave, Saw Wave, Calliope, Chiffer, Charang, Solo Vox, 5th Saw Wave, Bass & Lead
+Fantasy, Warm, Polysynth, Choir, Bowed, Metal, Halo, Sweep
+Ice Rain, Sound Tracks, Crystal, Atmosphere, Brightness, Goblins, Echoes, Space
+Sitar, Banjo, Shamisen, Koto, Kalimba, Bag Pipe, Fiddle, Shannai
+Tinkle Bell, Agogo, Steel Drums, Woodblock, Taiko Drum, Melodic Tom, Synth Drum, Reverse Cymbal
+Guitar Fret Noise, Breath Noise, Seashore, Bird Tweet, Telephone Ring, Helicopter, Applause, Gunshot
+channels 0 0 1
+volume 0 preroll 0
+request 0 polyphony 4 "Violin"
+info 0 1 1
+find 0 number 41
+instrument 0 0
+pan 0 0 384
+bend 0 0 128
+volume controller 0
+play 0 0
+balance 0 task 0 reset 0
+unroll 0
+dispose 0 0
+count -2085 one 1 same 1
+no such channel -2147420196
+play on none 1

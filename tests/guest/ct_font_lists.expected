@@ -1,0 +1,24 @@
+by name: name 'Helvetica-Bold' family 'Helvetica' style 'Bold' display 'Helvetica Bold' traits 2
+matched: name 'Helvetica-Bold' family 'Helvetica' style 'Bold' display 'Helvetica Bold' traits 2
+couriers 4
+one of them: name 'Courier-Bold' family 'Courier' style 'Bold' display 'Courier Bold' traits 402
+collection type 1 has 4 more 1 available 1
+families have Helvetica 1 Courier 1 Times 1 nothing 0 names have Helvetica-Bold 1 files 1
+ with options 'Helvetica' another family 'Courier' bold italic 'Helvetica-BoldOblique' for japanese another 1 has it 1
+ from a descriptor 'Times-Roman' size 18.0 given a size 9.0
+features 1 variation 1 languages en 1 fr 1
+supported 1 scope 0 automatic 1
+in the file 1
+first: name 'SmallBoxes' family 'Small Boxes' style 'Regular' display 'Small Boxes Regular' traits 0
+ font 'SmallBoxes' ascent 8.00
+before: by name 0 in the families 0 in the names 0
+register 1
+registered: by name 1 in the families 1 in the names 1
+scope 1
+again 0 domain 'com.apple.CoreText.CTFontManagerErrorDomain' code 105
+unregister 1
+unregistered: by name 0 in the families 0 in the names 0
+again 0 domain 'com.apple.CoreText.CTFontManagerErrorDomain' code 201
+a list 1 errors -1 off 1
+a missing file 0 domain 'com.apple.CoreText.CTFontManagerErrorDomain' code 101
+descriptors of a missing file -1 supported 0

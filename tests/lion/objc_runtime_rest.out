@@ -1,0 +1,28 @@
+version 0 set 7 subclass 0 NSObject 1 responds 1 0 1
+looked up 2 struct 1 2 3
+created Dog legs 0 room 1 extra zero 0 in a zone 2 copy legs 4 class Dog grown legs 4 1 again 4
+ivar friend @ offset 8 got 1 1 missing 0 0 legs 4
+was Dog now Other speaks 9 back 2 nil 1
+layout 0 weak 0 set 11 21 made speaks 42 weight 3 twin Twin speaks 42 parent Animal
+superclass was Animal now Dog
+associated 1 removed 1
+added 42 responds 1 removed 1
+lists hold speak 1 times
+arguments 5 0:@0:4@8{_+0 1::4@8{_NS+4 2:@8{_NSPo+8 3:{_NSPoin+12 4:s20+20 5:(null)+0
+selectors: same 1 different 0 mapped 1 1 uid 1
+protocol properties 2 volume Ti,R word T@"NSString",C listed 1 ends 1
+sendv 2 double 6 struct 1 2 3
+posed as: speaks 102 class Dog original %Dog
+required Animal future Animal
+mutation handler called 1
+in a loop 1
+class handler made Conjured asked 1 none 1
+exception functions 0 1 1 1 1 1
+still catches Mine
+collecting 0 swaps 1 0 b 1 1 1 g p
+insert 1 1 replaced 1 found 2 member 1 count 2
+copy same 1 after removing 0 reset 0 emptied 0
+own hash finds 1 pointers 1 0 first field 1
+equal 1 0 strings 1 0 hash same 1 null 0
+pointer hash 1234444c string hash 636261 6f1a5a46
+unique 1 apart from buffer 1 copies unique text unique text

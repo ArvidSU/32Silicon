@@ -1,0 +1,10 @@
+vertex compiles 1 links 1
+pass-through hull compiles 1 links 1
+writing hull compiles 1 links 1
+domain compiles 1 links 1
+fragment compiles 1 links 1
+through the hull: 64 51 191 255
+without a hull: 64 51 191 255
+unwritten registers: 0 0 0 255
+other control shaders left alone 1
+errors 0

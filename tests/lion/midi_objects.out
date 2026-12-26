@@ -1,0 +1,12 @@
+client 0 source 0 destination 0 ports 0 0
+listed 1 1 past the end 0 0 devices past the end 0 0
+name 0 Test source display 0 Test source model -10835 NULL id 0 1
+find source 0 1 type 2 destination 0 1 type 3 nothing -10842 5 5
+set integer 0 0 -42 data 0 0 1 dictionary 0 0 1 string 0 0 words
+wrong kinds -10836 -10836 -10836 unknown -10835 remove 0 gone -10835 again 0
+all 0 dictionary 1 name Test source string words integer 0
+entity -10842 0 device of none -10842 0 sources of none 0 0 0 0 entities of none 0 0
+connect 0 disconnect 0 again -10833 flush 0 all 0 name of nothing -50 to a source -50
+thru version 0 sources 0 destinations 0 map 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+velocity 0-0 notes 0-127 transforms 0 0 0 0 0 0 filters 0 0 0 0 0 tables 0 0 size 204
+dispose ports 0 0 endpoints 0 0 again -50 client 0

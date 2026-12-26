@@ -1,0 +1,32 @@
+install: 0
+install: 0
+create: 0
+missing param: -9870
+outer 1: user outer, param 42, size 4, type ok 1
+inner 2: user inner
+outer: next returned -9874
+send: 0
+inner 1: user inner
+send after remove: -9874
+receive empty: -9875
+post: 0
+receive: 0, class ok 1, kind 1
+receive drained: -9875
+run loop: -9876, fired 1
+create window: 0
+content bounds: 100 120 340 440
+port bounds: 0 0 240 320
+structure contains content: 1
+refcon: 1234
+property: 0 hello 6
+missing property: -5604
+visible: 0
+visible after show: 1
+visible after hide: 0
+outer 1: user app, param 0, size 0, type ok 0
+inner 2: user inner
+outer: next returned -9874
+send to window: 0
+window handler: class wind kind 73
+valid after dispose: 0
+sect: 1 -> 25 50 50 100

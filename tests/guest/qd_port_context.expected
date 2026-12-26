@@ -1,0 +1,49 @@
+32 bits: depth 32 port depth 1
+begin 0 context 1
+drawing ctm 1 0 0 1 0 0 clip 0 0 60 40
+begin again -50 context 0
+end 0 context 0
+red ff0000
+blue 0000ff
+white ffffff
+clipped ctm 1 0 0 1 0 0 clip 0 0 60 40
+the port's clip does not count 00ff00
+moved origin ctm 1 0 0 1 -10 20 clip 10 -20 60 40
+16 bits: depth 16 port depth 1
+begin 0 context 1
+drawing ctm 1 0 0 1 0 0 clip 0 0 60 40
+begin again -50 context 0
+end 0 context 0
+red 007c
+blue 1f00
+white 7f7f
+clipped ctm 1 0 0 1 0 0 clip 0 0 60 40
+the port's clip does not count 6003
+moved origin ctm 1 0 0 1 -10 20 clip 10 -20 60 40
+1 bits: begin -50 context 0
+2 bits: begin -50 context 0
+4 bits: begin -50 context 0
+8 bits: begin 0 context 1
+create 0 context 1
+created ctm 1 0 0 1 0 0 clip 0 0 60 40
+sync origin 0
+clip to a region 0
+in the region ctm 1 0 0 1 0 0 clip 10 10 20 20
+inside ff00ff
+outside ffffff
+below ffffff
+no context -50 no port -50
+lock 0 lock again 0 base 1 unlock 0 unlock again 0 unlock too often 0
+buffered 0 dirty 0 after a flush 0 error 0
+window: lock 0 base 1 depth 32 unlock 0
+window: begin 0 context 1 end 0 end again -50
+window: every context is new ctm 1 0 0 1 -10 20 clip 10 -20 60 40
+sync origin 0
+window: back at the origin ctm 1 0 0 1 0 0 clip 0 0 60 40
+window: created ctm 1 0 0 1 0 0 clip 0 0 60 40
+arrow data 1 hot spot 1 1
+error 0
+set before register -3953
+register 0 again -3952 set 0 unregister 0 again 0
+no mask 0 unregister 0 far hot spot 0 unregister 0
+supported 0

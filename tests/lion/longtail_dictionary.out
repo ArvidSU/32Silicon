@@ -1,0 +1,58 @@
+ae record 0 items 1 get 0 xyz size 3 disposed 1
+version 0x01608000
+access methods 0 count 6 first 0 second 0
+access method by name -7122 same 0 unknown -7122
+field list type 1 count 3
+new dictionary -7124 id 0
+header 0 '' version 0 size 0 method 
+id from file -43 same 0 file from id -7104 name 
+count -7104 99
+properties -7104 count 0
+access method property -7104 -7104 
+permission -7104 9 size 0
+set access method -7104
+set copyright -7104 again -7104
+set custom -7104 get -7104  missing -7104
+open -7102 id from ref 0
+add read-only -7104
+write access -7104
+second writer -7104
+add cat -7104
+add catalog -7104 bobcat -7104 dog -7104
+check new -7104
+check existing -7104 same 0
+add existing -7104 same 0
+missing required -7104
+key too long -7104
+unknown field -7104
+count 99
+exact cat -7104
+begins cat -7104
+contains cat -7104
+ends cat -7104
+contains skip 1 max 1 -7104
+forward trie catalogue -7104
+backward trie wildcat -7104
+exact owl -7104
+search by an unindexed field -7104
+second record -7104  same 0
+sequence of cat -7104 0
+first -7104  after cat -7104  last -7104  after the last -7104
+field data -7104 mean  count -1
+set field -7104 count -1
+delete dog -7104 again -7104
+listing prohibited -7104
+compact -7102 reorganize -7102
+release -7104 other writer -7104
+unregister while open -7102 delete while open -7102
+close -7104 -7104 closed ref -7104
+unregister -7102 not registered -43 register -43
+kept 99 records
+kept cat -7104
+not a dictionary -7101
+[crashes in DCMDeriveNewDictionary]
+[waits in DCMCountRecord]
+derived -6666 records 99
+[waits in DCMGetDictionaryFieldInfo]
+[waits in DCMGetFieldTagAndType]
+[waits in DCMGetFieldMaxRecordSize]

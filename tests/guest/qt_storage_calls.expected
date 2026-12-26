@@ -1,0 +1,37 @@
+into data fork 0 grew 1
+from data fork 0 tracks 1 duration 300 of 600
+64 0 and 0 tracks 1 duration 300 of 600
+no room -34
+for a reference into handle 0 1 from handle 0 tracks 1 duration 300 of 600
+create storage 0 1 1 add 0 update 0 close 0
+open storage 0
+into storage 0 from offset 0 tracks 1 duration 600 of 1200
+delete storage 0 gone 1
+convert to file 0 read 0 tracks 1 duration 300 of 600
+convert reference 0 read 0 tracks 1 duration 600 of 600
+properties 0 status 0 0 0 0 0 0 0 0 0 0 0 0 0 out -2195 tracks 1 duration 300 of 600 active 1
+  context 0 same 1 changed 9 id 0
+no context 0 status 0 0 0 tracks 1 duration 300 of 600 active 0
+unknown id -50 status 0 0 -2195 -9465
+unknown class -50 status 0 0 -9465 -9465
+wrong size -50 status 0 0 -9465 -9465
+nowhere 0 status 0 tracks 0 duration 0 of 600 active 0
+missing file -43 status 0 0
+url 0 status 0 tracks 1 duration 300 of 600 active 0
+posix 0 status 0 tracks 1 duration 300 of 600 active 0
+hfs 0 status 0 tracks 1 duration 300 of 600 active 0
+reference 0 status 0 tracks 1 duration 300 of 600 active 0
+parent 1 top 0
+types aaaa bbbb pppp ----
+data 0 one of a parent -2102
+copy 0: pppp 1 (2)
+other type -2103: aaaa 1 "one" bbbb 1 "two" pppp 1 (2)
+swapped 0 first is 1 l
+new id 0: aaaa 9 "one" bbbb 1 "two" pppp 1 (2)
+id in use -2105: aaaa 9 "one" aaaa 3 "z" bbbb 1 "two" pppp 1 (2)
+other type -2103: aaaa 9 "one" aaaa 3 "z" bbbb 1 "two" pppp 1 (2)
+replaced 0: aaaa 9 "one" aaaa 3 "z" bbbb 1 "third" pppp 1 (2)
+inserted 0: aaaa 9 "one" aaaa 3 "z" bbbb 1 "third" bbbb 7 "third" pppp 1 (2) cccc 5 "other" dddd 6 "last"
+children removed 0: aaaa 9 "one" aaaa 3 "z" bbbb 1 "third" bbbb 7 "third" pppp 1 "" cccc 5 "other" dddd 6 "last"
+all removed 0:
+sound extension 0 version 1 size 66 of 66 packet 0 0 0 0 get 0 hello! remove 0 get -8971 0 size 52 version 1

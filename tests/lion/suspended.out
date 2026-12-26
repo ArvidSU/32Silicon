@@ -1,0 +1,4 @@
+create suspended: 0
+ran before resume: 0
+resume: 0
+join: 0, value 42, ran 1

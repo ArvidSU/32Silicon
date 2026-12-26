@@ -1,0 +1,20 @@
+root 0 same 1
+class 0 same 1 name 0 same 1 conforms 0 1 0 0
+retained 0 1 in plane 0 0 path e00002c2  from path 0 0 0 0
+children 0 first 0 1 after the last e00002c0 0 reset 0 next 0 valid 0 1
+properties 0 1 given back 0 one 0 1 none e00002f0 0
+bytes 0 37 below the root 0 1
+<dict><key>IOProviderClass</key><string>IOPlatformExpertDevice</string></dict>
+matching 0 1 the service matches 0 1 as data 0 0 1
+made 0 <dict ID="0"><key>IOProviderClass</key><string ID="1">IOService</string><key>BSD Name</key><string ID="2">disk0</string></dict>
+busy e00002c2 0
+superclass 0 IORegistryEntry of none e00002f0 bundle 0 __kernel__
+nothing: 10000003 10000003 10000003 10000003 10000003
+framebuffer: 10000003 10000003 10000003 e00002c2 e00002c2 e00002c2 e00002c2 0 0 blitter e00002c7 accelerator 10000003
+display parameters: e00002c7 5 e00002c7 e00002c7 0 e00002c7
+i2c: 0 0 e00002c0 e00002c2
+network: 10000003 10000003 10000003 10000003
+devices 1 1
+event system: 10000003 e00002c7 e00002c7 0 1
+kext 1 0 load dc008006
+power 1 source 1

@@ -1,0 +1,20 @@
+base64 24 YW55IGNhcm5hbCBwbGVhcw== too small -1 back 16 any carnal pleas wrong -1
+location 16 0033161389172dd070be15f000988d20
+  42 21 54.000 N 71 06 18.000 W -24.00m 30.00m 10000.00m 10.00m
+  42 21 54.000 N 71 06 18.000 W -24.00m 30.00m 10000.00m 10.00m
+  wrong 16
+class IN ANY CLASS77 type A SRV AAAA TYPE1234
+code NXDOMAIN 99 section ANSWER PREREQUISITE option debug recurs
+time 1d2h3m4s 0S seconds 20080110212000
+names 1 1 77 1 0 15 1 1234 1 0
+symbols 5 1 MX 1 mail exchanger 9999 0
+host names 1 0 0 owners 1 0 0 1 0 mail 1 0 domains 1 0
+labels 3 2 1 same 1 0 domain 1 0 below 1 0
+canonical 0 example.com. small -1 40
+packed 20 044d61696c094578616d706c652e7803636f6d00
+  0 20 Mail.Example\.x.com 20 mail small -1 40
+ttl 8 1d2h3m4s 0 93784 -1 date 1200000400 0 1
+numbers 12 123456789abcdef012345678
+  1234 56789abc def0 12345678
+protocol tcp udp service http 64999
+random 1

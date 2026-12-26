@@ -1,0 +1,42 @@
+line: type 1 width 29.40 ascent 8.00 descent 2.00 leading 1.00 trailing 5.00 glyphs 9 range 0 9 image right
+offsets 0.00/0.00 0.00/0.00 4.00/4.00 8.20/8.20 12.60/12.60 15.10/15.10 18.10/18.10 21.20/21.20 24.40/24.40 26.90/26.90 29.40/29.40 29.40/29.40
+indexes 0 0 0 1 2 2 3 4 5 6 7 8 9 9 9 9 9 9 9
+flush 0.00 17.80 35.60 0.00
+ drawn 129 from 5,10 to 28,16 pen 34.40 10.00
+run 0 type 1 glyphs 9 status 0 range 0 9 width 29.40 8.00 2.00 1.00 matrix 1.0 0.0 0.0 1.0 image right of two right two wide 8.60 drawn 56 from 24,30 to 31,36
+ 0.00+4.00@0 4.00+4.20@1 8.20+4.40@2 12.60+2.50@3 15.10+3.00@4 18.10+3.10@5 21.20+3.20@6 24.40+2.50@7 26.90+2.50@8
+kerned: type 1 width 22.40 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 4 range 0 4 image right
+empty: type 1 width 0.00 ascent 0.00 descent 0.00 leading 0.00 trailing 0.00 glyphs 0 range 0 0 image empty
+spaces: type 1 width 7.50 ascent 8.00 descent 2.00 leading 1.00 trailing 7.50 glyphs 3 range 0 3 image empty
+long: type 1 width 88.00 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 16 range 0 16 image right
+cut at the end: type 1 width 34.70 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 8 range 0 16 image right
+cut at the start: type 1 width 35.50 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 6 range 0 16 image right
+cut in the middle: type 1 width 33.50 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 7 range 0 16 image right
+cut without a token: type 1 width 37.60 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 8 range 0 16 image right
+wide enough: type 1 width 88.00 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 16 range 0 16 image right
+too narrow for the token: NULL
+words: type 1 width 32.00 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 8 range 0 8 image right
+justified: type 1 width 60.00 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 8 range 0 8 image right
+justified to less: NULL
+left: 4 lines 0+21 at 0.00,72.00 21+7 at 0.00,61.00 28+22 at 0.00,50.00 50+5 at 0.00,39.00 range 0 55 visible 0 55
+types 1 1 1 attributes 0 path 1 typesetter 1
+suggested 1 1 fits 0 55 low 1 21.00 fits 0 28 part 21.00 10.00 fits 4 5 drawn 868 from 5,42 to 82,83
+right: 4 lines 0+21 at 11.80,72.00 21+7 at 67.10,61.00 28+22 at 12.50,50.00 50+5 at 67.60,39.00 range 0 55 visible 0 55 drawn 858 from 17,42 to 94,83
+center: 4 lines 0+21 at 5.90,72.00 21+7 at 33.55,61.00 28+22 at 6.25,50.00 50+5 at 33.80,39.00 range 0 55 visible 0 55 drawn 877 from 11,42 to 88,83
+justified: 4 lines 0+21 at 0.00,72.00 21+7 at 0.00,61.00 28+22 at 0.00,50.00 50+5 at 0.00,39.00 range 0 55 visible 0 55 drawn 888 from 5,42 to 94,83
+natural: 4 lines 0+21 at 0.00,72.00 21+7 at 0.00,61.00 28+22 at 0.00,50.00 50+5 at 0.00,39.00 range 0 55 visible 0 55 drawn 868 from 5,42 to 82,83
+setting 1 to 7.0: 7.00,92.00 0.00,81.00 7.00,70.00 0.00,59.00
+setting 2 to 7.0: 0.00,92.00 7.00,81.00 0.00,70.00 7.00,59.00
+setting 3 to 60.0: 0.00,92.00 0.00,81.00 0.00,70.00 0.00,59.00 0.00,48.00
+setting 7 to 1.5: 0.00,87.00 0.00,71.00 0.00,55.00 0.00,39.00
+setting 8 to 9.0: 0.00,93.00 0.00,83.00 0.00,73.00 0.00,63.00
+setting 9 to 20.0: 0.00,87.00 0.00,66.00 0.00,45.00 0.00,24.00
+setting 10 to 5.0: 0.00,92.00 0.00,77.00 0.00,62.00 0.00,47.00
+setting 11 to 5.0: 0.00,92.00 0.00,81.00 0.00,65.00 0.00,54.00
+setting 12 to 5.0: 0.00,92.00 0.00,81.00 0.00,65.00 0.00,54.00
+breaks 1/1 10/9 18/17 21/25 28/28 28/28 28/28
+typeset: type 1 width 34.60 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 9 range 4 9 image right
+the rest: type 1 width 102.40 ascent 8.00 descent 2.00 leading 1.00 trailing 0.00 glyphs 27 range 28 27 image right
+tab type 1 alignment 1 location 72.0 options 0
+paragraph type 1 0:1,4 1:1,0.00 2:1,3.00 3:1,0.00 tabs 1 5:1,0.00 6:1,0 7:1,0.00 8:1,0.00 9:1,0.00 10:1,0.00 11:1,0.00 12:1,0.00 13:1,255 14:1,10000000.00
+glyph info 1 type 1 name 0 identifier 0 collection 0 by name 1 1 by identifier 1 1200 3

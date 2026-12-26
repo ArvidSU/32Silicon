@@ -1,0 +1,25 @@
+loaded 1
+class 1
+view 1
+hit test before 1
+missing file 0
+render 0 0
+fill load 1
+set 1
+fill render 1 red
+second fill render 1 blue
+render time 0.25
+timed render 1
+third fill render 1 blue
+hit test after 1
+picture load 1
+image set 1
+picture render 1
+left green right blue
+timed load 1
+at 0.5 1 centre white edge black
+at 2 1 centre white edge white
+picture reload 1
+resized render 1 left green right blue
+stopped black
+unloaded render 0 black

@@ -1,0 +1,13 @@
+four tracks: 0 0 0 0
+the second one off: 0 0 0 0
+three are alternates: 0 0 0 0
+not chosen automatically: 0 0 0 0
+a track without a use: 0 0 0 0
+new movie: uses a visual context 0
+with a pixel buffer context: uses a visual context 1
+with none: uses a visual context 1
+none, given by QuickTime's own call: uses a visual context 1
+one, given by QuickTime's own call: uses a visual context 1
+in a view without a window: uses a visual context 1
+in a window that is not shown: uses a visual context 1
+taken out of the view: uses a visual context 1

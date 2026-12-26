@@ -1,0 +1,16 @@
+open 1
+mouse 0 in range 1 short form 0 the same 1 scroll 0 in range 1
+unknown key e00002c2 value -7.0
+set 0 get 0 the same 1
+short set 0 scroll set 0
+parameter 0 size 4 is the value in 16.16 1 high word 55555555
+short buffer 0 size 4
+unknown parameter e00002c2 size 99
+as an object 0 number 1
+set the object 0
+button mode 0 in range 1
+caps lock 0 on 0 bad selector e00002c2
+repeat 1 threshold 1 click 1 space 3 3
+kept 1 1 1
+no handle: get 10000003 value -7.0 set 10000003 parameter 10000003 lock 10000003 repeat 0.0 click 0.0
+closed: get 10000003

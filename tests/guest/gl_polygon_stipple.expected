@@ -1,0 +1,35 @@
+context 1
+enabled 0
+start 8fd6f800 ff error 0
+same 1 error 0
+disabled: 4096 lit error 0
+enabled: 1696 lit error 0
+  #......##......##......##......##......##......#
+  ..####....####....####....####....####....####..
+  .......#########.......#.......#.......#########
+  .......#########.......#.......#.......#########
+  ####....####....####....####....####....####....
+  ..####....####....####....####....####....####..
+  .......#########.......#.......#.......#########
+  .......#########.......#.......#.......#########
+lowest bit first 4e662270
+and back 1
+part of a larger bitmap eef02400 15 f6 d7 b8
+into a larger bitmap e688cfc0: f6 d7 b8 00 fd de error 0
+popped 1
+through a buffer 62124040 error 0
+compiled 0 called 1 error 0
+arrays: 1696 lit error 0
+elements: 1696 lit error 0
+a point: 64 lit error 0
+a line: 64 lit error 0
+a polygon after them: 1696 lit error 0
+outlines are solid 1
+an image: 4096 lit error 0
+a program: 848 lit error 0
+  #......##......##......##......#................
+  ..####....####....####....####..................
+  .......#########.......#.......#................
+  .......#########.......#.......#................
+disabled again: 4096 lit error 0
+inside glBegin error 502

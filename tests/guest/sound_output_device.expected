@@ -1,0 +1,166 @@
+registered 1
+no device -50
+not a device -2004
+device init 400, mixer opened 0
+device add source 0, source 1
+new channel 0, channel 1
+new: status 0 busy 0 paused 0, queue -1 0, in progress 0
+nothing to play: 0, sowt 0 channels 16 bits 56220000 Hz 0 samples
+mixer: volume 0 01000100, without a source -205, sample rate -231
+-- one buffer
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 100 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+playing: status 0 busy 1 paused 0, queue 1 2, in progress 81
+callbacks before pulling 0
+callback 13 7 1 in pull 2
+pulls with sound 2
+one buffer: 100 frames, 1 2 3 4
+last sample 100
+played: status 0 busy 0 paused 0, queue -1 2, in progress 13
+-- two buffers
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 5 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+callback 13 8 2 in pull 4
+two buffers: 10 frames, 1 2 3 4 5 51 52 53 54 55
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 0 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+an empty buffer: status 0 busy 1 paused 0, queue 6 7, in progress 81
+callback 13 9 3 in pull 6
+empty: 0 frames,
+-- formats
+'NONE' 16: 4 frames, 1281 3337 5393 7449
+'NONE' 16 not compressed: 4 frames, 1281 3337 5393 7449
+'NONE' 8: 4 frames, -32383 -31355 -30327 -29299
+'twos' 16: 4 frames, 261 2317 4373 6429
+'twos' 8: 4 frames, 257 1285 2313 3341
+'sowt' 16: 4 frames, 1281 3337 5393 7449
+'sowt' 8: 4 frames, 257 1285 2313 3341
+'raw ' 8: 4 frames, -32383 -31355 -30327 -29299
+'raw ' 16 not compressed: 4 frames, 261 2317 4373 6429
+'in24': 4 frames, 261 3345 6429 9513
+'in32': 4 frames, 261 4373 8485 12597
+'ulaw': 4 frames, -31100 -27004 -22908 -18812
+'alaw': 4 frames, -5248 -4224 -7296 -6272
+'ima4': 64 frames, 252 253 240 241 245 249
+command 81: -223
+  'zzzz'
+command 81: -223
+  compression 7
+standard header: 4 frames, -32383 -31355 -30327 -29299
+stereo: 3 frames, 1 3 5 and 2 4 6
+command 81: -206
+command 81: -223
+at once: unknown encode -223
+-- volume
+device set info volu 00400080, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 6 samples, rate 10000, volume 80 40, quality 1, routine 1, actions 0, same 1
+half and a quarter: 6 frames, 0 1 1 2 2 3 and 0 0 0 1 1 1
+volume 00400080
+device set info volu 01000100, same 1
+device set info volu 00810081, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 5 samples, rate 10000, volume 81 81, quality 1, routine 1, actions 0, same 1
+amplitude 128: 5 frames, 25 26 26 27 27
+volume 01000100, amplitude 80
+device set info volu 00000000, same 1
+device set info volu 002d002d, same 1
+amplitude 2c
+device set info volu 01000100, same 1
+device set info volu 01000200, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 4 samples, rate 10000, volume 200 100, quality 1, routine 1, actions 0, same 1
+twice as loud on the left: 4 frames, 32767 -32768 32767 -32768 and 30000 -30000 20000 -20000
+device set info volu 01000100, same 1
+-- rates
+1000 samples at 11025 Hz: about 2000 frames 1
+1000 samples at 22254 Hz: about 991 frames 1
+1000 samples at 44100 Hz: about 500 frames 1
+1000 samples at 48000 Hz: about 459 frames 1
+device set info rmul 00020000, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 1000 samples, rate 20000, volume 100 100, quality 1, routine 1, actions 0, same 1
+rate multiplier 20000, rate 1fb4b
+device set info rmul 00010000, same 1
+twice as fast for one pull: about 872 frames 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 1000 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+device set info rmul 000204bf, same 1
+rate 1ffff, rate multiplier 10000
+device set info rmul 00000000, same 1
+rate 0: 3 pulls with 192 frames, rate 0
+rate 0: status 0 busy 1 paused 0, queue -1 40, in progress 85
+device stop source 1, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 5 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+rate of the next buffer fda5
+-- at once over another
+callback 13 10 0 in pull 2
+the second instead: 5 frames, 51 52 53 54 55
+callback 13 11 0 in pull 0
+callback 13 12 0 in pull 0
+-- quiet
+callback 13 13 0 in pull 1
+quiet 0
+frames after quiet 0, queue from 47 to 49
+callback 13 14 0 in pull 2
+another command goes on: 5 frames, 51 52 53 54 55
+-- flush
+flushed: status 0 busy 1 paused 0, queue -1 0, in progress 4
+flush lets the sound end: 100 frames, 1
+-- pause
+pause lets the sound end: 100 frames, 1
+paused: status 0 busy 0 paused 1, queue 1 2, in progress 11
+resume
+callback 13 16 0 in pull 10
+resumed: status 0 busy 0 paused 0, queue -1 2, in progress 13
+-- notes
+device stop source 1, same 1
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 100 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 1, same 1
+a voice: status 0 busy 0 paused 0, queue -1 3, in progress 80
+device play: size 62, sowt 1 channels 16 bits 56220000 Hz 60 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+looping note: 256 frames, 60 21 21
+a buffer does not loop: 100 frames
+an octave up: 50 frames
+-- other commands
+command 0: 0, replies 0
+command 1: -50, replies 0
+command 2: -50, replies 0
+command 6: -50, replies 0
+command 24: -50, replies 0
+command 25: -50, replies 0
+command 26: -50, replies 0
+command 44: -205, replies 0
+command 60: -205, replies 0
+command 61: -50, replies 0
+command 90: -50, replies 0
+command 200: -50, replies 0
+callback 13 17 18 in pull 20
+scheduled sound: 5 frames, 51 52 53 54 55
+short status -50, no channel -205
+-- sound resources
+format 1 with commands 80 0: 0: 0 frames,
+format 1 with commands 80 42: 0: 5 frames, -32383 -30327 -28271 -26215 -24159
+callback 13 22 72 in pull 25
+format 1 with commands 81 13: 0: 10 frames, -32383 -31355 -30327 -29299 -28271
+format 2 with commands 80 0: 0: 10 frames, -32383 -31355 -30327 -29299 -28271
+format 2 with commands 80 42: 0: 10 frames, -32383 -31355 -30327 -29299 -28271
+format 2 with commands 81 13: 0: 10 frames, -32383 -31355 -30327 -29299 -28271
+-- MACE
+device play: size 62, MAC3 1 channels 8 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+3:1: 600 frames 4c26aeb8, 32639 -3856 32639 -9510
+device play: size 62, MAC3 1 channels 16 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+3:1 by format: 600 frames f5885e80, 32639 -3856 32639 -9510
+device play: size 62, MAC3 2 channels 8 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+3:1 stereo: 600 frames 15938b9a, -1286 6939 -515 -1286
+device play: size 62, MAC6 1 channels 8 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+6:1: 600 frames 16ce6b10, 25957 12079 25957 257
+device play: size 62, MAC6 1 channels 8 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+6:1 by format: 600 frames 7970f198, 28527 20303 28527 30326
+device play: size 62, MAC6 2 channels 8 bits 56220000 Hz 600 samples, rate 10000, volume 100 100, quality 1, routine 1, actions 0, same 1
+6:1 stereo: 600 frames d81ab177, -6426 1542 32639 18247
+in two buffers: 600 frames 4c26aeb8, 32639 32125
+in two buffers with a state: 600 frames f5885e80, 32639 32125, state used 0
+after command 3: 300 frames 2f1fb770, -1543 -9510
+after command 4: 300 frames 1a7568f0, -19533 -9510
+after command 46: 300 frames 1a7568f0, -19533 -9510
+after command 81: 300 frames 2f1fb770, -1543 -9510
+resource: 0, play 0, 600 frames d2735868
+file: 0, parse 0, MAC6 200 packets, 1200 frames 6019e7c3
+-- a full queue
+128 commands fit, then -203
+device stop source 1, same 1
+device remove source, same 1
+device close, mixer closed 0
+dispose 0

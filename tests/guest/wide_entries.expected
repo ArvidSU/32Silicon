@@ -1,0 +1,4 @@
+writable code: 0 integer and 0 packed results differ
+read-only code: 17600 1
+the same, made writable: 0 integer and 0 packed results differ
+a loop another thread changes: 0 7

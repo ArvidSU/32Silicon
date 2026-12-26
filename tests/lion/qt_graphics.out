@@ -1,0 +1,7 @@
+png exporter 0
+export 0 wrote 1
+png signature 1
+importer 0 bounds 0 0 4 8
+description 0 8 x 4
+draw 0 exact 1
+jpeg export 0 signature 1

@@ -1,0 +1,161 @@
+rgba8 bgra 8888rev: d395 6b2b
+rgba8 bgra 8888: 3d59 b6b2
+rgba8 rgba 8888rev: 93d5 2b6b
+rgba8 abgr: 5d39 b6b2
+rgb5a1 bgra 1555rev: 7a80 b320
+rgb5a1 rgba 5551: 354f 5990
+rgb5 bgra 1555rev: 7a8c b32c
+rgb rgb 565: 358c 592c
+rgb bgr 565rev: d39c b25c
+rgb rgb 565rev: 853c 295c
+rgba4 rgba 4444: 3a91 5ce4
+rgba4 bgra 4444rev: a913 ce45
+rgb10a2 rgba 2101010rev: a475 1d1f
+r3g3b2 rgb 332: 995c 2dac
+rgba2: 93d5 2b6b
+rgb16 shorts: 35bc b9dc
+rgba16 shorts: 35bb 9d08
+alpha8: 3699 3693
+alpha16: 3693 3695
+alpha from rgba: 3695 369b
+luminance8: 999c 333c
+luminance from rgba: 999c 222c
+luminance16: 333c 555c
+luminance alpha: 9993 ddd5
+luminance4 alpha4: 9993 ddd5
+intensity8: 9999 3333
+intensity from alpha: 0000 0000
+rgba from red: 900f 300f
+rgb from green: 090c 030c
+rgba from luminance alpha: 9993 ddd5
+rgb from rgba: 93dc 2b6c
+rgba from signed bytes: 070b 50d0
+4 components: 93d5 2b6b
+3 components: 93dc 52bc
+2 components: 9993 ddd5
+1 component: 999c 333c
+srgb8 alpha8: 41c5 072b
+sluminance8: 444c 111c
+rgba16f halves: 48bf fb84
+luminance32f: 444c 888c
+alpha16f: 3694 3698
+ycbcr: c05c f07c ae1c af2c 0f3c 3f7c c00c f26c
+a part of it: 888c 888c 888c 888c 888c 888c 888c 888c
+ycbcr rev: 5c1c bf6c 808c d2dc c08c 804c 790c ff3c
+a part of it: 888c 888c 888c 888c 888c 888c 888c 888c
+nearest, repeat, border 0: 00ff f00f 00ff f00f 00ff f00f 00ff f00f
+nearest, clamp, border 0: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+nearest, clamp to edge, border 0: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+nearest, clamp to border, border 0: 0000 0000 0000 f00f 00ff 0000 0000 0000
+nearest, clamp to border, border 1: 000f 000f 000f f00f 00ff 000f 000f 000f
+nearest, clamp to border, border 2: ffff ffff ffff f00f 00ff ffff ffff ffff
+nearest, clamp to border, border 3: 000f 000f 000f f00f 00ff 000f 000f 000f
+nearest, mirrored, border 0: 00ff 00ff f00f f00f 00ff 00ff f00f f00f
+nearest, mirror clamp, border 0: 00ff 00ff f00f f00f 00ff 00ff 00ff 00ff
+nearest, mirror clamp to edge, border 0: 00ff 00ff f00f f00f 00ff 00ff 00ff 00ff
+linear, repeat, border 0: 00ff f00f 00ff f00f 00ff f00f 00ff f00f
+linear, clamp, border 0: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+linear, clamp, border 1: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+linear, clamp, border 2: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+linear, clamp, border 3: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+linear, clamp to edge, border 0: f00f f00f f00f f00f 00ff 00ff 00ff 00ff
+linear, clamp to border, border 0: 0000 0000 0000 f00f 00ff 0000 0000 0000
+linear, clamp to border, border 1: 000f 000f 000f f00f 00ff 000f 000f 000f
+linear, clamp to border, border 2: ffff ffff ffff f00f 00ff ffff ffff ffff
+linear, clamp to border, border 3: 000f 000f 000f f00f 00ff 000f 000f 000f
+linear, mirrored, border 0: 00ff 00ff f00f f00f 00ff 00ff f00f f00f
+linear, mirror clamp, border 0: 00ff 00ff f00f f00f 00ff 00ff 00ff 00ff
+linear, mirror clamp to edge, border 0: 00ff 00ff f00f f00f 00ff 00ff 00ff 00ff
+rgba replace: c639
+rgba modulate: 9416
+rgba decal: c74a
+rgba blend: d666
+rgba add: ff96
+rgb replace: c63a
+rgb modulate: 941a
+rgb decal: c63a
+rgb blend: d66a
+rgb add: ff9a
+alpha replace: c969
+alpha modulate: c966
+alpha blend: c966
+alpha add: c966
+luminance replace: ccca
+luminance modulate: 975a
+luminance blend: d37a
+luminance add: fffa
+intensity replace: cccc
+intensity modulate: 9758
+intensity blend: d376
+intensity add: ffff
+la replace: ccc9
+la modulate: 9756
+la blend: d376
+la add: fff6
+combine replace times 1: c639
+combine modulate times 1: 9413
+combine add times 1: ff9d
+combine add signed times 1: f716
+combine interpolate times 1: c946
+combine subtract times 1: 0004
+combine dot3 rgb times 1: 6669
+combine dot3 rgba times 1: 6666
+combine replace times 2: fc6f
+combine modulate times 2: f725
+combine add times 2: ffff
+combine add signed times 2: ff3c
+combine interpolate times 2: ff9c
+combine subtract times 2: 0009
+combine dot3 rgb times 2: dddf
+combine dot3 rgba times 2: dddd
+combine replace times 4: ffcf
+combine modulate times 4: fe5b
+combine add times 4: ffff
+combine add signed times 4: ff6f
+combine interpolate times 4: ffff
+combine subtract times 4: 000f
+combine dot3 rgb times 4: ffff
+combine dot3 rgba times 4: ffff
+source times 0: 0000
+destination times 0: 0000
+source times 1: d93c
+destination times 1: 58a6
+source times 300: c51a
+destination times 300: 4525
+source times 301: 1422
+destination times 301: 0381
+source times 306: 4525
+destination times 306: 1472
+source times 307: 9417
+destination times 307: 3434
+source times 302: b72a
+destination times 302: 4685
+source times 303: 3212
+destination times 303: 1221
+source times 304: 5415
+destination times 304: 2342
+source times 305: 8527
+destination times 305: 3564
+source times 8001: 3437
+destination times 8001: 1394
+source times 8002: b505
+destination times 8002: 4512
+source times 8003: 8527
+destination times 8003: 3564
+source times 8004: 5415
+destination times 8004: 2342
+source times 308: 852c
+equation 8006: ffdf
+equation 800a: 6004
+equation 800b: 0080
+equation 8007: 5836
+equation 8008: d9ac
+separate: 9106
+stencil keep: 0 5 255
+stencil zero: 0 0 0
+stencil replace: 67 67 67
+stencil incr: 1 6 255
+stencil decr: 0 4 254
+stencil invert: 255 250 0
+stencil incr wrap: 1 6 0
+stencil decr wrap: 255 4 254

@@ -1,0 +1,24 @@
+dissolve
+  picture track 0 0
+  picture track 0 0
+  description 0 sample 0 insert 0
+  reference 0 1 0
+  reference 0 2 0
+  input map 0
+  time 0: 0 0 left ff0000 right ff0000
+  time 150: 0 0 left bf003e right bf003e
+  time 300: 0 0 left 7f007e right 7f007e
+  time 450: 0 0 left 3f00be right 3f00be
+  playing: done 1 shades many
+wipe
+  picture track 0 0
+  picture track 0 0
+  description 0 sample 0 insert 0
+  reference 0 1 0
+  reference 0 2 0
+  input map 0
+  time 0: 0 0 left ff0000 right ff0000
+  time 150: 0 0 left 0000ff right ff0000
+  time 300: 0 0 left 0000ff right ff0000
+  time 450: 0 0 left 0000ff right ff0000
+  playing: done 1 shades two

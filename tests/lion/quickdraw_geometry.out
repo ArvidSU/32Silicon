@@ -1,0 +1,17 @@
+SetPt 10,20
+AddPt 13,24
+SubPt twice 7,16 equal 1 0
+DeltaPoint low 4 high 12
+Pt2Rect 4 3 16 7
+PtToAngle 0 90 180 270 45 135 225 315
+ScalePt 6,6
+ScalePt minimum 1,1
+MapPt 240,120
+MapPt corner 200,100
+MapRect 110 220 130 260
+initial seed 1
+Random in range 1, repeats from the same seed 1, seed moved 1
+StuffHex 01 23 ab cd
+PackBits consumed 24 produced 15: FE AA 02 80 00 2A FD AA 03 80 00 2A 22 F7 AA
+UnpackBits consumed 15 produced 24 same 1
+UnpackBits skips -128: fe fe fe fe fe consumed 2

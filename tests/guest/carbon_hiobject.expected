@@ -1,0 +1,56 @@
+register 0
+register again -22080
+construct thing: call ref NULL 1, refcon is the construct data 1
+initialize thing: next 0, value 42
+created 1, is of its class 1, of the view class 0
+class id com.example.s32.thing
+dynamic cast: own class 1, view class NULL 1
+retain count 1
+retained 2
+target 1, object from target 1
+custom on thing 42, handler object is it 1
+send custom 0
+register subclass 0
+construct thing: call ref NULL 1, refcon is the construct data 1
+construct subthing
+initialize subthing
+initialize thing: next 0, value 7
+subclass is of both classes 1 1
+custom on subthing
+custom on thing 7, handler object is it 1
+unregister the base class -22081
+destruct subthing, refcon is its data 1
+destruct thing 7
+unregister the subclass 0
+unregister the base class with an instance -22081
+register abstract 0
+create abstract -22083, object NULL 0
+construct thing: call ref NULL 1, refcon is the construct data 1
+initialize thing: next 0, value 5
+add delegate 0, again -22090
+delegates before 1
+custom on thing 5, handler object is it 0
+remove delegate 0, again -22091
+custom on thing 42, handler object is it 1
+archiving ignored by default 1
+create encoder 0
+encode thing: next 0
+binary property list 1, encoder type 1
+create decoder 0
+decoded 1 1234
+decoded text hello
+construct thing: call ref NULL 1, refcon is the construct data 1
+initialize thing from an archive: next 0, value 42
+decoded object is a new thing 1
+the encoder keeps what it encoded
+destruct thing 42
+application object target 1
+application class com.apple.HIApplication
+custom window 0, initialized 1
+custom structure 96 96 204 304
+custom hit test: content 3, frame 4, window 1
+custom window cleaned up 1
+window target is its object target 1
+window retain counts 1 1
+window retained 2
+window released 0

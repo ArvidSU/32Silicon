@@ -1,0 +1,14 @@
+srgb dxt5 3b393bff
+srgb dxt5 skip 848284ff
+srgb level 1 0d0d0dff
+srgb level 1 skip 404040ff
+unbound unit 000000ff
+vertex color clamped 80405040
+vertex color unclamped 9f205040
+linked 1
+glsl vertex arb fragment 60606060
+glsl vertex fixed fragment 1a334dff
+linked 1
+frag color buffer 0 4080bfff
+frag color buffer 1 4080bfff
+error 0000

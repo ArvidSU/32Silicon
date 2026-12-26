@@ -1,0 +1,28 @@
+choose 0 format 1
+describe offscreen 1
+create 0
+pixel format 1
+set offscreen 10008
+bad offscreen 0
+viewport 0 0 0 0
+framebuffer 0 draw buffer front 1 status complete 1
+double buffered 0
+left abababab right abababab top-right abababab padding 1
+user framebuffer bound 1 draw buffer 8ce0
+back to default 0
+after flush abababab
+deleted bound framebuffer, binding 0
+draw 1 read 1
+read back 00000000
+flush drawable 0 abababab
+error 506
+get offscreen 0 0 0 0
+create other 0
+still current 1, through dispatch abababab
+retain 1 count 2 after release 1
+query renderers 0 count>0 1 accelerated 1 video memory 2147483647
+version >= 1 1
+error string "invalid pixel format attribute"
+bogus attribute 1 1
+clear drawable 0 offscreen now 0 0 0 1
+done

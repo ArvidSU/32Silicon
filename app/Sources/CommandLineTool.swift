@@ -1,0 +1,139 @@
+import Foundation
+
+enum CommandLineTool {
+    static func run(_ arguments: [String]) -> Int32? {
+        guard let command = arguments.first, command.hasPrefix("--"), command != "-NSDocumentRevisionsDebugMode" else {
+            return nil
+        }
+        let rest = Array(arguments.dropFirst())
+        do {
+            switch command {
+            case "--scan":
+                for game in SteamLibrary.scan() {
+                    print("\(game.title)\t\(describe(game.state))\t\(game.app.path)")
+                }
+            case "--inspect":
+                guard let path = rest.first else { return usage() }
+                let url = URL(fileURLWithPath: path)
+                print(describe(SteamLibrary.classify(url)))
+            case "--patch":
+                guard let path = rest.first else { return usage() }
+                let app = URL(fileURLWithPath: path)
+                let game = SteamGame(app: app, title: app.deletingPathExtension().lastPathComponent,
+                                     state: SteamLibrary.classify(app))
+                try SteamPatcher.patch(game) { print($0) }
+                print("patched \(app.path)")
+            case "--restore":
+                guard let path = rest.first else { return usage() }
+                let app = URL(fileURLWithPath: path)
+                try SteamPatcher.restore(SteamGame(app: app, title: app.lastPathComponent, state: .patched))
+                print("restored \(app.path)")
+            case "--inspect-package", "--install-package":
+                guard let path = rest.first, command == "--inspect-package" || rest.count >= 2 else { return usage() }
+                let package = try InstallerReader.open(URL(fileURLWithPath: path))
+                defer { package.close() }
+                for component in package.components {
+                    print("component \(component.name) \(component.version ?? "") -> \(component.location)")
+                }
+                try PackageInstaller.stage(package) { print($0) }
+                for item in package.items {
+                    print("\(item.replaces ? "replaces" : "adds") \(item.destination)")
+                }
+                if command == "--install-package" {
+                    let skip = Set(rest.dropFirst(2))
+                    try PackageInstaller.install(package, items: package.items.filter { !skip.contains($0.destination) },
+                                                 into: rest[1]) { print($0) }
+                    print("installed into \(rest[1])")
+                }
+            case "--export":
+                guard rest.count >= 2 else { return usage() }
+                let source = try AppSource.open(URL(fileURLWithPath: rest[0]))
+                defer { source.close() }
+                let index = rest.count > 2 ? Int(rest[2]) ?? 0 : 0
+                guard source.apps.indices.contains(index) else { throw ToolError("There is no app number \(index).") }
+                let package = try PackageScanner.scan(source.apps[index])
+                try Exporter.export(package, to: URL(fileURLWithPath: rest[1])) { print($0) }
+                print("exported \(rest[1])")
+            case "--check-app":
+                guard let path = rest.first else { return usage() }
+                let url = URL(fileURLWithPath: path)
+                var directory: ObjCBool = false
+                if FileManager.default.fileExists(atPath: url.path, isDirectory: &directory), !directory.boolValue,
+                   !AppSource.isArchive(url) {
+                    print("\(url.lastPathComponent): program")
+                    ImportChecker.report(forProgram: url).lines.forEach { print($0) }
+                    return 0
+                }
+                let source = try AppSource.open(url)
+                defer { source.close() }
+                for app in source.apps {
+                    let verdict = Guest.verdict(for: app)
+                    let name = source.isTemporary ? source.name(of: app) : app.lastPathComponent
+                    guard case .ready(let treatment) = verdict else {
+                        print("\(name): not checked (\(describe(verdict)))")
+                        continue
+                    }
+                    print("\(name): \(treatment.summary)")
+                    ImportChecker.report(for: app, treatment: treatment).lines.forEach { print($0) }
+                }
+            case "--open-archive":
+                guard let path = rest.first else { return usage() }
+                let source = try AppSource.open(URL(fileURLWithPath: path))
+                print("opened \(source.source.path)\(source.isTemporary ? " at \(source.root.path)" : "")")
+                for (index, app) in source.apps.enumerated() {
+                    print("app \(index)\t\(source.name(of: app))\t\(describe(Guest.verdict(for: app)))")
+                }
+                let root = source.root
+                source.close()
+                if source.isTemporary || !FileManager.default.fileExists(atPath: root.path) {
+                    print(FileManager.default.fileExists(atPath: root.path) ? "still present: \(root.path)" : "cleaned up")
+                }
+            case "--diagnostics":
+                let items = Diagnostics.collect()
+                print(Diagnostics.listing(items))
+                if let path = rest.first {
+                    try Diagnostics.write(items, to: URL(fileURLWithPath: path))
+                    print("saved \(path)")
+                }
+            default:
+                return usage()
+            }
+        } catch {
+            FileHandle.standardError.write((error.localizedDescription + "\n").data(using: .utf8)!)
+            return 1
+        }
+        return 0
+    }
+
+    private static func usage() -> Int32 {
+        FileHandle.standardError.write("""
+        usage: 32Silicon --scan | --inspect APP | --patch APP | --restore APP
+               32Silicon --export APP|ZIP|DMG OUTPUT.app [APP-INDEX]
+               32Silicon --check-app APP|ZIP|DMG|PROGRAM | --open-archive ZIP|DMG|APP
+               32Silicon --diagnostics [OUTPUT.zip]
+               32Silicon --inspect-package PKG | --install-package PKG ROOT [SKIPPED-DESTINATION...]
+
+        """.data(using: .utf8)!)
+        return 64
+    }
+
+    private static func describe(_ verdict: Verdict) -> String {
+        switch verdict {
+        case .ready(let treatment): return "ready (\(treatment.key))"
+        case .native: return "native"
+        case .powerPC: return "powerpc"
+        case .unreadable(let reason): return "unreadable: \(reason)"
+        }
+    }
+
+    private static func describe(_ state: SteamGame.State) -> String {
+        switch state {
+        case .ready(let treatment): return "ready (\(treatment.key))"
+        case .popSilicon(let treatment): return "popsilicon (\(treatment.key))"
+        case .patched: return "patched"
+        case .native: return "native"
+        case .powerPC: return "powerpc"
+        case .unsupported(let reason): return "unsupported: \(reason)"
+        }
+    }
+}

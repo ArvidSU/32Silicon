@@ -1,0 +1,12 @@
+alone: port 0 bounds -1 -1 -1 -1
+flipped 1 opaque 0
+in a window: port 0 bounds -1 -1 -1 -1
+focused: port 1 bounds 0 0 60 80
+current is qd port 1
+origin in the window 70 10 matches the view 1
+same port after drawing 1
+drew 1 current was qd port 1
+painted 1
+outside 0
+below 0
+resized: port 1 bounds 0 0 40 100

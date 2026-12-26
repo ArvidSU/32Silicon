@@ -1,0 +1,16 @@
+libdemo constructor
+versions 1 1
+add 1
+create 1
+counts 1 1
+_demo_name defined 1 1 referenced 0 tentative 0
+_demo_counter defined 1 1 referenced 0 tentative 0
+_demo_nothing defined 0 0 referenced 0 tentative 0
+_puts defined 0 0 referenced 1 tentative 0
+section 1 1 missing 0 7
+libdemo constructor
+module 1
+symbol 1 name _demo_name
+calls libdemo
+global name _demo_name
+destroy 1

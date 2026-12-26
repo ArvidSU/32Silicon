@@ -1,0 +1,13 @@
+drawn by the view at 20 20: blue
+context 1 flipped 0 to the screen 1 attributes 0
+matrix 1 0 0 1 0 0
+clip 0 0, whole window 1 1
+picture, upper half at 20 70: red 
+picture, lower half at 20 20: green 
+beside it at 150 20: blue
+filled at 150 20: red green 
+drawn again at 20 20: blue
+not drawn again at 80 20: green 
+not drawn again at 150 20: red green 
+window's own context 1
+through the window's own at 155 95: red 

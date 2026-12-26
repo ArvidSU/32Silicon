@@ -1,0 +1,39 @@
+void 1 1 0 0
+u8 1 1 5 0
+s8 1 1 6 0
+u16 2 2 7 0
+s16 2 2 8 0
+u32 4 4 9 0
+s32 4 4 10 0
+u64 8 4 11 0
+s64 8 4 12 0
+float 4 4 2 0
+double 8 4 3 0
+long double 16 16 4 0
+pointer 4 4 14 0
+add 0 args 3: 123
+floats 0 args 4: 1755.1250
+half 0 args 1: 0.750
+longer 0 args 1: 0.3750
+wide 0 args 3: 4999999994
+small 0 args 4: 1030000 same 1
+minus 0 args 0: -5 ee ee ee ee
+many 0 args 0: 65520 ee ee ee ee
+pair 0 args 1: 4 3 size 8 4
+three 0 args 1: 7 6 5 size 3 1
+two 0 args 1: 42 size 2 2
+single 0 args 1: 3.5
+mixed 0 args 2: 3.0 6 size 12 4
+nested 0 args 1: 321.5 size 20 4 real 20
+nothing 0 args 1: 77
+system function 0 args 1: 5
+wrong 2 1
+closure size 24
+[sum of 3 with data]closure 0 83
+sorted 1 3 5 7 9 called 1
+double 3.50
+long -9000000000
+struct 3.25 6
+pair 9 8
+char -1
+the same place again 0.75

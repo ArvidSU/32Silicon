@@ -1,0 +1,38 @@
+find folder extended 0 0 same 1 1
+fs find folder extended 0 0 same 1
+missing file -43 9
+enclosed 0 1
+not enclosed -35 0
+any domain 0 1
+NULL result allowed 0
+descriptor -50 size ok 0 type 0 class relf 0 location dlib 0 name 
+unknown descriptor -50
+folder name 0 vref -32763 name Preferences
+unknown folder name -4273
+add routing 0, find 0 to desk 1 flags 0
+add again -4274
+replace 0 now temp 1
+routings 0 total 2 first size ok 1
+count only 0 total 2
+bad routing size -4276
+remove 0 again -4275, find removed -4275
+routing does not change FindFolder 1
+notification register -50 call -50: calls 0 message ok 0 arg 0x0 refcon 0x0
+unregister -50 again -50, calls after 0
+new alias 0
+match 0 count 1 same 1 needs update 0 name note.text
+match after rename 0 count 1 needs update 1 name renamed.text
+no search rule -50
+filtered -43 count 1 filter calls 1 saw the candidate 1
+invoke filter 0
+fs match 0 count 1 path ends renamed.text 1
+fs match no ui 0 count 1
+follow 0 name renamed.text
+is alias file 0 1 0
+plain file 0 0 0
+resolve alias file 0 folder 0 aliased 1 name renamed.text
+is alias file missing -43
+open orphan 0 refnum 1 current unchanged 0
+chain search misses it NULL err 0
+after UseResFile NULL ----
+close orphan -193

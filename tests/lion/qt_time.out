@@ -1,0 +1,14 @@
+gestalt 0 version 07718000
+enter 0
+convert 44100 scale 44100
+add 160 scale 600
+subtract 130
+time base 1, rate 0
+time 1200 in 600
+time 2000 in 1000
+value 1800 in 600
+running advanced 1
+stopped holds 1
+double rate advanced 1
+clock 1 get 0
+clock scale 1000000, advances 1

@@ -1,0 +1,59 @@
+default poster box 0 0 4 4
+poster box 10 10 20 30
+bad poster box err 0 kept 20 20 10 10
+poster drawn 2 outside 0 time 0
+preview mode 1 segment 1200+600
+preview mode off 0
+callout segment 1200+600 mode 1
+preview played callouts 1 mode 0 rate 0
+compositing order 1 1 1 end 1 last 1 previous 1
+color table set 0 get 0 copy 1 entries 1
+color table removed 1
+drawing complete counts 1 1 2 3 5
+track gworld 3 transfers 1
+matte copy 1 bounds 4x4
+matte removed 1
+offset err 0 master 1 none 1 time 600
+rate change status err 0 rate 0 changing 0
+no time base untouched 1
+stopped scale 1000000 base 0
+clock time scale 1000000 base 1 close 1
+idle task err 0 duration 2147483647 bad scale -50
+install 0 new movie calls 1 needs 0 after tasking 2147483647 calls 0
+start calls 1 again 2 playing duration in range 1
+uninstall 0 again 0
+idle manager 1 needs 1 never 0 now 1 in ten seconds 0 ahead 1
+child makes parent need 1 close 0 0
+error proc -2010 refcon 42
+error proc removed 0
+add movie error 0 invalid 0
+  listener gain data 7
+listener add 0 remove 0 calls 1
+movie property atom set 0 get 0 copy 1 children 1
+media property atom set 0 get 0 children 1
+saved property atom children 1
+shadow sync 0 0 set 0 get 0 1 no such sample -2037
+aperture set 0 has 1 removed 0 movie generated 1
+wide pixels set 0 clean 8x4 encoded 4x4
+clean aperture mode 0 dimensions 8x4 classic 4x4
+search good err 0 track 1 time 600 offset 0 movie time 600
+search WORLD after the current text err -2062
+search WORLD err 0 time 0 offset 6
+search backwards err 0 time 0 offset 7 movie time 599
+case-sensitive WORLD err -2062
+itext add 0 0 get 0 region 1 "Bonjour" fallback "Hello"
+itext atoms in the container 2
+itext add again "Bonjour"
+itext remove french 0 now "Hello" left 1
+native text err 0 size 5 last a9
+parse href err 0 url "http://example.com/a.mov"
+new movie default 0 ref 0 type 0
+anchor set 0 get 0 copy 1 type alis flags 0
+no anchor: default type 1
+typed handle for an atom type -2003
+typed handle err -2003 moov 0
+open data handler err 0 handler 1 close 0
+track time table err 0 skew 3 size 12 values 64 128 192
+media time table err 0 skew 3 size 12 values 64 128 192
+needs time table 0 loaded 1800 max offset -50 0
+done

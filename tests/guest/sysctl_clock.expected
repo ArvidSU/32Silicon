@@ -1,0 +1,6 @@
+hw.cpufrequency: 0 1000000000 size 8
+hw.cpufrequency_max: 0 1000000000 size 8
+hw.tbfrequency: 0 1000000000 size 8
+narrow: 0 1000000000 size 4
+mib: 0 1000000000
+size query: 0 8

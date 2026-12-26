@@ -1,0 +1,6 @@
+double fc0000fc short fan 00fc00fc range fcfc00fc
+buffer positions with client colours fc00fcfc
+generic attribute 0 00fcfcfc
+batched quads 000000fc fc0000fc 00fcfcfc fcfcfcfc
+blended passes c0c0c0fc
+final error 0

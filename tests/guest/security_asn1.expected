@@ -1,0 +1,75 @@
+create 0
+integer 0 1:05
+signed 0 2:0080
+unsigned 0 1:80
+zero 0 1:00
+no digits -25257
+more after it 0 1:05
+cut off -25257
+another type -25257
+constructed -25257
+nothing -25257
+bits 0 12:abc0
+octets 0 3:616263
+no octets 0 0:
+long length 0 1:61
+in pieces 0 3:616263
+any 0 5:3003020105
+any open 0 7:30800201050000
+object 0 3:2a0304
+null 0 0:
+null with data -25257
+boolean 0 1:ff
+time 0 13:3939313233313233353935395a
+another string -25257
+too long a length -25257
+optional: 0 1:05 1:61 1:62 0 0 encoded 0 11:30090201050c0161040162
+optional left out: 0 1:05 0: 1:62 0 0 encoded 0 8:3006020105040162
+open: 0 1:05 0: 1:62 0 0 encoded 0 8:3006020105040162
+last one missing: -25257
+one too many: -25257
+implicit: 0 1:05 2:6969 1:7a 0 0 encoded 0 12:300a0201058102696982017a
+implicit left out: 0 1:05 2:6969 0: 0 0 encoded 0 9:300702010581026969
+explicit: 0 1:05 1:07 1:62 0 0 encoded 0 13:300b020105a003020107040162
+explicit left out: 0 1:05 0: 1:62 0 0 encoded 0 8:3006020105040162
+explicit pointer: 0 1:05 0: 0: 1 0 encoded 0 10:3008020105a003020107
+explicit pointer left out: 0 1:05 0: 0: 0 0 encoded 0 5:3003020105
+pointer: 0 1:05 0: 0: 1 0 encoded 0 13:300b0201053006020101020102
+pointer left out: 0 1:05 0: 0: 0 0 encoded 0 5:3003020105
+inline: 0 1:01 1:02 1:05 0 0 encoded 0 13:300b3006020101020102020105
+any two: 0 3:020105 2:0500 0: 0 0 encoded 0 7:30050201050500
+any one: 0 3:020105 0: 0: 0 0 encoded 0 5:3003020105
+high tag: 0 5:9f81010105 0: 0: 0 0 encoded 0 7:30059f81010105
+sequence of: 0 1:05 0: 0: 1 0 encoded 0 15:300d02010530083006020101020102
+sequence of none: 0 1:05 0: 0: 1 0 encoded 0 7:30050201053000
+implicit set of: 0 1:05 0: 0: 1 0 encoded 0 10:3008020105a003020107
+implicit set of left out: 0 1:05 0: 0: 0 0 encoded 0 5:3003020105
+{8 02}chosen integer: 0 1:05 1:07 0: 0 0 encoded 0 8:3006020105020107
+{8 04}chosen string: 0 1:05 1:62 0: 0 0
+application: 0 1:05 0: 0: 0 0 encoded 0 5:3003430105
+no bits, number, time: 0 0: 1:03 15:32303230313233313233353935395a 0 0 encoded 0 24:301603000a0103180f32303230313233313233353935395a
+contents: 0 3:020105 0: 0: 0 0
+skip: 0 0: 1:05 0: 0 0
+skip the rest: 0 1:05 0: 0: 0 0
+save: 0 1:05 3:020105 0: 0 0 encoded 0 5:3003020105
+choice: 0 0: 2:6869 0: 0 9 encoded 0 4:0c026869
+no such choice: -25257
+receipt 0 1:02 3:616263 1:03 3:646566
+encoded 0 28:311a300b0201020201010403616263300b0201030201010403646566
+set keeps its order 0 9:310702028001020101
+no list 0 2:3100
+signed 0 4:02028001
+unsigned 0 5:0203008001
+leading zeros 0 3:020105
+leading zeros, signed 0 3:020105
+bits 0 5:030304abc0
+null 0 2:0500
+empty string 0 2:0400
+empty strings inside 0 6:30040c000400
+choice of none -50
+long 0 304:0482012c000000000000000000000000000000000000000000000000000000000000000000000000
+malloc 1
+item 0 9 1
+copy 0 3:78797a item 0 3:78797a another 1
+nulls -50 -50 -50 -50
+release 0 -50

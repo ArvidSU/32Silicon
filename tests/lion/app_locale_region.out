@@ -1,0 +1,9 @@
+the user's setting is there 1
+the user's languages are there 1, by CFPreferences 1
+CFLocaleCopyCurrent: the user's language 1, the user's setting 1
+currentLocale: the user's language 1, the user's setting 1
+autoupdatingCurrentLocale: the user's language 1, the user's setting 1
+a date is written in the user's language 1
+the program's language: (
+    German
+)

@@ -1,0 +1,18 @@
+disk 0 made 1 volume 0 -100 no volume -35 none 1
+operation 0 mount -50 9 9 unmount -50 9 9 eject -50 9 9 cancel -50 dispose 0
+no such volume: unmount -35 eject -35
+mount information -36 9 -1403 no volume -35
+hide the extension -10663 now 0 show -10663 now 0 the type -10663 unknown -10663
+register nothing -10811 -43 no url -50
+stream 1 device 1 an event before now 0
+authorities 1 1 1 the local one has a name 1 types 1 1 1
+root: made 1 asked 1 found 1 class 1 id 0 name root full System Administrator hidden 1 local 1 uuid 1
+admin: made 1 asked 1 found 1 class 2 id 80 name admin full Administrators hidden 0 local 1 uuid 1
+user 0: made 1 asked 1 found 1 class 1 id 0 name root full System Administrator hidden 1 local 1 uuid 1
+group 20: made 1 asked 1 found 1 class 2 id 20 name staff full Staff hidden 1 local 1 uuid 1
+nobody: made 1 asked 1 found 0
+current user 1 is me 1
+root in admin 1 admin in root 0 enabled 1 committing 0 aliases 1 mail 0 picture 0 certificate 0 copy equal 1
+reference 1 back: made 1 asked 1 found 1 class 1 id 0 name root full System Administrator hidden 1 local 1 uuid 1
+by uuid: made 1 asked 1 found 1 class 1 id 0 name root full System Administrator hidden 1 local 1 uuid 1
+new 1 name shortname full Other Name mail a@example.com aliases 1 0 enabled 0 hidden 1

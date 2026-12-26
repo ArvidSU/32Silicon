@@ -1,0 +1,7 @@
+timebase 1/1
+100 ms sleep measures 90-400 ms: 1
+audio host time matches: 1
+audio frequency 1000000000, nanos identity 1 1
+video host time matches: 1, frequency 1000000000
+UpTime matches: 1
+mach_wait_until 50 ms: 1

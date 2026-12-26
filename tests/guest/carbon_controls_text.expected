@@ -1,0 +1,36 @@
+static text kind appl stxt
+static text CFString Hello
+text size 5, bytes Hello
+set text Bye
+multi-line 1
+title change keeps the text 1
+HIViewSetText sets the text 1
+edit text kind appl eutx
+edit text class com.apple.HITextField
+char count 3, selection 0 0
+selection set 0 0
+focus edit text 0, focused 1
+typed X: text Xbc, selection 1 1, should change 0 1 X, did change 1
+backspace: text bc, selection 0 0
+cancelled Q: text bc
+return: accepted 1, text 
+bc
+programmatic change sends no notifications 1, text set
+locked: text set
+password: clear abc, text abc
+classic edit text kind appl etxt
+classic edit text old
+image view kind appl imag
+visible 0, opaque 0, alpha 1.00, scale to fit 0, auto transform 0
+copied image is the same 1, retained 1
+image removed NULL 1
+alpha 0.50, opaque 1, opaque feature 1
+nib 0, window 0
+found 1 1 1 1
+nib kinds push stxt etxt imag
+nib button title OK, command 1
+nib static text Hello
+nib edit text abc
+nib button in the root control 1
+nib button simulated click: hit 1, command ok   1
+nib default button 1

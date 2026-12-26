@@ -1,0 +1,9 @@
+dylib 2
+executable 2
+missing 2
+not mach-o 2
+memory: junk 0 powerpc 0 library 2
+libdemo constructor
+add image 1 same 1
+missing image 1
+link edit error 4 0 /nonexistent/libnothing.dylib 1

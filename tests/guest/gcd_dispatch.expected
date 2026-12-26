@@ -1,0 +1,23 @@
+label: com.example.serial
+serial order: 0 1 2 3 4 5 6 7
+current queue inside: 1
+global stable: 1, high differs: 1
+group: 0 sum 5050
+group timeout: 1
+group after leave: 0
+apply: 1225 380
+semaphore timeout: 1
+semaphore wait: 0
+after: 1 1
+once: 1 1 done 1
+context: 42
+finalized: 1
+suspended ran: 0
+resumed ran: 1
+timer: 3 cancelled 1
+data add: 12
+data or: 1 mask 0 handle 0
+read source: 5 bytes, handle ok 1
+walltime set: 1
+forever: 1
+main queue ran

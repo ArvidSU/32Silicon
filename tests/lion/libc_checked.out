@@ -1,0 +1,27 @@
+vprintf 42 text 2.50
+42 text 2.50
+vsprintf 13 42 text 2.50
+vasprintf 13 42 text 2.50
+checked 13 13 42 te
+wide 12 42 text 2.50
+vsscanf 2 17 2.25
+sprintf 11 00042|ab  | snprintf 11 long
+copies 0123456789 0101234789 zzzz one onetwo onetwoth ab 0
+wcs wide text copy short 23 wide text m coll 1 0 xfrm 1 memchr 1 xxx xyz
+wprintf wcrtomb 1 1 max 1 1
+strtold 325.0000 rest xyz
+through the array
+tmpnam 1 1 -1
+creat 1 mode 640
+xattr set 0 get 5 value list 10 org.s32.a remove 0 gone -1 93
+fstatvfs 0 name 255 fpathconf 255 512 tcflush -1 25 sendbreak -1 fchown 0 chown 0 lchmod 0 600
+unbuffered 3
+getchar ab
+refused: chroot -1 1 settimeofday -1 1 sethostname -1 1 setdomainname -1 setgroups -1 mknod -1 1 initgroups -1
+ids: setegid 0 setrgid 0 setruid 0 setpgid -1 setsid -1 1 issetugid 1 gethostid 0
+login 0 1 domain 0
+users 1 root 1 groups 1 wheel 1 shell 1
+log mask 3f now f done
+swap 1 1 0
+swap int 1 6
+runes 1 1 0 1

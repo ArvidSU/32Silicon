@@ -1,0 +1,32 @@
+complete 1
+units 8 lights 8 clip planes 6
+initial color 1 1 1 1
+modelview -8.74228e-08 2 0 0 -2 -8.74228e-08 0 0 0 0 2 0 1 2 3 1
+stack depth 2 mode 1700
+after pop depth 1 projection 0.03125 0.03125 -1 -1
+texture matrix 0.5 0.25
+matrix errors 0
+fan fc0000fc polygon 00fc00fc quad strip 0000fcfc flat triangle fcfc00fc flat quad fc00fcfc
+smooth strip dcdcdcfc 080808fc rect 000000fc empty 000000fc
+arrays fc0000fc elements 00fcfcfc byte quad fcfc00fc
+interleaved 0000fcfc normal array 1
+strided fc00fcfc size 4 stride 24 pointer 1 enabled 1
+modulate  rgba 80800080 alpha 80fc8080 luminance 204020fc
+replace   rgba fc800080 alpha 80fc8080 luminance 404040fc
+decal     rgba bcbc3cfc alpha 00000080 luminance 404040fc
+blend     rgba 007c8080 alpha 80fc8080 luminance 60bc9cfc
+add       rgba fcfc8080 alpha 80fc8080 luminance bcfcbcfc
+combine interpolate 4020bc40 add signed fcfc80fc mode 8570 rgb 8574
+texture matrix texels 0000fcfc 0000fcfc
+rectangle fc0000fc 0000fcfc enabled 0
+alpha test 000000fc 00fc00bc func 204 ref 0.5
+fog linear 800080fc exp 980064fc
+color sum 808000fc
+lit 8cfc80fc 70cc64fc color material 0000fcfc diffuse 1 lighting 0 light0 1
+clip plane fcfcfcfc 000000fc stored -1 32
+pop attrib alpha 0 blend 0 color 1 1 1 func 204
+pop client attrib vertex array 0 attrib depth 0
+lists 000000fc fc00fcfc is list 1 color 1 0 1
+raster 10 20 valid 1
+raster outside valid 0
+final error 0

@@ -1,0 +1,65 @@
+CFAllocator CFAllocator
+CFArray CFArray
+CFAttributedString CFAttributedString
+CFBag CFBag
+CFBinaryHeap CFBinaryHeap
+CFBitVector CFBitVector
+CFBoolean CFBoolean
+CFBundle CFBundle
+CFCalendar CFCalendar
+CFCharacterSet CFCharacterSet
+CFData CFData
+CFDate CFDate
+CFDateFormatter CFDateFormatter
+CFDictionary CFDictionary
+CFError CFError
+CFFileDescriptor CFFileDescriptor
+CFLocale CFLocale
+CFMachPort CFMachPort
+CFMessagePort CFMessagePort
+CFNotificationCenter CFNotificationCenter
+CFNull CFNull
+CFNumber CFNumber
+CFNumberFormatter CFNumberFormatter
+CFPlugIn CFBundle
+CFPlugInInstance CFPlugInInstance
+CFReadStream CFReadStream
+CFRunLoop CFRunLoop
+CFRunLoopObserver CFRunLoopObserver
+CFRunLoopSource CFRunLoopSource
+CFRunLoopTimer CFRunLoopTimer
+CFSet CFSet
+CFSocket CFSocket
+CFString CFString
+CFStringTokenizer CFStringTokenizer
+CFTimeZone CFTimeZone
+CFTree CFTree
+CFURL CFURL
+CFURLEnumerator CFURLEnumerator
+CFUserNotification CFUserNotification
+CFUUID CFUUID
+CFWriteStream CFWriteStream
+CFXMLNode CFXMLNode
+CFXMLParser CFXMLParser
+no such type Not A Type
+allocator's type 1 default's 1
+default is mine 1 used 1 data's 1 back 1 after NULL 1
+array 10 21 32 25 13 kept 5 dropped 0
+last like 20: 3 like 11: 4 like 50: -1 in 0,3 like 25: 1 first like 25: 1
+replaced two by three 10 70 80 90 25 13 kept 8 dropped 2
+four by one 70 25 13 kept 9 dropped 6
+one by none 70 13 kept 9 dropped 7
+released kept 9 dropped 9
+last a 3
+bag count 3 of 1x 2 value 11 sum 47
+set 13: count 3 of 1x 2 value 13 sum 51
+set 39 copy 4 emptied 0 has 13 0 copy has 1
+copying bag has one 1 has one more 0
+set count 2 of 10 1 of 50 0 value 11 kept 2 dropped 0
+replaced: count 2 value 19 absent stays absent 1 kept 3 dropped 1
+copy 3 emptied 0 kept 6 dropped 3
+heap count 5 least 1 threes 2 emptied 0 present 0 77
+bits 10100101000011111111 count 20
+flipped 00101010111101111111
+copy 00101010111101111111 cleared 00000000000000000000
+read a5 0f f0 55 from 3: 40 55 55 55

@@ -1,0 +1,47 @@
+first screen is the main device 1, the device list 1
+first of all displays 1, next NULL
+next mirrored 0 NULL
+display id 0 is the main CG display 1
+device by id 0 same 1
+unknown id -6229
+unknown id failing to main 0 1
+unknown device -6229
+unknown device failing to main 0 1
+gdRect matches the display 1
+mode list 0 count is the CG sizes 1 list set 1
+iterated 1, first id 0, first size 1152x720, depths 1, max depth mode 128, named 1
+past the end -50
+current mode 1004 is in the list 0 depth mode 65535 page 65535
+check first mode 0 ok 1 no confirm 0 depth available 1
+check 24 bits 0 ok 1 depth not available 0
+check unknown mode 1000 ok 0
+register 0 user 0x0 messages:
+set first mode 0 depth mode 128, CG size 1x1 bpp 32
+gdRect follows 1
+after the switch:
+begin 0 state set
+set back inside a configuration 0 depth kept 128, messages so far:
+end 0, size restored 1 1, bpp 32
+after the end:
+mode 0 keeps the mode 0, depth mode 128, bpp 32
+depth change:
+set unknown mode 1007
+dispose list 0
+mirroring 0 0, can 0 0, capable 0 1
+mirror 1007 unmirror 0
+block -1 unblock -1
+[waits in DMMoveDisplay]
+main display -1 move -6666
+disable the last display 1001, still first 1
+enable 1001
+configuration calls:
+desk region 0 bounds match 1
+save prefs -1 resolve -1
+name 0 named 1
+name of an unknown display 1001
+enable by avid -1 enabled 0 can change 1
+power -1 state 4294967295
+panels -1 count 99
+display component -1 set
+graphic info -1 set set
+remove notify 0 messages:

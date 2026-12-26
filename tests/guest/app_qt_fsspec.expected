@@ -1,0 +1,9 @@
+spec -43
+create 0 movie 1
+add resource 0 id 128
+close 0
+file exists 0
+open 0
+from file 0 id 128 duration 40 samples 2
+alias data reference resolves 0 to movie.mov
+delete 0 gone -43

@@ -1,0 +1,74 @@
+file ref 0 alis
+== made.dat
+component dhlr alis appl
+can use 0 read 1 write 1
+ref before setting 0 0
+read closed -2047 set ref -2000 get ref 0 1 same 0 1
+create 0 again 0 replacing 0
+write closed -2043 open 0 again -2044
+put 0 then 0 at 20 write 0 write64 0 append 0 at 25 size 0 0:28 flush 0 finish 0
+size 0 28
+preextend -2147450878 0 64 -2147450878 99 size 28
+cut 0 64 0 close 0 again -2045 size 24
+read open 0 again 0 get 0 '12XYZ6789abc' past the end 0 behind it 0 schedule 0 '012XYZ6789abcdefghijabcd' 64 0 'abcdef'
+buffers -2147450878 9 9
+availability -2147450878 -1 -1 64 -2147450878 in buffer -2147450878 ahead -2147450878 info 0 1
+name 0 made.dat type 0 MooV mime 0 'video/quicktime' ordering -2147450878
+target 0 is made.dat path 0 is .../qtdh/made.dat folder 0 alis is .../qtdh
+as own type 0 1 as url 0 file://
+device -2147450878 cache 0 set 0 temporary 0 f
+task 0 flush cache 0 time base 0 hints 0 64 -2147450878 time hints -2147450878 usage -2147450878
+type set 0 abcd rename 0 there 1 delete 0 there 0 again -43
+free 0 1 64 0 streaming 0 0 block 0 available -2000 64 -2000
+close 0 0
+file ref 0 alis
+== made.aif
+component dhlr alis appl
+can use 0 read 1 write 1
+ref before setting 0 0
+read closed -2047 set ref -2000 get ref 0 1 same 0 1
+create 0 again 0 replacing 0
+write closed -2043 open 0 again -2044
+put 0 then 0 at 20 write 0 write64 0 append 0 at 25 size 0 0:28 flush 0 finish 0
+size 0 28
+preextend -2147450878 0 64 -2147450878 99 size 28
+cut 0 64 0 close 0 again -2045 size 24
+read open 0 again 0 get 0 '12XYZ6789abc' past the end 0 behind it 0 schedule 0 '012XYZ6789abcdefghijabcd' 64 0 'abcdef'
+buffers -2147450878 9 9
+availability -2147450878 -1 -1 64 -2147450878 in buffer -2147450878 ahead -2147450878 info 0 1
+name 0 made.aif type 0 MooV mime 0 'video/quicktime' ordering -2147450878
+target 0 is made.aif path 0 is .../qtdh/made.aif folder 0 alis is .../qtdh
+as own type 0 1 as url 0 file://
+device -2147450878 cache 0 set 0 temporary 0 f
+task 0 flush cache 0 time base 0 hints 0 64 -2147450878 time hints -2147450878 usage -2147450878
+type set 0 abcd rename 0 there 1 delete 0 there 0 again -43
+free 0 1 64 0 streaming 0 0 block 0 available -2000 64 -2000
+close 0 0
+== a handle
+component dhlr hndl appl
+can use 0 read 1 write 1
+ref before setting 0 0
+read closed 0 set ref 0 get ref 0 1 same 0 1
+write closed 0 open 0 again 0
+put 0 then 0 at 20 write 0 flush 0 finish 0
+size 0 25
+preextend -2147450878 0 64 -2147450878 99 size 25
+cut 0 close 0 again 0 size 26
+read open 0 again 0 get 0 '12XY56789abc' past the end -39 behind it -39 schedule 0 '012XY56789abcdefghijabcd'
+buffers -2147450878 9 9
+availability -2147450878 -1 -1 64 -2147450878 in buffer -2147450878 ahead -2147450878 info 0 1
+name -50  type -50 none mime -50 '' ordering -2147450878
+target -50 is none path -50 is none folder -50 none
+ as url -2147450878 none
+device -2147450878 cache -2147450878 set -2147450878 temporary -2147450878 ffffffff
+task 0 flush cache 0 time base -2147450878 hints -2147450878 64 -2147450878 time hints -2147450878 usage -2147450878
+free 0 1 64 0 streaming 0 0 block 0 available 0 64 0
+close 0 0
+== references
+file url 0 alis name 0 is file.mov path 0 is .../qtdh/file.mov folder 0 alis is .../qtdh
+file url string 0 alis name 0 is file.mov path 0 is .../qtdh/file.mov folder 0 alis is .../qtdh
+web url 0 url  name 0 is a b.mov path 0 is /movies/a b.mov folder 0 url  is /movies
+folder and name 0 alis name 0 is new file.mov path 0 is .../qtdh/new file.mov folder 0 alis is .../qtdh
+file spec 0 alis name 0 is file.mov path 0 is .../qtdh/file.mov folder 0 alis is .../qtdh
+inside a folder 0 alis name 0 is inside.mov path 0 is .../qtdh/inside.mov folder 0 alis is .../qtdh
+can open a text 0 0 1 0 file 0 0 1 0 type MooV 0 0 1 0 extension png 0 0 0 0

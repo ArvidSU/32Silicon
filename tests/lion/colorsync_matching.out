@@ -1,0 +1,14 @@
+profiles: opened
+color world: 0 made
+color world info: 0 1 CMM 'appl'
+match colors: 0 grey ok white ok black ok
+check colors: 0 bits 40
+match bitmap in place: 0 grey ok red ok ok ok
+match bitmap to ARGB: 0 grey ok
+bitmap in the wrong space: -4209
+check bitmap: 0 bits 40
+match pixmap: 0 grey ok alpha ff
+concatenated world: 0 grey ok
+concatenate nothing: -50
+system to system world: 0 made
+platform colour space: 3 components

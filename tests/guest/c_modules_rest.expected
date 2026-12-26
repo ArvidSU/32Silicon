@@ -1,0 +1,20 @@
+defined 1 0 hint 1 0 bound 1 1 1 1
+symbol 1 calls 77 module 1 named the program library 1
+program named header 1
+exit 3 exit 4 exit 5 fmtmsg 0
+| at 5: Invalid argument
+| at 5
+| at 5: No such file or directory
+| child 0: Permission denied
+| child 1: Operation not permitted
+| child 2
+| s32:test: ERROR: text
+| TO FIX: do it s32:test:001
+| program 1 thread 1 zone 7 text
+fstatx 0 size 0 mode 0 600 lstatx 0 fchmodx 0 640 mkfifox 0 1 mkdirx 0 1 700
+hfs 0 hfs nothing -1
+notify by port 0 message 0 token 1 register 0 abort 1 fd -1
+message destroyed: memory gone 0
+types: CFAttributedString CFBag CFBinaryHeap CFBitVector CFCalendar CFCharacterSet CFDateFormatter CFFileDescriptor CFMachPort CFMessagePort CFNumberFormatter CFBundle CFReadStream CFRunLoopObserver CFRunLoopTimer CFSocket CFStringTokenizer CFURLEnumerator CFUUID CFUserNotification CFWriteStream CFXMLNode CFXMLParser
+executable kinds 1 1
+a mutable one is of the same type 1

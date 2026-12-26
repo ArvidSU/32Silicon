@@ -1,0 +1,24 @@
+static: try 0 again 16 other thread 16 unlock 0 -1 extra 0 destroy 0 twice 22 then unlock 22 try 22
+zeroed: try 22 again 22 other thread 22 unlock 22 -1 extra 22 destroy 22 twice 22 then unlock 22 try 22
+type 0 settype 0 now 0: try 0 again 16 other thread 16 unlock 0 -1 extra 0 destroy 0 twice 22 then unlock 22 try 22
+type 1 settype 0 now 1: try 0 again 11 other thread 16 unlock 0 -1 extra 1 destroy 0 twice 22 then unlock 22 try 22
+type 2 settype 0 now 2: try 0 again 0 other thread 16 unlock 0 0 extra 1 destroy 0 twice 22 then unlock 22 try 22
+type 3 settype 2200 now 0: try 0 again 16 other thread 16 unlock 0 -1 extra 0 destroy 0 twice 22 then unlock 22 try 22
+copied recursive: 0 0 original 0
+static initializer over a locked recursive one: 0 16
+init over a locked one: 0 0
+mutexattr destroy 0 then settype 22 gettype 22 -1 init with it 22
+pshared 0 1 set shared 0 bad 22 protocol 0 0 set 0 bad 22 now 1 ceiling 0 0 bad 0
+unlocked by another thread 0 then try 0
+errorcheck unlocked by another thread 1 then try 11
+zeroed cond signal 22 broadcast 22 wait 22 destroy 22
+static cond destroy 0 then signal 22 init 0 again 0 wait 60 wait unlocked errorcheck 22 plain 22 then try 0
+negative relative 22 long gone with too many nanoseconds 60
+zeroed rwlock rd 22 unlock 22 destroy 22
+rwlock unlock unlocked 0 rd 0 other rd 0 other wr 16 destroy held 16
+write lock 0 again 16 other rd 16 unlock 0 destroy 0 then rd 22 destroy 22
+key in range 1 delete 0 twice 22 value in other thread 0x0 set far 22 delete far 22
+zeroed attr stacksize 22 set 22 create 22 destroy 22
+guard 0 4096 odd 22 set 0 8192 8k stack 0 4k 22 detach bad 22 inherit 0 1 bad 22 set 0 2 policy 0 1 set 0 2 bad 22 param 0 40 scope 0 1 process 45 stackaddr 0 0x0
+concurrency 0 set 0 3 setname 0 getname 0 lion
+sched 0 1 31 bad policy 22 priority 100 0 round robin 0 now 2 40

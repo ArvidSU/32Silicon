@@ -1,0 +1,21 @@
+defaults: movie 0, controller 1, rate 1.00, volume 1.00, muted 0, loop 0, selection only 0, editable 1, playing 0
+view keeps the movie 1, controller 0 in a window 1
+started: playing 1
+advances while the run loop runs 1
+stopped: playing 0, holds still 1
+normal mode at the end: playing 0, at the end 1
+looping: playing 1, wrapped 1
+volume 0.50, movie volume 128
+muted 1, movie volume -128, volume -0.50
+unmuted movie volume 128
+volume set while muted: muted 1, movie volume 64, volume -0.25
+unmuted again: movie volume 64, volume 0.25
+rate 2.00, movie rate 2
+movie rect with controller 0 0 200 116
+sizes for magnification 1: 4x18, 2: 8x20
+resized frame 8x20
+controller hidden 0, frame 8x4, movie rect 0 0 8 4
+editable 1, selection only 1
+subclass: starts 1, playing 1
+unarchived: movie 1200, controller 0, rate 2.00, volume -0.25, muted 1, loop 2, selection only 1, editable 0
+unarchived: movie 1200, controller 0, rate 2.00, volume -0.25, muted 1, loop 2, selection only 1, editable 0

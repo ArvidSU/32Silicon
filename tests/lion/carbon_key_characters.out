@@ -1,0 +1,17 @@
+left: character 1c key code 7b
+right: character 1d key code 7c
+up: character 1e key code 7e
+down: character 1f key code 7d
+home: character 01 key code 73
+end: character 04 key code 77
+page up: character 0b key code 74
+page down: character 0c key code 79
+delete: character 08 key code 33
+forward delete: character 7f key code 75
+help: character 05 key code 72
+clear: character 1b key code 47
+F5: character 10 key code 60
+return: character 0d key code 24
+enter: character 03 key code 4c
+tab: character 09 key code 30
+escape: character 1b key code 35

@@ -1,0 +1,55 @@
+region 0
+needs display 1 0
+region: nothing then outer draws 10,10 to 70,80; inner draws 0,0 to 20,30;
+region taken back: nothing then nothing
+region with a hole: nothing then outer draws 60,60 to 120,130 (not a rectangle); inner draws 10,10 to 70,80 (not a rectangle);
+region outside: nothing then nothing
+no region -50
+no region: nothing then nothing
+subviews 0
+subviews in a shape: nothing then outer draws 40,40 to 70,70; inner draws 0,0 to 20,20;
+all subviews: nothing then outer draws 0,0 to 200,200; inner draws 0,0 to 100,100;
+subviews taken back: nothing then nothing
+scroll 0
+scrolled up: nothing then outer draws 0,90 to 200,100; inner draws 0,40 to 100,50;
+scrolled right: nothing then outer draws 0,0 to 15,200;
+scrolled away: nothing then outer draws 50,50 to 150,150; inner draws 0,0 to 100,100;
+scrolled by nothing: nothing then nothing
+enabled 0
+  outer 0 inner 0
+disabled: outer enabled changed; inner enabled changed; then nothing
+disabled again: nothing then nothing
+  outer 1 inner 0
+enabled, the inner one off: outer enabled changed; then nothing
+offscreen 0
+  at 30,5 clear
+  at 30,20 red
+  at 30,35 blue
+  at 30,50 clear
+no context -50 no image -50
+close box 'wind' 2: found, same id
+collapse box 'wind' 3: found, same id
+zoom box 'wind' 4: found, same id
+grow box 'wind' 7: found, same id
+content 'wind' 1: found, same id
+id at first 0 0
+before 'ABCD' 7: -30584
+set id 0
+after 'ABCD' 7: found, same id
+control id 1 7
+two with the same id: outer
+grow box transparent 0 set 0 now 1 back 0 now 0
+close box in the title bar 1, left of the zoom box 1
+grow box 15 x 15, 0,0 from the corner
+kinds 1 1, parent is the root 1
+visible 1 enabled 1
+hide close box 0 visible 0
+same view again 1
+fixed size: grow box -30584 zoom box 0 enabled 0
+removed 0
+  superview 0 window 0 subviews 0
+removed: outer loses a view; inner window changed; then outer draws 50,50 to 150,150;
+removed again 0
+retained 1
+put back 0
+put back: outer gets a view; inner window changed; then outer draws 50,50 to 150,150; inner draws 0,0 to 100,100;
