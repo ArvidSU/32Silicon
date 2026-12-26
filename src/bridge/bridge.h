@@ -164,7 +164,7 @@ void bridge_net_more_register(void);
 void bridge_stdio_more_register(void);
 void bridge_libc_more_register(void);
 uint32_t s32_signal_handler(int sig);
-void s32_guest_abort(void) __attribute__((noreturn));
+void s32_guest_abort(const char *what, uint32_t from) __attribute__((noreturn));
 uintptr_t s32_signals_host_thread(uint32_t guest);
 int s32_signals_with_thread(uint32_t guest, void (*use)(struct gthread *t, void *context), void *context);
 uint32_t s32_signals_guest_for_port(uint32_t port);

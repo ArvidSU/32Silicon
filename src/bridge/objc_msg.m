@@ -6,6 +6,7 @@
 #include "method_types.h"
 #include "glcontext.h"
 #include "../log.h"
+#include "../record.h"
 
 #import <AppKit/AppKit.h>
 
@@ -2155,14 +2156,16 @@ BRIDGE(b_report_uncaught)
 {
     id exception = objc_from_guest(A(c, 0));
     fflush(stdout);
+    char what[2048];
     if ([exception isKindOfClass:[NSException class]]) {
-        fprintf(stderr, "*** Terminating app due to uncaught exception '%s', reason: '%s'\n",
-                [[exception name] UTF8String], [[exception reason] UTF8String]);
+        snprintf(what, sizeof(what), "uncaught exception '%s', reason: '%s'", [[exception name] UTF8String],
+                 [[exception reason] UTF8String]);
     } else {
-        fprintf(stderr, "*** Terminating app due to uncaught exception of class %s\n",
-                exception ? object_getClassName(exception) : "nil");
+        snprintf(what, sizeof(what), "uncaught exception of class %s", exception ? object_getClassName(exception) : "nil");
     }
+    fprintf(stderr, "*** Terminating app due to %s\n", what);
     fflush(stderr);
+    s32_record_crash(what, "objc_exception_throw");
 }
 
 void objc_note_exception(id exception)

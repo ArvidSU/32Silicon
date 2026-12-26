@@ -64,7 +64,7 @@ The summary ranks runs by failure, so the biggest group is fixed first, and runn
 
 ## Let users report what nobody tested
 
-Every app patched or exported by the 32Silicon app writes a record of its last run beside its log. **Save Diagnostics…** collects those records and crash reports in a `.zip` for a bug report. Nothing is sent anywhere.
+Every app patched or exported by the 32Silicon app writes a record of its last run beside its log. **Save Diagnostics…** collects those records, the logs and crash reports in a `.zip` for a bug report. Nothing is sent anywhere.
 
 ## Coverage by family
 

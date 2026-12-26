@@ -11,6 +11,7 @@ enum Diagnostics {
     static let recentDays = 30.0
     static let maxRecords = 50
     static let maxCrashReports = 20
+    static let maxLogBytes: UInt64 = 256 * 1024
     static let guestKeys = ["S32GuestApp", "S32GuestImage", "S32GuestImages", "S32Treatment"]
 
     static var home: URL {
@@ -24,9 +25,12 @@ enum Diagnostics {
         var items = [DiagnosticItem(path: "About.txt", source: nil, generated: about())]
         let records = recent(in: logs, limit: maxRecords) { $0.hasSuffix(".record.json") }
         items += records.map { DiagnosticItem(path: "Launch Records/\($0.lastPathComponent)", source: $0, generated: nil) }
-        let bundles = records.compactMap(recordBundle)
+        let logFiles = recent(in: logs, limit: maxRecords) { $0.hasSuffix(".log") }
+        items += logFiles.map { DiagnosticItem(path: "Logs/\($0.lastPathComponent)", source: $0, generated: nil) }
+        let bundles = records.compactMap { recordText($0, "bundle") }
+        let identifiers = Set(records.compactMap { recordText($0, "identifier") })
         let reports = recent(in: crashReports, limit: .max) { $0.hasSuffix(".ips") || $0.hasSuffix(".crash") }
-            .filter { isOurs($0, bundles: bundles) }
+            .filter { isOurs($0, bundles: bundles, identifiers: identifiers) }
             .prefix(maxCrashReports)
         items += reports.map { DiagnosticItem(path: "Crash Reports/\($0.lastPathComponent)", source: $0, generated: nil) }
         return items
@@ -40,16 +44,16 @@ enum Diagnostics {
         for item in items {
             let target = folder.appendingPathComponent(item.path)
             try fileManager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-            var data: Data
-            if let text = item.generated {
-                data = Data(text.utf8)
-            } else if let source = item.source, let contents = try? Data(contentsOf: source) {
-                data = contents
+            let text: String
+            if let generated = item.generated {
+                text = generated
+            } else if let source = item.source, let contents = contents(of: source) {
+                // a program may print bytes that aren't UTF-8; the home folder is hidden all the same
+                text = String(decoding: contents, as: UTF8.self)
             } else {
                 continue
             }
-            if let text = String(data: data, encoding: .utf8) { data = Data(hidingHome(in: text).utf8) }
-            try data.write(to: target)
+            try Data(hidingHome(in: text).utf8).write(to: target)
         }
         if fileManager.fileExists(atPath: output.path) { try fileManager.removeItem(at: output) }
         let result = Shell.run("/usr/bin/ditto", ["-c", "-k", "--keepParent", folder.path, output.path])
@@ -65,9 +69,10 @@ enum Diagnostics {
             return [path, String(cString: resolved)]
         }
         var result = text
+        // in any case: some programs print the paths they open in lower case
         for path in Set(homes.filter { $0.count > 1 }).sorted(by: { $0.count > $1.count }) {
-            result = result.replacingOccurrences(of: path, with: "~")
-            result = result.replacingOccurrences(of: path.replacingOccurrences(of: "/", with: "\\/"), with: "~")
+            result = result.replacingOccurrences(of: path, with: "~", options: .caseInsensitive)
+            result = result.replacingOccurrences(of: path.replacingOccurrences(of: "/", with: "\\/"), with: "~", options: .caseInsensitive)
         }
         return result
     }
@@ -113,14 +118,27 @@ enum Diagnostics {
         return dated.sorted { $0.1 > $1.1 }.prefix(limit).map { $0.0 }
     }
 
-    private static func recordBundle(_ record: URL) -> String? {
-        guard let data = try? Data(contentsOf: record),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let bundle = json["bundle"] as? String, !bundle.isEmpty else { return nil }
-        return bundle
+    /// A file's contents; of a log, which grows with every run, only whole lines from its end.
+    private static func contents(of source: URL) -> Data? {
+        guard source.pathExtension == "log" else { return try? Data(contentsOf: source) }
+        guard let file = try? FileHandle(forReadingFrom: source) else { return nil }
+        defer { try? file.close() }
+        guard let size = try? file.seekToEnd() else { return nil }
+        let start = size > maxLogBytes ? size - maxLogBytes : 0
+        guard (try? file.seek(toOffset: start)) != nil, let data = try? file.readToEnd() ?? Data() else { return nil }
+        guard start > 0 else { return data }
+        guard let newline = data.firstIndex(of: UInt8(ascii: "\n")) else { return Data() }
+        return Data(data[data.index(after: newline)...])
     }
 
-    static func isOurs(_ report: URL, bundles: [String]) -> Bool {
+    private static func recordText(_ record: URL, _ key: String) -> String? {
+        guard let data = try? Data(contentsOf: record),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let text = json[key] as? String, !text.isEmpty else { return nil }
+        return text
+    }
+
+    static func isOurs(_ report: URL, bundles: [String], identifiers: Set<String>) -> Bool {
         guard let data = try? Data(contentsOf: report) else { return false }
         var identifier = "", names: [String] = [], path = ""
         if report.pathExtension == "ips" {
@@ -147,6 +165,8 @@ enum Diagnostics {
             }
         }
         if identifier.hasPrefix("32silicon.") || identifier == "local.32silicon.app" { return true }
+        // macOS writes "/Users/USER/…/Steam/*/…" for the path of some programs, so a program's identifier counts too
+        if identifiers.contains(identifier) { return true }
         if names.contains(where: { $0.lowercased() == "32silicon" }) { return true }
         guard !path.isEmpty else { return false }
         if path.contains("/32Silicon.app/") { return true }

@@ -101,7 +101,7 @@ BRIDGE(b_abort)
     s32_error("guest called abort() from 0x%08x (%s+0x%x)", c->ret, caller ? caller : "?", offset);
     cpu_report_current("abort()");
     fflush(stderr);
-    s32_guest_abort();
+    s32_guest_abort("abort()", c->ret);
 }
 BRIDGE(b_eprintf)
 {
@@ -114,7 +114,7 @@ BRIDGE(b_eprintf)
     fflush(stderr);
     s32_buffer_free(&text);
     cpu_report_current("__eprintf");
-    s32_guest_abort();
+    s32_guest_abort("__eprintf", c->ret);
 }
 BRIDGE(b_assert_rtn)
 {
@@ -122,7 +122,7 @@ BRIDGE(b_assert_rtn)
     fprintf(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n",
             AS(c, 3) ? AS(c, 3) : "?", AS(c, 0) ? AS(c, 0) : "?", AS(c, 1) ? AS(c, 1) : "?", (int)A(c, 2));
     cpu_report_current("assertion failure");
-    s32_guest_abort();
+    s32_guest_abort("assertion failure", c->ret);
 }
 
 static void add_exit_handler(uint32_t function, uint32_t argument, int with_argument)

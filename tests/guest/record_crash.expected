@@ -1,0 +1,3 @@
+abort: [abort()]
+assert: [assertion failure]
+exit: []
