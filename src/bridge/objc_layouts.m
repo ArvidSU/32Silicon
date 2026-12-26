@@ -50,21 +50,7 @@ static void type_to_guest(const char *host, char *out, size_t size)
 /* the type this Mac needs for a value a program described */
 static void type_to_host(const char *guest, char *out, size_t size)
 {
-    static const char *const names[][2] = {{"{_NSRect=", "{CGRect="}, {"{_NSPoint=", "{CGPoint="}, {"{_NSSize=", "{CGSize="}};
-    char wide[1024];
-    otype_host_from_guest(guest, wide, sizeof(wide));
-    size_t n = 0;
-    for (const char *t = wide; *t && n + 10 < size;) {
-        int k = 0;
-        while (k < 3 && strncmp(t, names[k][0], strlen(names[k][0]))) ++k;
-        if (k < 3) {
-            n += (size_t)snprintf(out + n, size - n, "%s", names[k][1]);
-            t += strlen(names[k][0]);
-        } else {
-            out[n++] = *t++;
-        }
-    }
-    out[n] = '\0';
+    otype_host_from_guest(guest, out, size);
 }
 
 static const char value_type_key;
