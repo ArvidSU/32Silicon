@@ -13,7 +13,7 @@ uint8_t *gmem_base;
 uint8_t *gmem_low;
 int gmem_low_state;
 
-static int identity_mode;
+static int identity_mode, zero_open;
 static size_t host_page;
 static uint8_t pages[1u << 20] __attribute__((aligned(8)));
 static uint32_t mapped_below = GMEM_MMAP_LOW >> 12;
@@ -190,7 +190,14 @@ static int range_ok(uint32_t address, uint32_t size)
 {
     if (size == 0 || (address & (GMEM_PAGE - 1)) || (size & (GMEM_PAGE - 1))) return 0;
     if ((uint64_t)address + size > guest_window()) return 0;
-    return address >= GMEM_PAGE;
+    return address >= GMEM_PAGE || zero_open;
+}
+
+/* for a program linked without a page zero */
+int gmem_open_zero(void)
+{
+    zero_open = !identity_mode;
+    return zero_open;
 }
 
 static int free_locked(uint32_t address, uint32_t size)

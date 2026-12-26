@@ -52,6 +52,12 @@ static int fail(const char *path, const char *message)
     return -1;
 }
 
+/* As the kernel sees it: whatever its name, a segment at 0 with nothing in it that nobody may touch. */
+static int keeps_nothing(const struct gsegment *s)
+{
+    return !s->vmsize || !strcmp(s->name, SEG_PAGEZERO) || (!s->vmaddr && !s->filesize && !s->initprot && !s->maxprot);
+}
+
 static int inside(size_t offset, size_t length, size_t size)
 {
     return offset <= size && length <= size - offset;
@@ -307,7 +313,7 @@ static int parse_commands(struct gimage *image)
     }
     for (unsigned k = 0; k < image->nsegments; ++k) {
         struct gsegment *s = &image->segments[k];
-        if (!s->vmsize || !strcmp(s->name, SEG_PAGEZERO)) continue;
+        if (keeps_nothing(s)) continue;
         if (s->vmaddr < image->low) image->low = s->vmaddr;
         if (s->vmaddr + s->vmsize > image->high) image->high = s->vmaddr + s->vmsize;
     }
@@ -333,10 +339,12 @@ static int map_image(struct gimage *image, int fixed)
     uint32_t span = ((image->high + GMEM_PAGE - 1) & ~(uint32_t)(GMEM_PAGE - 1)) - low;
     uint32_t slide = 0;
     if (fixed || (low >= GMEM_PAGE && gmem_is_free(low, span))) {
+        if (low < GMEM_PAGE && !gmem_open_zero()) return fail(image->path, "programs at address 0 need Apple silicon");
         if (!gmem_is_free(low, span)) {
-            return fail(image->path, "the image's fixed address range is already in use");
+            char taken[120];
+            snprintf(taken, sizeof(taken), "it can only load at 0x%08x-0x%08x, and 32Silicon uses part of that itself", low, low + span - 1);
+            return fail(image->path, taken);
         }
-        if (low < GMEM_PAGE) return fail(image->path, "the image wants to load at address 0");
     } else {
         if (!needs_slide_info(image) && image->filetype != MH_BUNDLE) {
             s32_warn("%s: moved from its preferred address without relocation info", image->path);
@@ -348,11 +356,12 @@ static int map_image(struct gimage *image, int fixed)
     image->slide = slide;
     for (unsigned k = 0; k < image->nsegments; ++k) {
         struct gsegment *s = &image->segments[k];
-        if (!s->vmsize || !strcmp(s->name, SEG_PAGEZERO)) continue;
+        if (keeps_nothing(s)) continue;
         uint32_t address = s->vmaddr + slide;
         uint32_t start = address & ~(uint32_t)(GMEM_PAGE - 1);
         uint32_t size = ((address + s->vmsize + GMEM_PAGE - 1) & ~(uint32_t)(GMEM_PAGE - 1)) - start;
-        if (!gmem_map(start, size, GPROT_RW, 1)) return fail(image->path, "could not map a segment");
+        gmem_map(start, size, GPROT_RW, 1);
+        if (gmem_page_prot(start) < 0) return fail(image->path, "could not map a segment");
         if (s->filesize) memcpy(g2h(address), image->file + s->fileoff, s->filesize);
         if (s->fileoff == 0 && s->filesize) image->header = address;
     }
@@ -375,7 +384,7 @@ int loader_only_code_below(uint32_t end)
     if (!image || image->slide || image->header != GMEM_PAGE) return 0;
     for (unsigned k = 0; k < image->nsegments; ++k) {
         const struct gsegment *s = &image->segments[k];
-        if (s->vmsize && s->vmaddr < end && strcmp(s->name, SEG_PAGEZERO) && strcmp(s->name, SEG_TEXT)) return 0;
+        if (!keeps_nothing(s) && s->vmaddr < end && strcmp(s->name, SEG_TEXT)) return 0;
     }
     for (unsigned k = 0; k < image->nsections; ++k) {
         const struct gsection *s = &image->sections[k];
@@ -388,7 +397,7 @@ static void protect_image(struct gimage *image)
 {
     for (unsigned k = 0; k < image->nsegments; ++k) {
         struct gsegment *s = &image->segments[k];
-        if (!s->vmsize || !strcmp(s->name, SEG_PAGEZERO)) continue;
+        if (keeps_nothing(s)) continue;
         int prot = 0;
         if (s->initprot & VM_PROT_READ) prot |= GPROT_R;
         if (s->initprot & VM_PROT_WRITE) prot |= GPROT_W;

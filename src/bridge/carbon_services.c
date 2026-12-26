@@ -68,7 +68,7 @@ static int32_t machine_name(void)
 static int linked_before_10_5(void)
 {
     uint32_t header = loader_main ? loader_main->header : 0;
-    uint32_t count = header ? gr32(header + 16) : 0, at = header + 28;
+    uint32_t count = loader_main ? gr32(header + 16) : 0, at = header + 28;
     for (uint32_t k = 0; k < count; ++k, at += gr32(at + 4)) {
         if (gr32(at) != LC_LOAD_DYLIB || strcmp(gp(at + gr32(at + 8)), "/usr/lib/libSystem.B.dylib")) continue;
         uint32_t major = gr32(at + 16) >> 16;

@@ -1,0 +1,9 @@
+header at 0x0, first word feedface
+main below 0x4000: 1
+image 0: header 1, slide 0
+big 7, heap 9, data 5
+sorted 1 2 5 9
+dlopen 1, dlsym 42, dlclose 0
+dladdr 1, base 0x0, name find_me
+__text: 1, holds main: 1
+__data: 1, __DATA: 1

@@ -31,6 +31,7 @@ enum {
 
 int gmem_init(void);
 int gmem_identity(void);
+int gmem_open_zero(void);
 
 static inline void *g2h(uint32_t address)
 {

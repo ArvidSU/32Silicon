@@ -15,7 +15,8 @@ usage: i386ld.py [--format classic|compressed] [--entry thread|main]
                  [-dylib -install_name NAME [-current_version V]
                   [-compatibility_version V]]
                  [-dylib_file INSTALL_NAME=PATH]... [-rpath PATH]...
-                 [-libsystem_version V] [-headerpad HEX]
+                 [-libsystem_version V] [-headerpad HEX] [-image_base HEX]
+                 [-pagezero_name NAME]
                  [-o OUTPUT] INPUT...
 
 INPUTs are i386 (thin or fat) MH_OBJECT files, plus MH_DYLIB files that
@@ -577,6 +578,8 @@ class Options(object):
         self.compat_version = 0x10000
         self.libsystem_version = 0x10000
         self.headerpad = 0
+        self.image_base = None
+        self.pagezero_name = '__PAGEZERO'
         self.dylib_files = []
         self.rpaths = []
         self.inputs = []
@@ -748,7 +751,7 @@ class Linker(object):
         self.classic = opts.format == 'classic'
         self.is_dylib = opts.dylib
         self.entry = opts.entry or ('thread' if self.classic else 'main')
-        self.base = 0 if self.is_dylib else 0x1000
+        self.base = opts.image_base if opts.image_base is not None else 0 if self.is_dylib else 0x1000
         self.objects = []
         self.globals = {}
         self.dylibs = [Dylib(LIBSYSTEM, current=opts.libsystem_version)]
@@ -969,7 +972,8 @@ class Linker(object):
         names = ['__TEXT', '__DATA'] + [n for n in segs if n not in ('__TEXT', '__DATA', '__IMPORT')] + ['__IMPORT']
         self.segments = []
         if not self.is_dylib:
-            self.segments.append(Segment('__PAGEZERO', 0, 0))
+            if self.base:
+                self.segments.append(Segment('__PAGEZERO', 0, 0))
         for name in names:
             if name not in segs and name != '__TEXT':
                 continue
@@ -1012,7 +1016,7 @@ class Linker(object):
         fileoff = 0
         for seg in self.segments:
             if seg.name == '__PAGEZERO':
-                seg.vmsize = 0x1000
+                seg.vmsize = self.base
                 continue
             if seg is self.linkedit:
                 break
@@ -1539,7 +1543,8 @@ class Linker(object):
     def load_commands(self):
         cmds = bytearray()
         for seg in self.segments:
-            cmds += struct.pack('<II16sIIIIiiII', LC_SEGMENT, 56 + 68 * len(seg.sections), name16(seg.name),
+            cmds += struct.pack('<II16sIIIIiiII', LC_SEGMENT, 56 + 68 * len(seg.sections),
+                                name16(self.opts.pagezero_name if seg.name == '__PAGEZERO' else seg.name),
                                 seg.vmaddr, seg.vmsize, seg.fileoff, seg.filesize,
                                 seg.maxprot, seg.initprot, len(seg.sections), 0)
             for sec in seg.sections:
@@ -1635,7 +1640,8 @@ class Linker(object):
 def parse_args(argv):
     opts = Options()
     takes_value = {'-o', '--format', '--entry', '-install_name', '-dylib_install_name', '-current_version',
-                   '-compatibility_version', '-dylib_file', '-rpath', '-arch', '-libsystem_version', '-headerpad'}
+                   '-compatibility_version', '-dylib_file', '-rpath', '-arch', '-libsystem_version', '-headerpad', '-image_base',
+                   '-pagezero_name'}
     i = 0
     while i < len(argv):
         arg = argv[i]
@@ -1668,6 +1674,10 @@ def parse_args(argv):
             opts.compat_version = parse_version(value)
         elif arg == '-libsystem_version':
             opts.libsystem_version = parse_version(value)
+        elif arg == '-image_base':
+            opts.image_base = int(value, 16)
+        elif arg == '-pagezero_name':
+            opts.pagezero_name = value
         elif arg == '-headerpad':
             opts.headerpad = int(value, 16)
         elif arg == '-dylib_file':

@@ -207,7 +207,7 @@ BRIDGE(b_dyld_get_image_header)
 }
 static uint32_t find_segment(uint32_t header, const char *segname)
 {
-    if (!header || gr32(header) != 0xfeedfaceu) return 0;
+    if (gmem_page_prot(header) < 0 || gr32(header) != 0xfeedfaceu) return 0;
     uint32_t ncmds = gr32(header + 16), at = header + 28;
     for (uint32_t k = 0; k < ncmds; ++k) {
         uint32_t cmd = gr32(at), size = gr32(at + 4);
@@ -1340,7 +1340,7 @@ static uint32_t main_version_min(uint32_t *sdk)
 {
     uint32_t header = main_header();
     *sdk = 0;
-    if (!header || gr32(header) != 0xfeedfaceu) return 0;
+    if (gmem_page_prot(header) < 0 || gr32(header) != 0xfeedfaceu) return 0;
     uint32_t ncmds = gr32(header + 16), at = header + 28;
     for (uint32_t k = 0; k < ncmds; ++k) {
         uint32_t cmd = gr32(at), size = gr32(at + 4);

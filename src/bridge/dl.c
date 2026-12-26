@@ -117,6 +117,12 @@ static const char *refusal(const char *path)
     return text;
 }
 
+/* a program at address 0 has no address to give */
+static uint32_t handle_of(const struct gimage *image)
+{
+    return image->header ? image->header : 1;
+}
+
 struct search {
     struct gimage *requester;
     int flags;
@@ -146,7 +152,7 @@ static int attempt(struct search *s, const char *path)
             loader_run_initializers(image);
             bridge_notify_image_added(image);
         }
-        s->handle = image->header;
+        s->handle = handle_of(image);
         return 1;
     }
     s->handle = s->flags & RTLD_NOLOAD ? 0 : steamclient_open(path);
@@ -191,7 +197,7 @@ BRIDGE(b_dlopen)
     problem[0] = '\0';
     pthread_mutex_lock(&lock);
     struct gimage *requester = loader_image_at(c->ret);
-    uint32_t handle = path ? open_library(path, flags, requester ? requester : loader_main) : loader_main ? loader_main->header : 1;
+    uint32_t handle = path ? open_library(path, flags, requester ? requester : loader_main) : loader_main ? handle_of(loader_main) : 1;
     if (!handle && flags & RTLD_NOLOAD) problem[0] = '\0';
     pthread_mutex_unlock(&lock);
     R32(c, handle);
@@ -237,7 +243,7 @@ BRIDGE(b_dlsym)
     problem[0] = '\0';
     struct gimage *image = NULL, *caller = loader_image_at(c->ret);
     for (struct gimage *k = loader_images; k; k = k->next)
-        if (k->header == handle) image = k;
+        if (handle_of(k) == handle) image = k;
     int known = 1;
     if (s32_host && s32_host->steamclient_handle(handle)) {
         address = s32_host->steamclient_symbol(name);
@@ -270,7 +276,7 @@ BRIDGE(b_dlclose)
 {
     uint32_t handle = A(c, 0);
     int known = (s32_host && s32_host->steamclient_handle(handle)) || (handle >= HANDLE_HOST && handle < HANDLE_HOST + library_count);
-    for (struct gimage *k = loader_images; k && !known; k = k->next) known = k->header == handle;
+    for (struct gimage *k = loader_images; k && !known; k = k->next) known = handle_of(k) == handle;
     problem[0] = '\0';
     if (!known) snprintf(problem, sizeof(problem), "invalid handle passed to dlclose()");
     R32(c, known ? 0 : (uint32_t)-1);
