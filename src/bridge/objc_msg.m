@@ -1999,6 +1999,24 @@ static unsigned kvo_observed;
 static struct umap kvo_blocks;
 static int kvo_is_observed(uint32_t block);
 static int kvo_routes_to_host(uint32_t block, struct gclass *g, uint32_t gsel);
+static IMP own_imp(Class cls, SEL sel);
+static int our_imp(IMP imp);
+
+/* A method the program added to a host class that one of its own classes descends from. Called through the host it would
+   lose its variable arguments. */
+static struct gmethod *inherited_category_method(struct gclass *g, uint32_t gsel)
+{
+    if (!objc_host_categories_exist()) return NULL;
+    SEL sel = sel_host(gsel);
+    for (Class k = g->native; k; k = class_getSuperclass(k)) {
+        struct gclass *category = objc_host_category_record(k, 0);
+        struct gmethod *m = category ? gclass_find_own(category, gsel) : NULL;
+        if (m) return m;
+        IMP imp = own_imp(k, sel);
+        if (imp && !our_imp(imp)) return NULL;
+    }
+    return NULL;
+}
 
 uint32_t objc_lookup_imp(uint32_t self, uint32_t gsel, int stret)
 {
@@ -2026,6 +2044,7 @@ uint32_t objc_lookup_imp(uint32_t self, uint32_t gsel, int stret)
         if (__atomic_load_n(&k->init_state, __ATOMIC_ACQUIRE) != 2) gclass_ensure_initialized(k);
         if (observed && !g->meta && kvo_routes_to_host(self, g, gsel)) return forwarders[stret ? 1 : 0];
         struct gmethod *m = gclass_find(g, gsel);
+        if (!m) m = inherited_category_method(g, gsel);
         if (objc_trace > 1 && m) {
             fprintf(stderr, "32silicon: objc: guest sends %c[%s %s] (guest)\n", g->meta ? '+' : '-', g->name,
                     gmem_is_mapped(gsel, 1) ? (const char *)g2h(gsel) : "?");
@@ -2072,6 +2091,7 @@ static uint32_t lookup_super(uint32_t super_struct, uint32_t gsel, int stret)
     Class host;
     if (g) {
         struct gmethod *m = gclass_find(g, gsel);
+        if (!m) m = inherited_category_method(g, gsel);
         if (m && t && stable && t->generation == generation &&
             __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation) {
             struct send_entry *e = &t->super[send_slot(start, raw, SUPER_SLOTS)];
