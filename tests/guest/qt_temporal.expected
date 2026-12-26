@@ -1,10 +1,10 @@
 hvc1: find 0, decompressor 1
 hev1: find 0, decompressor 1
-avc1: 3 key frames in 30
+avc1: starts with a key frame 1, no more than 10 apart 1, other frames between them 1
 avc1: forward 30/30, backward 30/30, jumps 12/12
 avc1 avc1
 avc1 from the file: forward 30/30, backward 30/30, jumps 12/12
-hvc1: 3 key frames in 30
+hvc1: starts with a key frame 1, no more than 10 apart 1, other frames between them 1
 hvc1: forward 30/30, backward 30/30, jumps 12/12
 hvc1 hvc1
 hvc1 from the file: forward 30/30, backward 30/30, jumps 12/12

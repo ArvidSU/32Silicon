@@ -50,7 +50,12 @@ static int frame_shown(GWorldPtr gw)
     return distance < 45 ? best : -1;
 }
 
-static Movie encoded_movie(CodecType type, CodecQ temporal, int *keys)
+/* longest: the most frames from one key frame to the next, or to the end */
+struct keys {
+    int count, first, longest;
+};
+
+static Movie encoded_movie(CodecType type, CodecQ temporal, struct keys *keys)
 {
     Rect r = {0, 0, HEIGHT, WIDTH};
     GWorldPtr gw = NULL;
@@ -74,7 +79,8 @@ static Movie encoded_movie(CodecType type, CodecQ temporal, int *keys)
     Track track = NewMovieTrack(movie, WIDTH << 16, HEIGHT << 16, 0);
     Media media = NewTrackMedia(track, VideoMediaType, 30, NULL, 0);
     BeginMediaEdits(media);
-    *keys = 0;
+    memset(keys, 0, sizeof(*keys));
+    int since = 0;
     for (int k = 0; k < FRAMES && !err; ++k) {
         unsigned char rgb[3];
         code_color(k, rgb);
@@ -85,7 +91,12 @@ static Movie encoded_movie(CodecType type, CodecQ temporal, int *keys)
         err = CompressSequenceFrame(seq, pm, &r, 0, *data, &size, &similarity, NULL);
         HUnlock(data);
         if (!err) {
-            if (!similarity) ++*keys;
+            if (!similarity) {
+                ++keys->count;
+                if (!k) keys->first = 1;
+                since = 0;
+            }
+            if (++since > keys->longest) keys->longest = since;
             err = AddMediaSample(media, data, 0, size, 1, (SampleDescriptionHandle)desc, 1,
                                  similarity ? mediaSampleNotSync : 0, NULL);
         }
@@ -141,10 +152,16 @@ static Movie saved_copy(Movie movie, const char *path)
 
 static void temporal(CodecType type, const char *name, CodecQ quality, const char *dir)
 {
-    int keys = 0;
+    struct keys keys;
     Movie movie = encoded_movie(type, quality, &keys);
     if (!movie) return;
-    printf("%s: %d key frames in %d\n", name, keys, FRAMES);
+    /* the rate is a maximum: the hardware encoder adds key frames of its own at times, when other programs use it too */
+    if (quality) {
+        printf("%s: starts with a key frame %d, no more than %d apart %d, other frames between them %d\n", name, keys.first,
+               KEY_RATE, keys.longest <= KEY_RATE, keys.count < FRAMES);
+    } else {
+        printf("%s: %d key frames in %d\n", name, keys.count, FRAMES);
+    }
     check_order(name, movie);
     char path[1024];
     snprintf(path, sizeof(path), "%s/qt-temporal-%s.mov", dir, name);
