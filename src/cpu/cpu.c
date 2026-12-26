@@ -106,7 +106,7 @@ static struct gthread *attach_with_stack(uint32_t stack_size)
     gmem_protect(region, 0x10000, GPROT_NONE);
     t->stack_low = region + 0x10000;
     t->stack_high = region + 0x10000 + stack_size;
-    t->tsd = gcalloc(1, 0x400);
+    t->tsd = gcalloc(1, 0x480);
     t->errno_cell = gcalloc(1, 16);
     if (!t->tsd || !t->errno_cell) s32_fatal("out of guest memory for thread state");
     gw32(t->tsd, t->tsd);

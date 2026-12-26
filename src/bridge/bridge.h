@@ -100,6 +100,7 @@ void bridge_upp_invoke6(struct gcall *c);
 void bridge_upp_invoke7(struct gcall *c);
 uint32_t s32_dyld_all_image_infos(void);
 uint32_t s32_tsd_key_create(uint32_t destructor);
+uint32_t s32_tsd_offset(void);
 uint32_t s32_tlv_register(uint32_t start, uint32_t size);
 void s32_host_framework_preload(const char *path);
 uint32_t s32_steamclient_open(const char *path);

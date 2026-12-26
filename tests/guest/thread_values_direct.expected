@@ -1,0 +1,4 @@
+layout before 10.7: 1
+main thread: 1
+other threads: 4
+main thread unchanged: 1

@@ -1363,7 +1363,7 @@ static const struct os_release *reported_release(void)
         uint32_t sdk, least = main_version_min(&sdk);
         int least_minor = least >> 16 == 10 ? (int)(least >> 8 & 0xff) : 0;
         int sdk_minor = sdk >> 16 == 10 ? (int)(sdk >> 8 & 0xff) : 0;
-        if (least_minor >= 7) minor = least_minor > sdk_minor ? least_minor : sdk_minor;
+        minor = least_minor > sdk_minor ? least_minor : sdk_minor;
     } else {
         return &os_releases[0];
     }
@@ -1372,6 +1372,9 @@ static const struct os_release *reported_release(void)
     chosen = &os_releases[minor - 6];
     return chosen;
 }
+
+/* 32-bit programs that read thread values without a call expect them 0x48 bytes into the thread before 10.7, and at its start since. */
+uint32_t s32_tsd_offset(void) { return reported_release()->minor < 7 ? 0x48 : 0; }
 
 static void kernel_version(char *out, size_t size)
 {

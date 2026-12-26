@@ -411,7 +411,9 @@ BRIDGE(b_key_create)
     pthread_mutex_unlock(&keys_lock);
     R32(c, EAGAIN);
 }
-static void clear_key(struct gthread *t, void *context) { gw32(t->tsd + 4 * *(uint32_t *)context, 0); }
+static uint32_t key_slot(struct gthread *t, uint32_t key) { return t->tsd + s32_tsd_offset() + 4 * key; }
+
+static void clear_key(struct gthread *t, void *context) { gw32(key_slot(t, *(uint32_t *)context), 0); }
 
 BRIDGE(b_key_delete)
 {
@@ -427,7 +429,7 @@ BRIDGE(b_key_delete)
 }
 static uint32_t l_getspecific(const uint32_t *a)
 {
-    return a[0] < KEY_COUNT ? gr32(gthread_attach()->tsd + 4 * a[0]) : 0;
+    return a[0] < KEY_COUNT ? gr32(key_slot(gthread_attach(), a[0])) : 0;
 }
 BRIDGE(b_getspecific) { R32(c, l_getspecific(c->args)); }
 BRIDGE(b_setspecific)
@@ -437,7 +439,7 @@ BRIDGE(b_setspecific)
         R32(c, EINVAL);
         return;
     }
-    gw32(gthread_attach()->tsd + 4 * k, A(c, 1));
+    gw32(key_slot(gthread_attach(), k), A(c, 1));
     R32(c, 0);
 }
 
@@ -487,7 +489,7 @@ BRIDGE(b_tlv_address)
 {
     uint32_t descriptor = A(c, 0), key = gr32(descriptor + 4);
     struct gthread *t = gthread_attach();
-    uint32_t block = key < KEY_COUNT ? gr32(t->tsd + 4 * key) : 0;
+    uint32_t block = key < KEY_COUNT ? gr32(key_slot(t, key)) : 0;
     if (!block) {
         struct tlv_image image = {0, 0, 0};
         pthread_mutex_lock(&keys_lock);
@@ -500,7 +502,7 @@ BRIDGE(b_tlv_address)
         }
         block = gcalloc(1, image.size ? image.size : 1);
         if (image.size) memcpy(g2h(block), g2h(image.start), image.size);
-        gw32(t->tsd + 4 * key, block);
+        gw32(key_slot(t, key), block);
     }
     R32(c, block + gr32(descriptor + 8));
 }
@@ -517,9 +519,9 @@ static void run_key_destructors(struct gthread *t)
         int ran = 0;
         for (uint32_t k = 8; k < KEY_COUNT; ++k) {
             if (!keys[k].used || !keys[k].destructor) continue;
-            uint32_t value = gr32(t->tsd + 4 * k);
+            uint32_t value = gr32(key_slot(t, k));
             if (!value) continue;
-            gw32(t->tsd + 4 * k, 0);
+            gw32(key_slot(t, k), 0);
             cpu_call(keys[k].destructor, &value, 1);
             ran = 1;
         }
