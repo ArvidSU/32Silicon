@@ -696,6 +696,12 @@ void s32_guest_abort(const char *what, uint32_t from)
     static __thread int aborting;
     const uint32_t set = bit(SIGABRT);
     struct gthread *t = gthread_attach();
+    /* before the program's handler, which may well end the program itself */
+    uint32_t offset = 0;
+    const char *caller = loader_symbol_for(from, &offset);
+    char where[256];
+    snprintf(where, sizeof(where), "%s+0x%x", caller ? caller : "?", offset);
+    s32_record_crash(what, where);
     change_mask(SIG_UNBLOCK, &set, NULL);
     if (!aborting && table[SIGABRT].handler > G_SIG_IGN) {
         aborting = 1;
@@ -706,11 +712,6 @@ void s32_guest_abort(const char *what, uint32_t from)
     }
     signal(SIGABRT, SIG_DFL);
     change_mask(SIG_UNBLOCK, &set, NULL);
-    uint32_t offset = 0;
-    const char *caller = loader_symbol_for(from, &offset);
-    char where[256];
-    snprintf(where, sizeof(where), "%s+0x%x", caller ? caller : "?", offset);
-    s32_record_crash(what, where);
     abort();
 }
 
