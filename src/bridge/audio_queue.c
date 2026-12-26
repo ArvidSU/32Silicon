@@ -235,7 +235,8 @@ static void finish_new(struct gcall *c, struct queue *q, OSStatus s, uint32_t ou
         R32(c, (uint32_t)s);
         return;
     }
-    if (!q->input && !q->emulated) install_tap(q);
+    // A tap makes macOS take 4096 frames at a time, more than some games (Left 4 Dead 2) keep queued.
+    if (!q->input && !q->emulated && audio_tap_wanted()) install_tap(q);
     if (out) gw32(out, q->handle);
     if (audio_trace()) audio_log("audio queue 0x%08x (%s)", q->handle, q->input ? "input" : "output");
     R32(c, 0);

@@ -70,6 +70,7 @@ struct audio_tap;
 struct audio_tap *audio_tap_new(const char *kind);
 void audio_tap_set_format(struct audio_tap *tap, const AudioStreamBasicDescription *format);
 void audio_tap_process(struct audio_tap *tap, AudioBufferList *list, UInt32 frames);
+int audio_tap_wanted(void);
 void audio_tap_flush(struct audio_tap *tap);
 int audio_tap_frames_seen(const struct audio_tap *tap);
 

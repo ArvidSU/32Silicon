@@ -245,6 +245,11 @@ static int capturing(void)
     return capture_mode;
 }
 
+int audio_tap_wanted(void)
+{
+    return capturing() || s32_muted();
+}
+
 static void write_stats_locked(void)
 {
     char path[1100];
