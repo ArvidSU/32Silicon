@@ -94,9 +94,19 @@ static void replacement_set_best(id self, SEL _cmd, BOOL flag)
     original_set_best(self, _cmd, flag);
 }
 
+/* A program of 10.6 gets one pixel a point, and convertRectToBacking: has to say so too: for a program linked today
+   AppKit's answer is the screen's scale. */
+static void default_resolution(NSView *view)
+{
+    if (view && !objc_getAssociatedObject(view, &chose_best)) [view setWantsBestResolutionOpenGLSurface:NO];
+}
+
 static void attach_headless(NSOpenGLContext *context, NSView *view)
 {
+    if (pthread_main_np()) default_resolution(view);
     NSSize size = view ? [view bounds].size : NSMakeSize(640, 480);
+    if (view && objc_getAssociatedObject(view, &chose_best) && [view wantsBestResolutionOpenGLSurface])
+        size = [view convertSizeToBacking:size];
     if (size.width < 1 || size.height < 1) size = NSMakeSize(640, 480);
     s32_gl_attach_offscreen([context CGLContextObj], (int)size.width, (int)size.height);
 }
@@ -240,6 +250,7 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
+        if (pthread_main_np()) default_resolution(view);
         int best = view && objc_getAssociatedObject(view, &chose_best) && [view wantsBestResolutionOpenGLSurface];
         s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], view, best);
         watch_view(self, view);
@@ -251,7 +262,7 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
 #endif
     if (!s32_headless()) {
         on_main(^{
-            if (view && !objc_getAssociatedObject(view, &chose_best)) [view setWantsBestResolutionOpenGLSurface:NO];
+            default_resolution(view);
             original_set_view(self, _cmd, view);
             watch_view(self, view);
             note_view_size(self, view);
