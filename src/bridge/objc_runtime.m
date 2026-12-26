@@ -1,3 +1,4 @@
+#include "../record.h"
 #include "cf.h"
 #include "fixedmap.h"
 #include "objc_internal.h"
@@ -2014,8 +2015,22 @@ void objc_register_shadow(struct gclass *cls, Class shadow)
     s32_rlock_unlock(&objc_lock);
 }
 
+/* an exception the host throws where no guest code can catch it ends the program without passing b_report_uncaught */
+static NSUncaughtExceptionHandler *next_uncaught;
+
+static void host_uncaught(NSException *exception)
+{
+    char what[400];
+    snprintf(what, sizeof(what), "uncaught exception '%s', reason: '%s'", [[exception name] UTF8String],
+             [[exception reason] UTF8String]);
+    s32_record_crash(what, "macOS");
+    if (next_uncaught) next_uncaught(exception);
+}
+
 void bridge_objc_register(void)
 {
+    next_uncaught = NSGetUncaughtExceptionHandler();
+    NSSetUncaughtExceptionHandler(host_uncaught);
     objc_runtime_register();
     objc_msg_register();
     objc_foundation_register();

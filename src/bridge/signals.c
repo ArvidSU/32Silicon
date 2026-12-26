@@ -691,7 +691,7 @@ static int guest_raise(int sig)
     return raise(sig);
 }
 
-void s32_guest_abort(void)
+void s32_guest_abort(const char *what, uint32_t from)
 {
     static __thread int aborting;
     const uint32_t set = bit(SIGABRT);
@@ -706,6 +706,11 @@ void s32_guest_abort(void)
     }
     signal(SIGABRT, SIG_DFL);
     change_mask(SIG_UNBLOCK, &set, NULL);
+    uint32_t offset = 0;
+    const char *caller = loader_symbol_for(from, &offset);
+    char where[256];
+    snprintf(where, sizeof(where), "%s+0x%x", caller ? caller : "?", offset);
+    s32_record_crash(what, where);
     abort();
 }
 

@@ -189,7 +189,7 @@ BRIDGE(b_panic)
     s32_buffer_free(&text);
     cpu_report_current("panic()");
     fflush(stderr);
-    s32_guest_abort();
+    s32_guest_abort("panic()", c->ret);
 }
 
 BRIDGE(b_runetype) { R32(c, (uint32_t)___runetype((__darwin_ct_rune_t)A(c, 0))); }
