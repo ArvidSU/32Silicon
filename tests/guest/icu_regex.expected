@@ -1,0 +1,13 @@
+length 11 25
+open 1 U_ZERO_ERROR
+groups 2
+0-5 one=1 | 0-3 one | 4-5 1
+7-13 two=22 | 7-10 two | 11-13 22
+15-24 three=333 | 15-20 three | 21-24 333
+find from 5: 1 at 7
+group 9: -1 U_INDEX_OUTOFBOUNDS_ERROR
+replaced 25 room 39 moved 25 U_ZERO_ERROR: 1:one, 22:two; 333:three.
+too small 5 room 0 moved 3 U_BUFFER_OVERFLOW_ERROR
+broken 0 U_REGEX_MISMATCHED_PAREN line 1 offset 4
+nothing 0 U_ILLEGAL_ARGUMENT_ERROR
+cue 1 6-18 unmatched -1 U_ZERO_ERROR

@@ -93,6 +93,10 @@ The 10.6 i386 `fenv_t` is `{uint16_t control, uint16_t status, uint32_t mxcsr, c
 
 `tests/guest/longdouble_math.c` calls every function through a volatile function pointer, so clang cannot fold the call or replace it with an x87 instruction. It also covers the rounding modes, the environment calls and `wcstold`. The expected output is the program built natively for arm64, except `lrintl(1e20L)` (see above). The x86_64 native build prints the same. The test uses `log1pl(1.5L)`, because Rosetta's x87 gives `log1pl(1e-10L)` as 1.00000000029e-10, wrong in the ninth digit. That would make the compat32 run disagree with an Intel Mac.
 
+## ICU regular expressions (`src/bridge/icu.c`)
+
+The 14 functions RegexKitLite imports from `libicucore`: 12 of `uregex_*`, `u_errorName` and `u_strlen`. They go to the host's `libicucore`. A `URegularExpression` is an opaque handle. ICU reads the text given to `uregex_setText` in place, so it stays in guest memory, which the guest must keep as it would on a Mac. `uregex_appendReplacement` and `uregex_appendTail` move the guest's 32-bit buffer pointer on. The rest of ICU is not bridged. The test is `tests/guest/icu_regex.c`, whose expected output is the program built natively for arm64.
+
 ## zlib (`src/bridge/zlib.c`)
 
 The guest's zlib is 1.2.3, the version 10.6 shipped: `uLong`, `uInt`, pointers and `z_off_t` (a `long`) are all 32 bits. The host's zlib is newer, and its `uLong` and `z_off_t` are 64 bits. Streams keep the existing model: the guest's 56-byte `z_stream` holds a handle to a host record with a host `z_stream`, synchronised before and after every call.

@@ -152,6 +152,7 @@ void bridge_iokit_register(void);
 void bridge_accelerate_register(void);
 void bridge_zlib_register(void);
 void bridge_bzip2_register(void);
+void bridge_icu_register(void);
 void bridge_gcd_register(void);
 void bridge_longdouble_register(void);
 void bridge_signals_register(void);
