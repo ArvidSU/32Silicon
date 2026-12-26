@@ -192,6 +192,7 @@ const char *otype_skip_qualifiers(const char *type);
 const char *otype_next(const char *type);
 uint32_t otype_size(const char *type, int guest, uint32_t *align);
 int otype_is_struct(const char *type);
+int otype_structs_match(const char *host, const char *guest);
 int otype_integer_class(const char *type);
 int otype_float_class(const char *type);
 int otype_method_args(const char *types, const char **out, int max);

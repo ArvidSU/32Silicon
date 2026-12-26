@@ -1,0 +1,27 @@
+position 1 2
+viewport 1 2 640 400
+position 1 5
+viewport 1 5 320 200
+triple 1 2 3
+mixed 1 0.25
+now 1 320 200 3 0.25
+position 7 2
+observed position
+viewport 7 2 640 400
+observed viewport
+position 7 5
+observed position
+viewport 7 5 320 200
+observed viewport
+triple 7 8 9
+observed triple
+mixed 7 1.75
+observed mixed
+now 7 320 200 9 1.75
+position 3 2
+viewport 3 2 640 400
+position 3 5
+viewport 3 5 320 200
+triple 3 4 5
+mixed 3 0.75
+now 3 320 200 5 0.75
