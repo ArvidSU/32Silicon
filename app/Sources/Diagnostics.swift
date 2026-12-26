@@ -11,7 +11,7 @@ enum Diagnostics {
     static let recentDays = 30.0
     static let maxRecords = 50
     static let maxCrashReports = 20
-    static let maxLogBytes: UInt64 = 256 * 1024
+    static let maxLogBytes = 256 * 1024
     static let guestKeys = ["S32GuestApp", "S32GuestImage", "S32GuestImages", "S32Treatment"]
 
     static var home: URL {
@@ -121,14 +121,11 @@ enum Diagnostics {
     /// A file's contents; of a log, which grows with every run, only whole lines from its end.
     private static func contents(of source: URL) -> Data? {
         guard source.pathExtension == "log" else { return try? Data(contentsOf: source) }
-        guard let file = try? FileHandle(forReadingFrom: source) else { return nil }
-        defer { try? file.close() }
-        guard let size = try? file.seekToEnd() else { return nil }
-        let start = size > maxLogBytes ? size - maxLogBytes : 0
-        guard (try? file.seek(toOffset: start)) != nil, let data = try? file.readToEnd() ?? Data() else { return nil }
-        guard start > 0 else { return data }
-        guard let newline = data.firstIndex(of: UInt8(ascii: "\n")) else { return Data() }
-        return Data(data[data.index(after: newline)...])
+        guard let data = try? Data(contentsOf: source, options: .mappedIfSafe) else { return nil }
+        guard data.count > maxLogBytes else { return data }
+        let end = data.suffix(maxLogBytes)
+        guard let newline = end.firstIndex(of: UInt8(ascii: "\n")) else { return Data() }
+        return Data(end[end.index(after: newline)...])
     }
 
     private static func recordText(_ record: URL, _ key: String) -> String? {
