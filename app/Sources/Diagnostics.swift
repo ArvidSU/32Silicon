@@ -69,9 +69,10 @@ enum Diagnostics {
             return [path, String(cString: resolved)]
         }
         var result = text
+        // in any case: some programs print the paths they open in lower case
         for path in Set(homes.filter { $0.count > 1 }).sorted(by: { $0.count > $1.count }) {
-            result = result.replacingOccurrences(of: path, with: "~")
-            result = result.replacingOccurrences(of: path.replacingOccurrences(of: "/", with: "\\/"), with: "~")
+            result = result.replacingOccurrences(of: path, with: "~", options: .caseInsensitive)
+            result = result.replacingOccurrences(of: path.replacingOccurrences(of: "/", with: "\\/"), with: "~", options: .caseInsensitive)
         }
         return result
     }
