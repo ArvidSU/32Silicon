@@ -18,7 +18,8 @@ LICENCES = {
     'vendor/glslang/LICENSE.txt': 'glslang.txt',
     'vendor/SPIRV-Cross/LICENSE': 'SPIRV-Cross.txt',
     'vendor/FFmpeg/COPYING.LGPLv2.1': 'FFmpeg.txt',
-    'vendor/FFmpeg/COPYING.GPLv2': 'libstdcxx and libcppabi.txt',
+    'vendor/FFmpeg/COPYING.GPLv2': 'libstdcxx.txt',
+    'vendor/llvm/libcxx/LICENSE.TXT': 'libc++ and libc++abi.txt',
 }
 
 

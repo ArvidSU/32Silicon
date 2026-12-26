@@ -2299,6 +2299,8 @@ CGLError s32_cgl_describe_renderer(uint32_t handle, GLint index, int32_t propert
         break;
     }
     CGLError error = CGLDescribeRenderer(r->host, index, (CGLRendererProperty)property, value);
+    /* Metal has only 32-bit depth, and games look for the 16 and 24 bits that every Intel Mac listed */
+    if (!error && property == kCGLRPDepthModes && *value & kCGL32Bit) *value |= kCGL16Bit | kCGL24Bit;
     if (!error && (property == kCGLRPVideoMemoryMegabytes || property == kCGLRPTextureMemoryMegabytes) &&
         *value > 1024)
         *value = 1024;

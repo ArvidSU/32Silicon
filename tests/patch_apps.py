@@ -1,0 +1,310 @@
+"""Run after tests/build_guest.py and tools/build_app.py. Scans, patches, runs and restores made-up Steam games in a
+temporary folder: loose programs beside libraries, damaged frameworks, and helpers that a shell starts."""
+import concurrent.futures
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import build_guest
+
+ROOT = Path(build_guest.ROOT)
+TOOL = os.environ.get('S32_APP_TOOL') or ROOT / 'build/32Silicon.app/Contents/MacOS/32Silicon'
+
+HELLO = r'''#include <stdio.h>
+extern int answer(void);
+int main(void) { printf("answer %d\n", answer()); return 0; }
+'''
+
+ANSWER = 'int answer(void) { return 42; }\n'
+
+SHELL = r'''#include <libgen.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+static void go(const char *folder, const char *program)
+{
+    char command[4096], line[256] = "";
+    snprintf(command, sizeof(command), "cd '%s' && '%s' 'two words'", folder, program);
+    FILE *f = popen(command, "r");
+    if (f && fgets(line, sizeof(line), f)) line[strcspn(line, "\n")] = 0;
+    int status = f ? pclose(f) : -1;
+    printf("popen %s: %s, %d\n", program, line, WEXITSTATUS(status));
+    fflush(stdout);
+    strcat(command, " > /dev/null");
+    status = system(command);
+    printf("system %s: %d\n", program, WEXITSTATUS(status));
+    fflush(stdout);
+    pid_t child = fork();
+    if (!child) {
+        chdir(folder);
+        execl(program, "own name", "two words", NULL);
+        _exit(99);
+    }
+    waitpid(child, &status, 0);
+    printf("exec %s: %d\n", program, WEXITSTATUS(status));
+    fflush(stdout);
+}
+int main(int argc, char **argv)
+{
+    char folder[2048], other[2048];
+    snprintf(folder, sizeof(folder), "%s", dirname(argv[0]));
+    go(folder, "./Second");
+    snprintf(other, sizeof(other), "%s/../Resources/bin", folder);
+    go(other, "./third");
+    snprintf(other, sizeof(other), "%s/../Resources/Inner.app/Contents/MacOS", folder);
+    go(other, "./Inner");
+    return 0;
+}
+'''
+
+HELPER = r'''#include <mach-o/dyld.h>
+#include <stdio.h>
+#include <string.h>
+int main(int argc, char **argv)
+{
+    char path[2048];
+    unsigned size = sizeof(path);
+    _NSGetExecutablePath(path, &size);
+    printf("%s, %d bits, in %s\n", argv[0], (int)sizeof(void *) * 8, strrchr(path, '/') + 1);
+    return argc == 2 && !strcmp(argv[1], "two words") ? 40 + argc : 1;
+}
+'''
+
+SHELL_EXPECTED = ''.join('popen %s: %s, 32 bits, in %s, 42\nsystem %s: 42\nown name, 32 bits, in %s\nexec %s: 42\n' %
+                         (p, p, p[2:], p, p[2:], p) for p in ('./Second', './third', './Inner'))
+
+
+def plist(path, **info):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(plistlib.dumps(info))
+
+
+class Workshop:
+    def __init__(self, work):
+        self.root = Path(work)
+        self.common = self.root / 'steam/steamapps/common'
+        self.common.mkdir(parents=True)
+        self.env = dict(os.environ, HOME=work, CFFIXED_USER_HOME=work, TMPDIR=work + '/', S32_HEADLESS='1',
+                        S32_NO_NETWORK='1', S32_NO_IPC='1', S32_MUTE='1', S32_NO_LOG_FILE='1',
+                        S32_STEAM_ROOT=str(self.root / 'steam'))
+
+    def run(self, *cmd):
+        result = subprocess.run(cmd, cwd=self.root, env=self.env, timeout=45, capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(f'{cmd[-1]}: status {result.returncode}\n{result.stdout}{result.stderr}')
+        return result.stdout
+
+    def build(self, name, text, library=None, install_name=None, room='40'):
+        source = self.root / (name + '.c')
+        source.write_text(text)
+        objects = build_guest.compile_sources([str(source)], str(self.root / ('obj-' + name)), [])
+        target = self.root / name
+        build_guest.link(objects + ([str(library)] if library else []), str(target), 'compressed',
+                         ['-headerpad', room] + (['-dylib', '-install_name', install_name] if install_name else []))
+        return target
+
+    def app(self, name, program):
+        contents = self.common / name / (name + '.app') / 'Contents'
+        (contents / 'MacOS').mkdir(parents=True)
+        shutil.copy2(program, contents / 'MacOS/Game')
+        plist(contents / 'Info.plist', CFBundleIdentifier='example.s32.' + name, CFBundleExecutable='Game',
+              CFBundlePackageType='APPL', CFBundleName=name)
+        return contents
+
+
+def framework(library, folder, shape):
+    def version(at):
+        (at / 'Resources').mkdir(parents=True)
+        shutil.copy2(library, at / 'Framework')
+        plist(at / 'Resources/Info.plist', CFBundleIdentifier='example.s32.framework', CFBundleExecutable='Framework',
+              CFBundlePackageType='FMWK')
+
+    def top(link=None):
+        for item in ('Framework', 'Resources'):
+            inside = folder / 'Versions/A' / item
+            if link:
+                link(folder / item, 'Versions/Current/' + item)
+            elif inside.is_dir():
+                shutil.copytree(inside, folder / item)
+            else:
+                shutil.copy2(inside, folder / item)
+
+    def current(name='A'):
+        (folder / 'Versions/Current').symlink_to(name)
+
+    links = lambda at, to: at.symlink_to(to)
+    if shape == 'flat':
+        folder.mkdir(parents=True)
+        shutil.copy2(library, folder / 'Framework')
+        return
+    version(folder / 'Versions' / ('Current' if shape == 'only Current' else 'A'))
+    if shape in ('whole', 'loose file', 'no Info.plist'):
+        current()
+        top(links)
+        if shape == 'loose file':
+            (folder / 'readme.txt').write_text('hello')
+        if shape == 'no Info.plist':
+            (folder / 'Versions/A/Resources/Info.plist').unlink()
+    elif shape == 'Qt 4':
+        (folder / 'Versions/A').rename(folder / 'Versions/4')
+        (folder / 'Contents').mkdir()
+        (folder / 'Versions/4/Resources/Info.plist').rename(folder / 'Contents/Info.plist')
+        (folder / 'Framework.prl').write_text('QMAKE_PRL_TARGET = Framework')
+        current('4')
+        top(links)
+    elif shape == 'copies for links':
+        shutil.copytree(folder / 'Versions/A', folder / 'Versions/Current')
+        top()
+    elif shape == 'different copies':
+        shutil.copytree(folder / 'Versions/A', folder / 'Versions/Current')
+        (folder / 'Versions/Current/Resources/more.txt').write_text('more')
+        top()
+    elif shape == 'copies on top':
+        current()
+        top()
+    elif shape == 'no Current':
+        top()
+    elif shape == 'text for links':
+        (folder / 'Versions/Current').write_text('A')
+        top(lambda at, to: at.write_text(to))
+    elif shape == 'broken Current':
+        current('B')
+        top(links)
+
+
+SHAPES = ['whole', 'flat', 'only A', 'only Current', 'copies for links', 'different copies', 'copies on top', 'no Current',
+          'text for links', 'broken Current', 'loose file', 'no Info.plist', 'Qt 4']
+
+
+def check_frameworks(shop):
+    def one(shape):
+        name = shape.replace(' ', '').replace('.', '')
+        inside = {'flat': 'Framework', 'only Current': 'Versions/Current/Framework', 'Qt 4': 'Versions/4/Framework'}.get(shape, 'Versions/A/Framework')
+        path = '@executable_path/../Frameworks/Framework.framework/' + inside
+        library = shop.build('library-' + name, ANSWER, install_name=path)
+        contents = shop.app(name, shop.build('hello-' + name, HELLO, library))
+        framework(library, contents / 'Frameworks/Framework.framework', shape)
+        shop.run(TOOL, '--patch', contents.parent)
+        actual = shop.run(contents / 'MacOS/Game')
+        return None if actual == 'answer 42\n' else f'framework {shape}: {actual!r}'
+
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        wrong = [w for w in pool.map(one, SHAPES) if w]
+    if wrong:
+        raise SystemExit('\n'.join(wrong))
+    print(f'{len(SHAPES)} framework shapes passed')
+
+
+def check_full_header(shop):
+    """codesign writes over the code of a library whose header has no room for a signature's load command"""
+    library = shop.build('libfull.dylib', ANSWER, install_name='@executable_path/libfull.dylib', room='0')
+    contents = shop.app('Full', shop.build('hello-full', HELLO, library))
+    shutil.copy2(library, contents / 'MacOS/libfull.dylib')
+    shop.run(TOOL, '--patch', contents.parent)
+    if (contents / 'MacOS/libfull.dylib').read_bytes() != library.read_bytes():
+        raise SystemExit('a library without room for a signature was changed')
+    if shop.run(contents / 'MacOS/Game') != 'answer 42\n':
+        raise SystemExit('the app beside a library without room for a signature does not run')
+    print('library without room for a signature passed')
+
+
+def check_loose(shop):
+    folder = shop.common / 'Loose'
+    folder.mkdir()
+    library = shop.build('libloose.dylib', ANSWER, install_name='@executable_path/libloose.dylib')
+    shutil.copy2(shop.build('hello-loose', HELLO, library), folder / 'game_osx')
+    shutil.copy2(library, folder / 'libloose.dylib')
+    for f in folder.iterdir():
+        f.chmod(0o755)
+    before = {f.name: f.read_bytes() for f in folder.iterdir()}
+
+    def listed():
+        return [Path(line.split('\t')[2]).name for line in shop.run(TOOL, '--scan').splitlines() if '/Loose/' in line]
+
+    (folder / 'bin/tool.app/Contents').mkdir(parents=True)
+    if listed() != ['game_osx']:
+        raise SystemExit(f'the scan lists {listed()}')
+    shutil.rmtree(folder / 'bin')
+    shop.run(TOOL, '--patch', folder / 'game_osx')
+    if shop.run(folder / 'game_osx') != 'answer 42\n' or listed() != ['game_osx']:
+        raise SystemExit('the loose program does not run')
+    shutil.move(folder / 'libloose.dylib', folder / '32Silicon/libloose.dylib')
+    shutil.copy2(folder / 'game_osx', folder / 'libloose.dylib')
+    if listed() != ['game_osx']:
+        raise SystemExit(f'with a library replaced the scan lists {listed()}')
+    shop.run(TOOL, '--restore', folder / 'game_osx')
+    if {f.name: f.read_bytes() for f in folder.iterdir()} != before:
+        raise SystemExit('restoring did not put everything back')
+    original = (folder / 'game_osx').read_bytes()
+    shop.run(TOOL, '--patch', folder / 'game_osx')
+    (folder / 'game_osx').write_bytes(original)
+    if listed() != ['game_osx']:
+        raise SystemExit(f'after Steam updated the game the scan lists {listed()}')
+    shop.run(TOOL, '--patch', folder / 'game_osx')
+    if shop.run(folder / 'game_osx') != 'answer 42\n':
+        raise SystemExit('the loose program does not run after an update')
+    shop.run(TOOL, '--restore', folder / 'game_osx')
+    steam = shop.build('libsteam_api.dylib', 'int SteamUser(void) { return 1; }\n', install_name='libsteam_api.dylib')
+    engine = shop.build('hw.dylib', 'extern int SteamUser(void);\nint engine(void) { return SteamUser(); }\n', steam,
+                        install_name='hw.dylib')
+    shutil.copy2(engine, folder / 'hw.dylib')
+    for provided, broken in ((steam, False), (library, True)):
+        shutil.copy2(provided, folder / 'libsteam_api.dylib')
+        if ('steam_legacy' in shop.run(TOOL, '--scan')) != broken:
+            raise SystemExit('the scan is wrong about an engine and a Steam library that do not fit')
+    print('loose program passed')
+
+
+def check_shell(shop):
+    helper = shop.build('helper', HELPER)
+
+    def fill(contents):
+        shutil.copy2(helper, contents / 'MacOS/Second')
+        (contents / 'Resources/bin').mkdir(parents=True)
+        shutil.copy2(helper, contents / 'Resources/bin/third')
+        inner = contents / 'Resources/Inner.app/Contents'
+        (inner / 'MacOS').mkdir(parents=True)
+        shutil.copy2(helper, inner / 'MacOS/Inner')
+        plist(inner / 'Info.plist', CFBundleIdentifier='example.s32.inner', CFBundleExecutable='Inner',
+              CFBundlePackageType='APPL', CFBundleName='Inner')
+
+    program = shop.build('shell', SHELL)
+    contents = shop.app('Shell', program)
+    fill(contents)
+    exported = shop.root / 'Exported.app'
+    shop.run(TOOL, '--export', contents.parent, exported)
+    shop.run(TOOL, '--patch', contents.parent)
+    for name, path in (('patched', contents / 'MacOS/Game'), ('exported', exported / 'Contents/MacOS/Exported')):
+        actual = shop.run(path)
+        if actual != SHELL_EXPECTED:
+            raise SystemExit(f'{name} app with helpers printed\n{actual}instead of\n{SHELL_EXPECTED}')
+        del shop.env['S32_NO_LOG_FILE']
+        shop.run(path)
+        shop.env['S32_NO_LOG_FILE'] = '1'
+        logs = list((shop.root / 'Library/Logs/32Silicon').glob('*.log'))
+        logged = ''.join(log.read_text() for log in logs)
+        if not set(SHELL_EXPECTED.splitlines()) <= set(logged.splitlines()):
+            raise SystemExit(f'{name} app with helpers logged\n{logged}')
+        for log in logs:
+            log.unlink()
+        print(f'{name} app with helpers passed')
+
+
+def main():
+    checks = [check_loose, check_shell, check_full_header, check_frameworks]
+    names = sys.argv[1:]
+    with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
+        shop = Workshop(os.path.realpath(work))
+        for check in checks:
+            if not names or check.__name__[6:] in names:
+                check(shop)
+
+
+if __name__ == '__main__':
+    main()

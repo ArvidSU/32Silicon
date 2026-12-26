@@ -137,6 +137,9 @@ int main(void)
     CGLDescribeRenderer(info, 0, kCGLRPAccelerated, &accelerated);
     CGLDescribeRenderer(info, 0, kCGLRPVideoMemory, &memory);
     printf(" count>0 %d accelerated %d video memory %d\n", renderers > 0, accelerated, memory);
+    GLint depths = 0;
+    CGLDescribeRenderer(info, 0, kCGLRPDepthModes, &depths);
+    printf("depth 16 %d 24 %d\n", (depths & kCGL16Bit) != 0, (depths & kCGL24Bit) != 0);
     CGLDestroyRendererInfo(info);
     GLint major = 0, minor = 0;
     CGLGetVersion(&major, &minor);

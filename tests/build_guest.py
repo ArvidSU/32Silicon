@@ -24,6 +24,8 @@ their 32-bit constant values. The SDK is $S32_SDK_10_6, or else
 ../32Silicon-corpus/sdks/MacOSX10.6.sdk next to this repository; without it those programs
 are skipped.
 
+A C++ program (NAME.cc) uses libstdc++, or libc++ if its first line is `// stdlib: libc++`.
+
 A line `// link: FLAGS` among a one-file program's first three passes FLAGS on to the linker, for
 example `-libsystem_version 125.2.11`, the version a program linked with the 10.6 SDK carries.
 
@@ -126,14 +128,23 @@ def link(objects, output, fmt, extra=()):
 RUNTIME = os.path.join(ROOT, 'build', 'runtime', 'i386')
 STDCXX = os.path.join(ROOT, 'vendor', 'libstdcxx', 'include', 'c++', '4.2.1')
 CXXFLAGS = ['-x', 'c++', '-nostdinc++', '-I' + STDCXX, '-I' + os.path.join(STDCXX, 'backward'),
-            '-idirafter', os.path.join(ROOT, 'vendor', 'libcppabi', 'include'),
+            '-idirafter', os.path.join(ROOT, 'vendor', 'llvm', 'libcxxabi', 'include'),
             '-fexceptions', '-femit-dwarf-unwind=always']
+LIBCXXFLAGS = ['-target', 'i386-apple-macos10.7', '-x', 'c++', '-std=c++14', '-nostdinc++', '-Wno-everything',
+               '-I' + os.path.join(ROOT, 'vendor', 'llvm', 'libcxx', 'include'), '-fexceptions',
+               '-femit-dwarf-unwind=always', '-fvisibility-inlines-hidden']
 RUNTIME_LIBS = ('libstdc++.6.dylib', 'libgcc_s.1.dylib')
+LIBCXX_LIBS = ('libc++.1.dylib', 'libc++abi.dylib', 'libgcc_s.1.dylib')
 
 
-def runtime_link_flags():
+def wants_libcxx(src):
+    with open(src, errors='replace') as f:
+        return f.readline().strip() == '// stdlib: libc++'
+
+
+def runtime_link_flags(libraries):
     flags = []
-    for name in RUNTIME_LIBS:
+    for name in libraries:
         flags += ['-dylib_file', '/usr/lib/%s=%s' % (name, os.path.join(RUNTIME, name))]
     return flags
 
@@ -142,7 +153,7 @@ def build_cxx(count):
     sources = sorted(glob.glob(os.path.join(GUEST, '*.cc')))
     if not sources:
         return count
-    if not all(os.path.exists(os.path.join(RUNTIME, n)) for n in RUNTIME_LIBS) or not os.path.isdir(STDCXX):
+    if not all(os.path.exists(os.path.join(RUNTIME, n)) for n in RUNTIME_LIBS + LIBCXX_LIBS) or not os.path.isdir(STDCXX):
         print('build_guest: skipping C++ programs (run tools/build_runtime.py first)')
         return count
     for src in sources:
@@ -152,9 +163,10 @@ def build_cxx(count):
         objdir = os.path.join(OUT, 'obj', name)
         os.makedirs(objdir, exist_ok=True)
         obj = os.path.join(objdir, name + '.o')
-        run(['clang'] + CFLAGS + sdk_flags(src) + CXXFLAGS + ['-c', src, '-o', obj])
+        run(['clang'] + CFLAGS + sdk_flags(src) + (LIBCXXFLAGS if wants_libcxx(src) else CXXFLAGS) + ['-c', src, '-o', obj])
         for fmt in FORMATS:
-            link([obj], os.path.join(OUT, '%s.%s' % (name, fmt)), fmt, runtime_link_flags())
+            link([obj], os.path.join(OUT, '%s.%s' % (name, fmt)), fmt,
+                 runtime_link_flags(LIBCXX_LIBS if wants_libcxx(src) else RUNTIME_LIBS))
             count += 1
     return count
 

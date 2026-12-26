@@ -15,7 +15,7 @@ usage: i386ld.py [--format classic|compressed] [--entry thread|main]
                  [-dylib -install_name NAME [-current_version V]
                   [-compatibility_version V]]
                  [-dylib_file INSTALL_NAME=PATH]... [-rpath PATH]...
-                 [-libsystem_version V]
+                 [-libsystem_version V] [-headerpad HEX]
                  [-o OUTPUT] INPUT...
 
 INPUTs are i386 (thin or fat) MH_OBJECT files, plus MH_DYLIB files that
@@ -576,6 +576,7 @@ class Options(object):
         self.current_version = 0x10000
         self.compat_version = 0x10000
         self.libsystem_version = 0x10000
+        self.headerpad = 0
         self.dylib_files = []
         self.rpaths = []
         self.inputs = []
@@ -1006,7 +1007,7 @@ class Linker(object):
 
     def layout(self):
         self.ncmds, self.sizeofcmds = self.load_command_sizes()
-        header_size = 28 + self.sizeofcmds
+        header_size = 28 + self.sizeofcmds + self.opts.headerpad
         vm = self.base
         fileoff = 0
         for seg in self.segments:
@@ -1634,7 +1635,7 @@ class Linker(object):
 def parse_args(argv):
     opts = Options()
     takes_value = {'-o', '--format', '--entry', '-install_name', '-dylib_install_name', '-current_version',
-                   '-compatibility_version', '-dylib_file', '-rpath', '-arch', '-libsystem_version'}
+                   '-compatibility_version', '-dylib_file', '-rpath', '-arch', '-libsystem_version', '-headerpad'}
     i = 0
     while i < len(argv):
         arg = argv[i]
@@ -1667,6 +1668,8 @@ def parse_args(argv):
             opts.compat_version = parse_version(value)
         elif arg == '-libsystem_version':
             opts.libsystem_version = parse_version(value)
+        elif arg == '-headerpad':
+            opts.headerpad = int(value, 16)
         elif arg == '-dylib_file':
             opts.dylib_files.append(value)
         elif arg == '-rpath':

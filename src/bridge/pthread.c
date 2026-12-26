@@ -513,8 +513,37 @@ BRIDGE(b_tlv_bootstrap)
     abort();
 }
 
+static _Thread_local struct {
+    uint32_t (*list)[2];
+    size_t count, room;
+} tlv_exits;
+
+BRIDGE(b_tlv_atexit)
+{
+    if (tlv_exits.count == tlv_exits.room) {
+        tlv_exits.room = tlv_exits.room ? tlv_exits.room * 2 : 16;
+        tlv_exits.list = realloc(tlv_exits.list, tlv_exits.room * sizeof(*tlv_exits.list));
+        if (!tlv_exits.list) abort();
+    }
+    tlv_exits.list[tlv_exits.count][0] = A(c, 0);
+    tlv_exits.list[tlv_exits.count++][1] = A(c, 1);
+}
+
+void s32_tlv_exit(void)
+{
+    while (tlv_exits.count) {
+        const uint32_t *exit = tlv_exits.list[--tlv_exits.count];
+        uint32_t function = exit[0], argument = exit[1];
+        cpu_call(function, &argument, 1);
+    }
+    free(tlv_exits.list);
+    tlv_exits.list = NULL;
+    tlv_exits.room = 0;
+}
+
 static void run_key_destructors(struct gthread *t)
 {
+    s32_tlv_exit();
     for (int round = 0; round < 4; ++round) {
         int ran = 0;
         for (uint32_t k = 8; k < KEY_COUNT; ++k) {
@@ -1529,6 +1558,7 @@ static const struct bridge_def defs[] = {
     BFN("_pthread_getspecific", b_getspecific),
     BFN("_s32_tlv_address", b_tlv_address),
     BFN("__tlv_bootstrap", b_tlv_bootstrap),
+    BFN("__tlv_atexit", b_tlv_atexit),
     BFN("_pthread_setspecific", b_setspecific),
     BFN("_pthread_create", b_create),
     BFN("_pthread_join", b_join),

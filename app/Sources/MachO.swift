@@ -61,6 +61,7 @@ enum MachOFile {
         if little == magic32 || little == magic64 {
             let cpu = read32(data, 4, bigEndian: false)
             info.architectures.insert(arch(cpu))
+            info.isProgram = read32(data, 12, bigEndian: false) == 2
             if cpu == cpuI386 { scanI386(data, into: &info) }
             return info
         }
@@ -90,6 +91,35 @@ enum MachOFile {
             return data
         }
         return nil
+    }
+
+    static func isMachO(_ url: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { handle.closeFile() }
+        let head = handle.readData(ofLength: 4)
+        return [fatMagic, magic32, magic64].contains(read32(head, 0, bigEndian: true))
+            || [magic32, magic64].contains(read32(head, 0, bigEndian: false))
+    }
+
+    static func hasRoomForSignature(_ slice: Data) -> Bool {
+        let end = 28 + Int(read32(slice, 20, bigEndian: false))
+        var cursor = 28, first = slice.count
+        for _ in 0..<min(Int(read32(slice, 16, bigEndian: false)), 4096) {
+            guard cursor + 8 <= slice.count else { break }
+            let command = read32(slice, cursor, bigEndian: false)
+            let size = Int(read32(slice, cursor + 4, bigEndian: false))
+            if command == 0x1d { return true }
+            if command == 1 {
+                for section in 0..<Int(read32(slice, cursor + 48, bigEndian: false)) {
+                    let at = cursor + 56 + section * 68
+                    let offset = Int(read32(slice, at + 40, bigEndian: false))
+                    if offset > 0, read32(slice, at + 56, bigEndian: false) & 0xff != 1 { first = min(first, offset) }
+                }
+            }
+            guard size > 0 else { break }
+            cursor += size
+        }
+        return first - end >= 16
     }
 
     static func unswizzleMacProtect(_ payload: Data) -> Data {

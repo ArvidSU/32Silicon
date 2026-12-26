@@ -161,6 +161,49 @@ static void go(const char *name, OSType format, int version, short compression, 
     if (reopened) about("reopened", reopened, channels);
 }
 
+/* Movies written by QuickTime 7 often have a version 1 description with nothing filled in for plain 16-bit sound. */
+static void empty_fields(OSType format)
+{
+    enum { FRAMES = PACKETS * 64 };
+    Handle store = NewHandle(FRAMES * 4), ref = NULL;
+    for (long k = 0; k < FRAMES * 2; ++k) ((UInt16 *)*store)[k] = CFSwapInt16HostToBig((UInt16)tone(k / 2, k & 1));
+    PtrToHand(&store, &ref, sizeof(store));
+    Movie movie = NewMovie(newMovieActive), reopened = NULL;
+    SetMovieTimeScale(movie, 22050);
+    Track track = NewMovieTrack(movie, 0, 0, kFullVolume);
+    Media media = NewTrackMedia(track, SoundMediaType, 22050, ref, HandleDataHandlerSubType);
+    SoundDescriptionV1Handle d = (SoundDescriptionV1Handle)NewHandleClear(sizeof(SoundDescriptionV1));
+    SoundDescription *s = &(*d)->desc;
+    s->descSize = sizeof(SoundDescriptionV1);
+    s->dataFormat = format;
+    s->dataRefIndex = 1;
+    s->version = 1;
+    s->numChannels = 2;
+    s->sampleSize = 16;
+    s->sampleRate = rate22050hz;
+    BeginMediaEdits(media);
+    AddMediaSampleReference(media, 0, FRAMES * 4, 1, (SampleDescriptionHandle)d, FRAMES, 0, NULL);
+    EndMediaEdits(media);
+    InsertMediaIntoTrack(track, 0, 0, FRAMES, fixed1);
+    Handle saved = NewHandle(0);
+    PutMovieIntoHandle(movie, saved);
+    for (long k = 0; k + 20 < GetHandleSize(saved); ++k) {
+        UInt32 *p = (UInt32 *)(*saved + k);
+        if (p[0] != EndianU32_NtoB('stsz')) continue;
+        p[2] = EndianU32_NtoB(1);
+        p[3] = EndianU32_NtoB(FRAMES);
+    }
+    for (long k = 0; k + 20 < GetHandleSize(saved); ++k) {
+        UInt32 *p = (UInt32 *)(*saved + k);
+        if (p[0] == EndianU32_NtoB('stts')) p[3] = EndianU32_NtoB(FRAMES), p[4] = EndianU32_NtoB(1);
+        if (p[0] == EndianU32_NtoB('stsc')) p[4] = EndianU32_NtoB(FRAMES);
+    }
+    printf("-- empty fields reopened %d\n", NewMovieFromHandle(&reopened, saved, newMovieActive, NULL));
+    media = GetTrackMedia(GetMovieIndTrack(reopened, 1));
+    printf("%ld samples, %ld bytes\n ", GetMediaSampleCount(media), GetMediaDataSize(media, 0, FRAMES));
+    levels(reopened, 2);
+}
+
 int main(void)
 {
     EnterMovies();
@@ -170,6 +213,8 @@ int main(void)
     go("ima4, old description, two channels", 'ima4', 0, 0, 2);
     go("u-law, old description", 'ulaw', 0, 0, 1);
     go("u-law, old description, two channels", 'ulaw', 0, 0, 2);
+    empty_fields('NONE');
+    empty_fields('twos');
     ExitMovies();
     return 0;
 }

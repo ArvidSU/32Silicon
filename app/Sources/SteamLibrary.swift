@@ -8,6 +8,11 @@ struct SteamGame: Identifiable {
         case native
         case powerPC
         case unsupported(String)
+
+        var isApp: Bool {
+            if case .unsupported = self { return false }
+            return true
+        }
     }
 
     let app: URL
@@ -36,6 +41,7 @@ struct SteamGame: Identifiable {
         case .ready(let treatment): return treatment.summary
         case .popSilicon: return "Installed with PopSilicon; can switch to 32Silicon"
         case .patched:
+            if isExecutable, let problem = SteamLibrary.mixedVersions(beside: app) { return problem }
             if hasPopSiliconCopy { return "Patched with 32Silicon; the PopSilicon copy is kept beside it" }
             return hasBackup ? "Patched with 32Silicon" : "Patched with 32Silicon (no original saved)"
         case .native: return "Already runs on this Mac"
@@ -83,12 +89,15 @@ enum SteamLibrary {
             let common = steamapps.appendingPathComponent("common")
             for folder in ((try? FileManager.default.contentsOfDirectory(atPath: common.path)) ?? []).sorted() {
                 let directory = common.appendingPathComponent(folder)
-                var found = apps(in: directory, depth: 0)
-                if found.isEmpty { found = executables(in: directory) }
-                for app in found {
+                var found = apps(in: directory, depth: 0).map { (app: $0, state: classify($0)) }
+                if !found.contains(where: { $0.state.isApp }) {
+                    let programs = executables(in: directory).map { (app: $0, state: classify($0)) }
+                    if !programs.isEmpty { found = programs }
+                }
+                for (app, state) in found {
                     let name = titles[folder] ?? folder
                     let title = found.count > 1 ? "\(name) — \(app.deletingPathExtension().lastPathComponent)" : name
-                    games.append(SteamGame(app: app, title: title, state: classify(app)))
+                    games.append(SteamGame(app: app, title: title, state: state))
                 }
             }
         }
@@ -125,8 +134,20 @@ enum SteamLibrary {
         if machO.runsNatively { return saved ? .patched : .native }
         if machO.isPowerPCOnly { return .powerPC }
         guard machO.isLegacyIntel else { return .unsupported("It has no 32-bit Intel code.") }
+        if let problem = mixedVersions(beside: executable) { return .unsupported(problem) }
         if machO.hasValveDRM { return .unsupported("Uses Steam's DRM outside an app bundle, which 32Silicon can't patch yet") }
         return .ready(machO.hasSteamStub ? .steamStub : .plain)
+    }
+
+    /// Half-Life's 25th anniversary update ships an engine and a Steam library for macOS that don't fit together, on any Mac.
+    static func mixedVersions(beside executable: URL) -> String? {
+        let folder = executable.deletingLastPathComponent()
+        let mentionsSteamUser = { (file: String) -> Bool? in
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file), options: .alwaysMapped) else { return nil }
+            return data.range(of: Data("_SteamUser\0".utf8)) != nil
+        }
+        guard mentionsSteamUser("hw.dylib") == true, mentionsSteamUser("libsteam_api.dylib") == false else { return nil }
+        return "The current Mac version is broken. In Steam, open Properties > Betas, choose steam_legacy, then rescan"
     }
 
     private static func executables(in directory: URL) -> [URL] {
@@ -135,7 +156,8 @@ enum SteamLibrary {
             var isDirectory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue,
                   FileManager.default.isExecutableFile(atPath: url.path), let machO = MachOFile.inspect(url) else { return false }
-            return machO.isLegacyIntel || (machO.runsNatively && FileManager.default.fileExists(atPath: guestImage(for: url).path))
+            if machO.isLegacyIntel { return machO.isProgram }
+            return machO.runsNatively && MachOFile.inspect(guestImage(for: url))?.isProgram == true
         }
     }
 
@@ -185,7 +207,7 @@ enum SteamPatcher {
         try Runtime.check()
         try ensureNotRunning(game)
         if game.isExecutable {
-            guard case .ready = game.state else { throw ToolError("\(game.title) can't be patched.") }
+            guard case .ready = game.state else { throw ToolError("\(game.title) can't be patched: \(game.status).") }
             try patchExecutable(game, progress: progress)
             return
         }
@@ -222,13 +244,12 @@ enum SteamPatcher {
         progress("Copying the game…")
         try Shell.copy(source, to: staging)
         let contents = staging.appendingPathComponent("Contents")
-        var plist = info.plist
-        if treatment == .script {
-            try Guest.wrapScriptPrograms(in: staging, progress: progress)
-            plist = BundleInfo(staging)?.plist ?? plist
-        } else {
+        if case .macProtect(_, let inner) = treatment { try Guest.mergeMacProtectInner(inner, into: staging) }
+        try Guest.wrapPrograms(in: staging, progress: progress)
+        try Guest.wrapHelpers(in: staging, progress: progress)
+        var plist = BundleInfo(staging)?.plist ?? info.plist
+        if treatment != .script {
             let image = contents.appendingPathComponent("SharedSupport/32Silicon/\(executableName)")
-            if case .macProtect(_, let inner) = treatment { try Guest.mergeMacProtectInner(inner, into: staging) }
             try Guest.writeImage(from: source, treatment: treatment, to: image, progress: progress)
 
             progress("Adding the 32Silicon runtime…")
@@ -236,10 +257,7 @@ enum SteamPatcher {
             plist["S32GuestImage"] = "SharedSupport/32Silicon/\(executableName)"
         }
         plist["S32Treatment"] = treatment.key
-        plist["LSMinimumSystemVersion"] = "10.15"
-        for key in ["LSArchitecturePriority", "LSRequiresNativeExecution", "LSPrefersPPC", "LSPrefersCarbon"] {
-            plist.removeValue(forKey: key)
-        }
+        BundleInfo.allowOnThisMac(&plist)
         try BundleInfo.write(plist, to: staging)
         progress("Signing…")
         try Shell.sign(staging)
@@ -278,11 +296,10 @@ enum SteamPatcher {
         let image = game.backup
         let support = image.deletingLastPathComponent()
         if fileManager.fileExists(atPath: image.path) { try fileManager.removeItem(at: image) }
+        try putBackLibraries(from: support)
         progress("Adding the 32Silicon runtime…")
-        try fileManager.createDirectory(at: support, withIntermediateDirectories: true)
         let libraries = support.appendingPathComponent("Runtime")
-        if fileManager.fileExists(atPath: libraries.path) { try fileManager.removeItem(at: libraries) }
-        try Shell.copy(Runtime.guestLibraries, to: libraries)
+        try Runtime.installLibraries(beside: support)
         let staging = executable.deletingLastPathComponent().appendingPathComponent(".\(executable.lastPathComponent).32silicon-staging")
         if fileManager.fileExists(atPath: staging.path) { try fileManager.removeItem(at: staging) }
         defer { try? fileManager.removeItem(at: staging) }
@@ -303,6 +320,22 @@ enum SteamPatcher {
         }
     }
 
+    /// Version 0.1.1 and older also offered a game's libraries for patching, which left the game unable to load them.
+    static func putBackLibraries(from support: URL) throws {
+        let fileManager = FileManager.default
+        for name in (try? fileManager.contentsOfDirectory(atPath: support.path)) ?? [] where name != "Runtime" {
+            let original = support.appendingPathComponent(name)
+            let place = support.deletingLastPathComponent().appendingPathComponent(name)
+            guard let library = MachOFile.inspect(original), !library.isProgram else { continue }
+            if let now = MachOFile.inspect(place), !now.runsNatively || !now.isProgram {
+                try fileManager.removeItem(at: original)
+                continue
+            }
+            if fileManager.fileExists(atPath: place.path) { try fileManager.removeItem(at: place) }
+            try fileManager.moveItem(at: original, to: place)
+        }
+    }
+
     static func restore(_ game: SteamGame) throws {
         try ensureNotRunning(game)
         if game.isExecutable {
@@ -313,10 +346,9 @@ enum SteamPatcher {
             try fileManager.removeItem(at: game.app)
             try fileManager.moveItem(at: game.backup, to: game.app)
             let support = game.backup.deletingLastPathComponent()
-            try? fileManager.removeItem(at: support.appendingPathComponent("Runtime"))
-            if ((try? fileManager.contentsOfDirectory(atPath: support.path)) ?? []).isEmpty {
-                try? fileManager.removeItem(at: support)
-            }
+            try putBackLibraries(from: support)
+            let left = ((try? fileManager.contentsOfDirectory(atPath: support.path)) ?? []).filter { $0 != "Runtime" && $0 != ".DS_Store" }
+            if left.isEmpty { try? fileManager.removeItem(at: support) }
             return
         }
         let fileManager = FileManager.default

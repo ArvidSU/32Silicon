@@ -527,10 +527,18 @@ uint32_t bridge_fail_soft(const char *name)
     return check_fn ? 0 : resolve(name, NULL, 0, 1);
 }
 
+/* also settles a function that so far waits for its first call */
+static struct entry *look_up(const char *name)
+{
+    struct entry *e = find_bridge(name);
+    if (e && !e->def && !e->missing && !host_registered) add_host_bridges();
+    return e;
+}
+
 uint32_t bridge_lookup(const char *name)
 {
     pthread_mutex_lock(&lock);
-    struct entry *e = find_bridge(name);
+    struct entry *e = look_up(name);
     if (!e || !e->def) e = canonical_entry(name);
     uint32_t address = 0;
     if (e) {
@@ -544,7 +552,7 @@ uint32_t bridge_lookup(const char *name)
 bridge_fn bridge_function(const char *name)
 {
     pthread_mutex_lock(&lock);
-    struct entry *e = find_bridge(name);
+    struct entry *e = look_up(name);
     bridge_fn fn = e && e->def ? e->def->fn : NULL;
     pthread_mutex_unlock(&lock);
     return fn;

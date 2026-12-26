@@ -108,17 +108,21 @@ enum Guest {
         }
     }
 
-    static func wrapScriptPrograms(in bundle: URL, progress: (String) -> Void) throws {
+    /// The 32-bit programs in Contents/MacOS besides the app's own: macOS refuses them when a script or a shell starts them.
+    @discardableResult
+    static func wrapPrograms(in bundle: URL, progress: (String) -> Void) throws -> Int {
         let fileManager = FileManager.default
         guard let info = BundleInfo(bundle), let executable = info.executableURL else {
             throw ToolError("\(bundle.lastPathComponent) can't be read.")
         }
+        let found = programs(in: bundle, besides: executable).filter { $0.info.isLegacyIntel && !$0.info.runsNatively }
+        guard !found.isEmpty else { return 0 }
         let contents = bundle.appendingPathComponent("Contents")
         let support = contents.appendingPathComponent("SharedSupport/32Silicon")
         let images = support.appendingPathComponent("Images")
         try fileManager.createDirectory(at: images, withIntermediateDirectories: true)
         var wrapped: [String: String] = [:]
-        for program in programs(in: bundle, besides: executable) where program.info.isLegacyIntel && !program.info.runsNatively {
+        for program in found {
             progress("Preparing \(program.name)…")
             let original = contents.appendingPathComponent("MacOS/\(program.name)")
             try Shell.thinI386(try Data(contentsOf: original), to: images.appendingPathComponent(program.name))
@@ -126,13 +130,60 @@ enum Guest {
             try fileManager.copyItem(at: Runtime.executable, to: original)
             wrapped[program.name] = "SharedSupport/32Silicon/Images/\(program.name)"
         }
-        let libraries = support.appendingPathComponent("Runtime")
-        if fileManager.fileExists(atPath: libraries.path) { try fileManager.removeItem(at: libraries) }
-        try Shell.copy(Runtime.guestLibraries, to: libraries)
+        try Runtime.installLibraries(beside: support)
         var plist = info.plist
         plist["S32GuestImages"] = wrapped
-        plist["S32Treatment"] = Treatment.script.key
         try BundleInfo.write(plist, to: bundle)
+        return found.count
+    }
+
+    /// Everything else in an app that a shell could start: programs outside Contents/MacOS, and whole apps.
+    static func wrapHelpers(in bundle: URL, progress: (String) -> Void) throws {
+        try wrapHelpers(under: bundle.appendingPathComponent("Contents"), progress: progress)
+    }
+
+    private static func wrapHelpers(under directory: URL, progress: (String) -> Void) throws {
+        let fileManager = FileManager.default
+        for name in ((try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? []).sorted() where name != "32Silicon" {
+            let item = directory.appendingPathComponent(name)
+            guard let values = try? item.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]),
+                  values.isSymbolicLink != true else { continue }
+            if values.isDirectory == true {
+                if name.hasSuffix(".app") {
+                    try wrapApp(item, progress: progress)
+                } else if !["framework", "bundle", "plugin"].contains(item.pathExtension) {
+                    try wrapHelpers(under: item, progress: progress)
+                }
+            } else if values.isRegularFile == true, fileManager.isExecutableFile(atPath: item.path), MachOFile.isMachO(item),
+                      let info = MachOFile.inspect(item), info.isProgram, info.isLegacyIntel, !info.runsNatively,
+                      !(directory.lastPathComponent == "MacOS" && directory.deletingLastPathComponent().lastPathComponent == "Contents") {
+                progress("Preparing \(name)…")
+                let support = directory.appendingPathComponent("32Silicon")
+                try fileManager.createDirectory(at: support, withIntermediateDirectories: true)
+                try Shell.thinI386(try Data(contentsOf: item), to: support.appendingPathComponent(name))
+                try fileManager.removeItem(at: item)
+                try fileManager.copyItem(at: Runtime.executable, to: item)
+                try Runtime.installLibraries(beside: support)
+            }
+        }
+    }
+
+    private static func wrapApp(_ app: URL, progress: (String) -> Void) throws {
+        guard let info = BundleInfo(app), let name = info.executableName, let executable = info.executableURL else { return }
+        try wrapPrograms(in: app, progress: progress)
+        if let machO = MachOFile.inspect(executable), machO.isLegacyIntel, !machO.runsNatively {
+            progress("Preparing \(app.lastPathComponent)…")
+            let contents = app.appendingPathComponent("Contents")
+            try writeImage(from: app, treatment: .plain, to: contents.appendingPathComponent("SharedSupport/32Silicon/\(name)"),
+                           progress: progress)
+            try Runtime.install(into: contents, executableName: name)
+            var plist = BundleInfo(app)?.plist ?? info.plist
+            plist["S32GuestImage"] = "SharedSupport/32Silicon/\(name)"
+            plist["S32Treatment"] = Treatment.plain.key
+            BundleInfo.allowOnThisMac(&plist)
+            try BundleInfo.write(plist, to: app)
+        }
+        try wrapHelpers(in: app, progress: progress)
     }
 
     static func scriptReferences(of bundle: URL) -> [String] {
@@ -154,14 +205,32 @@ enum Guest {
 
     private static let sharedFolders: Set<String> = ["Applications", "Desktop", "Documents", "Downloads", "Utilities"]
 
-    /// Files kept beside an app that its program names, such as a game's data folder.
-    static func neighbors(of bundle: URL, image: Data) -> [String] {
+    private static func filesBeside(_ bundle: URL) -> [String] {
         let parent = bundle.deletingLastPathComponent().standardized
         let home = FileManager.default.homeDirectoryForCurrentUser.standardized
         guard !sharedFolders.contains(parent.lastPathComponent), parent.path != home.path, parent.path != "/",
               let names = try? FileManager.default.contentsOfDirectory(atPath: parent.path) else { return [] }
-        return names.sorted().filter { name in
-            guard !name.hasPrefix("."), !name.hasSuffix(".app"), name.count > 2 else { return false }
+        return names.sorted().filter { !$0.hasPrefix(".") && !$0.hasSuffix(".app") && $0.count > 2 }
+    }
+
+    /// Files beside an app that its .strings files name as a folder: Aspyr's games have "data-folder-name" there.
+    static func namedFolders(of bundle: URL) -> [String] {
+        let beside = filesBeside(bundle)
+        guard !beside.isEmpty else { return [] }
+        var named: Set<String> = []
+        let files = FileManager.default.enumerator(at: bundle.appendingPathComponent("Contents/Resources"), includingPropertiesForKeys: nil)
+        while let file = files?.nextObject() as? URL {
+            guard file.pathExtension == "strings", let table = NSDictionary(contentsOf: file) as? [String: Any] else { continue }
+            for (key, value) in table where ["folder", "directory"].contains(where: key.lowercased().contains) {
+                if let name = value as? String { named.insert(name.lowercased()) }
+            }
+        }
+        return beside.filter { named.contains($0.lowercased()) }
+    }
+
+    /// Files kept beside an app that its program names, such as a game's data folder.
+    static func neighbors(of bundle: URL, image: Data) -> [String] {
+        filesBeside(bundle).filter { name in
             let word = Data(name.utf8)
             var from = image.startIndex
             while let found = image.range(of: word, in: from..<image.endIndex) {
@@ -178,6 +247,7 @@ enum Guest {
     static func companions(of bundle: URL) -> [String] {
         let folder = bundle.appendingPathComponent("Contents/MacOS")
         var found = scriptReferences(of: bundle)
+        for name in namedFolders(of: bundle) where !found.contains(where: { $0 == name || $0.hasPrefix(name + "/") }) { found.append(name) }
         for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] {
             guard let data = try? Data(contentsOf: folder.appendingPathComponent(name), options: .alwaysMapped),
                   let image = MachOFile.i386Slice(of: data) else { continue }

@@ -159,7 +159,8 @@ int launch_from_bundle(struct launch *out)
     snprintf(contents, sizeof(contents), "%s/Contents", bundle);
     char title[256];
     bundle_title(info, title, sizeof(title));
-    launch_log_to_file(title);
+    out->helper = wrapped || strstr(bundle, ".app/Contents/");
+    launch_log_to_file(title, out->helper);
     apply_environment(info, contents);
     s32_log_init();
     launch_default_record(title);

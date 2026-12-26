@@ -4,6 +4,7 @@
 #include "handles.h"
 #include "ls_open.h"
 #include "../host.h"
+#include "../launch.h"
 #include "../log.h"
 
 #include <dispatch/dispatch.h>
@@ -202,6 +203,7 @@ struct spawn {
 
 static int run_i386(const char *path, const struct spawn *spawn)
 {
+    char image[PATH_MAX];
     int fd = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     if (fd < 0) return 0;
     uint8_t head[4096];
@@ -227,6 +229,10 @@ static int run_i386(const char *path, const struct spawn *spawn)
             arm64 |= type == CPU_TYPE_ARM64;
             x64 |= type == CPU_TYPE_X86_64;
         }
+    }
+    if (!i386 && launch_wrapped_image(path, image)) {
+        i386 = 1;
+        arm64 = x64 = 0;
     }
     if (!i386) return 0;
     if (spawn && spawn->pref[0]) {

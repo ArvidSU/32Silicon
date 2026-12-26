@@ -1,0 +1,27 @@
+counts 1 2 1
+stored 1 2
+again 2
+replaced 1 2
+nil 1, freed 2
+before 0 1
+inner 2 kept 1
+twice 3
+outer 1
+all 3
+ours: made 1 loaded 1 retained 1 copied 1 moved 1 1
+ours: gone 1 1 cleared 1
+ours: reused 1
+system: made 1 loaded 1 retained 1 copied 1 moved 1 1
+system: gone 1 1 cleared 1
+system: reused 1
+same 1 1 copy 1 1 one
+T=@"NSString" G=isNamed C=(empty) R=(none)
+T=i N= V=number 3 1
+sum 1142 block 1
+scaled 1.5 150 1500
+performed 1
+removed 1 other 1
+block 1106
+self 1 class 1 kind 1 0 responds 0 0
+is class 1 0 0
+listed 1 ended 1

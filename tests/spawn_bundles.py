@@ -48,7 +48,7 @@ DATA = r'''#include <stdio.h>
 extern int which_library(void);
 int main(int argc, char **argv)
 {
-    char folder[2048], word[32] = "", other[] = "?otes.txt";
+    char folder[2048], word[32] = "", other[] = "?otes.txt", maps[] = "?aps Data/two.txt";
     snprintf(folder, sizeof(folder), "%s", argv[0]);
     char *app = strstr(folder, ".app/");
     while (app && app > folder && *app != '/') --app;
@@ -59,7 +59,8 @@ int main(int argc, char **argv)
     FILE *level = fopen("levels/one.txt", "r");
     if (level) fgets(word, sizeof(word), level);
     other[0] = (char)('m' + (argc > 0));
-    printf("level %s, unrelated file %d\n", word, access(other, F_OK) == 0);
+    maps[0] = (char)('L' + (argc > 0));
+    printf("level %s, unrelated file %d, maps %d\n", word, access(other, F_OK) == 0, access(maps, F_OK) == 0);
     return 0;
 }
 '''
@@ -128,8 +129,13 @@ def main():
         (game / 'levels').mkdir(parents=True)
         (game / 'levels/one.txt').write_text('first')
         (game / 'notes.txt').write_text('unrelated')
+        (game / 'Maps Data').mkdir()
+        (game / 'Maps Data/two.txt').write_text('second')
+        resources = mac.parent / 'Resources'
+        resources.mkdir(exist_ok=True)
+        (resources / 'Game.strings').write_text('"data-folder-name" = "MAPS Data";\n"credits" = "notes.txt";\n', 'utf-16')
         env['S32_OPENED_FROM_FINDER'] = '1'
-        check_export('Data export', None, 'process number 1, library 1\nlevel first, unrelated file 0\n')
+        check_export('Data export', None, 'process number 1, library 1\nlevel first, unrelated file 0, maps 1\n')
 
 
 if __name__ == '__main__':

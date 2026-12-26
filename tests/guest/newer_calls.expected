@@ -1,0 +1,29 @@
+stpncpy 3 [abc] 0 0 x
+full 4
+stpcpy 5 [hello]
+stpncpy_chk 2
+memccpy 4
+memmem 6 1 1
+wide 4 text wide
+aligned 0 1 1
+fd_set 1 0 1 0
+wrote 5
+futimens 0
+fstatat 0 size 5 mode 640 time 1100000000
+utimensat 0 time 1200000000.7000
+missing -1 1
+entry file
+removed 0
+clock 0 0 1
+load 1122334455667788
+exchange 1122334455667788
+compare 0 40 1 7
+xor 7 5
+counted 80000 80000
+big 1 5 0 1 1 77 4d
+gone first
+specific second 1 1
+inside second
+through second
+gone second
+cleared 1

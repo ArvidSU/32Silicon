@@ -744,6 +744,56 @@ BRIDGE(b_assign_ivar)
     R32(c, A(c, 0));
 }
 BRIDGE(b_read_weak) { R32(c, gr32(A(c, 0))); }
+
+extern id host_storeWeakOrNil(id *, id) __asm("_objc_storeWeakOrNil");
+extern id host_loadWeakRetained(id *) __asm("_objc_loadWeakRetained");
+
+/* the guest's weak variables by address; each has a weak reference of the host's behind it */
+static struct umap weak_slots;
+static pthread_mutex_t weak_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static uint32_t weak_store(uint32_t slot, uint32_t object)
+{
+    id host = objc_from_guest(object), *box = NULL;
+    uint64_t v = 0;
+    pthread_mutex_lock(&weak_lock);
+    if (umap_get(&weak_slots, slot, &v)) box = (id *)(uintptr_t)v;
+    if (host && !box) umap_put(&weak_slots, slot, (uintptr_t)(box = calloc(1, sizeof(id))));
+    id stored = box ? host_storeWeakOrNil(box, host) : nil;
+    if (box && !stored) {
+        umap_del(&weak_slots, slot);
+        free(box);
+    }
+    gw32(slot, stored ? object : 0);
+    pthread_mutex_unlock(&weak_lock);
+    return stored ? object : 0;
+}
+
+static uint32_t weak_load(uint32_t slot)
+{
+    uint64_t v = 0;
+    pthread_mutex_lock(&weak_lock);
+    id object = umap_get(&weak_slots, slot, &v) ? host_loadWeakRetained((id *)(uintptr_t)v) : nil;
+    pthread_mutex_unlock(&weak_lock);
+    if (!object) weak_store(slot, 0);
+    return objc_to_guest(object);
+}
+
+BRIDGE(b_store_weak) { R32(c, weak_store(A(c, 0), A(c, 1))); }
+BRIDGE(b_destroy_weak) { weak_store(A(c, 0), 0); }
+BRIDGE(b_objc_loadWeakRetained) { R32(c, gr32(A(c, 0)) ? weak_load(A(c, 0)) : 0); }
+BRIDGE(b_objc_copyWeak)
+{
+    uint32_t object = gr32(A(c, 1)) ? weak_load(A(c, 1)) : 0;
+    weak_store(A(c, 0), object);
+    [objc_from_guest(object) release];
+}
+BRIDGE(b_objc_moveWeak)
+{
+    b_objc_copyWeak(c);
+    weak_store(A(c, 1), 0);
+}
+
 BRIDGE(b_memmove_collectable)
 {
     memmove(AP(c, 0), AP(c, 1), A(c, 2));
@@ -996,6 +1046,9 @@ static const struct bridge_def defs[] = {
     BFN("_objc_assign_strongCast", b_assign), BFN("_objc_assign_global", b_assign), BFN("_objc_assign_threadlocal", b_assign),
     BFN("_objc_assign_ivar", b_assign_ivar), BFN("_objc_assign_weak", b_assign), BFN("_objc_read_weak", b_read_weak),
     BFN("_objc_memmove_collectable", b_memmove_collectable),
+    BFN("_objc_storeWeak", b_store_weak), BFN("_objc_storeWeakOrNil", b_store_weak), BFN("_objc_initWeak", b_store_weak),
+    BFN("_objc_initWeakOrNil", b_store_weak), BFN("_objc_destroyWeak", b_destroy_weak),
+    D(objc_loadWeakRetained), D(objc_copyWeak), D(objc_moveWeak),
     BFN("_objc_atomicCompareAndSwapPtr", b_swap_pointer), BFN("_objc_atomicCompareAndSwapPtrBarrier", b_swap_pointer),
     BFN("_objc_atomicCompareAndSwapGlobal", b_swap_pointer), BFN("_objc_atomicCompareAndSwapGlobalBarrier", b_swap_pointer),
     BFN("_objc_atomicCompareAndSwapInstanceVariable", b_swap_pointer), BFN("_objc_atomicCompareAndSwapInstanceVariableBarrier", b_swap_pointer),

@@ -409,6 +409,41 @@ BRIDGE(b_dispatch_set_context)
     struct gobj *r = guest_record(A(c, 0));
     if (r) r->context = A(c, 1);
 }
+struct specific {
+    uint32_t context;
+    uint32_t destructor;
+};
+
+static void drop_specific(void *opaque)
+{
+    struct specific *s = opaque;
+    if (s->destructor) {
+        ensure_guest_thread();
+        cpu_call(s->destructor, &s->context, 1);
+    }
+    free(s);
+}
+
+BRIDGE(b_dispatch_queue_set_specific)
+{
+    void *host = from_guest(A(c, 0));
+    if (!host || !A(c, 1)) return;
+    struct specific *s = A(c, 2) ? malloc(sizeof(*s)) : NULL;
+    if (s) *s = (struct specific){A(c, 2), A(c, 3)};
+    dispatch_queue_set_specific(host, (void *)(uintptr_t)A(c, 1), s, s ? drop_specific : NULL);
+}
+BRIDGE(b_dispatch_queue_get_specific)
+{
+    void *host = from_guest(A(c, 0));
+    struct specific *s = host ? dispatch_queue_get_specific(host, (void *)(uintptr_t)A(c, 1)) : NULL;
+    R32(c, s ? s->context : 0);
+}
+BRIDGE(b_dispatch_get_specific)
+{
+    struct specific *s = dispatch_get_specific((void *)(uintptr_t)A(c, 0));
+    R32(c, s ? s->context : 0);
+}
+
 BRIDGE(b_dispatch_set_finalizer_f)
 {
     struct gobj *r = guest_record(A(c, 0));
@@ -577,6 +612,9 @@ static const struct bridge_def defs[] = {
     BFN("_dispatch_get_context", b_dispatch_get_context),
     BFN("_dispatch_set_context", b_dispatch_set_context),
     BFN("_dispatch_set_finalizer_f", b_dispatch_set_finalizer_f),
+    BFN("_dispatch_queue_set_specific", b_dispatch_queue_set_specific),
+    BFN("_dispatch_queue_get_specific", b_dispatch_queue_get_specific),
+    BFN("_dispatch_get_specific", b_dispatch_get_specific),
     BFN("_dispatch_debug", b_dispatch_debug),
     BFN("_dispatch_debugv", b_dispatch_debugv),
     BFN("_dispatch_group_create", b_dispatch_group_create),

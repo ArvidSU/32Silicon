@@ -36,7 +36,7 @@ static void usage(void)
             "       32silicon --selftest [cases]\n");
 }
 
-void launch_log_to_file(const char *title)
+void launch_log_to_file(const char *title, int helper)
 {
     if ((isatty(2) && getenv("TERM")) || getenv("S32_NO_LOG_FILE")) return;
     const char *home = getenv("HOME");
@@ -47,7 +47,9 @@ void launch_log_to_file(const char *title)
         mkdir(directory, 0755);
     }
     snprintf(path, sizeof(path), "%s/%s.log", directory, title);
-    if (freopen(path, "a", stderr)) dup2(2, 1);
+    struct stat out;
+    int read_by_another = helper && fstat(1, &out) == 0 && !S_ISCHR(out.st_mode);
+    if (freopen(path, "a", stderr) && !read_by_another) dup2(2, 1);
 }
 
 void launch_default_record(const char *title)
@@ -59,6 +61,23 @@ void launch_default_record(const char *title)
     if (access(path, F_OK) != 0) return;
     snprintf(path, sizeof(path), "%s/Library/Logs/32Silicon/%s.record.json", home, title);
     setenv("S32_RECORD", path, 1);
+}
+
+static int regular_file(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
+}
+
+/* The 32-bit program that was moved aside when the runtime took its place. */
+int launch_wrapped_image(const char *program, char image[PATH_MAX])
+{
+    const char *slash = strrchr(program, '/');
+    int folder = slash ? (int)(slash - program) : 1;
+    const char *dir = slash ? program : ".", *name = slash ? slash + 1 : program;
+    if (snprintf(image, PATH_MAX, "%.*s/32Silicon/%s", folder, dir, name) < PATH_MAX && regular_file(image)) return 1;
+    return snprintf(image, PATH_MAX, "%.*s/../SharedSupport/32Silicon/Images/%s", folder, dir, name) < PATH_MAX &&
+           regular_file(image);
 }
 
 int launch_bare(struct launch *out)
@@ -76,7 +95,8 @@ int launch_bare(struct launch *out)
     for (char *p = title; *p; ++p)
         if (*p == '/') *p = '-';
     *slash = '/';
-    launch_log_to_file(title);
+    out->helper = strstr(executable, ".app/Contents/") != NULL;
+    launch_log_to_file(title, out->helper);
     s32_log_init();
     launch_default_record(title);
     out->program = strdup(guest);
@@ -328,6 +348,11 @@ int main(int argc, char **argv)
         int bundle = !from_bundle && stat(program, &st) == 0 && S_ISDIR(st.st_mode);
         return s32_host_open()->check(argv[index], bundle ? NULL : program, check_as, !bundle && is_script(program));
     }
+    char image[PATH_MAX];
+    if (child && launch_wrapped_image(program, image)) {
+        loader_process.executable_path = strdup(program);
+        program = image;
+    }
     if (launch.logical) {
         loader_process.executable_path = launch.logical;
         from_bundle = launch.logical;
@@ -359,7 +384,7 @@ int main(int argc, char **argv)
     if (s32_host) s32_host->quicktime_prewarm();
     char *guest_argv[argc - index + 2];
     guest_argv[0] = child && child_name ? child_name : (char *)argv[index];
-    if (from_bundle) guest_argv[0] = from_bundle;
+    if (from_bundle && !launch.helper) guest_argv[0] = from_bundle;
     for (int k = index + 1; k < argc; ++k) guest_argv[k - index] = argv[k];
     int guest_argc = argc - index;
     char number[32];

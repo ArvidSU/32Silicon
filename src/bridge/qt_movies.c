@@ -612,12 +612,17 @@ int qt_media_unit(const struct qt_media *md, uint32_t desc, uint32_t *samples, u
     if (channels < 1) channels = 1;
     if (version == 1 && b->size >= 52) {
         memcpy(v1, b->bytes + 36, sizeof(v1));
-        if (!v1[0] || !v1[2] || (compression && compression != -1 && v1[0] != 1)) return 0;
-        *samples = v1[0];
-        *bytes = v1[2];
-        return 1;
+        if (v1[0] && v1[2]) {
+            if (compression && compression != -1 && v1[0] != 1) return 0;
+            *samples = v1[0];
+            *bytes = v1[2];
+            return 1;
+        }
+        if (qt_sound_compressed(format)) return 0;
+    } else if (version) {
+        return 0;
     }
-    if (version || compression == -2) return 0;
+    if (compression == -2) return 0;
     *samples = 1;
     switch (format) {
     case QT_FOURCC('i', 'm', 'a', '4'):
@@ -2821,8 +2826,10 @@ static int interests(const struct interest *w, const struct qt_track *t)
 {
     if (!t->enabled) return 0;
     if (w->types <= 0 || !w->type_list) return 1;
-    for (int16_t j = 0; j < w->types; ++j)
-        if (t->media && gr32(w->type_list + 4 * (uint32_t)j) == t->media->type) return 1;
+    for (int16_t j = 0; j < w->types; ++j) {
+        uint32_t type = gr32(w->type_list + 4 * (uint32_t)j);
+        if (t->media && (type == t->media->type || qt_media_has_characteristic(t->media, type))) return 1;
+    }
     return 0;
 }
 

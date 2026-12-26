@@ -76,54 +76,111 @@ enum Shell {
         }
         repairFrameworks(in: bundle.appendingPathComponent("Contents/Frameworks"))
         run("/usr/bin/xattr", ["-cr", bundle.path])
-        let result = run("/usr/bin/codesign", ["--force", "--deep", "--sign", "-", bundle.path])
-        if result.succeeded { return }
-        try? fileManager.removeItem(at: bundle.appendingPathComponent("Contents/_CodeSignature"))
-        guard let executable = BundleInfo(bundle)?.executableURL,
-              run("/usr/bin/codesign", ["--verify", executable.path]).succeeded else {
-            throw ToolError("Could not sign \(bundle.lastPathComponent): \(result.output.trimmingCharacters(in: .whitespacesAndNewlines))")
+        var reason = "it has 32-bit code that can't hold a signature"
+        if !hasUnsignableCode(bundle) {
+            let result = run("/usr/bin/codesign", ["--force", "--deep", "--sign", "-", bundle.path])
+            if result.succeeded { return }
+            reason = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        do {
+            try signRuntimeOnly(in: bundle)
+        } catch {
+            throw ToolError("Could not sign \(bundle.lastPathComponent): \(reason)\n\(error.localizedDescription)")
         }
     }
 
-    static func sameItem(_ a: URL, _ b: URL) -> Bool {
+    /// macOS only checks the program it starts, so an app that can't be sealed as a whole still runs when that program is signed.
+    private static func signRuntimeOnly(in bundle: URL) throws {
         let fileManager = FileManager.default
-        var aDirectory: ObjCBool = false, bDirectory: ObjCBool = false
-        guard fileManager.fileExists(atPath: a.path, isDirectory: &aDirectory),
-              fileManager.fileExists(atPath: b.path, isDirectory: &bDirectory),
-              aDirectory.boolValue == bDirectory.boolValue else { return false }
-        if aDirectory.boolValue {
-            let names = { (url: URL) in Set((try? fileManager.contentsOfDirectory(atPath: url.path)) ?? []) }
-            return names(a) == names(b)
+        guard let info = BundleInfo(bundle) else { throw ToolError("Its Info.plist can't be read.") }
+        var names = (info.plist["S32GuestImages"] as? [String: String] ?? [:]).keys.sorted()
+        if info.guestImage != nil || info.guestApp != nil, let name = info.executableName { names.append(name) }
+        guard !names.isEmpty else { throw ToolError("It has no 32Silicon runtime.") }
+        let work = fileManager.temporaryDirectory.appendingPathComponent("32silicon-sign-\(UUID().uuidString)")
+        try fileManager.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: work) }
+        try? fileManager.removeItem(at: bundle.appendingPathComponent("Contents/_CodeSignature"))
+        for name in names {
+            let program = work.appendingPathComponent(name)
+            try fileManager.copyItem(at: Runtime.executable, to: program)
+            run("/usr/bin/xattr", ["-c", program.path])
+            let identifier = name == info.executableName ? info.identifier ?? name : name
+            let signed = run("/usr/bin/codesign", ["--force", "--sign", "-", "--identifier", identifier, program.path])
+            guard signed.succeeded else { throw ToolError(signed.output.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            let target = bundle.appendingPathComponent("Contents/MacOS/\(name)")
+            if fileManager.fileExists(atPath: target.path) { try fileManager.removeItem(at: target) }
+            try fileManager.moveItem(at: program, to: target)
         }
-        let size = { (url: URL) in (try? fileManager.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value }
-        return size(a) != nil && size(a) == size(b)
+    }
+
+    /// codesign adds a load command to each nested program and library, and writes over the code of one with no room for it.
+    private static func hasUnsignableCode(_ bundle: URL) -> Bool {
+        for folder in ["MacOS", "Frameworks", "PlugIns", "SharedFrameworks", "Helpers", "XPCServices", "Library"] {
+            let directory = bundle.appendingPathComponent("Contents/\(folder)")
+            let files = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey])
+            while let file = files?.nextObject() as? URL {
+                guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
+                      MachOFile.isMachO(file), let data = try? Data(contentsOf: file, options: .alwaysMapped),
+                      let slice = MachOFile.i386Slice(of: data) else { continue }
+                if !MachOFile.hasRoomForSignature(slice) { return true }
+            }
+        }
+        return false
     }
 
     static func repairFrameworks(in directory: URL) {
-        let fileManager = FileManager.default
-        for name in (try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? [] where name.hasSuffix(".framework") {
-            let framework = directory.appendingPathComponent(name)
-            let versions = framework.appendingPathComponent("Versions")
-            let current = versions.appendingPathComponent("Current")
-            guard (try? fileManager.destinationOfSymbolicLink(atPath: current.path)) == nil,
-                  !fileManager.fileExists(atPath: current.path),
-                  let version = ((try? fileManager.contentsOfDirectory(atPath: versions.path)) ?? [])
-                      .filter({ !$0.hasPrefix(".") }).sorted().last
-            else { continue }
-            try? fileManager.createSymbolicLink(atPath: current.path, withDestinationPath: version)
-            for item in (try? fileManager.contentsOfDirectory(atPath: versions.appendingPathComponent(version).path)) ?? []
-            where !item.hasPrefix(".") && item != "_CodeSignature" {
-                let link = framework.appendingPathComponent(item)
-                let inside = versions.appendingPathComponent(version).appendingPathComponent(item)
-                if (try? fileManager.destinationOfSymbolicLink(atPath: link.path)) == nil, sameItem(link, inside) {
-                    try? fileManager.removeItem(at: link)
-                }
-                if !fileManager.fileExists(atPath: link.path) {
-                    try? fileManager.createSymbolicLink(atPath: link.path, withDestinationPath: "Versions/Current/\(item)")
-                }
-            }
-            repairFrameworks(in: versions.appendingPathComponent(version).appendingPathComponent("Frameworks"))
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where name.hasSuffix(".framework") {
+            repairFramework(directory.appendingPathComponent(name))
         }
+    }
+
+    /// Puts back the links that a framework loses when it is copied by something that doesn't keep them.
+    private static func repairFramework(_ framework: URL) {
+        let fileManager = FileManager.default
+        let versions = framework.appendingPathComponent("Versions")
+        let current = versions.appendingPathComponent("Current")
+        let isLink = { (url: URL) in (try? fileManager.destinationOfSymbolicLink(atPath: url.path)) != nil }
+        let folders = { () -> [String] in
+            ((try? fileManager.contentsOfDirectory(atPath: versions.path)) ?? []).filter {
+                !$0.hasPrefix(".") && $0 != "Current" && !isLink(versions.appendingPathComponent($0))
+            }.sorted()
+        }
+        var isDirectory: ObjCBool = false
+        let exists = fileManager.fileExists(atPath: current.path, isDirectory: &isDirectory)
+        if !(isLink(current) && exists) {
+            var target = folders().last
+            if exists, isDirectory.boolValue {
+                if let same = folders().first(where: {
+                    fileManager.contentsEqual(atPath: versions.appendingPathComponent($0).path, andPath: current.path)
+                }) {
+                    target = same
+                } else if target == nil {
+                    try? fileManager.moveItem(at: current, to: versions.appendingPathComponent("A"))
+                    target = "A"
+                } else {
+                    return
+                }
+            } else if exists, let text = try? String(contentsOf: current, encoding: .utf8),
+                      folders().contains(text.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                target = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            guard let version = target else { return }
+            try? fileManager.removeItem(at: current)
+            try? fileManager.createSymbolicLink(atPath: current.path, withDestinationPath: version)
+        }
+        let inside = current.resolvingSymlinksInPath()
+        for item in (try? fileManager.contentsOfDirectory(atPath: inside.path)) ?? []
+        where !item.hasPrefix(".") && item != "_CodeSignature" {
+            let top = framework.appendingPathComponent(item), path = "Versions/Current/\(item)"
+            if isLink(top), fileManager.fileExists(atPath: top.path) { continue }
+            let same = fileManager.contentsEqual(atPath: top.path, andPath: inside.appendingPathComponent(item).path)
+            let written = (try? String(contentsOf: top, encoding: .utf8)) == path
+            if isLink(top) || same || written { try? fileManager.removeItem(at: top) }
+            if !fileManager.fileExists(atPath: top.path) {
+                try? fileManager.createSymbolicLink(atPath: top.path, withDestinationPath: path)
+            }
+        }
+        repairFrameworks(in: inside.appendingPathComponent("Frameworks"))
     }
 
     static func thinI386(_ data: Data, to destination: URL) throws {
@@ -173,6 +230,13 @@ struct BundleInfo {
         NSWorkspace.shared.icon(forFile: url.path)
     }
 
+    static func allowOnThisMac(_ plist: inout [String: Any]) {
+        plist["LSMinimumSystemVersion"] = "10.15"
+        for key in ["LSArchitecturePriority", "LSRequiresNativeExecution", "LSPrefersPPC", "LSPrefersCarbon"] {
+            plist.removeValue(forKey: key)
+        }
+    }
+
     static func write(_ plist: [String: Any], to bundle: URL) throws {
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
         try data.write(to: bundle.appendingPathComponent("Contents/Info.plist"), options: .atomic)
@@ -202,13 +266,17 @@ enum Runtime {
         }
     }
 
-    static func install(into contents: URL, executableName: String) throws {
+    static func installLibraries(beside support: URL) throws {
         let fileManager = FileManager.default
-        let support = contents.appendingPathComponent("SharedSupport/32Silicon")
         try fileManager.createDirectory(at: support, withIntermediateDirectories: true)
         let libraries = support.appendingPathComponent("Runtime")
         if fileManager.fileExists(atPath: libraries.path) { try fileManager.removeItem(at: libraries) }
         try Shell.copy(guestLibraries, to: libraries)
+    }
+
+    static func install(into contents: URL, executableName: String) throws {
+        let fileManager = FileManager.default
+        try installLibraries(beside: contents.appendingPathComponent("SharedSupport/32Silicon"))
         let macOS = contents.appendingPathComponent("MacOS")
         try fileManager.createDirectory(at: macOS, withIntermediateDirectories: true)
         let launcher = macOS.appendingPathComponent(executableName)

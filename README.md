@@ -63,7 +63,7 @@ Two Windows versions are missing from the charts. DiRT 3 needed several seconds 
 | **Bossa Studios** | Surgeon Simulator 2013 |
 | **PopCap** | Bejeweled 2, Bejeweled 3, Bookworm Deluxe, Chuzzle Deluxe, Feeding Frenzy, Peggle, Peggle Nights, Plants vs. Zombies, Zuma Deluxe, Zuma's Revenge |
 
-Left 4 Dead 2 runs too, since version 0.1.1, but its speed has not been measured. Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
+Left 4 Dead 2 runs too, since version 0.1.2, but its speed has not been measured. So does Half-Life, with Valve's older Mac build: in Steam, open Half-Life's Properties, choose `steam_legacy` under Betas, then patch it. The current Mac build crashes because of a fault in Valve's own files. Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
 
 Many others should run, because they use the same parts of macOS. 32Silicon has not been tried with most of them.
 

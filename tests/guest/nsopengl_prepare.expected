@@ -1,0 +1,44 @@
+shown
+  added: nothing
+  run loop: prepare reshape draw
+resized while shown
+  run loop: prepare reshape draw
+  displayed: draw
+  resized: reshape (not current)
+  run loop: draw
+  moved: reshape (not current)
+  run loop: nothing
+  hidden and shown: nothing
+  run loop: nothing
+displayed while hidden
+  displayed: nothing
+  displayed again: nothing
+  resized: nothing
+  displayed after that: nothing
+  run loop: prepare reshape
+made current first
+  made current: nothing
+  displayed: nothing
+  run loop: prepare reshape
+given a context
+  first context: prepare reshape
+  current: none
+  its view set: nothing
+  displayed: reshape (not current)
+  second context: prepare reshape
+  its view set: nothing
+  current: none
+  displayed again: nothing
+  view set again: reshape
+  displayed again: nothing
+  run loop: nothing
+moved to another window
+  displayed: nothing
+  removed: nothing
+  added again: nothing
+  displayed again: nothing
+  run loop: prepare reshape
+another context's view
+  view set: prepare (not current) (no view) reshape (not current) (no view)
+  current: its own
+  run loop: prepare reshape

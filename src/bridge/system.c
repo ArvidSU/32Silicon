@@ -65,6 +65,7 @@ static pthread_mutex_t exit_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 __attribute__((noreturn)) static void guest_exit(int status)
 {
     s32_record_exit("exit", status);
+    s32_tlv_exit();
     pthread_mutex_lock(&exit_lock);
     while (exit_handler_count > 0) {
         struct exit_handler h = exit_handlers[--exit_handler_count];
@@ -982,16 +983,18 @@ BRIDGE(b_gettimeofday)
 BRIDGE(b_clock_legacy) { R32(c, (uint32_t)(clock() / 10000)); }
 BRIDGE(b_clock) { R32(c, (uint32_t)clock()); }
 
-BRIDGE(b_clock_gettime)
+static void give_clock(struct gcall *c, int (*get)(clockid_t, struct timespec *))
 {
     struct timespec ts;
-    int r = clock_gettime((clockid_t)A(c, 0), &ts);
-    if (!r) {
+    int r = get((clockid_t)A(c, 0), &ts);
+    if (!r && A(c, 1)) {
         struct g_timespec g = {(int32_t)ts.tv_sec, (int32_t)ts.tv_nsec};
         memcpy(AP(c, 1), &g, sizeof(g));
     }
     fail_errno(c, r);
 }
+BRIDGE(b_clock_gettime) { give_clock(c, clock_gettime); }
+BRIDGE(b_clock_getres) { give_clock(c, clock_getres); }
 
 static mach_timebase_info_data_t host_timebase;
 static int host_ticks;
@@ -1453,6 +1456,7 @@ BRIDGE(b_open)
     int r = open(s32_system_file(AS(c, 0)), (int)A(c, 1), (int)A(c, 2));
     fail_errno(c, r);
 }
+BRIDGE(b_openat) { fail_errno(c, openat((int)A(c, 0), s32_system_file(AS(c, 1)), (int)A(c, 2), (int)A(c, 3))); }
 BRIDGE(b_close) { fail_errno(c, close((int)A(c, 0))); }
 BRIDGE(b_read)
 {
@@ -1726,6 +1730,16 @@ STAT_BRIDGE(b_stat64, stat(s32_system_file(AS(c, 0)), &s), stat64_out)
 STAT_BRIDGE(b_lstat64, lstat(s32_system_file(AS(c, 0)), &s), stat64_out)
 STAT_BRIDGE(b_fstat64, fstat((int)A(c, 0), &s), stat64_out)
 
+static void stat_at(struct gcall *c, void (*out)(uint32_t, const struct stat *))
+{
+    struct stat s;
+    int r = fstatat((int)A(c, 0), s32_system_file(AS(c, 1)), &s, (int)A(c, 3));
+    if (!r) out(A(c, 2), &s);
+    fail_errno(c, r);
+}
+BRIDGE(b_fstatat) { stat_at(c, stat_out); }
+BRIDGE(b_fstatat64) { stat_at(c, stat64_out); }
+
 static int statx_call(struct gcall *c, int kind)
 {
     struct stat s;
@@ -1867,9 +1881,8 @@ void *s32_dir_host(uint32_t guest)
     return host;
 }
 
-BRIDGE(b_opendir)
+static void give_directory(struct gcall *c, struct s32_dir *host)
 {
-    struct s32_dir *host = s32_opendir(AS(c, 0));
     if (!host) {
         guest_set_errno(errno);
         R32(c, 0);
@@ -1879,6 +1892,8 @@ BRIDGE(b_opendir)
     if (!guest) guest_set_errno(errno);
     R32(c, guest);
 }
+BRIDGE(b_opendir) { give_directory(c, s32_opendir(AS(c, 0))); }
+BRIDGE(b_fdopendir) { give_directory(c, s32_fdopendir((int)A(c, 0))); }
 
 static void read_dir(struct gcall *c, int wide)
 {
@@ -2521,6 +2536,7 @@ static const struct bridge_def defs[] = {
     BFN("_clock", b_clock_legacy),
     BFN("_clock$UNIX2003", b_clock),
     BFN("_clock_gettime", b_clock_gettime),
+    BFN("_clock_getres", b_clock_getres),
     BFN("_mach_absolute_time", b_mach_absolute_time),
     BFN("_mach_timebase_info", b_mach_timebase_info),
     BFN("_mach_wait_until", b_mach_wait_until),
@@ -2552,6 +2568,7 @@ static const struct bridge_def defs[] = {
     BDATA("_h_errno", 4, init_zero),
     BDATA("_malloc_logger", 4, init_zero),
     BFN("_open", b_open),
+    BFN("_openat", b_openat),
     BFN("_close", b_close),
     BFN("_read", b_read),
     BFN("_write", b_write),
@@ -2593,6 +2610,8 @@ static const struct bridge_def defs[] = {
     BFN("_stat$INODE64", b_stat64),
     BFN("_lstat$INODE64", b_lstat64),
     BFN("_fstat$INODE64", b_fstat64),
+    BFN("_fstatat", b_fstatat),
+    BFN("_fstatat$INODE64", b_fstatat64),
     BFN("_stat64", b_stat64),
     BFN("_statx64_np", b_statx64_np),
     BFN("_lstatx64_np", b_lstatx64_np),
@@ -2622,6 +2641,8 @@ static const struct bridge_def defs[] = {
     BFN("_fstat64", b_fstat64),
     BFN("_opendir", b_opendir),
     BFN("_opendir$INODE64", b_opendir),
+    BFN("_fdopendir", b_fdopendir),
+    BFN("_fdopendir$INODE64", b_fdopendir),
     BFN("_readdir", b_readdir),
     BFN("_readdir$INODE64", b_readdir64),
     BFN("_closedir", b_closedir),

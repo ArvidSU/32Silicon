@@ -651,6 +651,28 @@ BRIDGE(b_utimes)
     struct timeval t[2];
     fail(c, utimes(AS(c, 0), times_in(A(c, 1), t)));
 }
+static const struct timespec *moments_in(uint32_t address, struct timespec t[2])
+{
+    if (!address) return NULL;
+    for (int k = 0; k < 2; ++k) {
+        struct g_timespec g;
+        memcpy(&g, g2h(address + 8 * (uint32_t)k), sizeof(g));
+        t[k].tv_sec = g.tv_sec;
+        t[k].tv_nsec = g.tv_nsec;
+    }
+    return t;
+}
+
+BRIDGE(b_utimensat)
+{
+    struct timespec t[2];
+    fail(c, utimensat((int)A(c, 0), AS(c, 1), moments_in(A(c, 2), t), (int)A(c, 3)));
+}
+BRIDGE(b_futimens)
+{
+    struct timespec t[2];
+    fail(c, futimens((int)A(c, 0), moments_in(A(c, 1), t)));
+}
 BRIDGE(b_lutimes)
 {
     struct timeval t[2];
@@ -1275,6 +1297,8 @@ static const struct bridge_def defs[] = {
     BFN("_removefile_state_alloc", b_removefile_state_alloc), BFN("_removefile_state_free", b_removefile_state_free),
     BFN("_removefile_state_get", b_removefile_state_get), BFN("_removefile_state_set", b_removefile_state_set),
     BFN("_utimes", b_utimes),
+    BFN("_utimensat", b_utimensat),
+    BFN("_futimens", b_futimens),
     BFN("_lutimes", b_lutimes),
     BFN("_futimes", b_futimes),
     BFN("_getdirentries", b_getdirentries),

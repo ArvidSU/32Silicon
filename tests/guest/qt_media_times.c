@@ -442,6 +442,13 @@ static void interesting_times(Movie movie)
     GetMovieNextInterestingTime(movie, (short)(nextTimeMediaSample | nextTimeIgnoreActiveSegment), 1, &type, 0, fixed1,
                                 &at, &dur);
     printf(" ignored %ld+%ld\n", (long)at, (long)dur);
+    static OSType found[] = {VisualMediaCharacteristic, AudioMediaCharacteristic, SoundMediaType};
+    for (int k = 0; k < 3; ++k) {
+        at = dur = -7;
+        GetMovieNextInterestingTime(movie, (short)(nextTimeMediaSample | nextTimeIgnoreActiveSegment), 1, &found[k], 0, fixed1,
+                                    &at, &dur);
+        printf("%s %ld+%ld%s", k ? "" : "by kind:", (long)at, (long)dur, k < 2 ? "," : "\n");
+    }
     printf("sample outside an edit session %d", AddMediaSample2(m, bytes, 16, 100, 0, (SampleDescriptionHandle)d, 1, 0, NULL));
     printf(" error %d", GetMoviesError());
     printf(" then %d\n", GetMoviesError());

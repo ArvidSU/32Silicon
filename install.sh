@@ -85,7 +85,7 @@ if have_tools; then
 fi
 
 fetched=1
-for project in libstdcxx libcppabi libunwind glslang SPIRV-Cross FFmpeg; do [ -d "vendor/$project/.git" ] || fetched=0; done
+for project in libstdcxx libunwind llvm glslang SPIRV-Cross FFmpeg; do [ -d "vendor/$project/.git" ] || fetched=0; done
 if [ "$fetched" = 1 ]; then
     good "sources of the libraries it uses"
 elif curl -fsI --max-time 20 https://github.com >/dev/null 2>&1; then

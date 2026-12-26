@@ -83,6 +83,9 @@ static id (*original_view)(id, SEL);
 static void (*original_set_best)(id, SEL, BOOL);
 static void (*original_update)(id, SEL);
 static char attached_view;
+static char headless_view;
+static char told_view;
+static char prepared;
 static char chose_best;
 
 static void replacement_set_best(id self, SEL _cmd, BOOL flag)
@@ -175,6 +178,35 @@ static void watch_view(NSOpenGLContext *context, NSView *view)
     objc_setAssociatedObject(context, &frame_observer, @[ frame, parents ], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+/* What AppKit does inside setView: when a context reaches an OpenGL view: the view's prepareOpenGL, once for each context,
+   and its reshape, both with that context current. */
+static void tell_view(NSOpenGLContext *context, NSView *view)
+{
+    if (objc_getAssociatedObject(context, &told_view) == view) return;
+    objc_setAssociatedObject(context, &told_view, view, OBJC_ASSOCIATION_ASSIGN);
+    if (![view isKindOfClass:[NSOpenGLView class]]) return;
+    NSOpenGLContext *before = [[NSOpenGLContext currentContext] retain];
+    CGLContextObj plain = before ? NULL : CGLGetCurrentContext();
+    [context retain];
+    [view retain];
+    [context makeCurrentContext];
+    if (!objc_getAssociatedObject(context, &prepared)) {
+        objc_setAssociatedObject(context, &prepared, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [(NSOpenGLView *)view prepareOpenGL];
+    }
+    [(NSOpenGLView *)view reshape];
+    if (before) [before makeCurrentContext];
+    else {
+        s32_gl_changed();
+        s32_gl_forget_thread_bindings();
+        [NSOpenGLContext clearCurrentContext];
+        if (plain) CGLSetCurrentContext(plain);
+    }
+    [before release];
+    [view release];
+    [context release];
+}
+
 static void replacement_update(id self, SEL _cmd)
 {
     s32_gl_changed();
@@ -198,7 +230,7 @@ static void replacement_update(id self, SEL _cmd)
         note_view_size(self, original_view(self, @selector(view)));
         return;
     }
-    NSView *view = objc_getAssociatedObject(self, &attached_view);
+    NSView *view = objc_getAssociatedObject(self, &headless_view);
     if (view) attach_headless(self, view);
 }
 
@@ -211,15 +243,9 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
         int best = view && objc_getAssociatedObject(view, &chose_best) && [view wantsBestResolutionOpenGLSurface];
         s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], view, best);
         watch_view(self, view);
-        if ([view isKindOfClass:[NSOpenGLView class]] && !objc_getAssociatedObject(view, &reshaped_size)) {
-            objc_setAssociatedObject(view, &reshaped_size, [NSValue valueWithSize:[view bounds].size],
-                                     OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            [view retain];
-            dispatch_async(dispatch_get_main_queue(), ^{
-                [(NSOpenGLView *)view reshape];
-                [view release];
-            });
-        }
+        if (view) objc_setAssociatedObject(view, &reshaped_size, [NSValue valueWithSize:[view bounds].size],
+                                           OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        tell_view(self, view);
         return;
     }
 #endif
@@ -232,10 +258,11 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
         });
         return;
     }
-    objc_setAssociatedObject(self, &original_set_view, view, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &headless_view, view, OBJC_ASSOCIATION_ASSIGN);
     objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
     attach_headless(self, view);
     watch_view(self, view);
+    tell_view(self, view);
 }
 
 static id replacement_view(id self, SEL _cmd)
@@ -250,13 +277,14 @@ static void replacement_make_current(id self, SEL _cmd)
     s32_gl_forget_thread_bindings();
     original_make_current(self, _cmd);
     if (s32_headless() && !s32_gl_vdf_current()) {
-        attach_headless(self, objc_getAssociatedObject(self, &original_set_view));
+        attach_headless(self, objc_getAssociatedObject(self, &headless_view));
     }
 }
 
 static void replacement_clear_drawable(id self, SEL _cmd)
 {
     s32_gl_changed();
+    objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         watch_view(self, nil);
@@ -291,9 +319,8 @@ static id (*original_view_context)(id, SEL);
 static id replacement_view_context(id self, SEL _cmd)
 {
     id context = original_view_context(self, _cmd);
-    if (context && s32_headless() && objc_getAssociatedObject(context, &attached_view) != self) {
-        objc_setAssociatedObject(context, &original_set_view, self, OBJC_ASSOCIATION_ASSIGN);
-        objc_setAssociatedObject(context, &attached_view, self, OBJC_ASSOCIATION_ASSIGN);
+    if (context && s32_headless() && objc_getAssociatedObject(context, &headless_view) != self) {
+        objc_setAssociatedObject(context, &headless_view, self, OBJC_ASSOCIATION_ASSIGN);
         attach_headless(context, self);
         watch_view(context, self);
     }

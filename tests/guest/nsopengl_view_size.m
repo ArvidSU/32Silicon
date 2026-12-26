@@ -32,6 +32,7 @@ int main(void)
     NSOpenGLContext *context = [view openGLContext];
     [window orderFront:nil];
     [view display];
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
     printf("context %s, view attached %d\n", context ? "yes" : "no", [context view] == view);
     probe("320x200", context);
     [window setContentSize:NSMakeSize(640, 480)];

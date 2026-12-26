@@ -46,12 +46,12 @@ enum Exporter {
             try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Shell.copy(package.main.deletingLastPathComponent().appendingPathComponent(relative), to: destination)
         }
-        if treatment == .script {
-            try Guest.wrapScriptPrograms(in: guest, progress: progress)
-        } else if treatment != .plain {
+        if treatment != .script, treatment != .plain {
             try Guest.writeImage(from: package.main, treatment: treatment,
                                  to: guest.appendingPathComponent("Contents/MacOS/\(guestName)"), progress: progress)
         }
+        try Guest.wrapPrograms(in: guest, progress: progress)
+        try Guest.wrapHelpers(in: guest, progress: progress)
 
         progress("Adding the 32Silicon runtime…")
         let launcherName = output.deletingPathExtension().lastPathComponent

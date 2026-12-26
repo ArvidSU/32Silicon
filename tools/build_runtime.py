@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the guest C++ runtime: i386 libgcc_s/libunwind, libc++abi and libstdc++.
+"""Build the guest C++ runtime: i386 libgcc_s/libunwind, libc++abi, libc++ and libstdc++.
 
-The sources are Apple's open-source releases (fetched into vendor/ by
+The sources are Apple's and LLVM's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
 i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/,
 where the loader picks them up in place of the system libraries of the same
@@ -33,7 +33,10 @@ def sdk():
 
 def libraries():
     unwind = os.path.join(VENDOR, 'libunwind')
-    abi = os.path.join(VENDOR, 'libcppabi')
+    cxx = os.path.join(VENDOR, 'llvm', 'libcxx')
+    abi = os.path.join(VENDOR, 'llvm', 'libcxxabi')
+    llvm = ['-nostdinc++', '-std=c++14', '-fvisibility-inlines-hidden', '-I' + os.path.join(cxx, 'include'),
+            '-I' + os.path.join(abi, 'include'), '-D_LIBCPP_BUILDING_LIBRARY']
     stdcxx = os.path.join(VENDOR, 'libstdcxx')
     support = os.path.join(ROOT, 'runtime', 'libs32')
     return [
@@ -58,14 +61,24 @@ def libraries():
         {
             'name': 'libc++abi.dylib',
             'install': '/usr/lib/libc++abi.dylib',
-            'sources': [os.path.join(abi, 'src', f) for f in
-                        ('abort_message.c', 'cxa_apple.cxx', 'cxa_demangle.cpp', 'cxa_guard.cxx',
-                         'cxa_pure_virtual.cxx', 'eh_alloc.cc', 'eh_call.cc', 'eh_catch.cc',
-                         'eh_extensions.cc', 'eh_globals.cc', 'eh_personality.cc', 'eh_throw.cc',
-                         'eh_type.cc', 'tinfo.cc', 'tinfo2.cc', 'vec.cc')],
-            'flags': ['-I' + os.path.join(abi, 'include'), '-DNO_EMERGENCY_BUFFER=1'],
-            'cxxflags': ['-nostdinc++', '-std=gnu++98'],
+            'sources': [os.path.join(abi, 'src', f + '.cpp') for f in
+                        ('abort_message', 'cxa_aux_runtime', 'cxa_default_handlers', 'cxa_demangle',
+                         'cxa_exception', 'cxa_exception_storage', 'cxa_guard', 'cxa_handlers', 'cxa_personality',
+                         'cxa_unexpected', 'cxa_vector', 'cxa_virtual', 'fallback_malloc',
+                         'private_typeinfo', 'stdlib_exception', 'stdlib_new_delete', 'stdlib_stdexcept',
+                         'stdlib_typeinfo')],
+            'flags': [],
+            'cxxflags': llvm + ['-D_LIBCXXABI_BUILDING_LIBRARY'],
             'links': ['libgcc_s.1.dylib'],
+        },
+        {
+            'name': 'libc++.1.dylib',
+            'install': '/usr/lib/libc++.1.dylib',
+            'sources': sorted(glob.glob(os.path.join(cxx, 'src', '*.cpp')) +
+                              glob.glob(os.path.join(cxx, 'src', 'filesystem', '*.cpp'))),
+            'flags': [],
+            'cxxflags': llvm + ['-I' + os.path.join(cxx, 'src'), '-DLIBCXX_BUILDING_LIBCXXABI'],
+            'links': ['libc++abi.dylib', 'libgcc_s.1.dylib'],
         },
         {
             'name': 'libstdc++.6.dylib',
@@ -81,40 +94,10 @@ def libraries():
     ]
 
 
-PATCHES = {
-    'eh_call.cc': [
-        (r'__cxa_call_terminate\(_Unwind_Exception\* ue_header\)\s*\{',
-         '__cxa_call_terminate(void* ue_header_)\n{\n  _Unwind_Exception* ue_header = (_Unwind_Exception*)ue_header_;'),
-    ],
-    'cxa_demangle.cpp': [
-        (r'(?<!")\b__int128\b(?!")', '__s32_int128_node'),
-        (r'(?<!")\b__float128\b(?!")', '__s32_float128_node'),
-    ],
-}
-
-
-def patched_source(source, objects):
-    rules = PATCHES.get(os.path.basename(source))
-    if not rules:
-        return source
-    with open(source, errors='replace') as handle:
-        text = handle.read()
-    for pattern, replacement in rules:
-        text, count = re.subn(pattern, replacement, text)
-        if not count:
-            raise SystemExit('patch for %s no longer applies: %s' % (source, pattern))
-    copy = os.path.join(objects, 'patched-' + os.path.basename(source))
-    with open(copy, 'w') as handle:
-        handle.write(text)
-    return copy
-
-
 def compile_one(source, objects, flags, cxxflags, sysroot):
     base = os.path.basename(source)
     obj = os.path.join(objects, base + '.o')
-    original_dir = os.path.dirname(source)
-    source = patched_source(source, objects)
-    command = ['clang'] + TARGET + ['-isysroot', sysroot] + COMMON + ['-I' + SHIMS, '-I' + original_dir] + flags
+    command = ['clang'] + TARGET + ['-isysroot', sysroot] + COMMON + ['-I' + SHIMS, '-I' + os.path.dirname(source)] + flags
     if source.endswith(('.cc', '.cxx', '.cpp')):
         command += ['-x', 'c++'] + cxxflags
     command += ['-c', source, '-o', obj]
