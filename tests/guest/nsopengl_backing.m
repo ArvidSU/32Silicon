@@ -21,12 +21,19 @@ int main(void)
     [window setAlphaValue:0];
     NSOpenGLView *view = [[NSOpenGLView alloc] initWithFrame:NSMakeRect(0, 0, 200, 200) pixelFormat:format];
     [[window contentView] addSubview:view];
+    NSOpenGLView *best = [[NSOpenGLView alloc] initWithFrame:NSMakeRect(0, 0, 200, 200) pixelFormat:format];
+    [best setWantsBestResolutionOpenGLSurface:YES];
+    [[window contentView] addSubview:best];
     [window orderBack:nil];
     [view setNeedsDisplay:YES];
+    [best setNeedsDisplay:YES];
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.4]];
     NSRect backing = [view convertRectToBacking:[view bounds]];
     printf("backing %g x %g\n", backing.size.width, backing.size.height);
+    printf("best resolution is the window's: %d\n",
+           [best convertRectToBacking:[best bounds]].size.width == 200 * [window backingScaleFactor]);
     [window orderOut:nil];
+    [best release];
     [view release];
     [format release];
     [pool drain];

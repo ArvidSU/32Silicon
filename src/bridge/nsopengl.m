@@ -250,7 +250,7 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
-        if (pthread_main_np()) default_resolution(view);
+        if (view && !objc_getAssociatedObject(view, &chose_best)) on_main(^{ default_resolution(view); });
         int best = view && objc_getAssociatedObject(view, &chose_best) && [view wantsBestResolutionOpenGLSurface];
         s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], view, best);
         watch_view(self, view);
