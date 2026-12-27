@@ -320,7 +320,9 @@ void s32_prefs_set_value(CFStringRef key, CFPropertyListRef value, CFStringRef a
     if (!key) return;
     CFPropertyListRef copy = NULL;
     if (value) {
-        copy = CFPropertyListCreateDeepCopy(kCFAllocatorSystemDefault, value, kCFPropertyListImmutable);
+        CFPropertyListRef objects = cf_plist_of_objects(value);
+        copy = objects ? CFPropertyListCreateDeepCopy(kCFAllocatorSystemDefault, objects, kCFPropertyListImmutable) : NULL;
+        if (objects) CFRelease(objects);
         if (!copy) {
             s32_warn("CFPreferences: the value for a key is not a property list; not stored");
             return;

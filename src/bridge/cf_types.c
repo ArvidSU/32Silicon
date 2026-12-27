@@ -803,30 +803,34 @@ BRIDGE(b_CFPropertyListCreateFromXMLData)
 
 BRIDGE(b_CFPropertyListCreateXMLData)
 {
-    CFPropertyListRef p = obj(c, 1);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 1));
     RGIVE(c, p ? CFPropertyListCreateXMLData(ALLOC(0), p) : NULL);
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFPropertyListCreateDeepCopy)
 {
-    CFPropertyListRef p = obj(c, 1);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 1));
     RGIVE(c, p ? CFPropertyListCreateDeepCopy(ALLOC(0), p, A(c, 2)) : NULL);
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFPropertyListIsValid)
 {
-    CFPropertyListRef p = obj(c, 0);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 0));
     RBOOL(c, p && CFPropertyListIsValid(p, (CFPropertyListFormat)A(c, 1)));
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFPropertyListWriteToStream)
 {
-    CFPropertyListRef p = obj(c, 0);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 0));
     CFWriteStreamRef s = obj(c, 1);
     CFStringRef error = NULL;
     CFIndex n = p && s ? CFPropertyListWriteToStream(p, s, (CFPropertyListFormat)A(c, 2), &error) : 0;
     store_error_string(A(c, 3), error);
     R32(c, cf_clamp_index(n));
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFPropertyListCreateFromStream)
@@ -864,21 +868,23 @@ BRIDGE(b_CFPropertyListCreateWithStream)
 
 BRIDGE(b_CFPropertyListCreateData)
 {
-    CFPropertyListRef p = obj(c, 1);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 1));
     CFErrorRef error = NULL;
     CFDataRef d = p ? CFPropertyListCreateData(ALLOC(0), p, (CFPropertyListFormat)A(c, 2), A(c, 3), &error) : NULL;
     store_error(A(c, 4), error);
     RCF(c, d);
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFPropertyListWrite)
 {
-    CFPropertyListRef p = obj(c, 0);
+    CFPropertyListRef p = cf_plist_of_objects(obj(c, 0));
     CFWriteStreamRef s = obj(c, 1);
     CFErrorRef error = NULL;
     CFIndex n = p && s ? CFPropertyListWrite(p, s, (CFPropertyListFormat)A(c, 2), A(c, 3), &error) : 0;
     store_error(A(c, 4), error);
     R32(c, cf_clamp_index(n));
+    if (p) CFRelease(p);
 }
 
 BRIDGE(b_CFErrorGetTypeID) { R32(c, (uint32_t)CFErrorGetTypeID()); }

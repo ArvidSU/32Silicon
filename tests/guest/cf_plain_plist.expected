@@ -1,0 +1,7 @@
+valid 1
+copy: 2 values a longer string number one a longer string number two
+xml: 1 values [2]
+xml inner: 2 values a longer string number one a longer string number two
+preference: 2 values a longer string number one a longer string number two
+in a dictionary: 2 values a longer string number one a longer string number two
+the original: 2 values a longer string number one a longer string number two
