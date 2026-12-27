@@ -15,7 +15,7 @@ static void returned(void *user, AudioQueueRef q, AudioQueueBufferRef b) { ++don
 
 int main(void)
 {
-    AudioStreamBasicDescription format = {44100, kAudioFormatLinearPCM, 12, 4, 1, 4, 2, 16, 0};
+    AudioStreamBasicDescription format = {48000, kAudioFormatLinearPCM, 12, 4, 1, 4, 2, 16, 0};
     AudioQueueRef queue;
     AudioQueueBufferRef buffers[BUFFERS];
     unsigned sent = 0, dry = 0;
