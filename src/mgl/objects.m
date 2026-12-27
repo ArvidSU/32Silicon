@@ -2671,10 +2671,9 @@ id<MTLSamplerState> mgl_sampler_state(struct mgl_ctx *ctx, const struct mgl_samp
         int aniso = (int)p->anisotropy;
         d.maxAnisotropy = (NSUInteger)(aniso < 1 ? 1 : aniso > 16 ? 16 : aniso);
         if (p->compare_mode == GL_COMPARE_REF_TO_TEXTURE) d.compareFunction = mgl_compare(p->compare_func);
-#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
-        if (p->lod_bias != 0)
-            if (@available(macOS 26, *)) d.lodBias = p->lod_bias;
-#endif
+        /* a macOS 26 property, which the first macOS 26 SDKs do not declare */
+        if (p->lod_bias != 0 && [d respondsToSelector:NSSelectorFromString(@"setLodBias:")])
+            [d setValue:@(p->lod_bias) forKey:@"lodBias"];
         if (p->border[3] == 0) d.borderColor = MTLSamplerBorderColorTransparentBlack;
         else if (p->border[0] > 0.5f) d.borderColor = MTLSamplerBorderColorOpaqueWhite;
         else d.borderColor = MTLSamplerBorderColorOpaqueBlack;
