@@ -48,6 +48,7 @@ static const struct {
     {"mgl_BackMaterialShininess", MGL_B_MATERIAL_SHININESS, 1},
     {"mgl_TextureEnvColor", MGL_B_TEXENV_COLOR, -1},
     {"mgl_ClipPlane", MGL_B_CLIP_PLANE, -1},
+    {"mgl_ClipEnabled", MGL_B_CLIP_ENABLED, -1},
     {"mgl_BlendMatrix", MGL_B_BLEND, -1},
     {"mgl_BlendMatrixInverseTranspose", MGL_B_BLEND_INVERSE_TRANSPOSE, -1},
     {"mgl_ProgramMatrix", MGL_B_PROGRAM_MATRIX, -1},

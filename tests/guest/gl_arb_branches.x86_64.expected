@@ -1,0 +1,10 @@
+branches 1 masks 1
+program 1 error position -1
+program 2 error position -1
+branch taken, one pass cc661aff
+branch not taken, four passes cc661aff
+program 3 error position -1
+calls 000000ff
+program 4 error position -1
+conditional masks 996633cc
+error 0

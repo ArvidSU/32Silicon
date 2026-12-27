@@ -141,6 +141,11 @@ private:
     std::map<std::string, std::string> helper_text_;
     std::set<std::string> helpers_used_;
     bool uses_cc_ = false;
+    std::string guard_op_, guard_swizzle_;
+    std::map<std::string, int> labels_;
+    std::set<std::string> passed_;
+    bool jumps_ = false, repeats_ = false;
+    int calls_ = 0;
     int texture_targets_[16] = {0};
 
     const token &peek(size_t ahead = 0) const { return t_[p_ + ahead < t_.size() ? p_ + ahead : t_.size() - 1]; }
@@ -189,6 +194,13 @@ private:
     std::string destination(std::string *mask, bool *address);
     std::string relative(const symbol &s, const std::string &reg, int offset);
     std::string condition();
+    std::string condition_test(std::string *swizzle);
+    std::string guard(char component) const;
+    void find_labels();
+    void open_block();
+    void close_block();
+    void label(const std::string &name);
+    void jump(const std::string &op);
     std::string texture_sample(const std::string &op, const std::string &coord);
     std::string swizzle_suffix(bool allow_rgba);
 };
@@ -363,7 +375,7 @@ std::vector<element> translator::matrix_binding()
 std::vector<element> translator::state_binding()
 {
     std::string what = name();
-    expect(".");
+    if (peek().text != "[") expect(".");
     if (what == "matrix") return matrix_binding();
     if (what == "material") {
         std::string face = "Front", prop = name();
@@ -427,8 +439,8 @@ std::vector<element> translator::state_binding()
         if (accept("[")) {
             n = integer();
             expect("]");
+            expect(".");
         }
-        expect(".");
         std::string space = name();
         expect(".");
         std::string coord = name();
@@ -464,8 +476,8 @@ std::vector<element> translator::state_binding()
         if (accept("[")) {
             n = integer();
             expect("]");
+            expect(".");
         }
-        expect(".");
         if (name() != "color") fail("unknown texenv property");
         return {{"gl_TextureEnvColor[" + std::to_string(n) + "]"}};
     }
@@ -544,6 +556,12 @@ std::string translator::result_binding(std::string *mask)
             }
             if (unit < 0 || unit > 7) fail("texture coordinate out of range");
             out = "o_texcoord" + std::to_string(unit);
+        } else if (what == "clip") {
+            expect("[");
+            int plane = integer();
+            expect("]");
+            if (plane < 0 || plane > 7) fail("clip distance out of range");
+            out = "o_clip" + std::to_string(plane);
         } else if (what == "color") {
             std::string face = "front", which = "primary";
             while (peek().text == "." && peek(1).k == IDENT &&
@@ -703,11 +721,89 @@ std::string translator::destination(std::string *mask, bool *address)
             *mask = out == "xyzw" ? "" : out;
         }
     }
-    if (peek().text == "(") fail("conditional write masks are not supported");
+    guard_op_ = "";
+    if (accept("(")) {
+        guard_op_ = condition_test(&guard_swizzle_);
+        expect(")");
+        if (*address) fail("conditional address writes are not supported");
+    }
     return base;
 }
 
-std::string translator::condition()
+std::string translator::guard(char component) const
+{
+    if (guard_op_ == "TR") return "true";
+    if (guard_op_ == "FL") return "false";
+    return std::string("a_CC.") + guard_swizzle_[(size_t)(strchr("xyzw", component) - "xyzw")] + " " + guard_op_ + " 0.0";
+}
+
+void translator::find_labels()
+{
+    for (size_t k = 0; k + 1 < t_.size(); ++k) {
+        bool first = !k || t_[k - 1].text == ";" || t_[k - 1].text == ":";
+        if (!first || t_[k].k != IDENT) continue;
+        if (t_[k + 1].text == ":") labels_[t_[k].text] = 0;
+        else if (t_[k].text == "BRA" || t_[k].text == "CAL" || t_[k].text == "RET") jumps_ = true;
+    }
+    int id = 0;
+    for (auto &l : labels_) l.second = ++id;
+}
+
+void translator::open_block()
+{
+    emit("if (i_jump == 0)");
+    emit("{");
+    ++depth_;
+}
+
+void translator::close_block()
+{
+    if (depth_ != 2) fail("a branch inside other flow control is not supported");
+    --depth_;
+    emit("}");
+}
+
+void translator::label(const std::string &name)
+{
+    if (!passed_.insert(name).second) fail("redeclared label '" + name + "'");
+    if (!jumps_) return;
+    close_block();
+    emit("if (i_jump == " + std::to_string(labels_[name]) + ") i_jump = 0;");
+    open_block();
+}
+
+void translator::jump(const std::string &op)
+{
+    int target = -1;
+    if (op != "RET") {
+        std::string to = name();
+        if (!labels_.count(to)) fail("unknown label '" + to + "'");
+        target = labels_[to];
+        repeats_ = repeats_ || op == "CAL" || passed_.count(to);
+    }
+    std::string when;
+    if (accept("(")) {
+        when = "if " + condition() + " ";
+        expect(")");
+    }
+    expect(";");
+    if (op == "BRA") {
+        emit(when + "i_jump = " + std::to_string(target) + ";");
+    } else if (op == "CAL") {
+        int back = (int)labels_.size() + ++calls_;
+        emit(when + "{ if (i_calls < 4) i_return[i_calls++] = " + std::to_string(back) + "; i_jump = " + std::to_string(target) + "; }");
+        close_block();
+        emit("if (i_jump == " + std::to_string(back) + ") i_jump = 0;");
+        open_block();
+        return;
+    } else {
+        emit(when + "i_jump = i_calls > 0 ? i_return[--i_calls] : -1;");
+    }
+    close_block();
+    open_block();
+}
+
+std::string translator::condition_test(std::string *swizzle)
 {
     std::string c = name();
     static const char *const tests[][2] = {{"EQ", "=="}, {"NE", "!="}, {"LT", "<"}, {"LE", "<="}, {"GT", ">"}, {"GE", ">="}};
@@ -716,20 +812,25 @@ std::string translator::condition()
         if (c == t[0]) op = t[1];
     if (c == "TR" || c == "FL") op = c;
     if (op.empty()) fail("unknown condition");
-    std::string swizzle = "xyzw";
+    *swizzle = "xyzw";
     if (accept(".")) {
         std::string s = name();
         if (s.size() == 1) s = std::string(4, s[0]);
-        if (s.size() != 4) fail("bad condition swizzle");
-        swizzle = s;
+        if (s.size() != 4 || s.find_first_not_of("xyzw") != std::string::npos) fail("bad condition swizzle");
+        *swizzle = s;
     }
     uses_cc_ = true;
+    return op;
+}
+
+std::string translator::condition()
+{
+    std::string swizzle, op = condition_test(&swizzle);
     if (op == "TR") return "true";
     if (op == "FL") return "false";
     std::set<char> comps(swizzle.begin(), swizzle.end());
     std::string out;
     for (char comp : comps) {
-        if (!strchr("xyzw", comp)) fail("bad condition swizzle");
         out += (out.empty() ? "" : " || ") + std::string("a_CC.") + comp + " " + op + " 0.0";
     }
     return "(" + out + ")";
@@ -1006,7 +1107,11 @@ void translator::instruction(const std::string &word)
         expect(";");
         return;
     }
-    if (op == "BRA" || op == "CAL" || op == "RET" || op == "RFL" || op == "RCC" || op == "SSG" || op == "X2D" ||
+    if (op == "BRA" || op == "CAL" || op == "RET") {
+        jump(op);
+        return;
+    }
+    if (op == "RFL" || op == "RCC" || op == "SSG" || op == "X2D" ||
         op == "ARA" || op == "TXD" || !op.compare(0, 2, "PK") || !op.compare(0, 2, "UP"))
         fail("unsupported instruction " + op);
 
@@ -1116,7 +1221,18 @@ void translator::instruction(const std::string &word)
         emit("}");
         return;
     }
-    if (mask.empty()) {
+    if (!guard_op_.empty()) {
+        emit("{");
+        emit("    vec4 v = vec4(" + value + ");");
+        if (cc) emit("    vec4 c = a_CC;");
+        for (char k : mask.empty() ? std::string("xyzw") : mask) {
+            std::string part = std::string(".") + k;
+            emit("    if (" + guard(k) + ") " + (cc ? "{ " + dst + part + " = v" + part + "; c" + part + " = v" + part + "; }"
+                                                    : dst + part + " = v" + part + ";"));
+        }
+        if (cc) emit("    a_CC = c;");
+        emit("}");
+    } else if (mask.empty()) {
         emit(dst + " = vec4(" + value + ");");
         if (cc) emit("a_CC = " + dst + ";");
     } else {
@@ -1132,12 +1248,18 @@ std::string translator::run(mgl_arb_info *info)
     bool fragment = !source_.compare(0, 10, "!!ARBfp1.0");
     if ((stage_ == MGL_VERTEX && !vertex) || (stage_ == MGL_FRAGMENT && !fragment)) throw failure{0, "bad program header"};
     t_ = lex(source_, 10);
+    find_labels();
+    if (jumps_) open_block();
     bool ended = false;
     while (peek().k != END) {
         std::string word = name();
         if (word == "END") {
             ended = true;
             break;
+        }
+        if (accept(":")) {
+            label(word);
+            continue;
         }
         if (word == "SHORT" || word == "LONG") word = name();
         if (word == "OPTION" || word == "TEMP" || word == "ADDRESS" || word == "ATTRIB" || word == "OUTPUT" ||
@@ -1147,6 +1269,7 @@ std::string translator::run(mgl_arb_info *info)
             instruction(word);
     }
     if (!ended) fail("missing END");
+    if (jumps_) close_block();
     if (depth_ != 1) fail("unbalanced flow control");
 
     std::string out = "#version 120\n";
@@ -1169,7 +1292,10 @@ std::string translator::run(mgl_arb_info *info)
         if (g.compare(0, 10, "attribute ")) out += "    " + g.substr(0, g.size() - 1) + " = " + (g[0] == 'i' ? "ivec4(0)" : "vec4(0.0)") + ";\n";
     if (uses_cc_) out += "    vec4 a_CC = vec4(0.0);\n";
     for (const std::string &o : outputs_) out += "    vec4 " + o + " = vec4(0.0, 0.0, 0.0, 1.0);\n";
+    if (jumps_) out += "    int i_jump = 0, i_calls = 0;\n    int i_return[4];\n";
+    if (repeats_) out += "    for (int i_pass = 0; i_pass < 65536; ++i_pass)\n    {\n";
     for (const std::string &line : body_) out += line + "\n";
+    if (repeats_) out += "    if (i_jump <= 0) break;\n    }\n";
     bool invariant = options_.count("ARB_position_invariant") != 0;
     if (stage_ == MGL_VERTEX) {
         if (invariant) out += "    gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;\n";
@@ -1180,6 +1306,11 @@ std::string translator::run(mgl_arb_info *info)
         if (outputs_.count("o_back_secondary")) out += "    gl_BackSecondaryColor = o_back_secondary;\n";
         if (outputs_.count("o_fog")) out += "    gl_FogFragCoord = o_fog.x;\n";
         if (outputs_.count("o_pointsize")) out += "    gl_PointSize = o_pointsize.x;\n";
+        for (int k = 0; k < 8; ++k) {
+            std::string n = std::to_string(k);
+            if (outputs_.count("o_clip" + n))
+                out += "    gl_ClipDistance[" + n + "] = mgl_ClipEnabled[" + n + "].x != 0.0 ? o_clip" + n + ".x : 1.0;\n";
+        }
         for (int k = 0; k < 8; ++k)
             if (outputs_.count("o_texcoord" + std::to_string(k)))
                 out += "    gl_TexCoord[" + std::to_string(k) + "] = o_texcoord" + std::to_string(k) + ";\n";

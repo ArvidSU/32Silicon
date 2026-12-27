@@ -2480,6 +2480,7 @@ int mgl_legacy_value(struct mgl_ctx *ctx, enum mgl_builtin which, int index, flo
     case MGL_B_MATERIAL_SHININESS: out[0] = s->material[face].shininess; return 4;
     case MGL_B_TEXENV_COLOR: memcpy(out, s->env[index >= 0 && index < MGL_FFP_UNITS ? index : 0].color, 16); return 4;
     case MGL_B_CLIP_PLANE: memcpy(out, s->clip[light], 16); return 4;
+    case MGL_B_CLIP_ENABLED: out[0] = (float)(s->clip_enabled >> light & 1); return 4;
     case MGL_B_POINT:
         out[0] = ctx->point_size;
         out[1] = s->point_min;

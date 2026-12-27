@@ -1,0 +1,10 @@
+program 1 error position -1
+program 2 error position -1
+no planes: bottom left 255, bottom right 255, top left 255, top right 255
+plane 0: bottom left 0, bottom right 255, top left 0, top right 255
+both planes: bottom left 0, bottom right 0, top left 0, top right 255
+plane 1: bottom left 0, bottom right 0, top left 255, top right 255
+program 3 error position -1
+program 4 error position -1
+light and texture environment 99ccffff
+error 0

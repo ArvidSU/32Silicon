@@ -186,6 +186,7 @@ const struct {
     {"mgl_NormalMatrix", "uniform mat3 mgl_NormalMatrix;"},
     {"mgl_TextureEnvColor", "uniform vec4 mgl_TextureEnvColor[8];"},
     {"mgl_ClipPlane", "uniform vec4 mgl_ClipPlane[8];"},
+    {"mgl_ClipEnabled", "uniform vec4 mgl_ClipEnabled[8];"},
     {"mgl_DepthRange", "uniform vec4 mgl_DepthRange;"},
     {"mgl_Point", "uniform vec4 mgl_Point;"},
     {"mgl_FogColor", "uniform vec4 mgl_FogColor;"},
