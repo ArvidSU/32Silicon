@@ -11,6 +11,7 @@ enum { VSZ_B = 0, VSZ_H = 1u << 22, VSZ_S = 2u << 22, VSZ_D = 3u << 22, VF_D = 1
 #define V_FDIV 0x6E20FC00u
 #define V_FADDP 0x6E20D400u
 #define V_FCMEQ 0x4E20E400u
+#define V_FCMEQ0 0x4EA0D800u
 #define V_FCMGE 0x6E20E400u
 #define V_FCMGT 0x6EA0E400u
 #define V_FSQRT 0x6EA1F800u
@@ -165,7 +166,7 @@ static unsigned jv_nan_cold(struct jctx *j, struct jv *v)
 
 static void jv_nan128(struct jctx *j, struct jv *v, unsigned vr, int dbl)
 {
-    if (j->gmode) return;
+    if (j_ah(j)) return;
     jw(j, v3(V_FCMEQ | (dbl ? VF_D : 0), 3, vr, vr));
     jw(j, v2(V_UMINV_S, 3, 3));
     jw(j, a_fmov_ws(0, 3));
@@ -176,7 +177,7 @@ static void jv_nan128(struct jctx *j, struct jv *v, unsigned vr, int dbl)
 
 static void jv_nan1(struct jctx *j, struct jv *v, unsigned vr, int dbl)
 {
-    if (j->gmode) return;
+    if (j_ah(j)) return;
     jw(j, a_fcmp(dbl, vr, vr));
     j_cold_br(j, jv_nan_cold(j, v), CVS);
     j->nzcv = 0;
@@ -188,7 +189,16 @@ static void jv_done(struct jctx *j, struct jv *v)
 }
 
 /* where a packed result goes: a NaN check that may leave it to the interpreter needs the operands kept */
-static unsigned jv_to(struct jctx *j, struct jv *v) { return j->gmode ? XV(v->d) : 2; }
+static unsigned jv_to(struct jctx *j, struct jv *v) { return j_ah(j) ? XV(v->d) : 2; }
+
+/* x86 min and max flush the operand they return, which selecting it does not */
+static void jv_daz(struct jctx *j, int dbl)
+{
+    if (!j->gmode) return;
+    jw(j, v2(V_FCMEQ0 | (dbl ? VF_D : 0), 3, 2));
+    jw(j, v_ushr(dbl ? 3 : 2, 3, 3, 1));
+    jw(j, v3(V_BIC, 2, 2, 3));
+}
 
 /* the result the last instruction left in v register r becomes all of xmm d */
 static void jv_put(struct jctx *j, unsigned d, unsigned r)
@@ -328,11 +338,12 @@ static int j_vec_fp(struct jctx *j, struct jv *v)
         if (scalar) {
             src = jv_src_lo(j, v, dbl ? 3 : 2);
             A = jx_reg_lo(j, v->d);
-            if (j->gmode) {
+            if (j_ah(j)) {
                 jw(j, a_fminmax(dbl, mx, 2, A, src));
             } else {
                 jw(j, a_fcmp(dbl, A, src));
                 jw(j, a_fcsel(dbl, 2, A, src, mx ? CGT : CMI));
+                jv_daz(j, dbl);
             }
             if (dbl) jx_put_d(j, v->d, 2);
             else jx_put_s(j, v->d, 2);
@@ -342,12 +353,13 @@ static int j_vec_fp(struct jctx *j, struct jv *v)
         }
         src = jv_src(j, v, 1);
         A = jx_reg(j, v->d);
-        if (j->gmode) {
+        if (j_ah(j)) {
             jw(j, v3((mx ? V_FMAX : V_FMIN) | (dbl ? VF_D : 0), R, A, src));
         } else {
             if (mx) jw(j, v3(V_FCMGT | (dbl ? VF_D : 0), 2, A, src));
             else jw(j, v3(V_FCMGT | (dbl ? VF_D : 0), 2, src, A));
             jw(j, v3(V_BSL, 2, A, src));
+            jv_daz(j, dbl);
         }
         jv_put(j, v->d, R);
         jv_done(j, v);
@@ -437,7 +449,7 @@ static int j_vec_fp(struct jctx *j, struct jv *v)
         jv_cold(j, v);
         src = jv_src(j, v, 1);
         A = jx_reg(j, v->d);
-        if (j->gmode) {
+        if (j_ah(j)) {
             jw(j, v3(V_FADD | (d64 ? VF_D : 0), 2, A, src));
             jw(j, v3(V_FSUB | (d64 ? VF_D : 0), 3, A, src));
             jw(j, v_ins(d64 ? 3 : 2, 2, 0, 3, 0));

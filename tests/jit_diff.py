@@ -7,8 +7,9 @@ changes followed by floating-point work on inputs that include denormals and wit
 the libc functions the translator writes out at the call, builds it into one guest program,
 and runs it with S32_JIT=0 and in several ways with S32_JIT_THRESHOLD=0: as a program with one
 thread, with the ordered accesses of one with more, with a second thread half way, with
-S32_ORDER=0, which addresses memory with other displacements, and with a fault handler, for
-which more flags are stored. Every case runs several times on different inputs, so the second
+S32_ORDER=0, which addresses memory with other displacements, with a fault handler, for
+which more flags are stored, and as on processors without FEAT_AFP. Those flush operands
+whenever they flush results, so for them the program sets DAZ with every FTZ. Every case runs several times on different inputs, so the second
 and later runs go through linked translations. All runs must print the same registers, flags,
 XMM state and memory.
 
@@ -26,11 +27,13 @@ import build_guest  # noqa: E402
 
 # the modes set the same variables to values of one length, since their size moves the guest's stack and some cases
 # compute with esp or its parity
-MODES = [(name, {'S32_JIT': jit, 'S32_JIT_THRESHOLD': '0', 'S32_ORDER': order, 'JIT_DIFF_HANDLER': handler}, second)
+MODES = [(name, {'S32_JIT': jit, 'S32_JIT_THRESHOLD': '0', 'S32_ORDER': order, 'JIT_DIFF_HANDLER': handler,
+                 'S32_JIT_MXCSR': '-----'}, second)
          for name, jit, order, handler, second in (('interp', '0', '-', '0', 0), ('jit', '1', '-', '0', 0),
                                                    ('jit, ordered', '1', '1', '0', 0), ('jit, second thread', '1', '-', '0', 1),
                                                    ('jit, unordered', '1', '0', '0', 0),
                                                    ('jit, fault handler', '1', '-', '1', 0))]
+NO_AFP = dict(MODES[1][1], S32_JIT_MXCSR='noafp')
 ARM = os.environ.get('S32_JIT_DIFF_RUNTIME', os.path.join(ROOT, 'build', 'arm64', '32silicon'))
 OUT = os.path.join(ROOT, 'build', 'jit_diff')
 
@@ -1700,6 +1703,24 @@ def run(extra, binary, second=99999):
     return result.stdout.splitlines()
 
 
+def build(name, text):
+    source, binary = os.path.join(OUT, name + '.c'), os.path.join(OUT, name)
+    with open(source, 'w') as handle:
+        handle.write(text)
+    build_guest.link(build_guest.compile_sources([source], os.path.join(OUT, 'obj'), []), binary, 'classic')
+    return binary
+
+
+def compare(options, name, interp, jit):
+    bad = [(a, b) for a, b in zip(interp, jit) if a != b]
+    for a, b in bad[:options.show]:
+        print('case %d differs:\n  interp: %s\n  %s: %s' % (int(a.split()[0]), a, name, b))
+    if len(interp) != len(jit):
+        print('interp printed %d lines, %s %d' % (len(interp), name, len(jit)))
+    print('jit_diff seed %d, %s: %d/%d runs match' % (options.seed, name, len(interp) - len(bad), len(interp)))
+    return bool(bad) or len(interp) != len(jit)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=1)
@@ -1711,24 +1732,15 @@ def main():
     parser.add_argument('--show', type=int, default=8)
     options = parser.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    source = os.path.join(OUT, 'jit_diff_%d.c' % options.seed)
-    with open(source, 'w') as handle:
-        handle.write(program(options.seed, options.cases, options.length, options.runs, options.stack, options.copies))
-    binary = os.path.join(OUT, 'jit_diff_%d' % options.seed)
-    objects = build_guest.compile_sources([source], os.path.join(OUT, 'obj'), [])
-    build_guest.link(objects, binary, 'classic')
+    text = program(options.seed, options.cases, options.length, options.runs, options.stack, options.copies)
+    ftz, both = ('"    pushl $%d\\n"' % value for value in (0x9f80, 0x9fc0))
+    binary, daz = build('jit_diff_%d' % options.seed, text), build('jit_diff_%d_daz' % options.seed, text.replace(ftz, both))
     interp = run(MODES[0][1], binary)
+    middle = (options.cases + options.stack + options.copies) // 2
     failed = not interp
     for name, env, second in MODES[1:]:
-        jit = run(env, binary, (options.cases + options.stack + options.copies) // 2 if second else 99999)
-        bad = [(a, b) for a, b in zip(interp, jit) if a != b]
-        for a, b in bad[:options.show]:
-            k = int(a.split()[0])
-            print('case %d differs:\n  interp: %s\n  %s: %s' % (k, a, name, b))
-        if len(interp) != len(jit):
-            print('interp printed %d lines, %s %d' % (len(interp), name, len(jit)))
-        print('jit_diff seed %d, %s: %d/%d runs match' % (options.seed, name, len(interp) - len(bad), len(interp)))
-        failed |= bool(bad) or len(interp) != len(jit)
+        failed |= compare(options, name, interp, run(env, binary, middle if second else 99999))
+    failed |= compare(options, 'jit, no FEAT_AFP', run(MODES[0][1], daz), run(NO_AFP, daz))
     return 1 if failed else 0
 
 

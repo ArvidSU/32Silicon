@@ -81,8 +81,13 @@ static FILE *jit_map;
 static uint32_t jit_dump_eip;
 /* With FEAT_AFP, translated SSE arithmetic runs with FPCR.AH (x86 NaN, min/max and tininess rules), FZ for FTZ,
    FIZ for DAZ and RMode for RC, indexed by RC | FTZ << 2 | DAZ << 3 (S32_JIT_MXCSR=lazy: only in blocks translated
-   while MXCSR is not in its default mode). */
+   while MXCSR is not in its default mode).
+   The M1 and M2 have no FEAT_AFP (S32_JIT_MXCSR=noafp: act like them), and FZ flushes operands and results
+   there. It stands for FTZ and for FTZ with DAZ, so with FTZ alone denormal operands are flushed too, and so are
+   results that x86 rounds up to the smallest normal number. Blocks are translated for this mode when they meet it.
+   NaN results and DAZ alone are left to the interpreter. */
 static int jit_mxg;
+static int jit_ah;
 static int jit_glazy;
 static uint32_t jit_fpcr_tab[16];
 enum { JMX_G = 0x80, JMX_TRIED = 0x40, JMX_COUNT = 0x3f, JMX_RETRANSLATE = 2 };
@@ -1441,9 +1446,12 @@ static void fx_note(struct jctx *j);
 static int fx_pending(const struct jfx *f);
 static void j_count_helper(struct jctx *j, unsigned which);
 
+static inline int j_ah(const struct jctx *j) { return j->gmode && jit_ah; }
+
 /* What FPCR holds at this point of the translation. G-mode SSE code runs with jit_fpcr_tab's value for
-   the guest's MXCSR, which always has AH; host code runs with FPCR zero and x87 code with zero or AH alone
-   (JFP_X87); elsewhere it may hold either. A nonzero FPCR with AH is always the value for the current MXCSR. */
+   the guest's MXCSR, which always has the mark: AH, or without FEAT_AFP FZ16, which only half-precision code minds.
+   Host code runs with FPCR zero and x87 code with zero or the mark alone (JFP_X87); elsewhere it may hold either.
+   A nonzero FPCR with the mark is always the value for the current MXCSR. */
 enum { JFP_UNK, JFP_ZERO, JFP_G, JFP_X87 };
 
 static inline uint32_t a_tbz(int nz, unsigned bit, int32_t off, unsigned rt)
@@ -1451,7 +1459,12 @@ static inline uint32_t a_tbz(int nz, unsigned bit, int32_t off, unsigned rt)
     return (nz ? 0x37000000u : 0x36000000u) | (bit >> 5) << 31 | (bit & 31u) << 19 | ((uint32_t)(off >> 2) & 0x3fffu) << 5 | rt;
 }
 
-static void j_fpg_emit(struct jctx *j)
+static int jit_mark(void) { return jit_ah ? 1 : 19; }
+
+static int jit_mx_known(uint32_t mxcsr) { return jit_ah || (mxcsr & 0x8040u) != 0x0040u; }
+
+/* cold: where to go when the current MXCSR has no FPCR value */
+static void j_fpg_emit(struct jctx *j, unsigned cold)
 {
     jw(j, a_mrs_fpcr(0));
     uint32_t *done = j->p;
@@ -1462,8 +1475,12 @@ static void j_fpg_emit(struct jctx *j)
     jw(j, a_logr(0, LG_ORR, 0, 1, 1, 0, SH_LSL, 3));
     j_ldlit(j, 2, (uint64_t)(uintptr_t)jit_fpcr_tab);
     jw(j, a_ldstr_s(2, 1, 1, 2, 1));
+    if (!jit_ah && cold != ~0u) {
+        jw(j, a_addi(0, AS_SUBS, JZR, 1, 0, 0));
+        j_cold_br(j, cold, CEQ);
+    }
     jw(j, a_msr_fpcr(1));
-    *done = a_tbz(1, 1, jdist(done, j->p), 0);
+    if (!j->fail) *done = a_tbz(1, (unsigned)jit_mark(), jdist(done, j->p), 0);
 }
 
 static void j_fpg(struct jctx *j)
@@ -1471,17 +1488,22 @@ static void j_fpg(struct jctx *j)
     j->mx_used = 1;
     if (j->fps == JFP_G) return;
     if (j->fxmap) fx_sync_c1(j);
-    j_fpg_emit(j);
+    unsigned k = ~0u;
+    if (!jit_ah) {
+        k = j_cold(j, &j->b->uops[j->uop_index], NULL, 3);
+        j->nzcv = 0;
+    }
+    j_fpg_emit(j, k);
     j->fps = JFP_G;
 }
 
-/* x87 code gives the same results with FPCR zero or AH alone: it runs its handler on NaN results and changes
+/* x87 code gives the same results with FPCR zero or the mark alone: it runs its handler on NaN results and changes
    signs with integer operations */
 static void j_fpz_x87(struct jctx *j, unsigned rt)
 {
     if (j->fps == JFP_ZERO || j->fps == JFP_X87) return;
     uint32_t enc = 0;
-    bitmask_enc(~UINT64_C(2), 1, &enc);
+    bitmask_enc(~(UINT64_C(1) << jit_mark()), 1, &enc);
     jw(j, a_mrs_fpcr(rt));
     jw(j, a_logi(1, LG_AND, rt, rt, enc));
     jw(j, a_cbz(0, 8, rt));
@@ -3646,9 +3668,9 @@ static int j_sse(struct jctx *j, const struct uop *u, uop_fn *fn, const struct j
         if (wide) jx_full(j, a);
         else jx_lo(j, a);
         unsigned src = j_xsrc(j, u, rm, dbl);
-        int direct = j->gmode && (fused ? (dbl && !wide) || (j->xz[a] & (dbl ? 2 : 1)) : jx_direct(j, u->d, dbl));
+        int direct = j_ah(j) && (fused ? (dbl && !wide) || (j->xz[a] & (dbl ? 2 : 1)) : jx_direct(j, u->d, dbl));
         jw(j, a_farith(dbl, fop[d->a], direct ? XV(u->d) : 2, XV(a), src));
-        if (!j->gmode) {
+        if (!j_ah(j)) {
             jw(j, a_fcmp(dbl, 2, 2));
             j_cold_br(j, k, CVS);
         }
@@ -3753,11 +3775,11 @@ static int j_sse(struct jctx *j, const struct uop *u, uop_fn *fn, const struct j
         j_mxcheck(j);
         k = j_cold(j, u, fn, 0);
         unsigned src = j_xsrc(j, u, rm, !to_dbl);
-        if (!j->gmode) {
+        if (!j_ah(j)) {
             jw(j, a_fcmp(!to_dbl, src, src));
             j_cold_br(j, k, CVS);
         }
-        if (j->gmode && jx_direct(j, u->d, to_dbl)) {
+        if (j_ah(j) && jx_direct(j, u->d, to_dbl)) {
             jw(j, a_fcvt(to_dbl, XV(u->d), src));
             jx_put_lo(j, u->d);
         } else {
@@ -5898,7 +5920,8 @@ static void *jit_compile(struct ithread *t, struct block *b)
     uint64_t *pool = NULL;
     int hoist_mx = 0, hoist_fcw = 0, fx_ask = (b->jfx & JFX_ASK) != 0, wide = 0;
     uint8_t pins[JBC_COUNT];
-    int g0 = jit_mxg && ((!jit_glazy && !jit_by_bridge(b)) || (b->jmx & JMX_G) || (t->cpu.mxcsr & 0xe040u));
+    int g0 = jit_mxg && ((!jit_glazy && !jit_by_bridge(b)) || (b->jmx & JMX_G) ||
+                        ((t->cpu.mxcsr & 0xe040u) && jit_mx_known(t->cpu.mxcsr)));
     int wp = jwp_state && jwp_static(b->start, b->len);
     uint32_t *wp_stale = NULL, *wp_stale0 = NULL;
     j->wp = wp;
@@ -6134,7 +6157,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
                 jw(j, a_b(jdist(j->p, t->jit_base + jit_stub_indirect)));
                 continue;
             }
-            if (cd->mx == JCOLD_NAN && jit_mxg) {
+            if (cd->mx == JCOLD_NAN && jit_ah) {
                 j_ldlit(j, 2, (uint64_t)(uintptr_t)b);
                 jw(j, a_ldst(3, 0, 2, JX, OFS(jit_mxblock)));
             }
@@ -6148,7 +6171,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
                 *b1 = a_bcond(jdist(b1, j->p), CEQ);
                 j_dep_goto(j, 1, cd->u->br.target);
             } else if (cd->resume) {
-                if (cd->fps_after == JFP_G) j_fpg_emit(j);
+                if (cd->fps_after == JFP_G) j_fpg_emit(j, ~0u);
                 fx_cold_after(j, &cd->fx_at, &cd->fx_after);
                 if (cd->fix) j_nzcv_from_fcomi(j);
                 jx_load(j, cd->xs_after);
@@ -6333,7 +6356,7 @@ static void jit_replace(struct block *b, struct jmap *map)
    branches to the new code. */
 static void jit_mx_retranslate(struct ithread *t, struct block *b)
 {
-    if ((b->jmx & (JMX_G | JMX_TRIED)) || !b->jit) return;
+    if ((b->jmx & (JMX_G | JMX_TRIED)) || !b->jit || !jit_mx_known(t->cpu.mxcsr)) return;
     if ((++b->jmx & JMX_COUNT) < JMX_RETRANSLATE) return;
     struct jmap *map = b->jmap;
     if (map->fx) t->fx_seen = map->fx->entry;
@@ -6917,15 +6940,17 @@ static void jit_init(void)
     size_t afp_size = sizeof(afp);
     const char *mx = getenv("S32_JIT_MXCSR");
     if (sysctlbyname("hw.optional.arm.FEAT_AFP", &afp, &afp_size, NULL, 0) != 0) afp = 0;
-    jit_mxg = afp && !(mx && !strcmp(mx, "0"));
-    jit_glazy = mx && !strcmp(mx, "lazy");
+    jit_mxg = !(mx && !strcmp(mx, "0"));
+    jit_ah = jit_mxg && afp && !(mx && !strcmp(mx, "noafp"));
+    jit_glazy = !jit_ah || (mx && !strcmp(mx, "lazy"));
     const char *native_ret = getenv("S32_JIT_NATIVE_RET");
     jit_native_ret = !(native_ret && !strcmp(native_ret, "0"));
     const char *fold = getenv("S32_JIT_FOLD");
     jit_fold = !(fold && !strcmp(fold, "0"));
     for (unsigned k = 0; k < 16; ++k) {
         static const uint32_t rmode[4] = {0, 2, 1, 3};
-        jit_fpcr_tab[k] = 2u | rmode[k & 3] << 22 | ((k & 4) ? 1u << 24 : 0) | ((k & 8) ? 1u : 0);
+        uint32_t bits = 1u << jit_mark() | rmode[k & 3] << 22 | ((k & 4) ? 1u << 24 : 0);
+        jit_fpcr_tab[k] = jit_ah ? bits | ((k & 8) ? 1u : 0) : (k & 12) == 8 ? 0 : bits;
     }
     jd_init();
     jit_fake_init();
