@@ -5,6 +5,7 @@
 #include "window.h"
 #include "../log.h"
 #include "../record.h"
+#include "thread_alert.h"
 
 #import <AppKit/AppKit.h>
 
@@ -1282,8 +1283,21 @@ static void run_panel(struct gcall *c, NSAlertStyle style, int fixed)
         R32(c, 1);
         return;
     }
-    s32_app_ensure();
     const uint32_t buttons[3] = {A(c, 2), A(c, 3), A(c, 4)};
+    if (!pthread_main_np()) {
+        static const int32_t returns[3] = {NSAlertDefaultReturn, NSAlertAlternateReturn, NSAlertOtherReturn};
+        NSMutableArray *names = [NSMutableArray arrayWithObject:guest_string_object(buttons[0]) ?: @"OK"];
+        int32_t codes[3] = {returns[0]};
+        for (int k = 1; k < 3; ++k) {
+            NSString *name = guest_string_object(buttons[k]);
+            if (!name) continue;
+            codes[names.count] = returns[k];
+            [names addObject:name];
+        }
+        R32(c, (uint32_t)codes[s32_thread_alert(title, message, names, (int)style)]);
+        return;
+    }
+    s32_app_ensure();
     struct legacy_buttons codes;
     NSAlert *alert = legacy_alert(style, title, message, buttons, "OK", &codes);
     R32(c, (uint32_t)legacy_return([alert runModal], &codes));

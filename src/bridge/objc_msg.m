@@ -8,6 +8,7 @@
 #include "glcontext.h"
 #include "../log.h"
 #include "../record.h"
+#include "thread_alert.h"
 
 #import <AppKit/AppKit.h>
 
@@ -1603,7 +1604,92 @@ static id system_file_argument(id value)
     return mapped && mapped != path ? [NSString stringWithUTF8String:mapped] : nil;
 }
 
-static int needs_main_thread(id target, SEL sel);
+/* AppKit used to let any thread change a window; now it raises or traps */
+static int needs_main_thread(id target, SEL sel)
+{
+    static const char *const names[] = {"close", "center", "zoom:", "performClose:", "performMiniaturize:", "performZoom:", "miniaturize:",
+                                        "deminiaturize:", "toggleFullScreen:", "addChildWindow:ordered:", "removeChildWindow:",
+                                        "cascadeTopLeftFromPoint:"};
+    static Class window_class;
+    const char *name = sel_getName(sel);
+    int changes = !strncmp(name, "init", 4) || !strncmp(name, "set", 3) || !strncmp(name, "makeKey", 7) || !strncmp(name, "makeMain", 8) ||
+                  (!strncmp(name, "order", 5) && strncmp(name, "ordered", 7));
+    for (size_t k = 0; !changes && k < sizeof(names) / sizeof(names[0]); ++k) changes = !strcmp(name, names[k]);
+    if (!changes || object_isClass(target)) return 0;
+    if (!window_class) window_class = [NSWindow class];
+    return [target isKindOfClass:window_class];
+}
+
+/* The main thread may itself be waiting for this one, so a call without a result stays with it after a while, and sooner
+   each time that happens. */
+static _Atomic int left_to_main, patience = 1000;
+
+/* setLevel: with the level that the window has, and the like: some games do that for every picture */
+static int is_set_already(const struct plan *p, id target, SEL sel, uint32_t args)
+{
+    const char *name = sel_getName(sel);
+    size_t length = strlen(name);
+    char getter[64];
+    if (strncmp(name, "set", 3) || p->nargs != 1 || length < 5 || length > 60) return 0;
+    const struct parg *a = &p->args[0];
+    if (a->kind != K_VALUE || !a->hleaf || !strchr("cCBsSiIlLqQ", a->hleaf)) return 0;
+    for (int is = 0; is < 2; ++is) {
+        snprintf(getter, sizeof(getter), "%s%c%.*s", is ? "is" : "", is ? name[3] : tolower(name[3]), (int)length - 5, name + 4);
+        Method m = class_getInstanceMethod([NSWindow class], sel_registerName(getter));
+        if (!m || method_getNumberOfArguments(m) != 2) continue;
+        char type[8] = "";
+        method_getReturnType(m, type, sizeof(type));
+        if (type[0] != a->hleaf || type[1]) return 0;
+        uint64_t wanted = 0, now = ((uint64_t (*)(id, SEL))method_getImplementation(m))(target, method_getName(m));
+        otype_leaf_g2h(a->gleaf, g2h(args + a->goff), a->hleaf, &wanted, a->hsize);
+        return !memcmp(&now, &wanted, a->hsize);
+    }
+    return 0;
+}
+
+static void call_on_main(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                         uint32_t hidden, int stret)
+{
+    int waits = p->ret_kind != R_VOID;
+    for (int i = 0; i < p->nargs; ++i) waits |= p->args[i].kind == K_BLOCK || p->args[i].kind == K_POINTER_CONVERT;
+    if (waits) {
+        dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
+        return;
+    }
+    if (!left_to_main && is_set_already(p, target, sel, args)) return;
+    uint32_t before = args - c->sp, used = before + p->guest_bytes, frame = gmalloc(used);
+    memcpy(g2h(frame), g2h(c->sp), used);
+    NSMutableData *state = [[NSMutableData alloc] initWithBytes:c length:sizeof(*c)];
+    ((struct gcall *)[state mutableBytes])->sp = frame;
+    NSMutableArray *held = [NSMutableArray array];
+    for (int i = 0; i < p->nargs; ++i) {
+        id value = *otype_skip_qualifiers(p->args[i].htype) == '@' ? objc_from_guest(gr32(args + p->args[i].goff)) : nil;
+        if (value) [held addObject:value];
+    }
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    int busy = left_to_main++;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        call_host([state mutableBytes], p, target, start, sel, frame + before, hidden, stret, nil);
+        [held self];
+        gfree(frame);
+        --left_to_main;
+        dispatch_semaphore_signal(done);
+    });
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (busy ? 1 : patience) * NSEC_PER_MSEC))) {
+        if (!busy && patience > 1) patience /= 2;
+    } else {
+        const struct gcall *after = [state bytes];
+        if (after->ret != c->ret) {
+            uint32_t sp = c->sp;
+            *c = *after;
+            c->sp = sp;
+            gw32(sp, c->ret);
+        }
+    }
+    dispatch_release(done);
+    [state release];
+}
+
 static int handle_special(struct gcall *c, struct plan *p, id target, Class start, SEL sel, uint32_t self,
                           uint32_t args, uint32_t hidden, int stret)
 {
@@ -1830,7 +1916,7 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         for (int i = 0; i < other->nargs; ++i)
             if (other->args[i].gsize != 4) return 0;
         if (!pthread_main_np() && needs_main_thread(target, inner)) {
-            dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, other, target, start, inner, args + 4, hidden, 0, nil); });
+            call_on_main(c, other, target, start, inner, args + 4, hidden, 0);
         } else {
             call_host(c, other, target, start, inner, args + 4, hidden, 0, nil);
         }
@@ -1904,13 +1990,9 @@ static int take_finished(id object)
     return found;
 }
 
-static int needs_main_thread(id target, SEL sel)
-{
-    static Class window_class;
-    if (object_isClass(target) || strncmp(sel_getName(sel), "init", 4)) return 0;
-    if (!window_class) window_class = [NSWindow class];
-    return [target isKindOfClass:window_class];
-}
+static id alert_class;
+
+__attribute__((constructor)) static void find_alert_class(void) { alert_class = (id)objc_getClass("NSAlert"); }
 
 static void forward(struct gcall *c, int stret, int super)
 {
@@ -1935,6 +2017,10 @@ static void forward(struct gcall *c, int stret, int super)
         report_unknown(self, gsel);
         return;
     }
+    if (target == alert_class && !pthread_main_np()) {
+        Class other = s32_thread_alert_class(sel);
+        if (other) target = (id)other;
+    }
     Class cls = start ? start : object_getClass(target);
     if (objc_trace) {
         fprintf(stderr, "32silicon: objc: guest sends %c[%s %s]%s\n", object_isClass(target) ? '+' : '-',
@@ -1954,7 +2040,7 @@ static void forward(struct gcall *c, int stret, int super)
     uint32_t args = c->sp + 4 + 4 * (base + 2);
     if (p->special && handle_special(c, p, target, start, sel, self, args, hidden, stret)) return;
     if (!pthread_main_np() && needs_main_thread(target, sel)) {
-        dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
+        call_on_main(c, p, target, start, sel, args, hidden, stret);
         return;
     }
     call_host(c, p, target, start, sel, args, hidden, stret, nil);

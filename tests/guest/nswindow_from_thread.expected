@@ -1,0 +1,12 @@
+title: "From a thread" 100 100 64 48 level 0 visible 0
+frame: "From a thread" 120 130 200 150 level 0 visible 0
+moved
+origin: "From a thread" 140 160 200 150 level 0 visible 0
+size: "From a thread" 140 160 80 60 level 0 visible 0
+level: "From a thread" 140 160 80 60 level 3 visible 0
+front: "From a thread" 140 160 80 60 level 3 visible 1
+out: "From a thread" 140 160 80 60 level 3 visible 0
+key: "From a thread" 140 160 80 60 level 3 visible 1
+performed: "From a thread" 140 160 80 60 level 3 visible 0
+closed: "From a thread" 140 160 80 60 level 3 visible 0
+done

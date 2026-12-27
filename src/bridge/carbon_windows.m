@@ -4,6 +4,7 @@
 #include "carbon_dialogs.h"
 #include "cf.h"
 #include "cgdisplay.h"
+#include "thread_alert.h"
 
 #include "../loader/loader.h"
 #include "../log.h"
@@ -5023,6 +5024,16 @@ static int run_alert(struct alert *a)
         s32_warn("alert: %s%s%s", a->message ? [a->message UTF8String] : "", a->detail ? " -- " : "",
                  a->detail ? [a->detail UTF8String] : "");
         return 1;
+    }
+    if (!pthread_main_np()) {
+        NSMutableArray *names = [NSMutableArray array];
+        int items[3] = {1};
+        for (int k = 0; k < 3; ++k) {
+            if (!a->buttons[k]) continue;
+            items[names.count] = k + 1;
+            [names addObject:a->buttons[k]];
+        }
+        return items[s32_thread_alert(a->message, a->detail, names, NSAlertStyleWarning)];
     }
     carbon_ui_ensure_app();
     NSAlert *alert = [[NSAlert alloc] init];
