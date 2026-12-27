@@ -1,6 +1,7 @@
 #include "shader.h"
 
 #include <ctype.h>
+#include <functional>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -612,6 +613,29 @@ std::string translator::swizzle_suffix(bool allow_rgba)
     return out;
 }
 
+/* One indexed read for each stretch of the array that lies in one piece in its uniform, found by halving. Metal needs
+ * seconds to compile a program that asks for every element on its own. */
+static std::string array_lookup(const std::vector<element> &elems)
+{
+    std::vector<size_t> starts;
+    for (size_t k = 0; k < elems.size(); ++k)
+        if (!k || elems[k].uniform.empty() || elems[k].uniform != elems[k - 1].uniform ||
+            elems[k].index != elems[k - 1].index + 1)
+            starts.push_back(k);
+    std::function<std::string(size_t, size_t)> choose = [&](size_t first, size_t last) -> std::string {
+        if (last - first > 1) {
+            size_t middle = (first + last) / 2;
+            return "if (i < " + std::to_string(starts[middle]) + ") {\n" + choose(first, middle) + "}\n" + choose(middle, last);
+        }
+        size_t from = starts[first], to = first + 1 < starts.size() ? starts[first + 1] : elems.size();
+        const element &e = elems[from];
+        if (to - from == 1) return "return " + e.expr + ";\n";
+        int offset = e.index - (int)from;
+        return "return " + e.uniform + "[i" + (offset ? (offset > 0 ? " + " : " - ") + std::to_string(abs(offset)) : "") + "];\n";
+    };
+    return choose(0, starts.size());
+}
+
 std::string translator::relative(const symbol &s, const std::string &reg, int offset)
 {
     std::string fn = s.helper;
@@ -995,22 +1019,9 @@ void translator::declaration(const std::string &word)
         expect(";");
         if (s.array) {
             std::string fn = "a_" + n + "_at";
-            std::string f = "vec4 " + fn + "(int i)\n{\n    i = clamp(i, 0, " + std::to_string(s.size - 1) + ");\n";
-            size_t run = s.elems.size();
-            while (run > 0 && !s.elems[run - 1].uniform.empty() &&
-                   (run == s.elems.size() ||
-                    (s.elems[run - 1].uniform == s.elems[run].uniform && s.elems[run - 1].index + 1 == s.elems[run].index)))
-                --run;
-            if (run < s.elems.size()) {
-                const element &e = s.elems[run];
-                int offset = e.index - (int)run;
-                f += "    if (i >= " + std::to_string(run) + ") return " + e.uniform + "[i" +
-                     (offset ? (offset > 0 ? " + " : " - ") + std::to_string(abs(offset)) : "") + "];\n";
-            }
-            for (size_t k = 0; k < run; ++k) f += "    if (i == " + std::to_string(k) + ") return " + s.elems[k].expr + ";\n";
-            f += "    return vec4(0.0);\n}\n";
+            helper_text_[fn] = "vec4 " + fn + "(int i)\n{\n    i = clamp(i, 0, " + std::to_string(s.size - 1) + ");\n" +
+                               array_lookup(s.elems) + "}\n";
             s.helper = fn;
-            helper_text_[fn] = f;
         }
         syms_[n] = s;
         return;
