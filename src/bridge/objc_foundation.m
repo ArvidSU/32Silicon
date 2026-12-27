@@ -751,16 +751,42 @@ void objc_sync_app(void)
 
 static int app_was_active;
 
+/* In front for macOS while AppKit has not heard of it: no click brings the news then, and the program waits in the background for good */
+static int in_front_unnoticed(void)
+{
+    ProcessSerialNumber front, self = {0, kCurrentProcess};
+    Boolean same = 0;
+    return ![NSApp isActive] && !GetFrontProcess(&front) && !SameProcess(&front, &self, &same) && same;
+}
+
+static void see_that_it_is_active(int rounds, int ask)
+{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{
+        static int unnoticed;
+        if ([NSApp isActive] || (ask && app_was_active)) {
+            unnoticed = 0;
+            return;
+        }
+        if (!in_front_unnoticed()) {
+            unnoticed = 0;
+            if (ask) [NSApp activateIgnoringOtherApps:YES];
+        } else if (++unnoticed == 4) {
+            unnoticed = 0;
+            s32_debug("appkit: in front, but the program was not told; telling it");
+            [NSApp postEvent:[NSEvent otherEventWithType:NSEventTypeAppKitDefined location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0
+                                                 context:nil subtype:NSEventSubtypeApplicationActivated data1:0 data2:0] atStart:NO];
+        }
+        if (rounds > 1) see_that_it_is_active(rounds - 1, ask);
+    });
+}
+
 /* macOS drops a request made while the app is still being launched, so ask again until it was in front once. */
 static void ask_to_be_active(int again)
 {
     s32_debug("appkit: asking to be the active app");
     /* -[NSApplication activate] is refused while another app that didn't start this one, such as Steam, is in front. */
     [NSApp activateIgnoringOtherApps:YES];
-    if (!again || [NSApp activationPolicy] != NSApplicationActivationPolicyRegular) return;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{
-        if (!app_was_active && ![NSApp isActive]) ask_to_be_active(again - 1);
-    });
+    if (again && [NSApp activationPolicy] == NSApplicationActivationPolicyRegular) see_that_it_is_active(again, 1);
 }
 
 void s32_request_activation(void)
@@ -2337,6 +2363,7 @@ static void window_event(NSWindow *self, SEL _cmd, NSEvent *event)
 {
     void (*pass)(id, SEL, NSEvent *) = (void (*)(id, SEL, NSEvent *))original_window_event;
     NSEventType type = [event type];
+    if (type == NSEventTypeLeftMouseDown && in_front_unnoticed()) see_that_it_is_active(8, 0);
     if (type != NSEventTypeLeftMouseDown && type != NSEventTypeLeftMouseDragged && type != NSEventTypeLeftMouseUp) {
         pass(self, _cmd, event);
         return;
