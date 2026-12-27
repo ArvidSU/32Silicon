@@ -429,6 +429,7 @@ static void launch(struct gcall *c, struct spawn *spawn, uint32_t args, char **e
         else if (paths) err = launch_search(file, paths, argv, envp, spawn);
         else err = launch_one(file, argv, envp, spawn);
     }
+    if (err) s32_debug("could not start %s: %s", file ? file : "(no name)", strerror(err));
     free(argv);
     if (!inherit) free(envp);
     if (spawn) {

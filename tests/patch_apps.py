@@ -453,6 +453,58 @@ def check_shell(shop):
         print(f'{name} app with helpers passed')
 
 
+STARTER = r'''#include <libgen.h>
+#include <spawn.h>
+#include <stdio.h>
+#include <sys/wait.h>
+#include <unistd.h>
+extern char **environ;
+int main(int argc, char **argv)
+{
+    char program[2048];
+    snprintf(program, sizeof(program), "%s/../../../../Started/Started.app/Contents/MacOS/Game", dirname(argv[0]));
+    char *names[] = {"-profile", "Game", "Other", program};
+    for (int k = 0; k < 8; ++k) {
+        char *args[] = {names[k / 2], "\"GUEST\"", "-offline", NULL};
+        pid_t child;
+        int status;
+        if (k % 2) {
+            if (posix_spawn(&child, program, NULL, NULL, args, environ)) return 1;
+        } else if (!(child = fork())) {
+            execv(program, args);
+            _exit(99);
+        }
+        if (waitpid(child, &status, 0) != child || status) return 2;
+    }
+    return 0;
+}
+'''
+
+STARTED = r'''#include <stdio.h>
+#include <string.h>
+int main(int argc, char **argv)
+{
+    printf("%s", strstr(argv[0], "/Started.app/Contents/MacOS/Game") ? "path" : argv[0]);
+    for (int k = 1; k < argc; ++k) printf("|%s", argv[k]);
+    printf("\n");
+    return 0;
+}
+'''
+
+
+def check_started_by_another(shop):
+    """Age of Wonders III's launcher puts its first option where the name of the program belongs"""
+    started = shop.app('Started', shop.build('started', STARTED)).parent
+    starter = shop.app('Starter', shop.build('starter', STARTER)).parent
+    shop.run(TOOL, '--patch', started)
+    shop.run(TOOL, '--patch', starter)
+    actual = shop.run(starter / 'Contents/MacOS/Game')
+    expected = ''.join(f'{name}|"GUEST"|-offline\n' * 2 for name in ('-profile', 'path', 'Other', 'path'))
+    if actual != expected:
+        raise SystemExit(f'a patched app that another one starts got\n{actual}instead of\n{expected}')
+    print('patched app started by another passed')
+
+
 def check_python(shop):
     program = ROOT / 'build/guest/python_2_3.classic'
     if not program.exists():
@@ -476,7 +528,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_started_by_another, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

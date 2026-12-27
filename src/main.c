@@ -290,6 +290,16 @@ static void start_without_own_path(const char *program, const char *cpu, char **
     unsetenv("S32_CHILD_PROGRAM");
 }
 
+/* Some launchers put the first option where the program's name belongs, and the game looks for it there. */
+static int has_own_name(const char *name)
+{
+    char own[PATH_MAX];
+    uint32_t size = sizeof(own);
+    if (!name || !*name || _NSGetExecutablePath(own, &size) != 0) return 1;
+    const char *a = strrchr(name, '/'), *b = strrchr(own, '/');
+    return !strcmp(a ? a + 1 : name, b ? b + 1 : own);
+}
+
 /* Up to 10.8 the Finder gave an app without arguments its process number, and SDL programs look beside the app
    for their data only when they see it. */
 static int opened_from_finder(int launched)
@@ -401,7 +411,7 @@ int main(int argc, char **argv)
     if (s32_host) s32_host->quicktime_prewarm();
     char *guest_argv[argc - index + 2];
     guest_argv[0] = child && child_name ? child_name : (char *)argv[index];
-    if (from_bundle && !launch.helper) guest_argv[0] = from_bundle;
+    if (from_bundle && !launch.helper && (!launched || has_own_name(argv[0]))) guest_argv[0] = from_bundle;
     for (int k = index + 1; k < argc; ++k) guest_argv[k - index] = argv[k];
     int guest_argc = argc - index;
     char number[32];
