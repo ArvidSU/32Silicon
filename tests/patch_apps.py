@@ -231,6 +231,12 @@ def check_loose(shop):
     if listed() != ['game_osx']:
         raise SystemExit(f'the scan lists {listed()}')
     shutil.rmtree(folder / 'bin')
+    tool = shop.app('tool', shop.build('tool', 'int main(void) { return 0; }\n')).parent
+    (folder / 'bin').mkdir()
+    shutil.move(tool, folder / 'bin/tool.app')
+    if listed() != ['game_osx']:
+        raise SystemExit(f'with a working helper app the scan lists {listed()}')
+    shutil.rmtree(folder / 'bin')
     shop.run(TOOL, '--patch', folder / 'game_osx')
     if shop.run(folder / 'game_osx') != 'answer 42\n' or listed() != ['game_osx']:
         raise SystemExit('the loose program does not run')

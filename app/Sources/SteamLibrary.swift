@@ -131,7 +131,7 @@ enum SteamLibrary {
             for folder in ((try? FileManager.default.contentsOfDirectory(atPath: common.path)) ?? []).sorted() {
                 let directory = common.appendingPathComponent(folder)
                 var found = apps(in: directory, depth: 0).map { (app: $0, state: classify($0)) }
-                if !found.contains(where: { $0.state.isApp }) {
+                if !found.contains(where: { $0.state.isApp && !isHelper($0.app, in: directory) }) {
                     let programs = executables(in: directory).map { (app: $0, state: classify($0)) }
                     if !programs.isEmpty { found = programs }
                 }
@@ -234,6 +234,11 @@ enum SteamLibrary {
             }
         }
         return found
+    }
+
+    /// Left 4 Dead has an app for its add-ons in bin, beside the libraries.
+    private static func isHelper(_ app: URL, in directory: URL) -> Bool {
+        app.deletingLastPathComponent().standardizedFileURL.path == directory.appendingPathComponent("bin").standardizedFileURL.path
     }
 
     private static func value(_ key: String, in text: String) -> String? {
