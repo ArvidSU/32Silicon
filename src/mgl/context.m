@@ -717,7 +717,12 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
         if (layer.device != ctx->device) layer.device = ctx->device;
         CGSize size = CGSizeMake(width, height);
         if (!CGSizeEqualToSize(layer.drawableSize, size)) layer.drawableSize = size;
-        if (layer.displaySyncEnabled != (sync != 0)) layer.displaySyncEnabled = sync != 0;
+        /* Without V-Sync the presenter's thread waits for the display, not the game. The layer stays in step with the
+           display even so: out of step it gets no more frames shown, and the window system needs far more of the GPU for
+           each. Two drawables instead of three take a refresh off the time until a frame is seen. */
+        if (!layer.displaySyncEnabled) layer.displaySyncEnabled = YES;
+        NSUInteger drawables = sync ? 3 : 2;
+        if (layer.maximumDrawableCount != drawables) layer.maximumDrawableCount = drawables;
         mgl_debug_frame_end(ctx);
         mgl_gpu_frame(ctx);
         int show = ctx->fb0_color && width > 0 && height > 0;
