@@ -67,7 +67,8 @@ thread even for a context that enables `kCGLCEMPEngine` (such a context
 otherwise gets a worker that encodes its Metal commands); `=1` gives every
 context that worker, `=2` also runs GL calls on it. `S32_MGL_SHADER_CACHE`
 moves (or with `0` turns off) the translation cache in
-`~/Library/Caches/32Silicon/mgl-shaders`. `S32_MGL_FRAMES_AHEAD` (default 2)
+`~/Library/Caches/32Silicon/mgl-shaders`; the cache ignores comments and drops
+what no game used for two weeks. `S32_MGL_FRAMES_AHEAD` (default 2)
 is how many presented frames may still be on the GPU when a present returns.
 `S32_MGL_GPU_TIME` and
 `S32_MGL_GPU_PASSES=seconds` log GPU time; `S32_MGL_PASS_DUMP` and

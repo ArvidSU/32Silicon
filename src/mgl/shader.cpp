@@ -17,7 +17,11 @@
 #include <vector>
 
 #include <CommonCrypto/CommonDigest.h>
+#include <dirent.h>
+#include <fcntl.h>
+#include <pthread.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -843,6 +847,32 @@ struct cache_reader {
     }
 };
 
+const time_t day = 24 * 60 * 60, keep = 14 * day;
+
+/* Once a day, removes translations that no game has used for two weeks. */
+void *tidy(void *arg)
+{
+    std::unique_ptr<std::string> dir((std::string *)arg);
+    pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0);
+    std::string mark = *dir + "/tidied";
+    struct stat st;
+    time_t now = time(NULL);
+    if (stat(mark.c_str(), &st) == 0 && now - st.st_mtime < day) return NULL;
+    DIR *d = opendir(dir->c_str());
+    if (!d) return NULL;
+    while (struct dirent *e = readdir(d)) {
+        if ((e->d_name[0] != 'c' && e->d_name[0] != 'p') || e->d_name[1] != '-') continue;
+        if (fstatat(dirfd(d), e->d_name, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISREG(st.st_mode) && now - st.st_mtime > keep)
+            unlinkat(dirfd(d), e->d_name, 0);
+    }
+    closedir(d);
+    int fd = open(mark.c_str(), O_CREAT | O_WRONLY | O_CLOEXEC, 0644);
+    if (fd < 0) return NULL;
+    futimens(fd, NULL);
+    close(fd);
+    return NULL;
+}
+
 const std::string &cache_dir()
 {
     static std::string dir;
@@ -858,7 +888,12 @@ const std::string &cache_dir()
         for (size_t k = 1; k <= d.size(); ++k)
             if (k == d.size() || d[k] == '/') mkdir(d.substr(0, k).c_str(), 0755);
         struct stat st;
-        if (stat(d.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) dir = d;
+        if (stat(d.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) return;
+        dir = d;
+        pthread_t thread;
+        std::string *copy = new std::string(d);
+        if (pthread_create(&thread, NULL, tidy, copy) == 0) pthread_detach(thread);
+        else delete copy;
     });
     return dir;
 }
@@ -888,6 +923,8 @@ bool read_file(const std::string &path, std::string &out)
     char buf[65536];
     size_t n;
     while ((n = fread(buf, 1, sizeof(buf), f)) > 0) out.append(buf, n);
+    struct stat st;
+    if (fstat(fileno(f), &st) == 0 && time(NULL) - st.st_mtime > day) futimens(fileno(f), NULL);
     fclose(f);
     return true;
 }
@@ -1047,6 +1084,38 @@ void add_text(std::string &m, const char *t)
     m.append("\0", 1);
 }
 
+/* Valve's engine writes a number that changes with every start into a comment of each shader. */
+void add_code(std::string &m, const char *t)
+{
+    if (!t) {
+        add_text(m, t);
+        return;
+    }
+    m.append("\x02", 1);
+    while (*t) {
+        if (t[0] == '/' && t[1] == '/') {
+            size_t n = strcspn(t, "\r\n");
+            if (memchr(t, '\\', n)) m.append(t, n);
+            else m.append("//");
+            t += n;
+        } else if (t[0] == '/' && t[1] == '*') {
+            const char *end = strstr(t + 2, "*/");
+            if (!end) {
+                m.append(t);
+                break;
+            }
+            m.append("/*");
+            for (; t < end; ++t)
+                if (*t == '\n' || *t == '\r') m.push_back(*t);
+            m.append("*/");
+            t = end + 2;
+        } else {
+            m.push_back(*t++);
+        }
+    }
+    m.append("\0", 1);
+}
+
 }
 
 extern "C" int mgl_sl_link(const char *const sources[MGL_STAGES], const struct mgl_sl_binding *attributes,
@@ -1056,7 +1125,7 @@ extern "C" int mgl_sl_link(const char *const sources[MGL_STAGES], const struct m
     std::string path;
     {
         std::string m("link", 4);
-        for (int s = 0; s < MGL_STAGES; ++s) add_text(m, sources[s]);
+        for (int s = 0; s < MGL_STAGES; ++s) add_code(m, sources[s]);
         for (int k = 0; k < nattributes; ++k) {
             add_text(m, attributes[k].name);
             m.append((const char *)&attributes[k].location, sizeof(int));
@@ -1079,7 +1148,7 @@ extern "C" int mgl_sl_compile_check(int stage, const char *source, char **log)
 {
     std::string m("check", 5);
     m.append((const char *)&stage, sizeof(stage));
-    add_text(m, source);
+    add_code(m, source);
     std::string path = cache_path("c-", m);
     std::string bytes;
     if (!path.empty() && read_file(path, bytes)) {
