@@ -713,6 +713,7 @@ void mgl_glPixelStorei(GLenum pname, GLint param)
     case GL_PACK_SKIP_IMAGES: ctx->pack_skip_images = param; break;
     case GL_PACK_LSB_FIRST: ctx->pack_lsb = param != 0; break;
     case GL_UNPACK_LSB_FIRST: ctx->unpack_lsb = param != 0; break;
+    case GL_UNPACK_CLIENT_STORAGE_APPLE: ctx->unpack_client_storage = param != 0; break;
     case GL_PACK_SWAP_BYTES:
         ctx->pack_swap = param != 0;
         ctx->transfer_touched |= param != 0;
@@ -949,6 +950,7 @@ static int query(struct mgl_ctx *ctx, GLenum pname, GLuint index, int indexed, s
     case GL_PACK_SKIP_IMAGES: put_i(v, 1, (GLint64)ctx->pack_skip_images); return 1;
     case GL_PACK_LSB_FIRST: put_i(v, 1, ctx->pack_lsb); return 1;
     case GL_UNPACK_LSB_FIRST: put_i(v, 1, ctx->unpack_lsb); return 1;
+    case GL_UNPACK_CLIENT_STORAGE_APPLE: put_i(v, 1, ctx->unpack_client_storage); return 1;
     case GL_PACK_SWAP_BYTES: put_i(v, 1, ctx->pack_swap); return 1;
     case GL_UNPACK_SWAP_BYTES: put_i(v, 1, ctx->unpack_swap); return 1;
     case GL_UNPACK_ALIGNMENT: put_i(v, 1, (GLint64)ctx->unpack_alignment); return 1;

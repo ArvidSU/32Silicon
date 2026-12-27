@@ -1940,6 +1940,7 @@ void mgl_glPushClientAttrib(GLbitfield mask)
     c->unpack_swap = ctx->unpack_swap;
     c->pack_lsb = ctx->pack_lsb;
     c->unpack_lsb = ctx->unpack_lsb;
+    c->unpack_client_storage = ctx->unpack_client_storage;
     f->client_stack[f->client_depth++] = c;
 }
 
@@ -1977,6 +1978,7 @@ void mgl_glPopClientAttrib(void)
         ctx->unpack_swap = c->unpack_swap;
         ctx->pack_lsb = c->pack_lsb;
         ctx->unpack_lsb = c->unpack_lsb;
+        ctx->unpack_client_storage = c->unpack_client_storage;
     }
     free(c);
 }

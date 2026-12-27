@@ -163,7 +163,7 @@ struct mgl_client_frame {
     struct mgl_buffer *array_buffer;
     GLint pack_alignment, unpack_alignment, unpack_row_length, unpack_image_height, unpack_skip_rows,
         unpack_skip_pixels, unpack_skip_images, pack_row_length, pack_skip_rows, pack_skip_pixels, pack_image_height, pack_skip_images;
-    GLboolean pack_swap, unpack_swap, pack_lsb, unpack_lsb;
+    GLboolean pack_swap, unpack_swap, pack_lsb, unpack_lsb, unpack_client_storage;
 };
 
 struct mgl_ffp_entry;

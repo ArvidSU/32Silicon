@@ -1601,6 +1601,12 @@ BRIDGE(b_ioctl)
     fail_errno(c, r);
 }
 
+BRIDGE(b_check_fd_set)
+{
+    int32_t fd = (int32_t)A(c, 0);
+    R32(c, fd >= 0 && (A(c, 2) || fd < FD_SETSIZE));
+}
+
 BRIDGE(b_select)
 {
     struct timeval tv, *timeout = NULL;
@@ -2601,6 +2607,7 @@ static const struct bridge_def defs[] = {
     BFN("_fcntl", b_fcntl),
     BFN("_ioctl", b_ioctl),
     BFN("_select", b_select),
+    BFN("___darwin_check_fd_set_overflow", b_check_fd_set),
     BFN("_poll", b_poll),
     BFN("_writev", b_writev),
     BFN("_readv", b_readv),
