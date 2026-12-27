@@ -177,7 +177,7 @@ The cost is that edit-text views need their own text input: they take keyboard e
   - `kEventParamRgnHandle` (a QuickDraw region, view-local) and `kEventParamShape` (an `HIShapeRef`, view-local) for the dirty area within the view;
   - `kEventParamGrafPort`: the window port.
 
-  The context is valid only during the handler. Before drawing, the dirty area of the content view is erased to the window's theme background. Then the needs-display regions are cleared and the window presented.
+  A render of a window asked for while it renders, as by a draw handler that calls `QDFlushPortBuffer`, draws no view again and only presents what is drawn (iPoker's chip racks do this). The context is valid only during the handler, but some apps keep it and draw with it later (iPoker's chip count): between draws it is left in root view coordinates, as is seen from where that app aims its drawing. It is its own context over the back buffer, so what `QDBeginCGContext` returns is not changed by it. Before drawing, the dirty area of the content view is erased to the window's theme background. Then the needs-display regions are cleared and the window presented.
 - QuickDraw drawing into a compositing window's port still writes the back buffer (it is the same pixels) but is overwritten by the next render of the views under it, as on Mac OS X.
 
 **Pixels that tests may check.** Only what the documentation pins: QuickDraw drawing ([`quickdraw.md`](quickdraw.md)), fills with documented colours (the content colour of a `'wctb'`, `SetWindowContentColor`), and the region a draw is clipped to. HITheme output and frame appearance are not pinned.
