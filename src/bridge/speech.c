@@ -39,6 +39,7 @@ static void *speech_function(const char *name)
 #define UseSpeechDictionary SPEECH_FN(UseSpeechDictionary)
 #define CopyPhonemesFromText SPEECH_FN(CopyPhonemesFromText)
 #define SpeechBusySystemWide SPEECH_FN(SpeechBusySystemWide)
+#define GetVoiceDescription SPEECH_FN(GetVoiceDescription)
 
 static CFStringRef speech_constant(const char *name)
 {
@@ -792,6 +793,32 @@ BRIDGE(b_SpeakString)
     R32(c, (uint32_t)s);
 }
 
+/* Current macOS gives a voice's name and comment in UTF-8; a program that reads Pascal strings expects Mac Roman. */
+static void mac_roman_pascal(uint32_t address)
+{
+    uint8_t *text = g2h(address);
+    CFStringRef string = CFStringCreateWithBytes(NULL, text + 1, text[0], kCFStringEncodingUTF8, false);
+    if (!string) return;
+    CFIndex used = 0;
+    uint8_t out[255];
+    CFStringGetBytes(string, CFRangeMake(0, CFStringGetLength(string)), kCFStringEncodingMacRoman, '?', false, out, text[0], &used);
+    memcpy(text + 1, out, (size_t)used);
+    text[0] = (uint8_t)used;
+    CFRelease(string);
+}
+
+BRIDGE(b_GetVoiceDescription)
+{
+    uint32_t info = A(c, 1);
+    int32_t length = (int32_t)A(c, 2);
+    OSErr err = GetVoiceDescription(A(c, 0) ? (const VoiceSpec *)g2h(A(c, 0)) : NULL, info ? (VoiceDescription *)g2h(info) : NULL, length);
+    if (err == noErr && info) {
+        if (length >= (int32_t)offsetof(VoiceDescription, comment)) mac_roman_pascal(info + offsetof(VoiceDescription, name));
+        if (length >= (int32_t)offsetof(VoiceDescription, gender)) mac_roman_pascal(info + offsetof(VoiceDescription, comment));
+    }
+    R32(c, (uint32_t)(int32_t)err);
+}
+
 static int count_busy(void)
 {
     int n = 0;
@@ -1254,6 +1281,7 @@ SPEECH_CONSTANTS(CONSTANT_INIT)
 
 static const struct bridge_def defs[] = {
     BFN("_NewSpeechChannel", b_NewSpeechChannel),
+    BFN("_GetVoiceDescription", b_GetVoiceDescription),
     BFN("_DisposeSpeechChannel", b_DisposeSpeechChannel),
     BFN("_SpeakText", b_SpeakText),
     BFN("_SpeakBuffer", b_SpeakBuffer),
