@@ -25,6 +25,7 @@ struct mode {
 
 static pthread_mutex_t lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 static struct mode native_mode;
+static uint32_t native_pixels[2];
 static struct mode current_mode;
 static int switched;
 static double picture_aspect;
@@ -47,11 +48,23 @@ static void ensure_native(void)
     CGRect bounds = CGDisplayBounds(CGMainDisplayID());
     native_mode.width = bounds.size.width > 0 ? (uint32_t)bounds.size.width : 1440;
     native_mode.height = bounds.size.height > 0 ? (uint32_t)bounds.size.height : 900;
+    CGDisplayModeRef mode = CGDisplayCopyDisplayMode(CGMainDisplayID());
+    if (mode) {
+        native_pixels[0] = (uint32_t)CGDisplayModeGetPixelWidth(mode);
+        native_pixels[1] = (uint32_t)CGDisplayModeGetPixelHeight(mode);
+        CGDisplayModeRelease(mode);
+    }
     const char *pretend = s32_headless() ? getenv("S32_HEADLESS_SCREEN") : NULL;
-    unsigned width, height;
-    if (pretend && sscanf(pretend, "%ux%u", &width, &height) == 2 && width && height) {
+    unsigned width, height, scale = 1;
+    if (pretend && sscanf(pretend, "%ux%u@%u", &width, &height, &scale) >= 2 && width && height) {
         native_mode.width = width;
         native_mode.height = height;
+        native_pixels[0] = width * scale;
+        native_pixels[1] = height * scale;
+    }
+    if (native_pixels[0] < native_mode.width || native_pixels[1] < native_mode.height) {
+        native_pixels[0] = native_mode.width;
+        native_pixels[1] = native_mode.height;
     }
     native_mode.depth = 32;
     if (!current_mode.width) current_mode = native_mode;
@@ -371,33 +384,27 @@ BRIDGE(b_CGDisplayCurrentMode) { R32(c, s32_is_display(A(c, 0)) ? mode_dictionar
 static const uint32_t standard_sizes[][2] = {
     {640, 480}, {800, 600}, {1024, 640}, {1024, 768}, {1152, 864}, {1280, 720}, {1280, 800}, {1280, 960},
     {1280, 1024}, {1344, 840}, {1366, 768}, {1440, 900}, {1600, 900}, {1600, 1000}, {1600, 1200},
-    {1680, 1050}, {1920, 1080}, {1920, 1200}, {2048, 1280}, {2560, 1440}, {2560, 1600},
+    {1680, 1050}, {1920, 1080}, {1920, 1200}, {2048, 1280}, {2560, 1440}, {2560, 1600}, {2880, 1800}, {3840, 2160},
 };
 
+/* Up to the pixels of a Retina display, whose desktop is smaller: a picture larger than the desktop is scaled to it when shown. */
 static int size_list(uint32_t out[][2], int max)
 {
     pthread_mutex_lock(&lock);
     ensure_native();
-    int n = 0, have_native = 0;
-    for (size_t k = 0; k < sizeof(standard_sizes) / sizeof(standard_sizes[0]); ++k) {
-        uint32_t w = standard_sizes[k][0], h = standard_sizes[k][1];
-        if (w > native_mode.width || h > native_mode.height) continue;
-        if (w == native_mode.width && h == native_mode.height) have_native = 1;
-        if (n < max) {
-            out[n][0] = w;
-            out[n][1] = h;
-        }
-        ++n;
-    }
-    if (!have_native) {
-        if (n < max) {
-            out[n][0] = native_mode.width;
-            out[n][1] = native_mode.height;
-        }
-        ++n;
+    int n = 0;
+    const size_t standard = sizeof(standard_sizes) / sizeof(standard_sizes[0]);
+    for (size_t k = 0; k < standard + 2 && n < max; ++k) {
+        const uint32_t own[2][2] = {{native_mode.width, native_mode.height}, {native_pixels[0], native_pixels[1]}};
+        const uint32_t *size = k < standard ? standard_sizes[k] : own[k - standard];
+        int seen = size[0] > native_pixels[0] || size[1] > native_pixels[1];
+        for (int j = 0; j < n && !seen; ++j) seen = out[j][0] == size[0] && out[j][1] == size[1];
+        if (seen) continue;
+        out[n][0] = size[0];
+        out[n++][1] = size[1];
     }
     pthread_mutex_unlock(&lock);
-    return n < max ? n : max;
+    return n;
 }
 
 int s32_display_sizes(uint32_t sizes[][2], int max)
