@@ -606,17 +606,6 @@ BRIDGE(b_nl_langinfo)
     R32(c, result);
 }
 
-BRIDGE(b_RAND_status) { R32(c, 1); }
-BRIDGE(b_RAND_noop) { (void)c; }
-BRIDGE(b_RAND_load_file) { R32(c, 0); }
-BRIDGE(b_RAND_bytes)
-{
-    if ((int32_t)A(c, 1) > 0) arc4random_buf(AP(c, 0), A(c, 1));
-    R32(c, 1);
-}
-
-BRIDGE(b_CRYPTO_set_mem_functions) { R32(c, A(c, 0) && A(c, 1) && A(c, 2)); }
-
 static uint32_t guest_locale(locale_t locale)
 {
     if (locale == LC_GLOBAL_LOCALE) return 0xffffffffu;
@@ -771,13 +760,6 @@ static const struct bridge_def defs[] = {
     BFN("_tfind", b_tfind),
     BFN("_tdelete", b_tdelete),
     BFN("_twalk", b_twalk),
-    BFN("_RAND_status", b_RAND_status),
-    BFN("_RAND_add", b_RAND_noop),
-    BFN("_RAND_seed", b_RAND_noop),
-    BFN("_RAND_load_file", b_RAND_load_file),
-    BFN("_RAND_bytes", b_RAND_bytes),
-    BFN("_RAND_pseudo_bytes", b_RAND_bytes),
-    BFN("_CRYPTO_set_mem_functions", b_CRYPTO_set_mem_functions),
     BFN("_nl_langinfo", b_nl_langinfo),
     BDATA("_optarg", 4, init_optarg),
     BDATA("_optind", 4, init_optind),

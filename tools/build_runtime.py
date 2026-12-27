@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++ and Python 2.3.
+"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++, OpenSSL 0.9.7 and 0.9.8, and Python 2.3.
 
-The sources are Apple's, LLVM's and Python's open-source releases (fetched into vendor/ by
+The sources are Apple's, LLVM's, OpenSSL's and Python's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
 i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/,
 where the loader picks them up in place of the system libraries of the same
@@ -12,6 +12,7 @@ import concurrent.futures
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -101,6 +102,70 @@ def python_licence(folder):
         f.write(('\n' + '-' * 78 + '\n\n').join(texts + notices))
 
 
+OPENSSL_VERSIONS = {'0.9.7': [], '0.9.8': ['-DOPENSSL_NO_HW', '-DL_ENDIAN']}
+OPENSSL_CONFIG = os.path.join(ROOT, 'runtime', 'openssl')
+OPENSSL_LEFT_OUT = ('camellia', 'capieng', 'cms', 'idea', 'jpake')
+
+
+def openssl_folder(version):
+    return os.path.join(VENDOR, 'OpenSSL-' + version)
+
+
+def openssl_makefile(path, variable):
+    with open(os.path.join(path, 'Makefile'), encoding='latin-1') as f:
+        found = re.search(r'^%s\s*=(.*)$' % variable, f.read().replace('\\\n', ' '), re.M)
+    return [os.path.join(path, name) for name in found.group(1).split() if '$' not in name] if found else []
+
+
+def openssl_parts(version, part):
+    return sorted(folder for folder, _, names in os.walk(os.path.join(openssl_folder(version), part)) if 'Makefile' in names)
+
+
+def openssl_sources(version, part):
+    return [s for folder in openssl_parts(version, part) if os.path.basename(folder) not in OPENSSL_LEFT_OUT
+            for s in openssl_makefile(folder, 'LIBSRC') if os.path.basename(s) != 'ec2_smpt.c']
+
+
+def openssl_headers(version):
+    """The folder that OpenSSL's own build fills with links to its public headers."""
+    include = os.path.join(OUT, 'obj', 'openssl-' + version)
+    if not os.path.isdir(openssl_folder(version)):
+        return include
+    shutil.rmtree(include, ignore_errors=True)
+    os.makedirs(os.path.join(include, 'openssl'))
+    top = openssl_folder(version)
+    headers = [os.path.join(top, 'e_os2.h'), os.path.join(OPENSSL_CONFIG, 'opensslconf.h')]
+    for folder in [f for part in ('crypto', 'fips-1.0', 'ssl') for f in openssl_parts(version, part)]:
+        headers += [h for h in openssl_makefile(folder, 'EXHEADER') if os.path.basename(h) != 'opensslconf.h']
+    for header in headers:
+        shutil.copy(header, os.path.join(include, 'openssl'))
+    return include
+
+
+def openssl_libraries():
+    result = []
+    for version, flags in OPENSSL_VERSIONS.items():
+        top, include = openssl_folder(version), openssl_headers(version)
+        for part in ('crypto', 'ssl'):
+            result.append({
+                'name': 'lib%s.%s.dylib' % (part, version),
+                'install': '/usr/lib/lib%s.%s.dylib' % (part, version),
+                'sources': openssl_sources(version, part),
+                'flags': flags + ['-fno-strict-aliasing', '-fwrapv', '-include', os.path.join(OPENSSL_CONFIG, 'opensslconf.h'),
+                                  '-I' + include, '-I' + OPENSSL_CONFIG, '-I' + top,
+                                  '-I' + os.path.join(top, 'crypto')],
+                'cxxflags': [],
+                'links': ['libcrypto.%s.dylib' % version] if part == 'ssl' else [],
+            })
+    return result
+
+
+def openssl_licence(folder):
+    with open(os.path.join(openssl_folder('0.9.8'), 'LICENSE'), encoding='latin-1') as source:
+        with open(os.path.join(folder, 'OpenSSL-licence.txt'), 'w', encoding='utf-8') as f:
+            f.write(source.read().strip() + '\n')
+
+
 def libraries():
     unwind = os.path.join(VENDOR, 'libunwind')
     cxx = os.path.join(VENDOR, 'llvm', 'libcxx')
@@ -161,6 +226,7 @@ def libraries():
             'cxxflags': ['-nostdinc++', '-std=gnu++98', '-fno-implicit-templates'],
             'links': ['libc++abi.dylib', 'libgcc_s.1.dylib'],
         },
+        *openssl_libraries(),
         {
             'name': 'Python2.3',
             'install': '/System/Library/Frameworks/Python.framework/Versions/2.3/Python',
@@ -231,7 +297,7 @@ def main():
     parser.add_argument('-v', '--verbose', action='store_true')
     parser.add_argument('only', nargs='*')
     options = parser.parse_args()
-    if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python')):
+    if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python', 'OpenSSL-0.9.7', 'OpenSSL-0.9.8')):
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fetch_runtime_sources.py')], check=True)
     sysroot = sdk()
     ok = True
@@ -243,6 +309,8 @@ def main():
         if library['name'] == 'Python2.3':
             python_library(os.path.join(OUT, 'i386'))
             python_licence(os.path.join(OUT, 'i386'))
+        if library['name'].startswith('libcrypto'):
+            openssl_licence(os.path.join(OUT, 'i386'))
     return 0 if ok else 1
 
 

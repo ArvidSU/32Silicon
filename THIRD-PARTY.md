@@ -11,6 +11,9 @@ The [MIT License](LICENSE.md) covers everything in this repository except the tw
 | [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | vulkan-sdk-1.4.357.0 | Writing Metal shaders | Apache 2.0 |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg) | n9.1 | Sorenson Video and QDesign Music | LGPL 2.1 or later |
 | [Python](https://www.python.org/downloads/release/python-235/) | 2.3.5 | The Python 2.3 of Mac OS X, for 32-bit programs with scripts | Python Software Foundation License; some parts have open licences of their own |
+| [OpenSSL](https://github.com/openssl/openssl) | 0.9.7m and 0.9.8zh | The libcrypto and libssl of Mac OS X, for 32-bit programs | OpenSSL License and SSLeay License |
+
+This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/). This product includes cryptographic software written by Eric Young (eay@cryptsoft.com). This product includes software written by Tim Hudson (tjh@cryptsoft.com).
 
 `src/oldcodecs/*.patch` change FFmpeg and are under FFmpeg's licence, LGPL 2.1 or later. FFmpeg's decoders are built into a library of their own, `liboldcodecs.dylib`, with FFmpeg's licence beside it, so that you can replace it with your own build.
 

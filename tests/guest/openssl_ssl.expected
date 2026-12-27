@@ -1,0 +1,14 @@
+AES256-SHA, trusted 1: joined 1 1, verified 1
+  TLSv1 AES256-SHA
+  the server read 9 question
+  the client read 10 an answer
+AES128-SHA, trusted 1: joined 1 1, verified 1
+  TLSv1 AES128-SHA
+  the server read 9 question
+  the client read 10 an answer
+DES-CBC3-SHA, trusted 1: joined 1 1, verified 1
+  TLSv1 DES-CBC3-SHA
+  the server read 9 question
+  the client read 10 an answer
+AES256-SHA, trusted 0: joined 0 0, verified 0
+  certificate verify failed

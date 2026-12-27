@@ -86,7 +86,7 @@ fi
 
 fetched=1
 for project in libstdcxx libunwind llvm glslang SPIRV-Cross FFmpeg; do [ -d "vendor/$project/.git" ] || fetched=0; done
-[ -d vendor/Python ] || fetched=0
+for project in Python OpenSSL-0.9.7 OpenSSL-0.9.8; do [ -d "vendor/$project" ] || fetched=0; done
 if [ "$fetched" = 1 ]; then
     good "sources of the libraries it uses"
 elif curl -fsI --max-time 20 https://github.com >/dev/null 2>&1 && curl -fsI --max-time 20 https://www.python.org >/dev/null 2>&1; then

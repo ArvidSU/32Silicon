@@ -21,6 +21,7 @@ LICENCES = {
     'vendor/FFmpeg/COPYING.GPLv2': 'libstdcxx.txt',
     'vendor/llvm/libcxx/LICENSE.TXT': 'libc++ and libc++abi.txt',
     'build/runtime/i386/Python2.3-licence.txt': 'Python.txt',
+    'build/runtime/i386/OpenSSL-licence.txt': 'OpenSSL.txt',
 }
 
 
@@ -38,7 +39,7 @@ def main():
     os.chdir(ROOT)
     run('make', '-j%d' % min(8, os.cpu_count() or 4), *archs)
     if not all(os.path.exists(os.path.join(BUILD, 'runtime', 'i386', name)) for name in
-               ('libs32.dylib', 'liboldcodecs.dylib', 'Python2.3', 'python23.zip')):
+               ('libs32.dylib', 'liboldcodecs.dylib', 'Python2.3', 'python23.zip', 'libssl.0.9.7.dylib', 'libssl.0.9.8.dylib')):
         run('make', 'runtime')
     work = os.path.join(BUILD, 'app')
     os.makedirs(work, exist_ok=True)

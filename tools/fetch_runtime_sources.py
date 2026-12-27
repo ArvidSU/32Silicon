@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Fetch the open-source projects that make up the guest runtime: Apple's and LLVM's C++ libraries, and Python 2.3.
+"""Fetch the open-source projects that make up the guest runtime: Apple's and LLVM's C++ libraries, OpenSSL 0.9.7 and
+0.9.8, and Python 2.3.
 
 They are built for i386 by tools/build_runtime.py and loaded as guest code in
-place of the system's libstdc++, libc++, libc++abi, libgcc_s/libunwind and Python
-framework. The sources are not part of this repository (each keeps its own licence);
+place of the system's libstdc++, libc++, libc++abi, libgcc_s/libunwind, libcrypto,
+libssl and Python framework. The sources are not part of this repository (each keeps its own licence);
 they are cloned into vendor/ at fixed tags, or downloaded and checked against a fixed hash.
 """
 import hashlib
@@ -22,7 +23,12 @@ PROJECTS = [
     ('libunwind', APPLE % 'libunwind', 'libunwind-35.4', None),
     ('llvm', 'https://github.com/llvm/llvm-project.git', 'llvmorg-8.0.1', ['libcxx', 'libcxxabi']),
 ]
+OPENSSL = 'https://github.com/openssl/openssl/releases/download/%s/%s.tar.gz'
 ARCHIVES = [
+    ('OpenSSL-0.9.7', OPENSSL % ('OpenSSL_0_9_7m', 'openssl-0.9.7m'),
+     'c98b9703887e2dda6217b91405d0d94883f7c67e205fc4d7a81bb690d2e10572'),
+    ('OpenSSL-0.9.8', OPENSSL % ('OpenSSL_0_9_8zh', 'openssl-0.9.8zh'),
+     'f1d9f3ed1b85a82ecf80d0e2d389e1fda3fca9a4dba0bf07adbf231e1a5e2fd6'),
     ('Python', 'https://www.python.org/ftp/python/2.3.5/Python-2.3.5.tgz',
      '7c122deff7700f04fb9daa5b5b3a885b19a73da05c2a264403666817c7631977'),
 ]

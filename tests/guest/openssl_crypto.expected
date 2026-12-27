@@ -1,0 +1,40 @@
+version 908
+locks fit 1
+MD5 900150983cd24fb0d6963f7d28e17f72
+SHA1 a9993e364706816aba3e25717850c26c9cd0d89d
+SHA256 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+SHA512 ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f
+RIPEMD160 8eb208f7e05d987a9b044a8e98c6b087f15a0bfc
+SHA1 by hand a9993e364706816aba3e25717850c26c9cd0d89d
+HMAC effcdf6ae5eb2fa2d27416d5f184df9c259a7c79
+AES-128-CBC b58cf88c61e91c7ce225bb13b412a385
+  length 48, back 1 1
+AES-256-ECB c289a4f755d06c6fdffed6f7ce37977d
+  length 48, back 1 1
+DES-EDE3-CBC 88a9d7ff7a86c1b2abc261aaf347da4a
+  length 40, back 1 1
+BF-CBC aed3e130f1e9b64e7dc114ec6620fabd
+  length 40, back 1 1
+RC4 e5482d3c8e3dc1ff6cd62ef6a1e7732c
+  length 38, back 1 1
+CAST5-CBC 2e15713d8422102b0919c7b0400ff1b5
+  length 40, back 1 1
+RC2-CBC 3b22bf0a1eae001e8c9d664c29d83465
+  length 40, back 1 1
+key 1 96, encrypted 96, back 6 hello
+signature 96 1 0
+modular power 7832026591593493116732444540
+issuer /CN=Root
+leaf signed by root 1, by the other 0
+signed 1, type pkcs7-signedData, data pkcs7-data
+contents 1 1
+  refused: certificate verify error
+verify with another root 0
+  refused: certificate verify error
+verify without a root 0
+verify with the root 1
+read back 1 bundle identifier and version
+  refused: signature failure
+verify a changed message 0
+through PEM 1 1
+locks used 1

@@ -1,0 +1,9 @@
+linked with 907, own function 1
+digest 20 a9993e36
+context 1 ciphers 1
+/usr/lib/libcrypto.0.9.7.dylib: opened 1, version 907
+/usr/lib/libcrypto.0.9.8.dylib: opened 1, version 908
+/usr/lib/libcrypto.dylib: opened 1, version 908
+libssl.dylib 1
+libdemo constructor
+own copy: opened 1, a system library 0

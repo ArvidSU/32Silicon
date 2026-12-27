@@ -13,7 +13,7 @@ src/bridge/         host implementations of the macOS libraries the guest import
 src/mgl/            OpenGL on Metal
 src/fixes/          fixes for bugs in particular games
 src/oldcodecs/      Sorenson Video and QDesign Music through FFmpeg
-runtime/            guest-side i386 code: libs32.dylib, headers for the C++ runtime, the configuration of Python 2.3
+runtime/            guest-side i386 code: libs32.dylib, headers for the C++ runtime, the configurations of Python 2.3 and OpenSSL
 app/                the 32Silicon app
 src/selftest.c      differential CPU fuzzing (32silicon --selftest fuzz)
 tools/              build scripts, bridge generators, i386ld.py (the i386 linker), import_census.py

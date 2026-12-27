@@ -114,6 +114,16 @@ What is different from a Mac:
 - The standard library is an archive, so its modules can be imported, but `imp.find_module` does not find them and their `__file__` cannot be opened.
 - `sys.prefix` names the framework's folder as on a Mac, although nothing is there.
 
+## OpenSSL
+
+Mac OS X had OpenSSL in `/usr/lib`: 0.9.7 from 10.3 on and 0.9.8 from 10.5 on. Current macOS has neither. `tools/build_runtime.py` builds 0.9.7m and 0.9.8zh from the OpenSSL project's source for i386 as `libcrypto` and `libssl` beside the guest libraries, with the settings in `runtime/openssl/opensslconf.h`, which keep the structures the size that Apple's headers gave them. The loader gives them to programs that ask for the libraries in `/usr/lib`, also through `dlopen`, where `libcrypto.dylib` and `libssl.dylib` mean 0.9.8. A program with its own copy inside its bundle gets that copy.
+
+What is different from a Mac:
+
+- The default folder for certificates is `/private/etc/ssl`, where current macOS keeps its list of authorities. The keychain is not asked.
+- Left out are the assembler versions, compression with zlib, `X509_TEA_set_state` and `X509_TEA_is_enabled`.
+- 0.9.7 and 0.9.8 know TLS 1.0 at most, so most of today's servers refuse them. They have not been maintained since 2007 and 2015 and are here for old programs only.
+
 ## Helper programs
 
 Apps can start 32-bit helpers with `posix_spawn`, `posix_spawnp` and the `exec` family. The same runtime runs each i386 helper, including helpers inside an exported app. The caller can set the helper's arguments, pass a custom environment and connect its input or output to a pipe. Native programs and scripts run through macOS. See [Processes and timers](bridges/libsystem.md#processes-and-timers-srcbridgeprocessc) for architecture selection and which settings reach a helper.
