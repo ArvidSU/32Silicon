@@ -86,6 +86,36 @@ static id adopt_autoreleased(id object)
 }
 @end
 
+/* A date the host keeps inside its pointer is never freed, so its handle would never be either, and almost every date a
+   program asks for is a new one. */
+@interface S32Date : NSDate {
+    NSTimeInterval at;
+}
+@end
+
+@implementation S32Date
+- (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)time
+{
+    if ((self = [super init])) at = time;
+    return self;
+}
+
+- (NSTimeInterval)timeIntervalSinceReferenceDate { return at; }
+- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
+@end
+
+static id date_owned(id object)
+{
+    if (!object || !cf_is_tagged(object) || ![object isKindOfClass:[NSDate class]]) return object;
+    return [[S32Date alloc] initWithTimeIntervalSinceReferenceDate:[object timeIntervalSinceReferenceDate]];
+}
+
+static id date_autoreleased(id object)
+{
+    id mine = date_owned(object);
+    return mine == object ? object : [mine autorelease];
+}
+
 static int inherits(Class cls, const char *name)
 {
     for (; cls; cls = class_getSuperclass(cls))
@@ -96,8 +126,13 @@ static int inherits(Class cls, const char *name)
 id (*objc_memory_for(Class cls, const char *selector))(id)
 {
     if (class_isMetaClass(cls)) {
+        if (inherits(cls, "NSDate")) return !strncmp(selector, "date", 4) ? date_autoreleased : !strcmp(selector, "new") ? date_owned : NULL;
         if (!inherits(cls, "NSMutableData")) return NULL;
         return !strncmp(selector, "data", 4) ? adopt_autoreleased : !strcmp(selector, "new") ? adopt_owned : NULL;
+    }
+    if (inherits(cls, "NSDate")) {
+        if (!strncmp(selector, "init", 4) && strcmp(selector, "initialize")) return date_owned;
+        return !strcmp(selector, "addTimeInterval:") || !strcmp(selector, "dateByAddingTimeInterval:") ? date_autoreleased : NULL;
     }
     if (!strncmp(selector, "init", 4) && strcmp(selector, "initialize"))
         return inherits(cls, "NSMutableData") || inherits(cls, "_NSPlaceholderData") ? adopt_owned : NULL;
