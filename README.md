@@ -65,10 +65,19 @@ Two Windows versions are missing from the charts. DiRT 3 needed several seconds 
 
 More games by Valve run too: Counter-Strike, Condition Zero and its Deleted Scenes, Counter-Strike: Source, Day of Defeat, Day of Defeat: Source, Deathmatch Classic, Half-Life, Blue Shift, Opposing Force, Half-Life: Source, Half-Life Deathmatch: Source, Half-Life 2, Episode One, Episode Two, Lost Coast, Half-Life 2: Deathmatch, Left 4 Dead, Left 4 Dead 2, Ricochet, Team Fortress Classic and Team Fortress 2.
 
-Four of them need an older build, because the current one does not start on any Mac. In Steam, open the game's Properties and choose this under Betas, then patch the game and start it with Play in 32Silicon:
+Four of them need an older build, because the current one does not start on any Mac. In Steam, open the game's Properties and choose this under Betas, then patch the game:
 
 - `previous_build` for Counter-Strike: Source, Day of Defeat: Source and Half-Life Deathmatch: Source
 - `steam_legacy` for Half-Life 2: Deathmatch
+
+Steam has no Play button for these four on a Mac. Start them in Terminal, for example Counter-Strike: Source:
+
+```
+cd ~/Library/Application\ Support/Steam/steamapps/common/Counter-Strike\ Source
+SteamAppId=240 ./hl2.sh -steam -game cstrike
+```
+
+For the others, use `300` and `dod`, `320` and `hl2mp`, or `360` and `hl1mp`, in the game's own folder.
 
 Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
 
@@ -109,7 +118,7 @@ Each has its strengths:
 - PowerPC programs do not run. Neither do 64-bit Intel programs, which is what Rosetta is for.
 - Programs that need their own kernel extension, such as some copy protection, do not run.
 - Controller support is hit and miss.
-- Online play with anti-cheat has not been tried. 32Silicon replaces the program file of a Steam game, and nobody knows yet how Valve's VAC reacts to that. A VAC ban is permanent, so add `-insecure` to the launch options of Valve's games in Steam to stay off protected servers. Games that you start with Play in 32Silicon already have it.
+- Online play on servers with Valve's anti-cheat (VAC) has not been tried. For most of Valve's games, 32Silicon only changes the script that starts the game, not its program or libraries. Valve hasn't said how VAC treats translated games, and a VAC ban is permanent. To stay off protected servers, add `-insecure` to the game's launch options in Steam.
 - 32Silicon also builds on Intel Macs, where it runs the program's code directly on the processor. That version is tested far less.
 - You need your own copy of every program. 32Silicon contains none and does not remove the ownership check of Steam games.
 
