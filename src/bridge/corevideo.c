@@ -16,6 +16,7 @@ struct mirror {
     uint32_t base;
     uint32_t size;
     uint32_t plane_offsets[8];
+    uint32_t rows[8];
     int locks;
     int read_only;
     struct mirror *next;
@@ -44,14 +45,46 @@ static int host_in_guest(CVPixelBufferRef buffer)
     return base && h_in_guest(base);
 }
 
+static size_t host_row(CVPixelBufferRef buffer, size_t plane)
+{
+    return CVPixelBufferIsPlanar(buffer) ? CVPixelBufferGetBytesPerRowOfPlane(buffer, plane) : CVPixelBufferGetBytesPerRow(buffer);
+}
+
+static int number_in(CFDictionaryRef d, CFStringRef key, int otherwise)
+{
+    int value = otherwise;
+    CFNumberRef n = d ? CFDictionaryGetValue(d, key) : NULL;
+    if (n) CFNumberGetValue(n, kCFNumberIntType, &value);
+    return value;
+}
+
+/* Old macOS rounds rows up to 32 bytes, current macOS to 64 and more, and a program whose frame buffer has the old size
+   drops the bigger frames. So a program gets rows of the old size, unless the pixels are in its own memory. */
+static size_t guest_row(CVPixelBufferRef buffer, size_t plane)
+{
+    size_t host = host_row(buffer, plane), left = 0, right = 0;
+    if (CVPixelBufferIsPlanar(buffer) || host_in_guest(buffer)) return host;
+    CVPixelBufferGetExtendedPixels(buffer, &left, &right, NULL, NULL);
+    if (left || right) return host;
+    CFDictionaryRef d = CVPixelFormatDescriptionCreateWithPixelFormatType(NULL, CVPixelBufferGetPixelFormatType(buffer));
+    size_t bits = (size_t)number_in(d, kCVPixelFormatBitsPerBlock, 0), wide = (size_t)number_in(d, kCVPixelFormatBlockWidth, 1);
+    size_t step = (size_t)number_in(d, kCVPixelFormatBlockHorizontalAlignment, 1);
+    if (d) CFRelease(d);
+    if (!bits || !wide || !step) return host;
+    size_t blocks = (CVPixelBufferGetWidth(buffer) + wide - 1) / wide;
+    blocks = (blocks + step - 1) / step * step;
+    size_t row = ((blocks * bits + 7) / 8 + 31) & ~(size_t)31;
+    return row < host ? row : host;
+}
+
 /* with the extra rows that a program asked for below the picture */
-static size_t plane_bytes(CVPixelBufferRef buffer, size_t plane)
+static size_t plane_rows(CVPixelBufferRef buffer, size_t plane)
 {
     size_t below = 0, height = CVPixelBufferGetHeight(buffer);
     CVPixelBufferGetExtendedPixels(buffer, NULL, NULL, NULL, &below);
-    if (!CVPixelBufferIsPlanar(buffer)) return CVPixelBufferGetBytesPerRow(buffer) * (height + below);
+    if (!CVPixelBufferIsPlanar(buffer)) return height + below;
     size_t rows = CVPixelBufferGetHeightOfPlane(buffer, plane);
-    return CVPixelBufferGetBytesPerRowOfPlane(buffer, plane) * (rows + (height ? below * rows / height : 0));
+    return rows + (height ? below * rows / height : 0);
 }
 
 static void *host_plane(CVPixelBufferRef buffer, size_t plane)
@@ -68,10 +101,17 @@ static size_t plane_count(CVPixelBufferRef buffer)
 static void copy_planes(CVPixelBufferRef buffer, struct mirror *m, int to_guest)
 {
     for (size_t p = 0; p < plane_count(buffer); ++p) {
-        void *host = host_plane(buffer, p);
+        uint8_t *host = host_plane(buffer, p), *guest = g2h(m->base + m->plane_offsets[p]);
         if (!host) continue;
-        if (to_guest) memcpy(g2h(m->base + m->plane_offsets[p]), host, plane_bytes(buffer, p));
-        else memcpy(host, g2h(m->base + m->plane_offsets[p]), plane_bytes(buffer, p));
+        size_t from = host_row(buffer, p), to = m->rows[p], count = plane_rows(buffer, p);
+        if (from == to) {
+            from = to = from * count;
+            count = 1;
+        }
+        for (size_t y = 0; y < count; ++y) {
+            if (to_guest) memcpy(guest + y * to, host + y * from, to);
+            else memcpy(host + y * from, guest + y * to, to);
+        }
     }
 }
 
@@ -95,7 +135,8 @@ BRIDGE(b_CVPixelBufferLockBaseAddress)
         uint32_t total = 0;
         for (size_t p = 0; p < plane_count(buffer); ++p) {
             m->plane_offsets[p] = total;
-            total += (uint32_t)((plane_bytes(buffer, p) + 15) & ~(size_t)15);
+            m->rows[p] = (uint32_t)guest_row(buffer, p);
+            total += (uint32_t)((m->rows[p] * plane_rows(buffer, p) + 15) & ~(size_t)15);
         }
         m->size = total;
         m->base = gmalloc(total ? total : 16);
@@ -184,6 +225,12 @@ BRIDGE(b_CVPixelBufferGetBaseAddressOfPlane)
 {
     CVPixelBufferRef buffer = buffer_at(A(c, 0));
     R32(c, buffer && CVPixelBufferIsPlanar(buffer) && A(c, 1) < CVPixelBufferGetPlaneCount(buffer) ? guest_plane(buffer, A(c, 1)) : 0);
+}
+
+BRIDGE(b_CVPixelBufferGetBytesPerRow)
+{
+    CVPixelBufferRef buffer = buffer_at(A(c, 0));
+    R32(c, buffer ? (uint32_t)guest_row(buffer, 0) : 0);
 }
 
 BRIDGE(b_CVPixelBufferGetPixelFormatType)
@@ -389,6 +436,7 @@ static const struct bridge_def defs[] = {
     BFN("_CVPixelBufferUnlockBaseAddress", b_CVPixelBufferUnlockBaseAddress),
     BFN("_CVPixelBufferGetBaseAddress", b_CVPixelBufferGetBaseAddress),
     BFN("_CVPixelBufferGetBaseAddressOfPlane", b_CVPixelBufferGetBaseAddressOfPlane),
+    BFN("_CVPixelBufferGetBytesPerRow", b_CVPixelBufferGetBytesPerRow),
     BFN("_CVPixelBufferGetPixelFormatType", b_CVPixelBufferGetPixelFormatType),
     BFN("_CVPixelBufferCreate", b_CVPixelBufferCreate),
     BFN("_CVPixelBufferFillExtendedPixels", b_CVPixelBufferFillExtendedPixels),
