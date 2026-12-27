@@ -1998,6 +1998,8 @@ static const struct {
     {"hw.cpusubtype", CPU_SUBTYPE_486},
     {"machdep.cpu.extfamily", 0},     {"machdep.cpu.extmodel", 0}, {"machdep.cpu.signature", 0x6fb},
     {"hw.cpufamily", S32_CPU_FAMILY},
+    {"machdep.cpu.brand", 0},         {"machdep.cpu.max_basic", 1}, {"machdep.cpu.max_ext", (int32_t)0x80000004},
+    {"machdep.cpu.cache.linesize", 64}, {"machdep.cpu.cache.L2_associativity", 8}, {"machdep.cpu.cache.size", 4096},
 };
 
 static const char x86_features[] = "FPU DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX "

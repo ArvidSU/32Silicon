@@ -27,6 +27,9 @@ int main(void)
     number("hw.optional.sse4_1");
     number("hw.optional.x86_64");
     number("machdep.cpu.family");
+    number("machdep.cpu.cache.linesize");
+    number("machdep.cpu.cache.L2_associativity");
+    number("machdep.cpu.cache.size");
     text("machdep.cpu.vendor");
     text("machdep.cpu.features");
     size_t size = 0;
