@@ -752,11 +752,8 @@ void s32_request_activation(void)
 {
     if (s32_headless() || !NSApp) return;
     s32_debug("appkit: asking to be the active app");
-    if (@available(macOS 14.0, *)) {
-        [NSApp activate];
-    } else {
-        [NSApp activateIgnoringOtherApps:YES];
-    }
+    /* -[NSApplication activate] is refused while another app that didn't start this one, such as Steam, is in front. */
+    [NSApp activateIgnoringOtherApps:YES];
 }
 
 void s32_app_ensure(void)
