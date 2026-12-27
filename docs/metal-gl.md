@@ -127,6 +127,9 @@ they do in GL. Vertex shaders negate `gl_Position.y` and map depth from
 [-1, 1] to [0, 1]; with that, viewport, scissor and `gl_FragCoord` values are
 the same numbers in GL and Metal, and only the front-face winding is swapped.
 The default framebuffer is flipped once, when it is presented.
+A program that draws more pixels than its window has points and shrinks the
+result with a last `glBlitFramebuffer` gets the large picture shown on a Retina
+display.
 
 ## Render passes
 

@@ -225,6 +225,7 @@ void mgl_context_destroy(struct mgl_ctx *ctx)
     [ctx->fb0_color release];
     [ctx->fb0_depth release];
     [ctx->present_frame release];
+    [ctx->fine release];
     mgl_cache_clear(&ctx->pipe_cache);
     mgl_cache_clear(&ctx->ds_cache);
     mgl_drop_storage(ctx);
@@ -574,6 +575,7 @@ void mgl_attach_offscreen(struct mgl_ctx *ctx, int width, int height, int depth_
         ctx->fb0_depth = [ctx->device newTextureWithDescriptor:d];
     }
     clear_attachments(ctx);
+    ctx->fine_shown = 0;
     ctx->fb0_width = width;
     ctx->fb0_height = height;
     ctx->fb0_samples = samples;
@@ -712,7 +714,12 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
 void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync)
 {
     ctx->showing = 1;
+    if (ctx->imm_pending && !ctx->draw_fb->name) ctx->fine_shown = 0;
     if (ctx->imm_pending) mgl_imm_flush(ctx);
+    if (ctx->fine_shown) {
+        width = (int)ctx->fine.width;
+        height = (int)ctx->fine.height;
+    }
     @autoreleasepool {
         if (layer.device != ctx->device) layer.device = ctx->device;
         CGSize size = CGSizeMake(width, height);

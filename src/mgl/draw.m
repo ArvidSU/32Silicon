@@ -181,7 +181,10 @@ static int defer_clears(struct mgl_ctx *ctx, struct targets *t)
 static void settle_targets(struct mgl_ctx *ctx)
 {
     if (ctx->surface_pending) mgl_apply_surface(ctx);
-    if (!ctx->draw_fb->name && !ctx->showing) ctx->fb0_drawn = 1;
+    if (!ctx->draw_fb->name && !ctx->showing) {
+        ctx->fb0_drawn = 1;
+        ctx->fine_shown = 0;
+    }
     if (!ctx->pass_dirty) return;
     struct targets fresh;
     compute_targets(ctx, &fresh);
@@ -2537,6 +2540,28 @@ static int mip_chain(struct mgl_ctx *ctx, GLint sx0, GLint sy0, GLint sx1, GLint
     return 1;
 }
 
+/* Source games draw in the size chosen in their settings and shrink that to the window, which counts points. Shown is what
+   was drawn, as far as the display has the pixels, unless something else is drawn over the shrunk picture. */
+static void keep_fine(struct mgl_ctx *ctx, id<MTLTexture> src, int level, int slice, GLint sx0, GLint sy0, GLint sx1, GLint sy1,
+                      GLint dx0, GLint dy0, GLint dx1, GLint dy1)
+{
+    int w = ctx->fb0_width, h = ctx->fb0_height;
+    int fw = abs(sx1 - sx0) < ctx->fine_limit[0] ? abs(sx1 - sx0) : ctx->fine_limit[0];
+    int fh = abs(sy1 - sy0) < ctx->fine_limit[1] ? abs(sy1 - sy0) : ctx->fine_limit[1];
+    if (fw <= w || fh <= h || (dx0 && dx1) || (dy0 && dy1) || abs(dx1 - dx0) != w || abs(dy1 - dy0) != h || dx0 + dx1 != w || dy0 + dy1 != h)
+        return;
+    if (!ctx->fine || (int)ctx->fine.width != fw || (int)ctx->fine.height != fh) {
+        MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:ctx->fb0_color.pixelFormat width:(NSUInteger)fw
+                                                                                    height:(NSUInteger)fh mipmapped:NO];
+        d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+        d.storageMode = MTLStorageModePrivate;
+        [ctx->fine release];
+        ctx->fine = [ctx->device newTextureWithDescriptor:d];
+    }
+    draw_blit(ctx, src, level, slice, ctx->fine, 0, 0, sx0, sy0, sx1, sy1, dx0 ? fw : 0, dy0 ? fh : 0, dx1 ? fw : 0, dy1 ? fh : 0, GL_LINEAR);
+    ctx->fine_shown = ctx->fine != nil;
+}
+
 void mgl_glBlitFramebuffer(GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1,
                            GLbitfield mask, GLenum filter)
 {
@@ -2638,6 +2663,7 @@ void mgl_glBlitFramebuffer(GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint dx0
                 else if (linear_of(dst.pixelFormat) != MTLPixelFormatInvalid)
                     d_view = [[dst newTextureViewWithPixelFormat:linear_of(dst.pixelFormat)] autorelease];
                 draw_blit(ctx, s_view, level, slice, d_view, dlevel, dslice, sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, filter);
+                if (dst == ctx->fb0_color) keep_fine(ctx, s_view, level, slice, sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1);
             } else {
                 static int warned;
                 if (!warned++) mgl_log("scaled depth blits are not supported");
@@ -3359,9 +3385,10 @@ void mgl_present_texture(struct mgl_ctx *ctx, id<MTLTexture> dst)
     if (ctx->load.pending && !ctx->pass_open) begin_encoder(ctx);
     if (ctx->pass_open) mgl_end_pass(ctx);
     if (!ctx->fb0_color) return;
-    int w = ctx->fb0_width, h = ctx->fb0_height;
+    id<MTLTexture> shown = ctx->fine_shown ? ctx->fine : ctx->fb0_color;
+    int w = (int)shown.width, h = (int)shown.height;
     int dw = (int)dst.width, dh = (int)dst.height;
-    draw_blit(ctx, ctx->fb0_color, 0, 0, dst, 0, 0, 0, 0, w, h, 0, dh, dw, 0, dw == w && dh == h ? GL_NEAREST : GL_LINEAR);
+    draw_blit(ctx, shown, 0, 0, dst, 0, 0, 0, 0, w, h, 0, dh, dw, 0, dw == w && dh == h ? GL_NEAREST : GL_LINEAR);
 }
 
 void mgl_texture_flush_clear(struct mgl_ctx *ctx, struct mgl_texture *t)

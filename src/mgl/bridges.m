@@ -698,6 +698,13 @@ void *s32_mgl_device(void *ctx)
     return ((struct mgl_ctx *)ctx)->device;
 }
 
+void s32_mgl_set_pixels(void *opaque, int width, int height)
+{
+    struct mgl_ctx *ctx = opaque;
+    ctx->fine_limit[0] = width;
+    ctx->fine_limit[1] = height;
+}
+
 void s32_mgl_set_surface(void *opaque, int width, int height, int depth, int stencil, int samples)
 {
     struct mgl_ctx *ctx = opaque;

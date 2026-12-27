@@ -188,6 +188,7 @@ int s32_mgl_read_frame(void *ctx, int width, int height, uint8_t *rgba);
 void s32_mgl_present_layer(void *ctx, void *layer, int width, int height, int sync);
 void s32_mgl_threads(void *ctx);
 void s32_mgl_set_surface(void *ctx, int width, int height, int depth, int stencil, int samples);
+void s32_mgl_set_pixels(void *ctx, int width, int height);
 void *s32_mgl_device(void *ctx);
 void s32_mgl_single_buffered(void *ctx);
 void s32_mgl_format(void *ctx, int depth, int stencil, int accumulation);
@@ -681,6 +682,7 @@ static void metal_push_surface(struct cgl_ctx *ctx)
         CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFAStencilSize, &stencil);
         CGLDescribePixelFormat(ctx->pf->host, 0, kCGLPFASamples, &samples);
     }
+    s32_mgl_set_pixels(ctx->mgl, ctx->pixel_size[0], ctx->pixel_size[1]);
     s32_mgl_set_surface(ctx->mgl, sw, sh, depth, stencil, samples);
 }
 

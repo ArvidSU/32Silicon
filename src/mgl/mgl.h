@@ -498,6 +498,8 @@ struct mgl_ctx {
     uint64_t frame_serial[8];
     struct mgl_presenter *presenter;
     id<MTLTexture> present_frame;
+    id<MTLTexture> fine; /* the picture as it was before a last blit shrank it to the points of a Retina window */
+    int fine_shown, fine_limit[2];
 
     id<MTLBuffer> transient;
     NSUInteger transient_used;
