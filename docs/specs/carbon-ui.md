@@ -208,10 +208,11 @@ The cost is that edit-text views need their own text input: they take keyboard e
 | `kEventControlTrack` | 1 | 0 | as a mouse-down |
 
   `when` is the event's time × 60 (ticks since startup, as `TickCount`). `where` is `kEventParamMouseLocation` in global coordinates when present, else the input state's pointer. `btnState` (128) is set when the mouse button is up ("btnState = 128; {set if mouse button up}"). An event that does not convert gives `false` and a null event. This corrects today's conversion (Correction 6).
-- **`WaitNextEvent(mask, &e, sleep, mouseRgn)`** runs the event loop (timers fire, host events are pumped) until an event is available or `sleep` ticks pass. Each queued event, in priority order, is dispatched to the event dispatcher target without first being removed:
-  - if a handler handles it, it is removed and the loop continues;
-  - otherwise, if it converts and its `what` is in `mask`, it is removed and returned (`true`);
-  - otherwise it is removed and discarded.
+- **`WaitNextEvent(mask, &e, sleep, mouseRgn)`** runs the event loop (timers fire, host events are pumped) until an event is available or `sleep` ticks pass. Each queued event, in priority order, is taken from the queue and dispatched to the event dispatcher target, so a handler that runs a loop of its own (`RunAppModalLoopForWindow` for a dialog a menu command opens) does not find the same event again:
+  - if a handler handles it, the loop continues;
+  - otherwise, if it converts and its `what` is in `mask`, it is returned (`true`);
+  - otherwise, if it converts, it goes back to its place in the queue, except a mouse event that is no press or release;
+  - otherwise it is discarded.
 
   When nothing is queued and a `mouseRgn` is given that does not contain the pointer, an `osEvt` mouse-moved event is returned without dispatch, each call while the pointer stays outside. When `sleep` passes with nothing to return, the result is a null event (`what` 0, `message` 0, `when` now, `where` the pointer, `modifiers` the input state) and `false`. A Carbon application "will block for the entire duration of the sleep parameter if there are no events".
 - **`GetNextEvent(mask, &e)`** is `WaitNextEvent(mask, &e, 0, NULL)`.
