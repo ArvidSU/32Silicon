@@ -157,6 +157,7 @@ A host speech channel plays to the device itself, outside any tap, and none of i
 ### Conversions
 
 - `SpeechStatusInfo` and `SpeechErrorInfo` are packed to 2 bytes and hold `long`s: 8 and 14 bytes for the guest, 12 and 22 on the host; they are converted field by field. `SpeechVersionInfo`, `VoiceSpec`, `DelimiterInfo`, `SpeechXtndData`, `Fixed` and `OSType` values have the same layout and pass by pointer.
+- `GetVoiceDescription` gives the name and comment in UTF-8 on current macOS (measured on macOS 27: "Amélie", "Tünde"); they are converted to Mac Roman, with `?` for a character it lacks.
 - `soPhonemeSymbols` returns a new guest Handle holding the host Handle's bytes (`PhonemeDescriptor` has no pointers).
 - `soRefCon` and `kSpeechRefConProperty` are the record's. `soCurrentA5` does nothing. `kSpeechOutputToFileDescriptorProperty` (10.9) is refused with `paramErr`, since it does not keep the channel off the device. `soReset`, `kSpeechResetProperty` and a new voice reinstall the trampolines.
 - The 62 CFString constants of the 10.6 header (`kSpeechRateProperty`, `kSpeechStatusOutputBusy`, the dictionary keys and the rest) are guest data symbols holding immortal handles of the host constants, so guest code can pass and compare them.
