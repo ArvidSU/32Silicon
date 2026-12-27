@@ -55,7 +55,8 @@ struct SteamGame: Identifiable {
 }
 
 /// Valve's games that Steam installs on a Mac but has no Play button for. The current Mac files of all four can't open a
-/// window on any Mac; an older build, which Steam offers as a beta, is complete.
+/// window on any Mac; an older build, which Steam offers as a beta, is complete. Nobody knows how Valve's anti-cheat
+/// reacts to a translated game, so -insecure keeps them off the servers it protects.
 struct SteamLaunch: Equatable {
     private static let mods = ["240": ("cstrike", "previous_build"), "300": ("dod", "previous_build"),
                                "320": ("hl2mp", "steam_legacy"), "360": ("hl1mp", "previous_build")]
@@ -76,7 +77,7 @@ struct SteamLaunch: Equatable {
     func start() throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
-        process.arguments = [script.path, "-steam", "-game", mod]
+        process.arguments = [script.path, "-steam", "-game", mod, "-insecure"]
         process.currentDirectoryURL = script.deletingLastPathComponent()
         process.environment = ProcessInfo.processInfo.environment.merging(["SteamAppId": appID, "SteamGameId": appID]) { _, new in new }
         process.standardInput = FileHandle.nullDevice

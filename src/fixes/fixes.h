@@ -33,6 +33,7 @@ extern const struct game_fix fix_half_life_classes_server;
 extern const struct game_fix fix_half_life_classes_client;
 extern const struct game_fix fix_half_life_demos_hw;
 extern const struct game_fix fix_half_life_demos_software;
+extern const struct game_fix fix_half_life_menus;
 extern const struct game_fix fix_source_events_server;
 extern const struct game_fix fix_source_events_client;
 extern const struct game_fix fix_source_window;

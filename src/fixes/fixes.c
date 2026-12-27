@@ -12,7 +12,7 @@ static const struct game_fix *const fixes[] = {&fix_portal_fonts, &fix_zuma_reve
                                                &fix_popcap_sound_release, &fix_half_life_steam_hw, &fix_half_life_steam_software,
                                                &fix_half_life_steam_browser, &fix_half_life_properties,
                                                &fix_half_life_classes_server, &fix_half_life_classes_client,
-                                               &fix_half_life_demos_hw, &fix_half_life_demos_software,
+                                               &fix_half_life_demos_hw, &fix_half_life_demos_software, &fix_half_life_menus,
                                                &fix_source_events_server, &fix_source_events_client,
                                                &fix_source_window, &fix_source_panels, &fix_source_shaders};
 

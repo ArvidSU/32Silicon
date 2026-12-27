@@ -190,7 +190,7 @@ void s32_mgl_threads(void *ctx);
 void s32_mgl_set_surface(void *ctx, int width, int height, int depth, int stencil, int samples);
 void *s32_mgl_device(void *ctx);
 void s32_mgl_single_buffered(void *ctx);
-void s32_mgl_accumulation(void *ctx, int bits);
+void s32_mgl_format(void *ctx, int depth, int stencil, int accumulation);
 void s32_mgl_copy_state(void *source, void *target, unsigned mask);
 #endif
 
@@ -1866,10 +1866,14 @@ static void adopt_mgl(struct cgl_ctx *ctx, CGLPixelFormatObj format, struct cgl_
     if (!s32_mgl_enabled || (!core && s32_mgl_enabled < 2) || (share && !share->mgl)) return;
     with_current(ctx, ^{ s32_mgl_capture(core); });
     ctx->mgl = s32_mgl_create(share ? share->mgl : NULL, core);
-    GLint doubled = 1, accum = 0;
-    if (format) CGLDescribePixelFormat(format, 0, kCGLPFADoubleBuffer, &doubled);
-    if (format) CGLDescribePixelFormat(format, 0, kCGLPFAAccumSize, &accum);
-    s32_mgl_accumulation(ctx->mgl, accum);
+    GLint doubled = 1, depth = 24, stencil = 8, accum = 0;
+    if (format) {
+        CGLDescribePixelFormat(format, 0, kCGLPFADoubleBuffer, &doubled);
+        CGLDescribePixelFormat(format, 0, kCGLPFADepthSize, &depth);
+        CGLDescribePixelFormat(format, 0, kCGLPFAStencilSize, &stencil);
+        CGLDescribePixelFormat(format, 0, kCGLPFAAccumSize, &accum);
+    }
+    s32_mgl_format(ctx->mgl, depth, stencil, accum);
     if (!doubled) {
         s32_mgl_single_buffered(ctx->mgl);
         ctx->mgl_single = 1;

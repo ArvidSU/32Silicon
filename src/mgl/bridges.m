@@ -664,7 +664,14 @@ void s32_mgl_present_layer(void *ctx, void *layer, int width, int height, int sy
     mgl_present_layer(ctx, layer, width, height, sync);
 }
 
-void s32_mgl_accumulation(void *opaque, int bits) { ((struct mgl_ctx *)opaque)->accum.bits = bits > 0 ? 32 : 0; }
+/* programs ask for these before they have a window to draw in */
+void s32_mgl_format(void *opaque, int depth, int stencil, int accumulation)
+{
+    struct mgl_ctx *ctx = opaque;
+    ctx->fb0_has_depth = depth > 0;
+    ctx->fb0_has_stencil = stencil > 0;
+    ctx->accum.bits = accumulation > 0 ? 32 : 0;
+}
 
 void s32_mgl_single_buffered(void *opaque)
 {
