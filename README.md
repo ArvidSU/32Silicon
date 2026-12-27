@@ -1,4 +1,4 @@
-![32Silicon: 32-bit Mac apps and games, running natively on Apple silicon](docs/images/banner.png)
+![32Silicon: 32-bit Mac apps and games, running on Apple silicon](docs/images/banner.png)
 
 https://github.com/user-attachments/assets/121be7f8-c2bb-42a1-93a8-7e384b772020
 
