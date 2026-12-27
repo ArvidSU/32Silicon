@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++, OpenSSL 0.9.7 and 0.9.8, and Python 2.3.
+"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++, OpenSSL 0.9.7 and 0.9.8, Python 2.3,
+and the start program for Team Fortress 2.
 
 The sources are Apple's, LLVM's, OpenSSL's and Python's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
@@ -228,6 +229,13 @@ def libraries():
         },
         *openssl_libraries(),
         {
+            'name': 'source-start',
+            'sources': [os.path.join(ROOT, 'runtime', 'source_start', 'main.c')],
+            'flags': [],
+            'cxxflags': [],
+            'links': [],
+        },
+        {
             'name': 'Python2.3',
             'install': '/System/Library/Frameworks/Python.framework/Versions/2.3/Python',
             'sources': python_sources(PYTHON_CORE) + sorted(glob.glob(os.path.join(ROOT, 'runtime', 'python', '*.c'))),
@@ -274,8 +282,9 @@ def build(library, sysroot, jobs, verbose):
         return False
     output = os.path.join(OUT, 'i386', library['name'])
     os.makedirs(os.path.dirname(output), exist_ok=True)
-    command = [sys.executable, LINKER, '--format', 'compressed', '-dylib', '-install_name',
-               library['install']] + built
+    command = [sys.executable, LINKER, '--format', 'compressed'] + built
+    if 'install' in library:
+        command += ['-dylib', '-install_name', library['install']]
     for dependency in library['links']:
         command += ['-dylib_file', '/usr/lib/%s=%s' % (dependency, os.path.join(OUT, 'i386', dependency))]
     command += ['-o', output]

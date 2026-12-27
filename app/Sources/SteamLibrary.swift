@@ -7,6 +7,7 @@ struct SteamGame: Identifiable {
         case patched
         case native
         case powerPC
+        case otherVersion(String)
         case unsupported(String)
 
         var isApp: Bool {
@@ -18,6 +19,7 @@ struct SteamGame: Identifiable {
     let app: URL
     let title: String
     let state: State
+    var launch: SteamLaunch?
 
     var id: String { app.path }
     var isExecutable: Bool { app.pathExtension != "app" }
@@ -41,13 +43,46 @@ struct SteamGame: Identifiable {
         case .ready(let treatment): return treatment.summary
         case .popSilicon: return "Installed with PopSilicon; can switch to 32Silicon"
         case .patched:
-            if isExecutable, let problem = SteamLibrary.mixedVersions(beside: app) { return problem }
+            if launch != nil { return "Patched with 32Silicon. Steam doesn't start it on a Mac, so play it from here" }
             if hasPopSiliconCopy { return "Patched with 32Silicon; the PopSilicon copy is kept beside it" }
             return hasBackup ? "Patched with 32Silicon" : "Patched with 32Silicon (no original saved)"
         case .native: return "Already runs on this Mac"
         case .powerPC: return "PowerPC only; not supported"
+        case .otherVersion(let advice): return advice
         case .unsupported(let reason): return reason
         }
+    }
+}
+
+/// Valve's games that Steam installs on a Mac but has no Play button for. The current Mac files of all four can't open a
+/// window on any Mac; an older build, which Steam offers as a beta, is complete.
+struct SteamLaunch: Equatable {
+    private static let mods = ["240": ("cstrike", "previous_build"), "300": ("dod", "previous_build"),
+                               "320": ("hl2mp", "steam_legacy"), "360": ("hl1mp", "previous_build")]
+
+    let appID: String
+    let script: URL
+    let mod: String
+    let branch: String
+
+    init?(appID: String, folder: URL) {
+        guard let (mod, branch) = SteamLaunch.mods[appID] else { return nil }
+        self.appID = appID
+        self.mod = mod
+        self.branch = branch
+        script = folder.appendingPathComponent("hl2.sh")
+    }
+
+    func start() throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [script.path, "-steam", "-game", mod]
+        process.currentDirectoryURL = script.deletingLastPathComponent()
+        process.environment = ProcessInfo.processInfo.environment.merging(["SteamAppId": appID, "SteamGameId": appID]) { _, new in new }
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try process.run()
     }
 }
 
@@ -80,13 +115,18 @@ enum SteamLibrary {
         var games: [SteamGame] = []
         for library in libraries() {
             let steamapps = library.appendingPathComponent("steamapps")
-            var titles: [String: String] = [:]
+            var titles: [String: [String]] = [:]
+            var launches: [String: SteamLaunch] = [:]
+            let common = steamapps.appendingPathComponent("common")
             for name in (try? FileManager.default.contentsOfDirectory(atPath: steamapps.path)) ?? []
             where name.hasPrefix("appmanifest_") && name.hasSuffix(".acf") {
                 guard let text = try? String(contentsOf: steamapps.appendingPathComponent(name), encoding: .utf8) else { continue }
-                if let folder = value("installdir", in: text), let title = value("name", in: text) { titles[folder] = title }
+                guard let folder = value("installdir", in: text), let title = value("name", in: text) else { continue }
+                titles[folder, default: []].append(title)
+                if let id = value("appid", in: text) {
+                    launches[folder] = launches[folder] ?? SteamLaunch(appID: id, folder: common.appendingPathComponent(folder))
+                }
             }
-            let common = steamapps.appendingPathComponent("common")
             for folder in ((try? FileManager.default.contentsOfDirectory(atPath: common.path)) ?? []).sorted() {
                 let directory = common.appendingPathComponent(folder)
                 var found = apps(in: directory, depth: 0).map { (app: $0, state: classify($0)) }
@@ -94,14 +134,27 @@ enum SteamLibrary {
                     let programs = executables(in: directory).map { (app: $0, state: classify($0)) }
                     if !programs.isEmpty { found = programs }
                 }
+                if found.isEmpty, let starter = missingStarter(in: directory) { found = [(app: starter, state: classify(starter))] }
+                let name = title(of: folder, holding: titles[folder] ?? [])
+                if let launch = launches[folder], !FileManager.default.fileExists(atPath: directory.appendingPathComponent("hl2_osx").path) {
+                    games.append(SteamGame(app: directory, title: name, state: .otherVersion(
+                        "Needs Valve's older Mac build: in Steam, open Properties > Betas, choose \(launch.branch), then rescan")))
+                    continue
+                }
                 for (app, state) in found {
-                    let name = titles[folder] ?? folder
                     let title = found.count > 1 ? "\(name) — \(app.deletingPathExtension().lastPathComponent)" : name
-                    games.append(SteamGame(app: app, title: title, state: state))
+                    games.append(SteamGame(app: app, title: title, state: state, launch: launches[folder]))
                 }
             }
         }
         return games
+    }
+
+    /// Half-Life, Half-Life 2 and the games made from them share a folder.
+    private static func title(of folder: String, holding titles: [String]) -> String {
+        guard titles.count > 1 else { return titles.first ?? folder }
+        let main = titles.contains(folder) ? folder : titles.sorted()[0]
+        return titles.count == 2 ? "\(main) and 1 other game" : "\(main) and \(titles.count - 1) other games"
     }
 
     static func guestImage(for executable: URL) -> URL {
@@ -113,6 +166,7 @@ enum SteamLibrary {
         if FileManager.default.fileExists(atPath: app.path, isDirectory: &isDirectory), !isDirectory.boolValue {
             return classifyExecutable(app)
         }
+        if missingStarter(in: app.deletingLastPathComponent()) == app { return .ready(.noStarter) }
         guard let info = BundleInfo(app) else { return .unsupported("Not an app bundle") }
         if info.guestImage != nil || info.plist["S32GuestImages"] != nil { return .patched }
         let backup = app.appendingPathExtension("bak")
@@ -134,20 +188,8 @@ enum SteamLibrary {
         if machO.runsNatively { return saved ? .patched : .native }
         if machO.isPowerPCOnly { return .powerPC }
         guard machO.isLegacyIntel else { return .unsupported("It has no 32-bit Intel code.") }
-        if let problem = mixedVersions(beside: executable) { return .unsupported(problem) }
         if machO.hasValveDRM { return .unsupported("Uses Steam's DRM outside an app bundle, which 32Silicon can't patch yet") }
         return .ready(machO.hasSteamStub ? .steamStub : .plain)
-    }
-
-    /// Half-Life's 25th anniversary update ships an engine and a Steam library for macOS that don't fit together, on any Mac.
-    static func mixedVersions(beside executable: URL) -> String? {
-        let folder = executable.deletingLastPathComponent()
-        let mentionsSteamUser = { (file: String) -> Bool? in
-            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file), options: .alwaysMapped) else { return nil }
-            return data.range(of: Data("_SteamUser\0".utf8)) != nil
-        }
-        guard mentionsSteamUser("hw.dylib") == true, mentionsSteamUser("libsteam_api.dylib") == false else { return nil }
-        return "The current Mac version is broken. In Steam, open Properties > Betas, choose steam_legacy, then rescan"
     }
 
     private static func executables(in directory: URL) -> [URL] {
@@ -159,6 +201,14 @@ enum SteamLibrary {
             if machO.isLegacyIntel { return machO.isProgram }
             return machO.runsNatively && MachOFile.inspect(guestImage(for: url))?.isProgram == true
         }
+    }
+
+    /// Valve's Mac files of Team Fortress 2 have the game's libraries but not hl2_osx, which Steam's Play button starts.
+    private static func missingStarter(in directory: URL) -> URL? {
+        let starter = directory.appendingPathComponent("hl2_osx")
+        guard !FileManager.default.fileExists(atPath: starter.path),
+              MachOFile.inspect(directory.appendingPathComponent("bin/launcher.dylib"))?.isLegacyIntel == true else { return nil }
+        return starter
     }
 
     static func popSiliconImage(in app: URL) -> URL? {
@@ -293,6 +343,7 @@ enum SteamPatcher {
     static func patchExecutable(_ game: SteamGame, progress: (String) -> Void) throws {
         let fileManager = FileManager.default
         let executable = game.app
+        let addsStarter = game.state == .ready(.noStarter)
         let image = game.backup
         let support = image.deletingLastPathComponent()
         if fileManager.fileExists(atPath: image.path) { try fileManager.removeItem(at: image) }
@@ -311,11 +362,15 @@ enum SteamPatcher {
                                                      staging.path])
         guard signed.succeeded else { throw ToolError("Could not sign the runtime: \(signed.output)") }
         progress("Installing…")
-        try fileManager.moveItem(at: executable, to: image)
+        if addsStarter {
+            try fileManager.copyItem(at: Runtime.sourceStarter, to: image)
+        } else {
+            try fileManager.moveItem(at: executable, to: image)
+        }
         do {
             try fileManager.moveItem(at: staging, to: executable)
         } catch {
-            try? fileManager.moveItem(at: image, to: executable)
+            if addsStarter { try? fileManager.removeItem(at: image) } else { try? fileManager.moveItem(at: image, to: executable) }
             throw error
         }
     }
@@ -343,9 +398,13 @@ enum SteamPatcher {
             guard fileManager.fileExists(atPath: game.backup.path) else {
                 throw ToolError("There's no saved original of \(game.title) to put back.")
             }
-            try fileManager.removeItem(at: game.app)
-            try fileManager.moveItem(at: game.backup, to: game.app)
             let support = game.backup.deletingLastPathComponent()
+            try fileManager.removeItem(at: game.app)
+            if fileManager.contentsEqual(atPath: game.backup.path, andPath: support.appendingPathComponent("Runtime/source-start").path) {
+                try fileManager.removeItem(at: game.backup)
+            } else {
+                try fileManager.moveItem(at: game.backup, to: game.app)
+            }
             try putBackLibraries(from: support)
             let left = ((try? fileManager.contentsOfDirectory(atPath: support.path)) ?? []).filter { $0 != "Runtime" && $0 != ".DS_Store" }
             if left.isEmpty { try? fileManager.removeItem(at: support) }

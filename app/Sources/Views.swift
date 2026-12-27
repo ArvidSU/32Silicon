@@ -302,8 +302,9 @@ struct SteamView: View {
         switch game.state {
         case .ready, .popSilicon: return 0
         case .patched: return 1
-        case .powerPC: return 2
-        default: return 3
+        case .otherVersion: return 2
+        case .powerPC: return 3
+        default: return 4
         }
     }
 }
@@ -344,6 +345,10 @@ struct GameRow: View {
             if model.busy == game.id {
                 CompatSpinner()
             } else if game.state == .patched && (game.hasBackup || game.hasPopSiliconCopy) {
+                if game.launch != nil {
+                    Button("Play") { model.play(game) }
+                        .disabled(model.busy != nil)
+                }
                 Button("Restore") { model.restore(game) }
                     .disabled(model.busy != nil)
             }

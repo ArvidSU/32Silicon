@@ -39,7 +39,8 @@ def main():
     os.chdir(ROOT)
     run('make', '-j%d' % min(8, os.cpu_count() or 4), *archs)
     if not all(os.path.exists(os.path.join(BUILD, 'runtime', 'i386', name)) for name in
-               ('libs32.dylib', 'liboldcodecs.dylib', 'Python2.3', 'python23.zip', 'libssl.0.9.7.dylib', 'libssl.0.9.8.dylib')):
+               ('libs32.dylib', 'liboldcodecs.dylib', 'Python2.3', 'python23.zip', 'libssl.0.9.7.dylib', 'libssl.0.9.8.dylib',
+                'source-start')):
         run('make', 'runtime')
     work = os.path.join(BUILD, 'app')
     os.makedirs(work, exist_ok=True)

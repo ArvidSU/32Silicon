@@ -252,15 +252,67 @@ def check_loose(shop):
     if shop.run(folder / 'game_osx') != 'answer 42\n':
         raise SystemExit('the loose program does not run after an update')
     shop.run(TOOL, '--restore', folder / 'game_osx')
-    steam = shop.build('libsteam_api.dylib', 'int SteamUser(void) { return 1; }\n', install_name='libsteam_api.dylib')
-    engine = shop.build('hw.dylib', 'extern int SteamUser(void);\nint engine(void) { return SteamUser(); }\n', steam,
-                        install_name='hw.dylib')
-    shutil.copy2(engine, folder / 'hw.dylib')
-    for provided, broken in ((steam, False), (library, True)):
-        shutil.copy2(provided, folder / 'libsteam_api.dylib')
-        if ('steam_legacy' in shop.run(TOOL, '--scan')) != broken:
-            raise SystemExit('the scan is wrong about an engine and a Steam library that do not fit')
     print('loose program passed')
+
+
+def check_older_build(shop):
+    """Four of Valve's games only work in the older build that Steam offers as a beta"""
+    for app, name, branch in (('240', 'Counter-Strike Source', 'previous_build'), ('320', 'Half-Life 2 Deathmatch', 'steam_legacy')):
+        folder = shop.common / name
+        (folder / 'bin').mkdir(parents=True)
+        shutil.copy2(shop.build('older', 'int main(void) { return 0; }\n'), folder / 'bin/vrad_osx')
+        (shop.common.parent / f'appmanifest_{app}.acf').write_text(
+            f'"AppState"\n{{\n\t"appid"\t\t"{app}"\n\t"name"\t\t"{name}"\n\t"installdir"\t\t"{name}"\n}}\n')
+        def lines():
+            return [line for line in shop.run(TOOL, '--scan').splitlines() if f'/{name}' in line]
+        if len(lines()) != 1 or branch not in lines()[0]:
+            raise SystemExit(f'the scan does not ask for the older build of {name}: {lines()}')
+        shutil.copy2(folder / 'bin/vrad_osx', folder / 'hl2_osx')
+        if len(lines()) != 1 or 'hl2_osx' not in lines()[0] or '\tready' not in lines()[0]:
+            raise SystemExit(f'the scan is wrong about the older build of {name}: {lines()}')
+    print("older builds of Valve's games passed")
+
+
+LAUNCHER = r'''#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+int LauncherMain(int argc, char **argv)
+{
+    char folder[1024];
+    getcwd(folder, sizeof(folder));
+    const char *libraries = getenv("DYLD_LIBRARY_PATH");
+    int right = libraries && !strncmp(libraries, folder, strlen(folder)) && !strncmp(libraries + strlen(folder), "/bin", 4);
+    printf("%s in %s: %s, %s\n", argv[argc - 1], strrchr(folder, '/') + 1, right ? "right" : "wrong", strchr(libraries, ':') ? "more" : "only");
+    return 0;
+}
+'''
+
+
+def check_starter(shop):
+    """Valve's Mac files of Team Fortress 2 lack the program that Steam starts"""
+    folder = shop.common / 'No Starter'
+    (folder / 'bin').mkdir(parents=True)
+    shutil.copy2(shop.build('launcher.dylib', LAUNCHER, install_name='@loader_path/launcher.dylib'), folder / 'bin/launcher.dylib')
+
+    def state():
+        return [(line.split('\t')[1], Path(line.split('\t')[2]).name) for line in shop.run(TOOL, '--scan').splitlines() if '/No Starter' in line]
+
+    for time in range(2):
+        if state() != [('ready (no-starter)', 'hl2_osx')]:
+            raise SystemExit(f'the scan does not offer to add the start program: {state()}')
+        shop.run(TOOL, '--patch', folder / 'hl2_osx')
+        if state() != [('patched', 'hl2_osx')]:
+            raise SystemExit(f'the scan is wrong about the added start program: {state()}')
+        for more in ({}, {'DYLD_LIBRARY_PATH': '/tmp'}):
+            result = subprocess.run([folder / 'hl2_osx', '-game', 'tf'], capture_output=True, text=True, cwd='/', timeout=60,
+                                    env={**shop.env, **more})
+            if result.stdout != f'tf in No Starter: right, {"more" if more else "only"}\n':
+                raise SystemExit(f'the added start program printed {result.stdout!r} {result.stderr!r}')
+        shop.run(TOOL, '--restore', folder / 'hl2_osx')
+        if (folder / 'hl2_osx').exists():
+            raise SystemExit('restoring left the start program behind')
+    print('added start program passed')
 
 
 def check_shell(shop):
@@ -321,7 +373,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_shell, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_older_build, check_starter, check_shell, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

@@ -133,6 +133,7 @@ enum CommandLineTool {
         case .patched: return "patched"
         case .native: return "native"
         case .powerPC: return "powerpc"
+        case .otherVersion(let advice): return "other version: \(advice)"
         case .unsupported(let reason): return "unsupported: \(reason)"
         }
     }

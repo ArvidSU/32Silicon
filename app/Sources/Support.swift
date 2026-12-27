@@ -253,6 +253,7 @@ enum Runtime {
 
     static var executable: URL { directory.appendingPathComponent("32silicon") }
     static var guestLibraries: URL { directory.appendingPathComponent("i386") }
+    static var sourceStarter: URL { guestLibraries.appendingPathComponent("source-start") }
 
     static func check() throws {
         #if arch(arm64)

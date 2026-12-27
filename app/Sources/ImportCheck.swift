@@ -103,6 +103,7 @@ enum ImportChecker {
                 where program.info.isLegacyIntel && !program.info.runsNatively {
                     report.merge(try run([bundle.appendingPathComponent("Contents/MacOS/\(program.name)").path]))
                 }
+            case .noStarter: break
             }
         } catch {
             report.failure = error.localizedDescription

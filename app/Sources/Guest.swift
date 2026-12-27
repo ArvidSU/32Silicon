@@ -7,11 +7,13 @@ enum Treatment: Equatable {
     case valveDRM
     case macProtect(payload: URL, inner: URL?)
     case script
+    case noStarter
 
     var summary: String {
         switch self {
         case .plain: return "32-bit Intel app"
         case .script: return "32-bit Intel app started by a script"
+        case .noStarter: return "32-bit Intel game without its start program, which 32Silicon adds"
         case .steamStub: return "32-bit Intel app with Steam's ownership check"
         case .valveDRM: return "Uses Steam's DRM; Steam must be running and signed in"
         case .macProtect: return "MacProtect-wrapped; its game code is recovered"
@@ -25,6 +27,7 @@ enum Treatment: Equatable {
         case .valveDRM: return "valve-drm"
         case .macProtect: return "macprotect"
         case .script: return "script"
+        case .noStarter: return "no-starter"
         }
     }
 }
@@ -87,8 +90,8 @@ enum Guest {
         case .macProtect(let payload, _):
             progress("Recovering the protected game code…")
             try Shell.thinI386(MachOFile.unswizzleMacProtect(try Data(contentsOf: payload)), to: destination)
-        case .script:
-            throw ToolError("A script-started app has no single program image.")
+        case .script, .noStarter:
+            throw ToolError("The app has no single program image.")
         }
     }
 
