@@ -82,6 +82,7 @@ const char *bridge_name(uint32_t id);
 int bridge_known(uint32_t id);
 void bridge_notify_image_added(struct gimage *image);
 bridge_leaf_fn bridge_leaf(uint32_t id);
+uint32_t bridge_leaf_general(const char *name, uint32_t *id, const uint32_t *args);
 int bridge_faults_low(uint32_t id);
 enum bridge_code bridge_code(uint32_t id);
 uint64_t (*bridge_wide_leaf(uint32_t id))(const uint32_t *args);

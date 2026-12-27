@@ -26,7 +26,7 @@ BRIDGE = re.compile(r'^BRIDGE\(g_(gl\w+)\) \{(.*)\}$', re.M)
 HANDWRITTEN = re.compile(r'^BRIDGE\(h_(gl\w+)\)', re.M)
 NO_SYNC = re.compile(r'^gl(Begin|End|Vertex[234]|Color[34]|SecondaryColor3|Normal3|TexCoord[1-4]|MultiTexCoord[1-4]|'
                      r'FogCoord|EdgeFlag|Index[sifd]|ArrayElement|VertexAttrib[1-4]|GetError)(?![A-Z][a-z])|'
-                     r'^gl(BindTexture|Enable|Disable|BlendFunc)$')
+                     r'^gl(BindTexture|Enable|Disable|BlendFunc|ActiveTexture(ARB)?|TexEnv[fi]v?)$')
 JOINS = ('glDrawArrays', 'glDrawElements', 'glDrawRangeElements', 'glMultiDrawArrays')
 HELPERS = {'gl_array_ptr(': 'mgl_array_ptr(', 'gl_element_ptr(': 'mgl_element_ptr(',
            'gl_pack_ptr(': 'mgl_pack_ptr(', 'gl_unpack_ptr(': 'mgl_unpack_ptr('}

@@ -1,4 +1,5 @@
 #define GL_DO_NOT_WARN_IF_MULTI_GL_VERSION_HEADERS_INCLUDED
+#include "../bridge/bridge.h"
 #include "fixed.h"
 
 #include <OpenGL/gl.h>
@@ -65,6 +66,46 @@ static void vertex(struct mgl_ctx *ctx, float x, float y, float z, float w)
     v[3] = w;
     for (int k = 1; k < im->nlocs; ++k) memcpy(v + 4 * k, ctx->current_attrib[im->locs[k]], 16);
     ++im->nverts;
+}
+
+/* Between glBegin and glEnd a thread's context stays the same, so its calls can come here directly. An owner is never
+   freed, and only its own thread writes itself into it. */
+struct mgl_imm_owner {
+    uintptr_t thread;
+    struct mgl_ctx *ctx;
+};
+
+static struct mgl_imm_owner nobody, *owner = &nobody;
+
+static inline uintptr_t this_thread(void) { return __builtin_arm_rsr64("TPIDRRO_EL0") & ~(uintptr_t)7; }
+
+static inline struct mgl_ctx *begun(void)
+{
+    struct mgl_imm_owner *o = __atomic_load_n(&owner, __ATOMIC_ACQUIRE);
+    return __atomic_load_n(&o->thread, __ATOMIC_RELAXED) == this_thread() ? o->ctx : NULL;
+}
+
+static void begin_direct(struct mgl_ctx *ctx)
+{
+    struct mgl_imm *im = &ctx->ffp->imm;
+    if (!im->owner) {
+        im->owner = calloc(1, sizeof(*im->owner));
+        im->owner->ctx = ctx;
+    }
+    __atomic_store_n(&im->owner->thread, this_thread(), __ATOMIC_RELAXED);
+    __atomic_store_n(&owner, im->owner, __ATOMIC_RELEASE);
+}
+
+void mgl_imm_end_direct(struct mgl_imm *im)
+{
+    if (im->owner) __atomic_store_n(&im->owner->thread, 0, __ATOMIC_RELAXED);
+}
+
+/* the thread has another context now */
+void mgl_imm_left(void)
+{
+    struct mgl_imm_owner *o = __atomic_load_n(&owner, __ATOMIC_ACQUIRE);
+    if (__atomic_load_n(&o->thread, __ATOMIC_RELAXED) == this_thread()) __atomic_store_n(&o->thread, 0, __ATOMIC_RELAXED);
 }
 
 void mgl_imm_vertex(struct mgl_ctx *ctx, float x, float y, float z, float w)
@@ -287,6 +328,57 @@ void mgl_glFogCoordfvEXT(const GLfloat *v) { mgl_glFogCoordfv(v); }
 void mgl_glFogCoorddEXT(GLdouble x) { mgl_glFogCoordd(x); }
 void mgl_glFogCoorddvEXT(const GLdouble *v) { mgl_glFogCoorddv(v); }
 
+static inline void color(struct mgl_ctx *ctx, GLubyte r, GLubyte g, GLubyte b, GLubyte a)
+{
+    attr(ctx, MGL_ATTRIB_COLOR, unorm8(r), unorm8(g), unorm8(b), unorm8(a));
+}
+
+#define LEAVES(X)                                                                                                      \
+    X(glVertex2f, vertex(ctx, f[0], f[1], 0, 1))                                                                       \
+    X(glVertex3f, vertex(ctx, f[0], f[1], f[2], 1))                                                                    \
+    X(glVertex2fv, vertex(ctx, v[0], v[1], 0, 1))                                                                      \
+    X(glVertex3fv, vertex(ctx, v[0], v[1], v[2], 1))                                                                   \
+    X(glNormal3f, attr(ctx, MGL_ATTRIB_NORMAL, f[0], f[1], f[2], 1))                                                   \
+    X(glNormal3fv, attr(ctx, MGL_ATTRIB_NORMAL, v[0], v[1], v[2], 1))                                                  \
+    X(glColor3f, attr(ctx, MGL_ATTRIB_COLOR, f[0], f[1], f[2], 1))                                                     \
+    X(glColor3fv, attr(ctx, MGL_ATTRIB_COLOR, v[0], v[1], v[2], 1))                                                    \
+    X(glColor4f, attr(ctx, MGL_ATTRIB_COLOR, f[0], f[1], f[2], f[3]))                                                  \
+    X(glColor4fv, attr(ctx, MGL_ATTRIB_COLOR, v[0], v[1], v[2], v[3]))                                                 \
+    X(glColor3ub, color(ctx, (GLubyte)a[0], (GLubyte)a[1], (GLubyte)a[2], 255))                                        \
+    X(glColor4ub, color(ctx, (GLubyte)a[0], (GLubyte)a[1], (GLubyte)a[2], (GLubyte)a[3]))                              \
+    X(glColor3ubv, color(ctx, b[0], b[1], b[2], 255))                                                                  \
+    X(glColor4ubv, color(ctx, b[0], b[1], b[2], b[3]))                                                                 \
+    X(glTexCoord2f, attr(ctx, MGL_ATTRIB_TEXCOORD0, f[0], f[1], 0, 1))                                                 \
+    X(glTexCoord2fv, attr(ctx, MGL_ATTRIB_TEXCOORD0, v[0], v[1], 0, 1))                                                \
+    X(glMultiTexCoord2f, attr(ctx, UNIT(a[0]), f[1], f[2], 0, 1))                                                      \
+    X(glMultiTexCoord2fARB, attr(ctx, UNIT(a[0]), f[1], f[2], 0, 1))                                                   \
+    X(glMultiTexCoord2fv, attr(ctx, UNIT(a[0]), w[0], w[1], 0, 1))                                                     \
+    X(glMultiTexCoord2fvARB, attr(ctx, UNIT(a[0]), w[0], w[1], 0, 1))
+
+#define LEAF(name, call)                                                                                               \
+    static uint32_t l_##name(const uint32_t *a)                                                                        \
+    {                                                                                                                  \
+        static uint32_t id;                                                                                            \
+        struct mgl_ctx *ctx = begun();                                                                                 \
+        if (__builtin_expect(!ctx, 0)) return bridge_leaf_general("_" #name, &id, a);                                  \
+        const float *f = (const float *)(const void *)a, *v = gp(a[0]), *w = gp(a[1]);                                 \
+        const GLubyte *b = gp(a[0]);                                                                                   \
+        (void)f, (void)v, (void)w, (void)b;                                                                            \
+        call;                                                                                                          \
+        return 0;                                                                                                      \
+    }
+LEAVES(LEAF)
+
+bridge_leaf_fn s32_mgl_leaf(const char *name)
+{
+#define ENTRY(fn, call) {"_" #fn, l_##fn},
+    static const struct { const char *name; bridge_leaf_fn leaf; } table[] = {LEAVES(ENTRY)};
+#undef ENTRY
+    for (size_t k = 0; k < sizeof(table) / sizeof(table[0]); ++k)
+        if (!strcmp(table[k].name, name)) return table[k].leaf;
+    return NULL;
+}
+
 /* primitives as indexed lists; the provoking vertex comes first when that matters */
 
 size_t mgl_index_capacity(GLenum mode, GLsizei n)
@@ -451,6 +543,7 @@ void mgl_glBegin(GLenum mode)
     im->active = 1;
     im->mode = mode;
     im->begin_vertex = im->nverts;
+    begin_direct(ctx);
 }
 
 static int record_transform(struct mgl_ctx *ctx, GLsizei n)
@@ -513,6 +606,7 @@ void mgl_glEnd(void)
         return;
     }
     im->active = 0;
+    mgl_imm_end_direct(im);
     GLsizei n = (GLsizei)(im->nverts - im->begin_vertex);
     if (__builtin_expect((ctx->detour & (MGL_DETOUR_MODE | MGL_DETOUR_TRANSFORM | MGL_DETOUR_SKIP | MGL_DETOUR_LINES)) != 0, 0)) {
         if (ctx->detour & MGL_DETOUR_SKIP) {

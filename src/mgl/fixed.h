@@ -171,6 +171,7 @@ struct mgl_list;
 struct mgl_joined;
 
 struct mgl_imm {
+    struct mgl_imm_owner *owner;
     int active;
     GLenum mode;
     int prim;
@@ -289,6 +290,8 @@ size_t mgl_emit_indices(GLenum mode, GLsizei n, GLenum type, const void *src, in
 MTLPrimitiveType mgl_index_primitive(GLenum mode);
 
 void mgl_imm_flush(struct mgl_ctx *ctx);
+void mgl_imm_end_direct(struct mgl_imm *im);
+void mgl_imm_left(void);
 void mgl_imm_vertex(struct mgl_ctx *ctx, float x, float y, float z, float w);
 int mgl_client_arrays_needed(struct mgl_ctx *ctx);
 int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi);

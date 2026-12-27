@@ -6,10 +6,10 @@ static void d_glActiveShaderProgram(struct gcall *c, const void *data) { mgl_imm
 BRIDGE(m_glActiveShaderProgram) { if (mgl_w_on()) { mgl_w_put(d_glActiveShaderProgram, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveShaderProgram((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 static void d_glActiveStencilFaceEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glActiveStencilFaceEXT((GLenum)A(c, 0)); }
 BRIDGE(m_glActiveStencilFaceEXT) { if (mgl_w_on()) { mgl_w_put(d_glActiveStencilFaceEXT, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveStencilFaceEXT((GLenum)A(c, 0)); }
-static void d_glActiveTexture(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glActiveTexture((GLenum)A(c, 0)); }
-BRIDGE(m_glActiveTexture) { if (mgl_w_on()) { mgl_w_put(d_glActiveTexture, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveTexture((GLenum)A(c, 0)); }
-static void d_glActiveTextureARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glActiveTextureARB((GLenum)A(c, 0)); }
-BRIDGE(m_glActiveTextureARB) { if (mgl_w_on()) { mgl_w_put(d_glActiveTextureARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveTextureARB((GLenum)A(c, 0)); }
+static void d_glActiveTexture(struct gcall *c, const void *data) { mgl_glActiveTexture((GLenum)A(c, 0)); }
+BRIDGE(m_glActiveTexture) { if (mgl_w_on()) { mgl_w_put(d_glActiveTexture, c, 1, NULL, (size_t)(0)); return; } mgl_glActiveTexture((GLenum)A(c, 0)); }
+static void d_glActiveTextureARB(struct gcall *c, const void *data) { mgl_glActiveTextureARB((GLenum)A(c, 0)); }
+BRIDGE(m_glActiveTextureARB) { if (mgl_w_on()) { mgl_w_put(d_glActiveTextureARB, c, 1, NULL, (size_t)(0)); return; } mgl_glActiveTextureARB((GLenum)A(c, 0)); }
 static void d_glAlphaFunc(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glAlphaFunc((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glAlphaFunc) { if (mgl_w_on()) { mgl_w_put(d_glAlphaFunc, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glAlphaFunc((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glAreTexturesResident) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glAreTexturesResident((GLsizei)A(c, 0), gp(A(c, 1)), gp(A(c, 2)))); }
@@ -1181,14 +1181,14 @@ BRIDGE(m_glTexCoord4s) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4s, c, 4, NULL,
 BRIDGE(m_glTexCoord4sv) { mgl_glTexCoord4sv(gp(A(c, 0))); }
 static void d_glTexCoordPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexCoordPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glTexCoordPointer) { if (mgl_w_on() && mgl_w_array_ok(mgl_w_texcoord_index(), A(c, 3))) { mgl_w_put(d_glTexCoordPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexCoordPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
-static void d_glTexEnvf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
-BRIDGE(m_glTexEnvf) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
-static void d_glTexEnvfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexEnvfv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
-static void d_glTexEnvi(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
-BRIDGE(m_glTexEnvi) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvi, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
-static void d_glTexEnviv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexEnviv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnviv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static void d_glTexEnvf(struct gcall *c, const void *data) { mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+BRIDGE(m_glTexEnvf) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvf, c, 3, NULL, (size_t)(0)); return; } mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static void d_glTexEnvfv(struct gcall *c, const void *data) { mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
+BRIDGE(m_glTexEnvfv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static void d_glTexEnvi(struct gcall *c, const void *data) { mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+BRIDGE(m_glTexEnvi) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvi, c, 3, NULL, (size_t)(0)); return; } mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static void d_glTexEnviv(struct gcall *c, const void *data) { mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
+BRIDGE(m_glTexEnviv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnviv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glTexGend(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGend((GLenum)A(c, 0), (GLenum)A(c, 1), AD(c, 2)); }
 BRIDGE(m_glTexGend) { if (mgl_w_on()) { mgl_w_put(d_glTexGend, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexGend((GLenum)A(c, 0), (GLenum)A(c, 1), AD(c, 2)); }
 static void d_glTexGendv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGendv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }

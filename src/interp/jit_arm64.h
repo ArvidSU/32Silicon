@@ -4936,6 +4936,28 @@ static void jit_replace_code(uint32_t *old, void *target)
     sys_icache_invalidate(old, 4);
 }
 
+/* a signal waiting after a leaf bridge that returns to eip */
+static uint64_t jit_leaf_signal(struct icpu *c, uint32_t eip)
+{
+    c->eip = eip;
+    s32_signal_inject(TH(c)->owner, c->r, &c->eip, interp_flags(c));
+    c->insn_eip = c->eip;
+    return c->eip;
+}
+
+enum { LEAF_WIDE = 1, LEAF_NONE = 2 };
+static uintptr_t called_leaves[STUB_CAPACITY]; /* 0 until the first call */
+
+static __attribute__((noinline)) uintptr_t find_called_leaf(uint32_t id)
+{
+    uintptr_t leaf = (uintptr_t)bridge_leaf(id);
+    if (!leaf && (leaf = (uintptr_t)bridge_wide_leaf(id))) leaf |= LEAF_WIDE;
+    if (!leaf && s32_host) leaf = LEAF_NONE;
+    if (leaf) __atomic_store_n(&called_leaves[id], leaf, __ATOMIC_RELAXED);
+    return leaf ? leaf : LEAF_NONE;
+}
+
+/* A bridge called through a pointer. As in j_leaf_call, one with a leaf form needs no gcall. */
 static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
 {
     c->eip = eip;
@@ -4943,16 +4965,27 @@ static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
         c->insn_eip = eip;
         return eip;
     }
+    uint32_t id = (eip - STUB_BASE) / STUB_SIZE;
+    uintptr_t leaf = __atomic_load_n(&called_leaves[id], __ATOMIC_RELAXED);
+    if (!leaf) leaf = find_called_leaf(id);
+    if (leaf != LEAF_NONE) {
+        struct ithread *t = TH(c);
+        uint32_t esp = c->r[R_ESP], next = mr32(esp);
+        t->cur = NULL;
+        c->insn_eip = eip;
+        const uint32_t *args = g2h(esp + 4);
+        uint64_t value = leaf & LEAF_WIDE ? ((uint64_t (*)(const uint32_t *))(leaf & ~(uintptr_t)LEAF_WIDE))(args)
+                                          : ((bridge_leaf_fn)leaf)(args);
+        c->r[R_EAX] = (uint32_t)value;
+        c->r[R_EDX] = (uint32_t)(value >> 32);
+        c->r[R_ESP] = esp + 4;
+        c->eip = c->insn_eip = next;
+        struct ras_entry *e = &t->ras[t->ras_top];
+        if (e->eip == next) t->ras_top = (t->ras_top - 1) & (RAS_SIZE - 1);
+        if (__builtin_expect(__atomic_load_n(&t->owner->sig_pending, __ATOMIC_RELAXED) != 0, 0)) return jit_leaf_signal(c, next);
+        return next;
+    }
     stub_run(TH(c), eip);
-    c->insn_eip = c->eip;
-    return c->eip;
-}
-
-/* a signal waiting after a leaf bridge that returns to eip */
-static uint64_t jit_leaf_signal(struct icpu *c, uint32_t eip)
-{
-    c->eip = eip;
-    s32_signal_inject(TH(c)->owner, c->r, &c->eip, interp_flags(c));
     c->insn_eip = c->eip;
     return c->eip;
 }

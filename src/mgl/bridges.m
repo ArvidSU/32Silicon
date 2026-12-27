@@ -539,6 +539,7 @@ void *s32_mgl_sync(void)
         seen_host = host;
         seen_generation = generation;
         mgl_current = host ? s32_cgl_mgl_for_host(host) : NULL;
+        mgl_imm_left();
     }
     return mgl_current;
 }

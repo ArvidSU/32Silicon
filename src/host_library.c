@@ -15,6 +15,7 @@ uint32_t s32_objc_host_string_constant(const char *symbol);
 void objc_longtail_image_loaded(void);
 #ifdef S32_MGL
 bridge_fn s32_mgl_bridge(const char *name, int *deferred);
+bridge_leaf_fn s32_mgl_leaf(const char *name);
 void *s32_mgl_sync(void);
 int s32_mgl_presync(void);
 void s32_mgl_postsync(int invalidate);
@@ -133,6 +134,7 @@ const struct s32_host s32_host_table = {
 #ifdef S32_MGL
     .mgl_bridge = s32_mgl_bridge,
     .mgl_sync = s32_mgl_sync,
+    .mgl_leaf = s32_mgl_leaf,
     .mgl_presync = s32_mgl_presync,
     .mgl_postsync = s32_mgl_postsync,
     .mgl_glu = s32_mgl_glu,

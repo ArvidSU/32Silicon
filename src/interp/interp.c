@@ -3,6 +3,7 @@
 #include "decode.h"
 #include "low_page.h"
 #include "../cpu/backend.h"
+#include "../host.h"
 #include "../log.h"
 
 #include <math.h>

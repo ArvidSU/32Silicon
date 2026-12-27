@@ -566,6 +566,15 @@ void bridge_forward(const char *name, uint32_t *id, struct gcall *c)
     stubs[*id].fn(c);
 }
 
+/* what a leaf does that finds it can't take the short way */
+uint32_t bridge_leaf_general(const char *name, uint32_t *id, const uint32_t *args)
+{
+    if (!*id) *id = (bridge_lookup(name) - STUB_BASE) / STUB_SIZE;
+    struct gcall c = {.args = (uint32_t *)(uintptr_t)args, .sp = h2g(args) - 4, .ret = args[-1], .id = *id};
+    bridge_dispatch(*id, &c);
+    return c.eax;
+}
+
 int bridge_imported(const char *name)
 {
     pthread_mutex_lock(&lock);
@@ -610,7 +619,7 @@ bridge_leaf_fn bridge_leaf(uint32_t id)
     if (id >= __atomic_load_n(&stub_count, __ATOMIC_ACQUIRE) || profile_counts || stubs[id].traced) return NULL;
     if (stubs[id].glname && draw_filtering) return NULL;
 #ifdef S32_MGL
-    if (s32_mgl_enabled && stubs[id].glname) return NULL;
+    if (s32_mgl_enabled && stubs[id].glname) return s32_host ? s32_host->mgl_leaf(stubs[id].name) : NULL;
 #endif
     bridge_leaf_fn leaf = find_leaf(bridge_leaves, bridge_leaf_count, stubs[id].fn);
     if (!leaf) leaf = find_leaf(bridge_low_leaves, bridge_low_leaf_count, stubs[id].fn);

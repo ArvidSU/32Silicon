@@ -475,6 +475,7 @@ void mgl_ffp_destroy(struct mgl_ctx *ctx)
         free(f->attrib_stack[k]);
     }
     for (int k = 0; k < f->client_depth; ++k) free(f->client_stack[k]);
+    mgl_imm_end_direct(&f->imm);
     free(f->imm.verts);
     free(f->imm.idx);
     mgl_joined_free(f->joined);
@@ -694,6 +695,8 @@ static struct mgl_texenv *env_of(struct mgl_ctx *ctx)
     return &ctx->ffp->s.env[u];
 }
 
+static int get_tex_env(struct mgl_ctx *ctx, GLenum target, GLenum pname, GLfloat *out);
+
 static void tex_env(struct mgl_ctx *ctx, GLenum target, GLenum pname, const GLfloat *v)
 {
     float args[6] = {(float)target, (float)pname, v[0], 0, 0, 0};
@@ -701,6 +704,10 @@ static void tex_env(struct mgl_ctx *ctx, GLenum target, GLenum pname, const GLfl
     if (record(ctx, MGL_OP_TEX_ENV, args, 6)) return;
     struct mgl_texenv *e = env_of(ctx);
     GLenum value = (GLenum)v[0];
+    GLfloat now[4];
+    int n = get_tex_env(ctx, target, pname, now);
+    if (n && !memcmp(now, v, sizeof(GLfloat) * (size_t)n)) return;
+    mgl_imm_sync();
     if (target == GL_POINT_SPRITE) {
         if (pname == GL_COORD_REPLACE) e->coord_replace = v[0] != 0;
         ctx->ffp->key_valid = 0;

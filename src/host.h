@@ -38,6 +38,7 @@ struct s32_host {
     void (*mgl_postsync)(int invalidate);
     void (*mgl_glu)(struct gcall *c, bridge_fn fn);
     void (*mgl_missing)(struct gcall *c);
+    bridge_leaf_fn (*mgl_leaf)(const char *name);
 #endif
 };
 
