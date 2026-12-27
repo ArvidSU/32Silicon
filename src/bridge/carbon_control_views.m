@@ -1,4 +1,5 @@
 #import "carbon_controls.h"
+#include "carbon_dialogs.h"
 #include "icon_internal.h"
 
 #include "../log.h"
@@ -2893,6 +2894,90 @@ static void clamp_range(struct hiobject *v, int32_t value, int32_t minimum, int3
 {
     if (maximum < minimum) maximum = minimum;
     ctl_set_range(v, value < minimum ? minimum : value > maximum ? maximum : value, minimum, maximum);
+}
+
+void ctl_nib_configure(struct hiobject *v, const struct ctl_nib *n)
+{
+    struct cview *cv = cvw(v);
+    switch (cv->kind->code) {
+    case kControlKindCheckBox:
+    case kControlKindRadioButton:
+        cv->features |= F_AUTO_TOGGLE;
+        ctl_set_range(v, 0, 0, 2);
+        break;
+    case kControlKindBevelButton: {
+        struct bevel_data *d = bevel_of(v);
+        d->thickness = (uint16_t)n->thickness;
+        d->text_align = n->text_align;
+        d->text_offset = n->text_offset;
+        d->graphic_align = n->graphic_align;
+        d->placement = n->placement;
+        memcpy(d->content, &n->content_type, 2);
+        memcpy(d->content + 2, &n->content_id, 2);
+        ctl_content_retain(d->content);
+        if (n->menu) bevel_set_menu(d, n->menu, 0);
+        ctl_set_range(v, 0, 0, d->menu ? ctl_menu_count(d->menu) : 1);
+        break;
+    }
+    case kControlKindPopupButton:
+        cv->value = n->value;
+        popup_set_menu(v, popup_of(v), n->menu, 0, 0);
+        break;
+    case kControlKindSlider:
+        slider_of(v)->ticks = (uint32_t)n->ticks;
+        clamp_range(v, n->value, n->minimum, n->maximum);
+        break;
+    case kControlKindProgressBar:
+        progress_of(v)->indeterminate = n->indeterminate;
+        progress_timer(v);
+        clamp_range(v, n->value, n->minimum, n->maximum);
+        break;
+    case kControlKindTabs: {
+        struct tabs_data *d = tabs_of(v);
+        d->direction = (int16_t)n->direction;
+        tabs_resize(v, n->ntabs);
+        for (int k = 0; k < n->ntabs; ++k) {
+            d->tabs[k].name = n->tabs[k].name ? CFStringCreateCopy(NULL, n->tabs[k].name) : NULL;
+            d->tabs[k].enabled = n->tabs[k].enabled;
+            d->tabs[k].icon_suite = n->tabs[k].content_id;
+        }
+        tabs_set_count(v, n->ntabs);
+        break;
+    }
+    case kControlKindRoundButton: {
+        uint32_t info = gcalloc(1, 6), ref = gcalloc(1, 4);
+        uint32_t value = (uint16_t)n->content_id;
+        if (n->content_type == kControlContentIconRef)
+            value = DG("_GetIconRef", (uint32_t)-32768 /* kOnSystemDisk */, n->icon_creator, n->icon_type, ref) ? 0 : gr32(ref);
+        if (value) {
+            gw16(info, (uint16_t)n->content_type);
+            if (n->content_type == kControlContentIconRef) gw32(info + 2, value);
+            else gw16(info + 2, (uint16_t)value);
+            set_content(((struct round_data *)kd(v))->content, info);
+            if (n->content_type == kControlContentIconRef) DG("_ReleaseIconRef", value);
+        }
+        gfree(info);
+        gfree(ref);
+        ctl_set_range(v, 0, 0, 1);
+        break;
+    }
+    case kControlKindPicture: imgc_of(v)->picture = n->content_id ? carbon_get_resource('PICT', n->content_id) : 0; break;
+    case kControlKindGroupBox:
+    case kControlKindCheckGroupBox:
+    case kControlKindPopupGroupBox: {
+        struct group_data *d = group_of(v);
+        d->primary = n->primary;
+        if (d->title_kind == GROUP_CHECK) {
+            cv->features |= F_AUTO_TOGGLE;
+            ctl_set_range(v, 0, 0, 2);
+        } else if (d->title_kind == GROUP_POPUP) {
+            cv->value = n->value;
+            popup_set_menu(v, &d->popup, n->menu, 0, 0);
+        }
+        break;
+    }
+    default: break;
+    }
 }
 
 BRIDGE(b_CreateSliderControl)

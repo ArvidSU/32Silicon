@@ -3673,11 +3673,79 @@ static int nib_appkit(void)
 }
 
 static void created_from_archive(uint32_t target, uint32_t object);
-struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSString *cls, const int16_t r[4],
-                              CFStringRef title, uint32_t signature, int32_t id, uint32_t command, int size,
-                              int justification, int default_button, int has_subviews);
+static struct menu *decode_menu(struct cnib *nib, NSXMLElement *element, int depth);
+static int bool_named(NSXMLElement *element, NSString *name);
 
-static void add_hiviews(struct cwindow *w, struct hiobject *container, NSXMLElement *element)
+/* The archive lists only what differs from Interface Builder's defaults: an absent `primary` or `indeterminate` is TRUE. */
+static void nib_control_details(struct cnib *nib, NSXMLElement *e, struct ctl_nib *n)
+{
+    n->hidden = bool_named(e, @"hidden");
+    n->disabled = child_named(e, @"enabled") && !bool_named(e, @"enabled");
+    n->thickness = (int16_t)int_named(e, @"bevelThickness", kControlBevelButtonNormalBevel);
+    n->text_align = (int16_t)int_named(e, @"textAlignment", kControlBevelButtonAlignTextCenter);
+    n->text_offset = (int16_t)int_named(e, @"textOffset", 0);
+    n->graphic_align = (int16_t)int_named(e, @"graphicAlignment", kControlBevelButtonAlignCenter);
+    n->placement = (int16_t)int_named(e, @"textPlacement", kControlBevelButtonPlaceNormally);
+    n->content_type = (int16_t)int_named(e, @"contentType", kControlContentTextOnly);
+    n->content_id = (int16_t)int_named(e, @"contentResID", 0);
+    n->minimum = int_named(e, @"minimumValue", 0);
+    n->maximum = int_named(e, @"maximumValue", 100);
+    n->value = child_named(e, @"selectedItem") ? int_named(e, @"selectedItem", 1) : int_named(e, @"initialValue", 0);
+    n->ticks = int_named(e, @"numTickMarks", 0);
+    n->icon_creator = (uint32_t)int_named(e, @"iconCreator", 0);
+    n->icon_type = (uint32_t)int_named(e, @"iconType", 0);
+    n->direction = int_named(e, @"direction", 0);
+    n->title_kind = int_named(e, @"titleType", CTL_NIB_TITLE_TEXT);
+    n->primary = !child_named(e, @"primary") || bool_named(e, @"primary");
+    n->indeterminate = !child_named(e, @"indeterminate") || bool_named(e, @"indeterminate");
+}
+
+static struct ctl_nib_tab *nib_tabs(NSXMLElement *e, int *count)
+{
+    NSArray *items = [child_named(e, @"tabItems") elementsForName:@"dictionary"];
+    struct ctl_nib_tab *tabs = calloc([items count] + 1, sizeof(*tabs));
+    *count = (int)[items count];
+    for (int k = 0; k < *count; ++k) {
+        tabs[k].enabled = 1;
+        NSArray *parts = [[items objectAtIndex:(NSUInteger)k] children];
+        for (NSUInteger p = 0; p + 1 < [parts count]; p += 2) {
+            NSString *key = [[parts objectAtIndex:p] stringValue], *value = [[parts objectAtIndex:p + 1] stringValue];
+            if ([key isEqualToString:@"tabName"]) tabs[k].name = (CFStringRef)value;
+            else if ([key isEqualToString:@"tabEnabled"]) tabs[k].enabled = [value intValue] != 0;
+            else if ([key isEqualToString:@"contentResID"]) tabs[k].content_id = (int16_t)[value intValue];
+        }
+    }
+    return tabs;
+}
+
+/* The radio buttons of a group, a row of titles at a time, in cells that share its bounds. */
+static void add_radio_titles(struct cwindow *w, struct hiobject *group, NSXMLElement *e, const int16_t r[4])
+{
+    NSArray *rows = [child_named(e, @"radioTitles") elementsForName:@"array"];
+    int nrows = (int)[rows count], n = 0;
+    int down = int_named(e, @"intercellHeight", 0), across = int_named(e, @"intercellWidth", 0);
+    int selected_row = int_named(e, @"selectedRow", 1), selected_column = int_named(e, @"selectedCol", 1), selected = 0;
+    uint32_t ref = group->ref;
+    for (int row = 0; row < nrows; ++row) {
+        NSArray *titles = [[rows objectAtIndex:(NSUInteger)row] elementsForName:@"string"];
+        int columns = (int)[titles count];
+        double height = (r[2] - r[0] - (nrows - 1) * down) / (double)nrows;
+        double width = columns ? (r[3] - r[1] - (columns - 1) * across) / (double)columns : 0;
+        for (int column = 0; column < columns; ++column) {
+            double top = r[0] + row * (height + down), left = r[1] + column * (width + across);
+            int16_t cell[4] = {(int16_t)lround(top), (int16_t)lround(left), (int16_t)lround(top + height), (int16_t)lround(left + width)};
+            struct ctl_nib more = {0};
+            NSString *title = [[titles objectAtIndex:(NSUInteger)column] stringValue];
+            if (!ctl_nib_view(w->ref, group, @"IBCarbonRadioButton", cell, (CFStringRef)title, 0, 0, 0,
+                              int_named(e, @"controlSize", 0), 0, 0, 0, &more)) continue;
+            ++n;
+            if (row + 1 == selected_row && column + 1 == selected_column) selected = n;
+        }
+    }
+    if (hiobject_live(ref)) ctl_set_range(group, selected, 0, n);
+}
+
+static void add_hiviews(struct cnib *nib, struct cwindow *w, struct hiobject *container, NSXMLElement *element)
 {
     NSXMLElement *subviews = child_named(element, @"subviews");
     for (NSXMLNode *node in [subviews children]) {
@@ -3696,22 +3764,33 @@ static void add_hiviews(struct cwindow *w, struct hiobject *container, NSXMLElem
         rect_named(e, @"bounds", r);
         NSString *title = string_named(e, @"title");
         int nested = child_named(e, @"subviews") != nil;
+        struct ctl_nib more = {0};
+        nib_control_details(nib, e, &more);
+        struct menu *menu = decode_menu(nib, child_named(e, @"menu"), 0);
+        if (menu) more.menu = menu->ref;
+        int is_tab = [cls isEqualToString:@"IBCarbonTab"];
+        struct ctl_nib_tab *tabs = is_tab ? nib_tabs(e, &more.ntabs) : NULL;
+        more.tabs = tabs;
         struct hiobject *v = ctl_nib_view(w->ref, container, cls ? cls : @"", r, (CFStringRef)title,
                                           ostype_named(e, @"controlSignature"), int_named(e, @"controlID", 0),
-                                          ostype_named(e, @"command"), int_named(e, @"controlSize", 0),
-                                          int_named(e, @"justification", 0), int_named(e, @"buttonType", 0) == 1, nested);
+                                          ostype_named(e, @"command"), int_named(e, is_tab ? @"size" : @"controlSize", 0),
+                                          int_named(e, @"justification", 0), int_named(e, @"buttonType", 0) == 1, nested,
+                                          &more);
+        if (menu) menu_release(menu);
+        free(tabs);
         if (!v) continue;
-        if (nested) add_hiviews(w, v, e);
+        if ([cls isEqualToString:@"IBCarbonRadioGroup"]) add_radio_titles(w, v, e, r);
+        if (nested) add_hiviews(nib, w, v, e);
         if (hiobject_live(v->ref)) created_from_archive(v->target, v->ref);
     }
 }
 
-static void add_controls(uint32_t window, NSXMLElement *root)
+static void add_controls(struct cnib *nib, uint32_t window, NSXMLElement *root)
 {
     if (!nib_appkit()) {
         struct cwindow *w = carbon_window(window);
         struct hiobject *container = compositing(w) ? w->content_view : ctl_root_control(w, 1);
-        if (container) add_hiviews(w, container, root);
+        if (container) add_hiviews(nib, w, container, root);
         return;
     }
     struct cwindow *w = carbon_window(window);
@@ -3838,7 +3917,7 @@ BRIDGE(b_CreateWindowFromNib)
     NSXMLElement *root = nib_resolve(nib, child_named(element, @"rootControl"));
     if (root) {
         if (nib_appkit()) w->dialog = 1;
-        add_controls(ref, root);
+        add_controls(nib, ref, root);
         if (!carbon_window(ref)) {
             if (A(c, 2)) gw32(A(c, 2), 0);
             R32(c, (uint32_t)errInvalidWindowRef);

@@ -458,7 +458,20 @@ The creation calls make visible controls (`NewControl` and `GetNewControl` as th
 | `IBCarbonStaticText` | static text | `CreateStaticTextControl` |
 | `IBCarbonEditText` | edit Unicode text | `CreateEditUnicodeTextControl` |
 | `IBCarbonImageView` | image view, made visible | `HIImageViewCreate` |
+| `IBCarbonCheckBox`, `IBCarbonRadioButton` | check box, radio button, toggling by themselves (a decision) | `CreateCheckBoxControl`, `CreateRadioButtonControl` |
+| `IBCarbonBevelButton` | bevel button: `bevelThickness`, `textAlignment`, `textOffset`, `graphicAlignment`, `textPlacement`, `contentType`, `contentResID` | `CreateBevelButtonControl` |
+| `IBCarbonGroupBox` | group box, check group box (`titleType` 1) or pop-up group box (`titleType` 2); `primary` | `CreateGroupBoxControl` and its siblings |
+| `IBCarbonPopupButton` | pop-up button: `menu`, `selectedItem` | `CreatePopupButtonControl` |
+| `IBCarbonSlider` | slider: `minimumValue`, `maximumValue`, `initialValue`, `numTickMarks` | `CreateSliderControl` |
+| `IBCarbonProgressBar` | progress bar: `indeterminate` | `CreateProgressBarControl` |
+| `IBCarbonPicture` | picture: `contentResID` | `CreatePictureControl` |
+| `IBCarbonTab` | tabs: `size`, `tabItems` (a dictionary for each with `tabName`, `tabEnabled`, `contentResID` and `userPane`); the app shows the pane of the chosen tab | `CreateTabsControl` |
+| `IBCarbonRadioGroup` | radio group with a radio button for each title of `radioTitles` (an array for each row), in equal cells `intercellHeight` and `intercellWidth` apart; `selectedRow`, `selectedCol` | `CreateRadioGroupControl` |
+| `IBCarbonRoundButton` | round button: `contentType`, `contentResID`, `iconCreator`, `iconType` | `CreateRoundButtonControl` |
+| `IBCarbonUserPane` | user pane | `CreateUserPaneControl` |
 | any other class | a user pane with the object's bounds and ID, visible, and a warning naming the class | `CreateUserPaneControl` |
+
+  Every control also reads `hidden` and `enabled`. The numbers are the constants of `Controls.h` themselves: `controlSize` 3 is `kControlSizeMini`, and 2 is `kControlSizeLarge`. The archive lists only what differs from Interface Builder's defaults, so an absent `primary` or `indeterminate` is TRUE. These names come from the seven `objects.xib` files of iPoker 4.3.1; `carbon_nib_controls` covers them.
 
   The other kinds and properties [`carbon-ui.md`](carbon-ui.md#nibs) lists (value, minimum, maximum, visibility, font, help text, layout, custom `IBCarbonHIView` classes) are added to the table as their element names are established from black-box observation of the apps that need them; until then their controls are found by ID and do nothing, a decision (no documentation of the archive's element names exists, see [Open questions](#open-questions-and-how-they-were-decided)). After decoding, each view gets `kEventHIObjectCreatedFromArchive`, and its window's views are drawn as their mode says.
 - **The migration plan.** Today's AppKit nib controls serve iMovie HD's Carbon dialogs and the games' nib windows; four things depend on them: finding controls by ID, setting static text, clicks posting commands, and harness scripts pressing and reading them. The move keeps all four working at every step:
