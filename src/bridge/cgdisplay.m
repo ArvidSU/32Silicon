@@ -688,6 +688,24 @@ BRIDGE(b_CGAssociateMouseAndMouseCursorPosition)
     R32(c, kCGErrorSuccess);
 }
 
+/* macOS ignores the mouse for a quarter of a second after a warp. A game that puts the pointer back for every picture turns
+   that off first, or its mouse look stands still. */
+static _Atomic int warps_without_pause;
+
+BRIDGE(b_CGSetLocalEventsSuppressionInterval)
+{
+    double seconds = AD(c, 0);
+    warps_without_pause = seconds <= 0;
+    if (s32_headless()) {
+        R32(c, kCGErrorSuccess);
+        return;
+    }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    R32(c, (uint32_t)CGSetLocalEventsSuppressionInterval(seconds));
+#pragma clang diagnostic pop
+}
+
 static void warp(double x, double y)
 {
     struct mode m = current();
@@ -701,7 +719,10 @@ static void warp(double x, double y)
     double hx, hy;
     s32_display_to_host(x, y, &hx, &hy);
     run_on_main(^{
-        if ([NSApp isActive]) CGWarpMouseCursorPosition(CGPointMake(hx, hy));
+        if ([NSApp isActive]) {
+            CGWarpMouseCursorPosition(CGPointMake(hx, hy));
+            if (warps_without_pause && !pointer_detached) CGAssociateMouseAndMouseCursorPosition(true);
+        }
         carbon_live_mouse_moved();
     });
 }
@@ -1001,7 +1022,7 @@ static const struct bridge_def cgdisplay_defs[] = {
     BFN("_CGWarpMouseCursorPosition", b_CGWarpMouseCursorPosition),
     BFN("_CGDisplayMoveCursorToPoint", b_CGDisplayMoveCursorToPoint),
     BFN("_CGGetLastMouseDelta", b_CGGetLastMouseDelta),
-    BFN("_CGSetLocalEventsSuppressionInterval", b_zero),
+    BFN("_CGSetLocalEventsSuppressionInterval", b_CGSetLocalEventsSuppressionInterval),
     BFN("_CGSetLocalEventsFilterDuringSuppressionState", b_zero),
     BFN("_CGSetLocalEventsFilterDuringSupressionState", b_zero),
     BFN("_CGEnableEventStateCombining", b_zero),
