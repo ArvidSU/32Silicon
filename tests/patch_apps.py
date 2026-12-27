@@ -261,6 +261,103 @@ def check_loose(shop):
     print('loose program passed')
 
 
+SCRIPT = """#!/bin/bash
+GAMEROOT=$(cd "${0%/*}" && echo $PWD)
+export DYLD_LIBRARY_PATH="${GAMEROOT}"/bin:$DYLD_LIBRARY_PATH
+if [ -z $GAMEEXE ]; then
+	GAMEEXE=hl2_osx
+fi
+cd "$GAMEROOT"
+STATUS=42
+while [ $STATUS -eq 42 ]; do
+	if [ "${NAME}" == "gdb" ]; then
+		${NAME} "${GAMEROOT}"/${GAMEEXE} -x "$ARGSFILE"
+	else
+		${NAME} "${GAMEROOT}"/${GAMEEXE} "$@"
+	fi
+	STATUS=$?
+done
+exit $STATUS
+"""
+
+PLAYER = r"""#include <mach-o/dyld.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+int main(int argc, char **argv)
+{
+    char own[1024], folder[1024];
+    uint32_t size = sizeof(own);
+    _NSGetExecutablePath(own, &size);
+    getcwd(folder, sizeof(folder));
+    int again = access("started", F_OK) == 0;
+    fclose(fopen("started", "w"));
+    if (again) unlink("started");
+    const char *libraries = getenv("DYLD_LIBRARY_PATH");
+    printf("%s|%s|%s|%d", own, argv[0], folder, libraries && !strncmp(libraries, folder, strlen(folder)));
+    for (int k = 1; k < argc; ++k) printf("|%s", argv[k]);
+    printf("\n");
+    return again ? 7 : 42;
+}
+"""
+
+
+def check_script(shop):
+    """Valve's games start through a script, and patching it leaves the program and its libraries alone"""
+    program = shop.build('player', PLAYER)
+    for name, variable in (('Half Script', 'GAME_DEBUGGER'), ('Other Script', 'DEBUGGER')):
+        folder = shop.common / name
+        folder.mkdir()
+        game, script = folder / 'hl2_osx', folder / 'hl2.sh'
+        shutil.copy2(program, game)
+        script.write_text(SCRIPT.replace('NAME', variable))
+        script.chmod(0o755)
+
+        def files():
+            return {str(f.relative_to(folder)): (f.read_bytes(), f.stat().st_mode) for f in folder.rglob('*') if f.is_file()}
+
+        def state():
+            return [line.split('\t')[1] for line in shop.run(TOOL, '--scan').splitlines() if f'/{name}/' in line]
+
+        def play():
+            result = subprocess.run([script, '-steam', '-game', 'two words'], capture_output=True, text=True, cwd='/', timeout=60, env=shop.env)
+            root = folder.resolve()
+            line = f'{root}/hl2_osx|{root}/hl2_osx|{root}|1|-steam|-game|two words'
+            if result.returncode != 7 or [l.replace(str(folder), str(root)) for l in result.stdout.splitlines()] != [line, line]:
+                raise SystemExit(f'{name} ended with {result.returncode} and printed {result.stdout!r} {result.stderr!r}, not {line!r} twice')
+
+        before = files()
+        for time in range(2):
+            shop.run(TOOL, '--patch', game)
+            changed = {k for k, v in files().items() if not k.startswith('32Silicon/') and v != before.get(k)}
+            if state() != ['patched'] or changed != {'hl2.sh'} or files()['hl2.sh'][1] != before['hl2.sh'][1]:
+                raise SystemExit(f'patching {name} left it {state()} and changed {changed}')
+            play()
+            if time == 0:
+                script.write_bytes(before['hl2.sh'][0])
+                if state() == ['patched']:
+                    raise SystemExit(f'the scan misses that Steam put back the script of {name}')
+                shop.run(TOOL, '--patch', game)
+                play()
+            shop.run(TOOL, '--restore', game)
+            if files() != before:
+                raise SystemExit(f'restoring {name} left {sorted(k for k, v in files().items() if v != before.get(k))}')
+
+    folder = shop.common / 'Unused Script'
+    folder.mkdir()
+    shutil.copy2(program, folder / 'hl2_osx')
+    script = SCRIPT.replace('NAME', 'DEBUGGER').replace('"$@"', '$@')
+    (folder / 'hl2.sh').write_text(script)
+    shop.run(TOOL, '--patch', folder / 'hl2_osx')
+    if (folder / 'hl2.sh').read_text() != script or not (folder / '32Silicon/hl2_osx').exists():
+        raise SystemExit('a script that Steam does not use was patched')
+    shop.run(TOOL, '--restore', folder / 'hl2_osx')
+    if (folder / 'hl2_osx').read_bytes() != Path(program).read_bytes() or (folder / '32Silicon').exists():
+        raise SystemExit('restoring the program with an unused script went wrong')
+    print('start scripts passed')
+
+
 def check_older_build(shop):
     """Four of Valve's games only work in the older build that Steam offers as a beta"""
     for app, name, branch in (('240', 'Counter-Strike Source', 'previous_build'), ('320', 'Half-Life 2 Deathmatch', 'steam_legacy')):
@@ -379,7 +476,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_older_build, check_starter, check_shell, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

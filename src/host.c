@@ -137,7 +137,7 @@ static const struct s32_host *open_host(int needed)
     if (host) return host;
     pthread_mutex_lock(&lock);
     if (!s32_host) {
-        static const char *const places[] = {"", "/../runtime/i386", "/../SharedSupport/32Silicon/Runtime", "/i386", "/32Silicon/Runtime"};
+        static const char *const places[] = {"", "/../runtime/i386", "/../SharedSupport/32Silicon/Runtime", "/i386", "/32Silicon/Runtime", "/Runtime"};
         char path[PATH_MAX];
         int ok = 0;
         for (size_t k = 0; k < sizeof(places) / sizeof(places[0]) && !ok; ++k) ok = found(path, directory, places[k]);

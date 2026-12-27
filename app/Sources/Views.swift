@@ -345,10 +345,6 @@ struct GameRow: View {
             if model.busy == game.id {
                 CompatSpinner()
             } else if game.state == .patched && (game.hasBackup || game.hasPopSiliconCopy) {
-                if game.launch != nil {
-                    Button("Play") { model.play(game) }
-                        .disabled(model.busy != nil)
-                }
                 Button("Restore") { model.restore(game) }
                     .disabled(model.busy != nil)
             }

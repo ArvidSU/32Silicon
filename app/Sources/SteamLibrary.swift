@@ -19,12 +19,12 @@ struct SteamGame: Identifiable {
     let app: URL
     let title: String
     let state: State
-    var launch: SteamLaunch?
+    var startsFromSteam = true
 
     var id: String { app.path }
     var isExecutable: Bool { app.pathExtension != "app" }
     var backup: URL {
-        if isExecutable { return SteamLibrary.guestImage(for: app) }
+        if isExecutable { return StartScript.find(for: app, patched: true)?.original ?? SteamLibrary.guestImage(for: app) }
         return app.appendingPathExtension("bak")
     }
     var hasBackup: Bool { FileManager.default.fileExists(atPath: backup.path) }
@@ -43,7 +43,7 @@ struct SteamGame: Identifiable {
         case .ready(let treatment): return treatment.summary
         case .popSilicon: return "Installed with PopSilicon; can switch to 32Silicon"
         case .patched:
-            if launch != nil { return "Patched with 32Silicon. Steam doesn't start it on a Mac, so play it from here" }
+            if !startsFromSteam { return "Patched with 32Silicon. Steam has no Play button for this game on a Mac" }
             if hasPopSiliconCopy { return "Patched with 32Silicon; the PopSilicon copy is kept beside it" }
             return hasBackup ? "Patched with 32Silicon" : "Patched with 32Silicon (no original saved)"
         case .native: return "Already runs on this Mac"
@@ -54,40 +54,54 @@ struct SteamGame: Identifiable {
     }
 }
 
-/// Valve's games that Steam installs on a Mac but has no Play button for. The current Mac files of all four can't open a
-/// window on any Mac; an older build, which Steam offers as a beta, is complete. Nobody knows how Valve's anti-cheat
-/// reacts to a translated game, so -insecure keeps them off the servers it protects.
-struct SteamLaunch: Equatable {
-    private static let mods = ["240": ("cstrike", "previous_build"), "300": ("dod", "previous_build"),
-                               "320": ("hl2mp", "steam_legacy"), "360": ("hl1mp", "previous_build")]
+/// Steam starts most of Valve's games through a script beside the program. Patching the script leaves the program and
+/// its libraries as Valve made them. Steam starts Left 4 Dead's program itself; its script has no quotes around `$@`.
+struct StartScript {
+    private static let start = #""${GAMEROOT}"/${GAMEEXE} "$@""#
+    private static let ours = #""${GAMEROOT}"/32Silicon/32Silicon "# + start
+    private static let theirs = ["${GAME_DEBUGGER} " + start, "${DEBUGGER} " + start]
 
-    let appID: String
-    let script: URL
-    let mod: String
-    let branch: String
+    let url: URL
+    let isPatched: Bool
+    private let lines: [String]
 
-    init?(appID: String, folder: URL) {
-        guard let (mod, branch) = SteamLaunch.mods[appID] else { return nil }
-        self.appID = appID
-        self.mod = mod
-        self.branch = branch
-        script = folder.appendingPathComponent("hl2.sh")
+    var support: URL { url.deletingLastPathComponent().appendingPathComponent("32Silicon") }
+    var original: URL { support.appendingPathComponent(url.lastPathComponent) }
+    var runtime: URL { support.appendingPathComponent("32Silicon") }
+
+    var patchedText: Data {
+        let text = lines.map { line -> String in
+            guard StartScript.theirs.contains(line.trimmingCharacters(in: .whitespaces)) else { return line }
+            return line.prefix { $0 == " " || $0 == "\t" } + StartScript.ours
+        }
+        return text.joined(separator: "\n").data(using: .isoLatin1)!
     }
 
-    func start() throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/bash")
-        process.arguments = [script.path, "-steam", "-game", mod, "-insecure"]
-        process.currentDirectoryURL = script.deletingLastPathComponent()
-        process.environment = ProcessInfo.processInfo.environment.merging(["SteamAppId": appID, "SteamGameId": appID]) { _, new in new }
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try process.run()
+    private init?(_ url: URL, starting program: String) {
+        guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .isoLatin1) else { return nil }
+        lines = text.components(separatedBy: "\n")
+        let trimmed = lines.map { $0.trimmingCharacters(in: .whitespaces) }
+        guard trimmed.contains("GAMEEXE=" + program) else { return nil }
+        let starts = trimmed.filter { StartScript.theirs.contains($0) || $0 == StartScript.ours }
+        guard starts.count == 1 else { return nil }
+        self.url = url
+        isPatched = starts[0] == StartScript.ours
+    }
+
+    static func find(for program: URL, patched: Bool) -> StartScript? {
+        let folder = program.deletingLastPathComponent()
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.sorted().lazy.filter { $0.hasSuffix(".sh") }
+            .compactMap { StartScript(folder.appendingPathComponent($0), starting: program.lastPathComponent) }
+            .first { $0.isPatched == patched }
     }
 }
 
 enum SteamLibrary {
+    /// Valve's games that Steam installs on a Mac but has no Play button for. The current Mac files of all four can't open
+    /// a window on any Mac; an older build, which Steam offers as a beta, is complete.
+    private static let olderBuilds = ["240": "previous_build", "300": "previous_build", "320": "steam_legacy", "360": "previous_build"]
+
     static var root: URL {
         if let override = ProcessInfo.processInfo.environment["S32_STEAM_ROOT"] {
             return URL(fileURLWithPath: override)
@@ -117,16 +131,14 @@ enum SteamLibrary {
         for library in libraries() {
             let steamapps = library.appendingPathComponent("steamapps")
             var titles: [String: [String]] = [:]
-            var launches: [String: SteamLaunch] = [:]
+            var builds: [String: String] = [:]
             let common = steamapps.appendingPathComponent("common")
             for name in (try? FileManager.default.contentsOfDirectory(atPath: steamapps.path)) ?? []
             where name.hasPrefix("appmanifest_") && name.hasSuffix(".acf") {
                 guard let text = try? String(contentsOf: steamapps.appendingPathComponent(name), encoding: .utf8) else { continue }
                 guard let folder = value("installdir", in: text), let title = value("name", in: text) else { continue }
                 titles[folder, default: []].append(title)
-                if let id = value("appid", in: text) {
-                    launches[folder] = launches[folder] ?? SteamLaunch(appID: id, folder: common.appendingPathComponent(folder))
-                }
+                if let id = value("appid", in: text), let build = olderBuilds[id] { builds[folder] = build }
             }
             for folder in ((try? FileManager.default.contentsOfDirectory(atPath: common.path)) ?? []).sorted() {
                 let directory = common.appendingPathComponent(folder)
@@ -137,14 +149,14 @@ enum SteamLibrary {
                 }
                 if found.isEmpty, let starter = missingStarter(in: directory) { found = [(app: starter, state: classify(starter))] }
                 let name = title(of: folder, holding: titles[folder] ?? [])
-                if let launch = launches[folder], !FileManager.default.fileExists(atPath: directory.appendingPathComponent("hl2_osx").path) {
+                if let build = builds[folder], !FileManager.default.fileExists(atPath: directory.appendingPathComponent("hl2_osx").path) {
                     games.append(SteamGame(app: directory, title: name, state: .otherVersion(
-                        "Needs Valve's older Mac build: in Steam, open Properties > Betas, choose \(launch.branch), then rescan")))
+                        "Needs Valve's older Mac build: in Steam, open Properties > Betas, choose \(build), then rescan")))
                     continue
                 }
                 for (app, state) in found {
                     let title = found.count > 1 ? "\(name) — \(app.deletingPathExtension().lastPathComponent)" : name
-                    games.append(SteamGame(app: app, title: title, state: state, launch: launches[folder]))
+                    games.append(SteamGame(app: app, title: title, state: state, startsFromSteam: builds[folder] == nil))
                 }
             }
         }
@@ -189,6 +201,8 @@ enum SteamLibrary {
         if machO.runsNatively { return saved ? .patched : .native }
         if machO.isPowerPCOnly { return .powerPC }
         guard machO.isLegacyIntel else { return .unsupported("It has no 32-bit Intel code.") }
+        if let script = StartScript.find(for: executable, patched: true),
+           FileManager.default.isExecutableFile(atPath: script.runtime.path) { return .patched }
         if machO.hasValveDRM { return .unsupported("Uses Steam's DRM outside an app bundle, which 32Silicon can't patch yet") }
         return .ready(machO.hasSteamStub ? .steamStub : .plain)
     }
@@ -352,6 +366,7 @@ enum SteamPatcher {
         let addsStarter = game.state == .ready(.noStarter)
         let image = game.backup
         let support = image.deletingLastPathComponent()
+        let script = addsStarter ? nil : StartScript.find(for: executable, patched: false)
         if fileManager.fileExists(atPath: image.path) { try fileManager.removeItem(at: image) }
         try putBackLibraries(from: support)
         progress("Adding the 32Silicon runtime…")
@@ -364,10 +379,14 @@ enum SteamPatcher {
         progress("Signing…")
         Shell.run("/usr/bin/xattr", ["-c", staging.path])
         Shell.run("/usr/bin/xattr", ["-cr", libraries.path])
-        let signed = Shell.run("/usr/bin/codesign", ["--force", "--sign", "-", "--identifier", executable.lastPathComponent,
-                                                     staging.path])
+        let identifier = script == nil ? executable.lastPathComponent : "32Silicon"
+        let signed = Shell.run("/usr/bin/codesign", ["--force", "--sign", "-", "--identifier", identifier, staging.path])
         guard signed.succeeded else { throw ToolError("Could not sign the runtime: \(signed.output)") }
         progress("Installing…")
+        if let script = script {
+            try install(staging, startedBy: script)
+            return
+        }
         if addsStarter {
             try fileManager.copyItem(at: Runtime.sourceStarter, to: image)
         } else {
@@ -379,6 +398,18 @@ enum SteamPatcher {
             if addsStarter { try? fileManager.removeItem(at: image) } else { try? fileManager.moveItem(at: image, to: executable) }
             throw error
         }
+    }
+
+    private static func install(_ runtime: URL, startedBy script: StartScript) throws {
+        let fileManager = FileManager.default
+        let mode = try fileManager.attributesOfItem(atPath: script.url.path)[.posixPermissions]
+        for old in [script.runtime, script.original] where fileManager.fileExists(atPath: old.path) {
+            try fileManager.removeItem(at: old)
+        }
+        try fileManager.moveItem(at: runtime, to: script.runtime)
+        try fileManager.copyItem(at: script.url, to: script.original)
+        try script.patchedText.write(to: script.url, options: .atomic)
+        if let mode = mode { try fileManager.setAttributes([.posixPermissions: mode], ofItemAtPath: script.url.path) }
     }
 
     /// Version 0.1.1 and older also offered a game's libraries for patching, which left the game unable to load them.
@@ -397,6 +428,11 @@ enum SteamPatcher {
         }
     }
 
+    private static func removeSupport(_ support: URL) {
+        let left = ((try? FileManager.default.contentsOfDirectory(atPath: support.path)) ?? []).filter { $0 != "Runtime" && $0 != ".DS_Store" }
+        if left.isEmpty { try? FileManager.default.removeItem(at: support) }
+    }
+
     static func restore(_ game: SteamGame) throws {
         try ensureNotRunning(game)
         if game.isExecutable {
@@ -405,6 +441,12 @@ enum SteamPatcher {
                 throw ToolError("There's no saved original of \(game.title) to put back.")
             }
             let support = game.backup.deletingLastPathComponent()
+            if let script = StartScript.find(for: game.app, patched: true) {
+                _ = try fileManager.replaceItemAt(script.url, withItemAt: script.original)
+                try? fileManager.removeItem(at: script.runtime)
+                removeSupport(support)
+                return
+            }
             try fileManager.removeItem(at: game.app)
             if fileManager.contentsEqual(atPath: game.backup.path, andPath: support.appendingPathComponent("Runtime/source-start").path) {
                 try fileManager.removeItem(at: game.backup)
@@ -412,8 +454,7 @@ enum SteamPatcher {
                 try fileManager.moveItem(at: game.backup, to: game.app)
             }
             try putBackLibraries(from: support)
-            let left = ((try? fileManager.contentsOfDirectory(atPath: support.path)) ?? []).filter { $0 != "Runtime" && $0 != ".DS_Store" }
-            if left.isEmpty { try? fileManager.removeItem(at: support) }
+            removeSupport(support)
             return
         }
         let fileManager = FileManager.default

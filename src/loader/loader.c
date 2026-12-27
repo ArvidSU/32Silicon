@@ -1073,7 +1073,7 @@ static const char *guest_runtime_directory(void)
     char resolved[PATH_MAX];
     if (_NSGetExecutablePath(executable, &size) == 0 && realpath(executable, resolved)) {
         static const char *const places[] = {"../runtime/i386", "../SharedSupport/32Silicon/Runtime", "i386",
-                                              "32Silicon/Runtime"};
+                                              "32Silicon/Runtime", "Runtime"};
         char *directory = directory_of(resolved);
         for (size_t k = 0; k < sizeof(places) / sizeof(places[0]); ++k) {
             char *candidate = join_path(directory, places[k]);

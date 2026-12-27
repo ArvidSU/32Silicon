@@ -112,6 +112,25 @@ static int in_bundle(void)
     return strstr(executable, "/Contents/MacOS/") || (realpath(executable, resolved) && strstr(resolved, "/Contents/MacOS/"));
 }
 
+/* A start script that the app patched runs 32Silicon/32Silicon with the game's own program as the first argument. */
+static int from_start_script(void)
+{
+    char folder[PATH_MAX];
+    uint32_t length = sizeof(folder);
+    if (_NSGetExecutablePath(folder, &length) != 0) return 0;
+    for (int k = 0; k < 2; ++k) {
+        char *slash = strrchr(folder, '/');
+        if (!slash || strcmp(slash, "/32Silicon")) return 0;
+        *slash = '\0';
+    }
+    const char *title = strrchr(folder, '/');
+    if (!title || !title[1]) return 0;
+    launch_log_to_file(title + 1, 0);
+    s32_log_init();
+    launch_default_record(title + 1);
+    return 1;
+}
+
 static int launcher_mode(struct launch *out)
 {
     int result = in_bundle() ? s32_host_open()->launch(out) : -1;
@@ -263,7 +282,7 @@ static void start_without_own_path(const char *program, const char *cpu, char **
 {
     char own[PATH_MAX];
     uint32_t size = sizeof(own);
-    if (!strstr(program, ".app/Contents/MacOS/") || _NSGetExecutablePath(own, &size) != 0) return;
+    if (_NSGetExecutablePath(own, &size) != 0) return;
     setenv("S32_CHILD_CPU", choose_cpu(cpu) == CPU_COMPAT32 ? "compat32" : "interp", 1);
     setenv("S32_CHILD_PROGRAM", program, 1);
     execv(own, argv);
@@ -301,6 +320,7 @@ int main(int argc, char **argv)
     const char *cpu = child ? child_cpu : getenv("S32_CPU");
     struct launch launch = {0};
     int launched = !child && launcher_mode(&launch);
+    int scripted = !child && !launched && from_start_script();
     const char *home = getenv("HOME");
     if (home && home[0]) setenv("CFFIXED_USER_HOME", home, 0);
     int index = child ? 0 : 1, check = 0;
@@ -358,7 +378,7 @@ int main(int argc, char **argv)
     if (is_script(program)) return run_script(program, argc - index, argv + index);
     if (!child && !launched) {
         if (from_bundle) argv[index] = from_bundle;
-        start_without_own_path(program, cpu, argv + index);
+        if (scripted || strstr(program, ".app/Contents/MacOS/")) start_without_own_path(program, cpu, argv + index);
     }
 
     {

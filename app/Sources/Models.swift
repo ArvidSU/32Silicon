@@ -267,21 +267,6 @@ final class SteamModel: ObservableObject {
         rescan()
     }
 
-    func play(_ game: SteamGame) {
-        guard let launch = game.launch else { return }
-        failures[game.id] = nil
-        guard !NSRunningApplication.runningApplications(withBundleIdentifier: "com.valvesoftware.steam").isEmpty else {
-            failures[game.id] = "Start Steam and sign in first, then press Play again."
-            return
-        }
-        do {
-            try SteamPatcher.ensureNotRunning(game)
-            try launch.start()
-        } catch {
-            failures[game.id] = error.localizedDescription
-        }
-    }
-
     func reveal(_ game: SteamGame) {
         NSWorkspace.shared.activateFileViewerSelecting([game.app])
     }
