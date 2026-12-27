@@ -354,6 +354,46 @@ CFArrayRef cf_array_of_objects(CFArrayRef array)
     return out;
 }
 
+static CFTypeRef objects_within(CFTypeRef o, int depth)
+{
+    CFTypeID type = CFGetTypeID(o);
+    int array = type == CFArrayGetTypeID();
+    if (depth > 512 || (!array && type != CFDictionaryGetTypeID())) return CFRetain(o);
+    const struct cbset *k = &cf_side, *v = &cf_side;
+    CFIndex n = array ? CFArrayGetCount(o) : CFDictionaryGetCount(o);
+    if (array) sides_of(o, NULL, &v);
+    else sides_of(o, &k, &v);
+    const void **from = calloc((size_t)(n > 0 ? n : 1) * 4, sizeof(*from));
+    if (!from) s32_fatal("out of memory in the CoreFoundation bridge");
+    const void **values = from + n, **keys = values + n, **out = keys + n;
+    if (n > 0 && array) CFArrayGetValues(o, CFRangeMake(0, n), from);
+    else if (n > 0) CFDictionaryGetKeysAndValues(o, keys, from);
+    int changed = k->mode == M_RAW || v->mode == M_RAW, ok = 1;
+    for (CFIndex j = 0; j < n && ok; ++j) {
+        if (!array && k->mode == M_RAW) keys[j] = s32_cf_from_guest(W(keys[j]));
+        values[j] = v->mode == M_RAW ? s32_cf_from_guest(W(from[j])) : from[j];
+        if (!values[j] || (!array && !keys[j])) ok = 0;
+        else if (!(out[j] = objects_within(values[j], depth + 1))) ok = 0;
+        else if (out[j] != values[j]) changed = 1;
+    }
+    CFTypeRef result = NULL;
+    if (ok && !changed) result = CFRetain(o);
+    else if (ok && array) result = CFArrayCreate(NULL, out, n, &kCFTypeArrayCallBacks);
+    else if (ok) result = CFDictionaryCreate(NULL, keys, out, n, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    for (CFIndex j = 0; j < n; ++j) {
+        if (out[j]) CFRelease(out[j]);
+    }
+    free(from);
+    return result;
+}
+
+/* The property list with every container made without callbacks, at any depth, replaced by one of host objects: the
+   host would take the guest addresses in it for objects. NULL if one of them isn't an object. The caller releases it. */
+CFPropertyListRef cf_plist_of_objects(CFPropertyListRef plist)
+{
+    return plist ? objects_within(plist, 0) : NULL;
+}
+
 CFArrayRef cf_array_of_words(const uint32_t *words, CFIndex count)
 {
     const struct cbset raw = {M_RAW, {0}, {0}};

@@ -32,6 +32,7 @@ uint32_t cf_system_allocator_guest(void);
 uint32_t cf_constant_string_bytes(uint32_t guest, int *unicode, uint32_t *length);
 uint32_t cf_constant_for_host(const void *host);
 CFArrayRef cf_array_of_objects(CFArrayRef array);
+CFPropertyListRef cf_plist_of_objects(CFPropertyListRef plist);
 CFArrayRef cf_array_of_words(const uint32_t *words, CFIndex count);
 CFArrayRef cf_array_of_raw_values(CFArrayRef array);
 int cf_is_tagged(const void *host);
