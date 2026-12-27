@@ -1072,11 +1072,15 @@ static uint32_t mode_depth(CGDisplayModeRef mode)
     return depth;
 }
 
+static void mode_size(CGDisplayModeRef mode, uint32_t size[2]);
+
 static CGError stage_display_mode(struct config *k, CFTypeRef mode)
 {
     if (!mode || CFGetTypeID(mode) != CGDisplayModeGetTypeID()) return kCGErrorFailure;
     CGDisplayModeRef m = (CGDisplayModeRef)mode;
-    return stage_mode(k, (uint32_t)CGDisplayModeGetWidth(m), (uint32_t)CGDisplayModeGetHeight(m), mode_depth(m));
+    uint32_t size[2];
+    mode_size(m, size);
+    return stage_mode(k, size[0], size[1], mode_depth(m));
 }
 
 BRIDGE(b_CGConfigureDisplayWithDisplayMode)
@@ -1137,6 +1141,32 @@ BRIDGE(b_CGRestorePermanentDisplayConfiguration)
     uint32_t w, h;
     s32_display_native(&w, &h);
     s32_display_switch(w, h, 32);
+}
+
+/* The mode of the screen itself has the size S32_HEADLESS_SCREEN gives; a CGDisplayMode cannot be made. */
+static void mode_size(CGDisplayModeRef mode, uint32_t size[2])
+{
+    size[0] = (uint32_t)CGDisplayModeGetWidth(mode);
+    size[1] = (uint32_t)CGDisplayModeGetHeight(mode);
+    if (!s32_headless() || !getenv("S32_HEADLESS_SCREEN")) return;
+    CGRect real = CGDisplayBounds(CGMainDisplayID());
+    if (size[0] == (uint32_t)real.size.width && size[1] == (uint32_t)real.size.height) s32_display_native(&size[0], &size[1]);
+}
+
+BRIDGE(b_CGDisplayModeGetWidth)
+{
+    uint32_t size[2] = {0, 0};
+    CFTypeRef mode = obj(c, 0);
+    if (mode && CFGetTypeID(mode) == CGDisplayModeGetTypeID()) mode_size((CGDisplayModeRef)mode, size);
+    R32(c, size[0]);
+}
+
+BRIDGE(b_CGDisplayModeGetHeight)
+{
+    uint32_t size[2] = {0, 0};
+    CFTypeRef mode = obj(c, 0);
+    if (mode && CFGetTypeID(mode) == CGDisplayModeGetTypeID()) mode_size((CGDisplayModeRef)mode, size);
+    R32(c, size[1]);
 }
 
 static int same_mode(CGDisplayModeRef a, CGDisplayModeRef b)
@@ -1329,6 +1359,8 @@ static const struct bridge_def defs[] = {
     BFN("_CGCompleteDisplayConfiguration", b_CGCompleteDisplayConfiguration),
     BFN("_CGRestorePermanentDisplayConfiguration", b_CGRestorePermanentDisplayConfiguration),
     BFN("_CGDisplayCopyAllDisplayModes", b_CGDisplayCopyAllDisplayModes),
+    BFN("_CGDisplayModeGetHeight", b_CGDisplayModeGetHeight),
+    BFN("_CGDisplayModeGetWidth", b_CGDisplayModeGetWidth),
     BFN("_CGDisplayCopyDisplayMode", b_CGDisplayCopyDisplayMode),
     BFN("_CGDisplaySetDisplayMode", b_CGDisplaySetDisplayMode),
     BFN("_CGDisplaySetStereoOperation", b_CGDisplaySetStereoOperation),

@@ -605,15 +605,25 @@ int s32_mgl_dump_texture(void *opaque, unsigned name, const char *path)
     struct mgl_texture *t = mgl_texture_lookup(ctx, name);
     if (!t || !t->mtl || t->mtl.sampleCount > 1) return 0;
     id<MTLTexture> m = t->mtl;
-    NSUInteger row = m.width * 4;
-    id<MTLBuffer> b = [ctx->device newBufferWithLength:row * m.height options:MTLResourceStorageModeShared];
-    [mgl_blit_encoder(ctx) copyFromTexture:m sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
-                                sourceSize:MTLSizeMake(m.width, m.height, 1) toBuffer:b destinationOffset:0
-                    destinationBytesPerRow:row destinationBytesPerImage:row * m.height];
+    NSUInteger size = (NSUInteger)mgl_debug_bytes(m.pixelFormat), faces = m.textureType == MTLTextureTypeCube ? 6 : 1, all = 0, at = 0;
+    for (NSUInteger l = 0; l < m.mipmapLevelCount; ++l) all += MAX(m.width >> l, 1) * MAX(m.height >> l, 1) * faces * size;
+    id<MTLBuffer> b = [ctx->device newBufferWithLength:all options:MTLResourceStorageModeShared];
+    for (NSUInteger l = 0; l < m.mipmapLevelCount; ++l)
+        for (NSUInteger face = 0; face < faces; ++face) {
+            NSUInteger w = MAX(m.width >> l, 1), h = MAX(m.height >> l, 1);
+            [mgl_blit_encoder(ctx) copyFromTexture:m sourceSlice:face sourceLevel:l sourceOrigin:MTLOriginMake(0, 0, 0)
+                                        sourceSize:MTLSizeMake(w, h, 1) toBuffer:b destinationOffset:at
+                            destinationBytesPerRow:w * size destinationBytesPerImage:w * h * size];
+            at += w * h * size;
+        }
     mgl_finish(ctx);
     FILE *f = fopen(path, "wb");
     if (f) {
-        fwrite(b.contents, 1, row * m.height, f);
+        for (NSUInteger k = 0; k < all; k += size) {
+            float color[4];
+            mgl_debug_decode(m.pixelFormat, (const uint8_t *)b.contents + k, color);
+            fwrite(color, 4, 4, f);
+        }
         fclose(f);
     }
     fprintf(stderr, "32silicon: dumped texture %u %lux%lu format %lu to %s\n", name, (unsigned long)m.width, (unsigned long)m.height,

@@ -767,6 +767,8 @@ const char *mgl_arb_error_string(struct mgl_ctx *ctx);
 void mgl_legacy_link(struct mgl_program *p);
 void mgl_legacy_fill(struct mgl_ctx *ctx, struct mgl_program *p);
 
+int mgl_debug_bytes(MTLPixelFormat f);
+void mgl_debug_decode(MTLPixelFormat f, const uint8_t *p, float out[4]);
 void mgl_debug_pass(struct mgl_ctx *ctx, const char *what, id<MTLTexture> const *colors, int ncolors, id<MTLTexture> depth, int draws);
 void mgl_debug_frame_end(struct mgl_ctx *ctx);
 void mgl_debug_draw(struct mgl_ctx *ctx, struct mgl_program *vp, struct mgl_program *fp);

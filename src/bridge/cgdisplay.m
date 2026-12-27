@@ -47,6 +47,12 @@ static void ensure_native(void)
     CGRect bounds = CGDisplayBounds(CGMainDisplayID());
     native_mode.width = bounds.size.width > 0 ? (uint32_t)bounds.size.width : 1440;
     native_mode.height = bounds.size.height > 0 ? (uint32_t)bounds.size.height : 900;
+    const char *pretend = s32_headless() ? getenv("S32_HEADLESS_SCREEN") : NULL;
+    unsigned width, height;
+    if (pretend && sscanf(pretend, "%ux%u", &width, &height) == 2 && width && height) {
+        native_mode.width = width;
+        native_mode.height = height;
+    }
     native_mode.depth = 32;
     if (!current_mode.width) current_mode = native_mode;
 }

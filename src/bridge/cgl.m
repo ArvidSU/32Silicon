@@ -1150,26 +1150,40 @@ static void dump_textures(struct cgl_ctx *ctx, int metal)
         }
 #endif
         with_current(ctx, ^{
-            GLint old = 0, w = 0, h = 0, pack = 0, align = 4;
+            GLint old = 0, old_cube = 0, pack = 0, align = 4;
             glGetIntegerv(GL_TEXTURE_BINDING_2D, &old);
+            glGetIntegerv(GL_TEXTURE_BINDING_CUBE_MAP, &old_cube);
             glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
             glGetIntegerv(GL_PACK_ALIGNMENT, &align);
             glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
             glPixelStorei(GL_PACK_ALIGNMENT, 4);
-            glBindTexture(GL_TEXTURE_2D, name);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
-            if (w > 0 && h > 0) {
-                uint32_t *buffer = malloc((size_t)w * (size_t)h * 4);
-                glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, buffer);
-                FILE *f = fopen(path, "wb");
-                if (f) {
-                    fwrite(buffer, 4, (size_t)w * (size_t)h, f);
-                    fclose(f);
+            while (glGetError()) {}
+            glBindTexture(GL_TEXTURE_CUBE_MAP, name);
+            int cube = glGetError() == GL_NO_ERROR;
+            if (!cube) glBindTexture(GL_TEXTURE_2D, name);
+            FILE *f = fopen(path, "wb");
+            for (int level = 0; f && level < 16; ++level) {
+                for (int face = 0; face < (cube ? 6 : 1); ++face) {
+                    GLenum target = cube ? (GLenum)(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face) : GL_TEXTURE_2D;
+                    GLint w = 0, h = 0;
+                    glGetTexLevelParameteriv(target, level, GL_TEXTURE_WIDTH, &w);
+                    glGetTexLevelParameteriv(target, level, GL_TEXTURE_HEIGHT, &h);
+                    if (w <= 0 || h <= 0) break;
+                    float *buffer = calloc((size_t)w * (size_t)h, 16);
+                    GLint depth = 0;
+                    glGetTexLevelParameteriv(target, level, GL_TEXTURE_DEPTH_SIZE, &depth);
+                    glGetTexImage(target, level, depth ? GL_DEPTH_COMPONENT : GL_RGBA, GL_FLOAT, buffer);
+                    for (size_t k = depth ? (size_t)w * (size_t)h : 0; k-- > 0;) {
+                        float value = buffer[k];
+                        for (int c = 0; c < 4; ++c) buffer[k * 4 + (size_t)c] = c < 3 ? value : 1;
+                    }
+                    fwrite(buffer, 16, (size_t)w * (size_t)h, f);
+                    free(buffer);
                 }
-                free(buffer);
-                fprintf(stderr, "32silicon: dumped texture %u %dx%d to %s\n", name, w, h, path);
             }
+            if (f) fclose(f);
+            fprintf(stderr, "32silicon: dumped texture %u to %s\n", name, path);
+            glBindTexture(GL_TEXTURE_CUBE_MAP, (GLuint)old_cube);
             glBindTexture(GL_TEXTURE_2D, (GLuint)old);
             glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack);
             glPixelStorei(GL_PACK_ALIGNMENT, align);

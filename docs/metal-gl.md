@@ -78,7 +78,7 @@ used; `S32_MGL_FAIL_DUMP` keeps GLSL that does not compile and MSL that Metal re
 
 To compare with Apple's GL, which works with either backend: `S32_TRACE_FRAME`
 picks a frame, `S32_DUMP_TEX=names` with `S32_DUMP_TEX_DIR` saves those
-textures raw when it ends, `S32_DRAW_ONLY_FP=names` (or `-names`) draws only
+textures as RGBA floats, level by level and face by face, when it ends, `S32_DRAW_ONLY_FP=names` (or `-names`) draws only
 with (or without) those ARB fragment programs during it, and
 `S32_TRACE_PARAMS` adds program parameter values to `S32_TRACE_CALLS`.
 

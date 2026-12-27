@@ -37,7 +37,7 @@ static int enabled(struct mgl_ctx *ctx)
     return since % dump_every == 0 && since / dump_every < dump_count;
 }
 
-static int bytes_per_pixel(MTLPixelFormat f)
+int mgl_debug_bytes(MTLPixelFormat f)
 {
     switch (f) {
     case MTLPixelFormatR8Unorm: case MTLPixelFormatR8Uint: return 1;
@@ -63,7 +63,7 @@ static float f11(uint32_t v, int mbits)
     return (1.0f + m / (float)(1 << mbits)) * ldexpf(1.0f, e - 15);
 }
 
-static void decode(MTLPixelFormat f, const uint8_t *p, float out[4])
+void mgl_debug_decode(MTLPixelFormat f, const uint8_t *p, float out[4])
 {
     out[0] = out[1] = out[2] = 0;
     out[3] = 1;
@@ -128,7 +128,7 @@ void mgl_debug_pass(struct mgl_ctx *ctx, const char *what, id<MTLTexture> const 
         if (!t || t.sampleCount > 1 || t.textureType == MTLTextureType3D) continue;
         MTLPixelFormat f = t.pixelFormat;
         if (f == MTLPixelFormatDepth32Float_Stencil8 || f == MTLPixelFormatStencil8) continue;
-        int bpp = bytes_per_pixel(f);
+        int bpp = mgl_debug_bytes(f);
         NSUInteger row = t.width * (NSUInteger)bpp;
         id<MTLBuffer> b = [ctx->device newBufferWithLength:row * t.height options:MTLResourceStorageModeShared];
         [mgl_blit_encoder(ctx) copyFromTexture:t sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
@@ -147,7 +147,7 @@ void mgl_debug_frame_end(struct mgl_ctx *ctx)
     mgl_finish(ctx);
     for (int k = 0; k < npending; ++k) {
         struct pending_dump *d = &pending[k];
-        int bpp = bytes_per_pixel(d->format);
+        int bpp = mgl_debug_bytes(d->format);
         int step = (d->width + 959) / 960;
         if (step < 1) step = 1;
         int ow = d->width / step, oh = d->height / step;
@@ -159,7 +159,7 @@ void mgl_debug_frame_end(struct mgl_ctx *ctx)
             for (int x = 0; x < ow; ++x) {
                 int i = y * ow + x;
                 float c[4];
-                decode(d->format, src + ((size_t)(y * step) * (size_t)d->width + (size_t)(x * step)) * (size_t)bpp, c);
+                mgl_debug_decode(d->format, src + ((size_t)(y * step) * (size_t)d->width + (size_t)(x * step)) * (size_t)bpp, c);
                 for (int j = 0; j < 3; ++j) {
                     float v = c[j] / (1.0f + (c[j] > 1 ? c[j] - 1 : 0));
                     rgba[i * 4 + j] = (uint8_t)(v <= 0 ? 0 : v >= 1 ? 255 : v * 255.0f + 0.5f);
@@ -230,7 +230,7 @@ void mgl_debug_draw(struct mgl_ctx *ctx, struct mgl_program *vp, struct mgl_prog
         snprintf(b, sizeof(b), "fp %u", arb[1]);
     }
     {
-        char line[1024];
+        char line[2048];
         int at = snprintf(line, sizeof(line), "mgl draw %d: %s | %s | blend %d %x %x depth %d %x mask %d | reads", pass_index, a, b,
                           ctx->blend[0].enabled, ctx->blend[0].src_rgb, ctx->blend[0].dst_rgb, ctx->depth_test, ctx->depth_func,
                           ctx->depth_mask);
@@ -238,14 +238,16 @@ void mgl_debug_draw(struct mgl_ctx *ctx, struct mgl_program *vp, struct mgl_prog
         for (int s = 0; s < 2; ++s) {
             struct mgl_program *p = ps[s];
             if (!p || (s == 1 && p == vp)) continue;
-            for (int k = 0; k < p->sl.nuniforms && at < (int)sizeof(line) - 80; ++k) {
+            for (int k = 0; k < p->sl.nuniforms && at < (int)sizeof(line) - 160; ++k) {
                 struct mgl_sl_uniform *u = &p->sl.uniforms[k];
                 if (!u->sampled) continue;
                 GLint unit = p->sampler_units[u->slot];
                 struct mgl_texture *t = unit >= 0 && unit < MGL_UNITS ? ctx->units[unit][sampler_target_slot(u->target)] : NULL;
-                at += snprintf(line + at, sizeof(line) - (size_t)at, " u%d:%x(%dx%d %x%s cmp %x %x)", unit, t ? t->name : 0,
-                               t ? t->levels[0].width : 0, t ? t->levels[0].height : 0, t ? t->internal : 0, u->shadow ? " shadow" : "",
-                               t ? t->sampler.compare_mode : 0, t ? t->sampler.compare_func : 0);
+                at += snprintf(line + at, sizeof(line) - (size_t)at, " u%d:%x(%x %dx%d %x%s cmp %x %x decode %x levels %d-%d of %d filter %x %x)",
+                               unit, t ? t->name : 0, t ? t->target : 0, t ? t->levels[0].width : 0, t ? t->levels[0].height : 0,
+                               t ? t->internal : 0, u->shadow ? " shadow" : "", t ? t->sampler.compare_mode : 0,
+                               t ? t->sampler.compare_func : 0, t ? t->sampler.srgb_decode : 0, t ? t->base_level : 0, t ? t->max_level : 0,
+                               t ? t->mtl_levels : 0, t ? t->sampler.min_filter : 0, t ? t->sampler.mag_filter : 0);
             }
         }
         fprintf(stderr, "%s\n", line);
