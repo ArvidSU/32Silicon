@@ -1,0 +1,66 @@
+address with the host
+  asked about file://localhostDIR/first%20page.html
+    document file://localhostDIR/first%20page.html
+    action file://localhostDIR/first%20page.html
+    as given 1
+  request file://localhostDIR/first%20page.html
+  request file://localhostDIR/a%20b.png
+  loaded 1
+  frame file://localhostDIR/first%20page.html
+  source file://localhostDIR/first%20page.html
+  first file://localhostDIR/first%20page.html
+  response file://localhostDIR/first%20page.html
+its link
+  asked about file://localhostDIR/second.html
+    document file://localhostDIR/second.html
+    action file://localhostDIR/second.html
+  request file://localhostDIR/second.html
+  loaded 1
+  frame file://localhostDIR/second.html
+  source file://localhostDIR/second.html
+  first file://localhostDIR/second.html
+  response file://localhostDIR/second.html
+back
+  asked about file://localhostDIR/first%20page.html
+    document file://localhostDIR/first%20page.html
+    action file://localhostDIR/first%20page.html
+  request file://localhostDIR/first%20page.html
+  loaded 1
+  frame file://localhostDIR/first%20page.html
+  source file://localhostDIR/first%20page.html
+  first file://localhostDIR/first%20page.html
+  response file://localhostDIR/first%20page.html
+address without it
+  asked about file://DIR/first%20page.html
+    document file://DIR/first%20page.html
+    action file://DIR/first%20page.html
+    as given 1
+  request file://DIR/first%20page.html
+  request file://DIR/a%20b.png
+  loaded 1
+  frame file://DIR/first%20page.html
+  source file://DIR/first%20page.html
+  first file://DIR/first%20page.html
+  response file://DIR/first%20page.html
+from a path
+  asked about file://localhostDIR/first%20page.html
+    document file://localhostDIR/first%20page.html
+    action file://localhostDIR/first%20page.html
+    as given 1
+  request file://localhostDIR/first%20page.html
+  request file://localhostDIR/a%20b.png
+  loaded 1
+  frame file://localhostDIR/first%20page.html
+  source file://localhostDIR/first%20page.html
+  first file://localhostDIR/first%20page.html
+  response file://localhostDIR/first%20page.html
+page in memory
+  asked about file://localhostDIR/
+    document file://localhostDIR/
+    action file://localhostDIR/
+  request file://localhostDIR/
+  loaded 1
+  frame file://localhostDIR/
+  source file://localhostDIR/
+  first file://localhostDIR/
+  response file://localhostDIR/

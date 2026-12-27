@@ -267,6 +267,68 @@ BUNDLE_URL(builtInPlugInsURL)
 }
 @end
 
+/* WebKit kept the host of a local page's address until 10.12: once a program shows a file://localhost page,
+   the addresses it gets back name the host too. */
+static int web_names_host;
+
+void objc_note_web_address(id address)
+{
+    if ([address isKindOfClass:[NSURLRequest class]]) address = [address URL];
+    if ([address isKindOfClass:[NSURL class]]) address = [address absoluteString];
+    if (![address isKindOfClass:[NSString class]] || ![[address lowercaseString] hasPrefix:@"file:"]) return;
+    __atomic_store_n(&web_names_host, [[address lowercaseString] hasPrefix:@"file://localhost/"], __ATOMIC_RELEASE);
+}
+
+static NSURL *web_url(NSURL *url)
+{
+    return __atomic_load_n(&web_names_host, __ATOMIC_ACQUIRE) ? path_url(url) : url;
+}
+
+static NSString *web_text(NSString *address)
+{
+    if (!__atomic_load_n(&web_names_host, __ATOMIC_ACQUIRE) || ![address isKindOfClass:[NSString class]] || ![address hasPrefix:@"file:///"]) return address;
+    return [@"file://localhost" stringByAppendingString:[address substringFromIndex:7]];
+}
+
+id objc_web_action(id action)
+{
+    NSURL *url = [action objectForKey:@"WebActionOriginalURLKey"], *named = web_url(url);
+    if (named == url) return action;
+    NSMutableDictionary *copy = [[action mutableCopy] autorelease];
+    [copy setObject:named forKey:@"WebActionOriginalURLKey"];
+    return copy;
+}
+
+@implementation NSURLRequest (S32Web)
+- (NSURL *)s32_URL
+{
+    return web_url([self URL]);
+}
+
+- (NSURL *)s32_mainDocumentURL
+{
+    return web_url([self mainDocumentURL]);
+}
+@end
+
+@implementation NSURLResponse (S32Web)
+- (NSURL *)s32_URL
+{
+    return web_url([self URL]);
+}
+@end
+
+@interface NSObject (S32WebNames)
+- (NSString *)mainFrameURL;
+@end
+
+@implementation NSObject (S32Web)
+- (NSString *)s32_mainFrameURL
+{
+    return web_text([self mainFrameURL]);
+}
+@end
+
 @interface NSFileManager (S32Home)
 - (NSArray *)s32_URLsForDirectory:(NSSearchPathDirectory)directory inDomains:(NSSearchPathDomainMask)domains;
 - (NSURL *)s32_URLForDirectory:(NSSearchPathDirectory)directory

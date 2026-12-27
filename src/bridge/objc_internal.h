@@ -144,6 +144,8 @@ id objc_from_guest(uint32_t value);
 id objc_const_string(uint32_t value);
 uint32_t objc_guest_cstring(const char *text);
 uint32_t objc_guest_bytes(const void *bytes, size_t length);
+void objc_note_web_address(id address);
+id objc_web_action(id action);
 uint32_t objc_guest_mutable_bytes(void *bytes, size_t length, id owner);
 void objc_register_shadow(struct gclass *cls, Class shadow);
 Method objc_find_method_quietly(Class cls, SEL sel);

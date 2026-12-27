@@ -44,6 +44,7 @@ enum {
     SP_GRADIENT,
     SP_TEXT_EDITING,
     SP_STRING_VALUE,
+    SP_WEB_ADDRESS,
     SP_CODE_VALUES,
     SP_PERFORM,
     SP_REDRAW,
@@ -158,6 +159,13 @@ static const struct special specials[] = {
      "s32_URLForResource:withExtension:subdirectory:localization:"},
     {"URL", SP_REPLACE, 0, -1, "s32_URL"},
     {"URLs", SP_REPLACE, 0, -1, "s32_URLs"},
+    {"mainDocumentURL", SP_REPLACE, 0, -1, "s32_mainDocumentURL"},
+    {"mainFrameURL", SP_REPLACE, 0, -1, "s32_mainFrameURL"},
+    {"setMainFrameURL:", SP_WEB_ADDRESS, 0, -1, NULL},
+    {"loadRequest:", SP_WEB_ADDRESS, 0, -1, NULL},
+    {"loadHTMLString:baseURL:", SP_WEB_ADDRESS, 1, -1, NULL},
+    {"loadAlternateHTMLString:baseURL:forUnreachableURL:", SP_WEB_ADDRESS, 1, -1, NULL},
+    {"loadData:MIMEType:textEncodingName:baseURL:", SP_WEB_ADDRESS, 3, -1, NULL},
     {"abbreviation", SP_REPLACE, 0, -1, "s32_abbreviation"},
     {"abbreviationForDate:", SP_REPLACE, 0, -1, "s32_abbreviationForDate:"},
     {"contentsOfDirectoryAtPath:error:", SP_REPLACE, 0, -1, "s32_contentsOfDirectoryAtPath:error:"},
@@ -1696,6 +1704,10 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
     case SP_TEXT_EDITING:
         if ([target isKindOfClass:[NSTextStorage class]]) note_text_editing(target, p->special_arg);
         return 0;
+    case SP_WEB_ADDRESS:
+        if (p->special_arg < p->nargs && *otype_skip_qualifiers(p->args[p->special_arg].htype) == '@')
+            objc_note_web_address(objc_from_guest(gr32(args + p->args[p->special_arg].goff)));
+        return 0;
     case SP_STRING_VALUE: {
         if (!__atomic_load_n(&text_editing_count, __ATOMIC_ACQUIRE) || start) return 0;
         if (![target isKindOfClass:[NSControl class]]) return 0;
@@ -2678,6 +2690,10 @@ static uintptr_t shadow_int_imp(id self, SEL _cmd, uintptr_t a0, uintptr_t a1, u
     }
     struct hplan *p = hplan_for(m);
     if (objc_trace) fprintf(stderr, "32silicon: objc: host calls guest -[%s %s]\n", object_getClassName(self), sel_getName(_cmd));
+    if (_cmd == @selector(webView:decidePolicyForNavigationAction:request:frame:decisionListener:) ||
+        _cmd == @selector(webView:decidePolicyForNewWindowAction:request:newFrameName:decisionListener:))
+        a1 = (uintptr_t)objc_web_action((id)a1);
+    uintptr_t in[6] = {a0, a1, a2, a3, a4, a5};
     void *args[6];
     for (int i = 0; i < 6; ++i) args[i] = &in[i];
     uint64_t out = 0;
