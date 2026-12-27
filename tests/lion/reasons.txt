@@ -70,7 +70,6 @@ signals_process: better ^waitid
 cf_timezone_names: open ^UTC:
 nswindow_windowref: better ^first viewport
 bridge_calls: unset ^edx after strlen
-cond_lost_wakeup: better ^a wait after a lost signal
 gcd_dispatch: unset ^data or: .* mask
 generated_outputs: version ^text encodings
 generated_system: version ^uti declared

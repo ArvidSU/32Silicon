@@ -8,7 +8,8 @@
 #include <string.h>
 
 static const struct game_fix *const fixes[] = {&fix_portal_fonts, &fix_zuma_revenge_capture, &fix_zuma_revenge_aspect,
-                                               &fix_bioshock_infinite_displays, &fix_bioshock_infinite_physics};
+                                               &fix_bioshock_infinite_displays, &fix_bioshock_infinite_physics,
+                                               &fix_popcap_sound_release};
 
 uint32_t fixes_code_hash(uint32_t address, uint32_t length)
 {
@@ -55,7 +56,7 @@ static void observe(struct gimage *image)
     const char *base = strrchr(image->path, '/');
     base = base ? base + 1 : image->path;
     for (size_t k = 0; k < sizeof(fixes) / sizeof(fixes[0]); ++k) {
-        if (!strcmp(base, fixes[k]->image)) fixes[k]->apply(image);
+        if (!fixes[k]->image || !strcmp(base, fixes[k]->image)) fixes[k]->apply(image);
     }
 }
 

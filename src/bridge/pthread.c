@@ -295,15 +295,7 @@ BRIDGE(b_cond_wait)
         return;
     }
     int point = bridge_cancel_point_begin();
-    struct timespec until;
-    clock_gettime(CLOCK_REALTIME, &until);
-    until.tv_nsec += 25000000;
-    if (until.tv_nsec >= 1000000000) {
-        until.tv_sec += 1;
-        until.tv_nsec -= 1000000000;
-    }
-    int r = pthread_cond_timedwait(cond, mutex, &until);
-    if (r == ETIMEDOUT) r = 0;
+    int r = pthread_cond_wait(cond, mutex);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)r);
 }

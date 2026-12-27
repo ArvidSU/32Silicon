@@ -5,8 +5,8 @@
 
 struct gimage;
 
-/* A fix for a bug in one game's own code, applied when an image with that file name loads and its code
-   matches the broken build exactly. Each fix lives in its own file; S32_GAME_FIXES=0 turns them all off. */
+/* A fix for a bug in one game's own code, applied when an image with that file name (any image if NULL) loads and
+   its code matches the broken build exactly. Each fix lives in its own file; S32_GAME_FIXES=0 turns them all off. */
 struct game_fix {
     const char *game;
     const char *image;
@@ -24,5 +24,6 @@ extern const struct game_fix fix_zuma_revenge_capture;
 extern const struct game_fix fix_zuma_revenge_aspect;
 extern const struct game_fix fix_bioshock_infinite_displays;
 extern const struct game_fix fix_bioshock_infinite_physics;
+extern const struct game_fix fix_popcap_sound_release;
 
 #endif
