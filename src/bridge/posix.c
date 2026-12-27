@@ -966,6 +966,7 @@ static uint32_t guest_hostent(const struct hostent *h)
 }
 
 int s32_host_resolvable(const char *host);
+struct hostent *s32_own_host(const char *host);
 int s32_address_is_loopback(const void *address, int family);
 
 static uint32_t host_answer(const struct hostent *h)
@@ -980,7 +981,8 @@ BRIDGE(b_gethostbyname)
 {
     h_errno = HOST_NOT_FOUND;
     pthread_mutex_lock(&resolver);
-    uint32_t result = host_answer(s32_host_resolvable(AS(c, 0)) ? gethostbyname(AS(c, 0)) : NULL);
+    struct hostent *own = s32_own_host(AS(c, 0));
+    uint32_t result = host_answer(own ? own : s32_host_resolvable(AS(c, 0)) ? gethostbyname(AS(c, 0)) : NULL);
     pthread_mutex_unlock(&resolver);
     R32(c, result);
 }

@@ -66,6 +66,32 @@ int s32_host_resolvable(const char *host)
     return !s32_network_disabled() || !host || numeric_host(host) || s32_host_is_loopback(host);
 }
 
+/* macOS can hold back a lookup of this Mac's own name until someone allows the local network, and games ask at start. */
+struct hostent *s32_own_host(const char *host)
+{
+    enum { MOST = 16 };
+    static __thread char name[256];
+    static __thread struct in_addr found[MOST];
+    static __thread char *addresses[MOST + 1], *aliases[1];
+    static __thread struct hostent own;
+    struct ifaddrs *all;
+    if (!host || !*host || gethostname(name, sizeof(name)) != 0) return NULL;
+    name[sizeof(name) - 1] = 0;
+    if (strcasecmp(host, name) || getifaddrs(&all) != 0) return NULL;
+    int n = 0;
+    for (struct ifaddrs *i = all; i && n < MOST; i = i->ifa_next) {
+        if (!i->ifa_addr || i->ifa_addr->sa_family != AF_INET) continue;
+        if (!(i->ifa_flags & IFF_UP) || !(i->ifa_flags & IFF_MULTICAST) || (i->ifa_flags & IFF_POINTOPOINT)) continue;
+        found[n] = ((struct sockaddr_in *)(void *)i->ifa_addr)->sin_addr;
+        addresses[n] = (char *)&found[n];
+        ++n;
+    }
+    freeifaddrs(all);
+    addresses[n] = NULL;
+    own = (struct hostent){name, aliases, AF_INET, sizeof(struct in_addr), addresses};
+    return n ? &own : NULL;
+}
+
 static uint32_t string_list_size(char **list, uint32_t *count)
 {
     uint32_t bytes = 0, n = 0;
@@ -225,12 +251,13 @@ BRIDGE(b_gethostbyname2)
 {
     static __thread uint32_t previous;
     const char *name = AS(c, 0);
-    if (!name || !s32_host_resolvable(name)) {
+    struct hostent *own = A(c, 1) == AF_INET ? s32_own_host(name) : NULL;
+    if (!own && (!name || !s32_host_resolvable(name))) {
         R32(c, per_thread(&previous, 0));
         return;
     }
     pthread_mutex_lock(&database_lock);
-    uint32_t result = build_hostent(gethostbyname2(name, (int)A(c, 1)));
+    uint32_t result = build_hostent(own ? own : gethostbyname2(name, (int)A(c, 1)));
     pthread_mutex_unlock(&database_lock);
     R32(c, per_thread(&previous, result));
 }
