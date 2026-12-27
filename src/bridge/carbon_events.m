@@ -281,6 +281,17 @@ static uint32_t queue_take(int index)
     return event;
 }
 
+static void queue_put_back(uint32_t event, int index)
+{
+    struct cevent *e = event_for(event);
+    if (!e || e->queued) return;
+    queue_insert(event);
+    int at = queue_index(event);
+    if (at <= index) return;
+    memmove(queue + index + 1, queue + index, (size_t)(at - index) * sizeof(*queue));
+    queue[index] = event;
+}
+
 void carbon_event_post_priority(uint32_t event, int priority)
 {
     struct cevent *e = event_for(event);
@@ -2536,13 +2547,12 @@ static int classic_take(uint16_t mask, uint8_t record[16], int remove)
             ++k;
             continue;
         }
-        ++e->refs;
+        /* Out of the queue first: a handler can run a loop of its own, which must not find this event. */
+        queue_take(k);
         carbon_input_note_event(event);
         int32_t status = carbon_send(event, ensure_dispatcher(), 0);
         carbon_present_dirty();
-        int index = queue_index(event);
         if (status != eventNotHandledErr) {
-            if (index >= 0) carbon_event_release(queue_take(index));
             carbon_event_release(event);
             k = 0;
             continue;
@@ -2550,7 +2560,7 @@ static int classic_take(uint16_t mask, uint8_t record[16], int remove)
         int converts = classic_convert(e, record), wanted = converts && classic_wanted(e, record, mask);
         if (wanted && e->cls == kEventClassAppleEvent) high_level_waiting = 1;
         e->masked_out = converts && !wanted && !(e->cls == kEventClassMouse && e->kind != kEventMouseDown && e->kind != kEventMouseUp);
-        if (index >= 0 && !e->masked_out) carbon_event_release(queue_take(index));
+        if (e->masked_out) queue_put_back(event, k);
         carbon_event_release(event);
         if (wanted) return 1;
         k = 0;
