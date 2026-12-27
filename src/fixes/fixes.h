@@ -39,5 +39,7 @@ extern const struct game_fix fix_source_events_client;
 extern const struct game_fix fix_source_window;
 extern const struct game_fix fix_source_panels;
 extern const struct game_fix fix_source_shaders;
+extern const struct game_fix fix_age_of_wonders_3;
+extern const struct game_fix fix_age_of_wonders_3_debug;
 
 #endif
