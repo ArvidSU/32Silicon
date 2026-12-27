@@ -2106,7 +2106,9 @@ static int synthesized_param(struct cevent *e, uint32_t name, uint32_t desired, 
     NSEvent *native = e->native;
     int mouse = native && is_mouse_type([native type]);
     int keyboard = e->cls == kEventClassKeyboard;
-    int press = e->cls == kEventClassMouse && (e->kind == kEventMouseDown || e->kind == kEventMouseUp);
+    /* A control click is a copy of its mouse down and carries the same details. */
+    int press = (e->cls == kEventClassMouse && (e->kind == kEventMouseDown || e->kind == kEventMouseUp)) ||
+                (mouse && e->cls == kEventClassControl && e->kind == kEventControlClick);
     int drag = e->cls == kEventClassMouse && e->kind == kEventMouseDragged;
     switch (name) {
     case kEventParamMouseLocation: {
