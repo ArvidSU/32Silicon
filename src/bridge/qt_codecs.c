@@ -376,6 +376,7 @@ static struct codec codecs[] = {
     {QT_FOURCC('y', 'u', 'v', '2'), "Component Video", NULL, KIND_YUV, 0, 1, 1, 0, 0, 0, 0, 0},
     {QT_FOURCC('a', 'v', 'c', '1'), "H.264", NULL, KIND_VT, 0, 1, 1, 0, 0, 0, 0, 1},
     {QT_FOURCC('m', 'p', '4', 'v'), "MPEG-4 Video", NULL, KIND_VT, 0, 1, 1, 0, 0, 0, 0, 1},
+    {QT_FOURCC('h', '2', '6', '3'), "H.263", NULL, KIND_VT, 0, 0, 1, 0, 0, 0, 0, 1},
     {QT_FOURCC('h', 'v', 'c', '1'), "HEVC", NULL, KIND_VT, 0, 1, 1, 0, 0, 0, 0, 1},
     {QT_FOURCC('h', 'e', 'v', '1'), "HEVC", NULL, KIND_VT, 0, 0, 1, 0, 0, 0, 0, 1},
     {QT_FOURCC('r', 'l', 'e', ' '), "Animation", NULL, KIND_VT, 1, 1, 1, 0, 0, 0, 0, 1},
