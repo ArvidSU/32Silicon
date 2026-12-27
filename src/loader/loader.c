@@ -38,7 +38,10 @@ static struct gimage *binding;
 
 static uint32_t lookup_runtime(const char *name);
 static struct gimage *images_tail;
+static struct gimage *closed_images;
 static int image_count;
+static unsigned initialized_count;
+void (*loader_closing_hook)(struct gimage *image);
 
 struct term_func {
     uint32_t address;
@@ -609,6 +612,21 @@ static uint32_t lookup_depth(struct gimage *image, const char *name, int depth)
     return 0;
 }
 
+/* binding (or image) uses something at address; the library there must stay as long as it does */
+static uint32_t note_use(struct gimage *image, uint32_t address)
+{
+    static struct gimage *last;
+    if (!image || !address || (address >= image->low && address < image->high)) return address;
+    struct gimage *found = last && address >= last->low && address < last->high ? last : loader_image_at(address);
+    if (!found) return address;
+    last = found;
+    for (unsigned k = 0; k < image->nuses; ++k)
+        if (image->uses[k] == found) return address;
+    image->uses = realloc(image->uses, (image->nuses + 1) * sizeof(*image->uses));
+    image->uses[image->nuses++] = found;
+    return address;
+}
+
 uint32_t loader_lookup(struct gimage *image, const char *name)
 {
     return lookup_depth(image, name, 0);
@@ -639,7 +657,7 @@ static uint32_t resolve_symbol(struct gimage *image, const char *name, int ordin
     int flat = !(image->flags & MH_TWOLEVEL) || ordinal == DYNAMIC_LOOKUP_ORDINAL ||
                ordinal == (int8_t)BIND_SPECIAL_DYLIB_FLAT_LOOKUP;
     if (flat) {
-        uint32_t v = loader_lookup_global(name);
+        uint32_t v = note_use(image, loader_lookup_global(name));
         return v ? v : bridged(name, NULL, weak);
     }
     if (ordinal == SELF_LIBRARY_ORDINAL) {
@@ -655,11 +673,11 @@ static uint32_t resolve_symbol(struct gimage *image, const char *name, int ordin
             return v ? v : bridged(name, library, weak || dep->weak);
         }
     } else {
-        uint32_t v = loader_lookup_global(name);
+        uint32_t v = note_use(image, loader_lookup_global(name));
         return v ? v : bridged(name, NULL, weak);
     }
     uint32_t v = loader_lookup(target, name);
-    if (v) return weak_adjusted(name, v);
+    if (v) return note_use(image, weak_adjusted(name, v));
     v = lookup_runtime(name);
     if (v) return weak_adjusted(name, v);
     return bridged(name, library ? library : target->path, weak);
@@ -1286,6 +1304,15 @@ static void release_mapping(void *mapping, size_t size, int heap)
     else munmap(mapping, size);
 }
 
+static void append_image(struct gimage *image)
+{
+    image->index = image_count++;
+    image->next = NULL;
+    if (images_tail) images_tail->next = image;
+    else loader_images = image;
+    images_tail = image;
+}
+
 static struct gimage *open_bytes(const char *path, void *mapping, size_t size, int heap, struct gimage *parent,
                                  int is_main)
 {
@@ -1309,19 +1336,45 @@ static struct gimage *open_bytes(const char *path, void *mapping, size_t size, i
         free(image);
         return NULL;
     }
-    image->index = image_count++;
     image->runtime = in_runtime_directory(image->path);
-    if (images_tail) images_tail->next = image;
-    else loader_images = image;
-    images_tail = image;
+    append_image(image);
     build_exports(image);
     s32_debug("loader: mapped %s at 0x%08x-0x%08x (slide 0x%x, %s)", path, image->low, image->high,
               image->slide, image->dyld_info ? "compressed" : "classic");
     return image;
 }
 
+/* A closed library's memory stays where it is, so nothing that still points there can do harm. Opened again, it starts
+   from the file's contents. */
+static struct gimage *reopen_image(const char *path, struct gimage *parent)
+{
+    struct gimage **link = &closed_images;
+    while (*link && strcmp((*link)->path, path)) link = &(*link)->next;
+    struct gimage *image = *link;
+    struct stat st;
+    if (!image || stat(path, &st) || (size_t)st.st_size != image->mapping_size) return NULL;
+    *link = image->next;
+    for (unsigned k = 0; k < image->nsegments; ++k) {
+        const struct gsegment *s = &image->segments[k];
+        if (keeps_nothing(s)) continue;
+        uint32_t address = s->vmaddr + image->slide;
+        gmem_protect(address, s->vmsize, GPROT_RW);
+        memcpy(g2h(address), image->file + s->fileoff, s->filesize);
+        if (s->vmsize > s->filesize) memset(g2h(address + s->filesize), 0, s->vmsize - s->filesize);
+    }
+    for (unsigned k = 0; k < image->ndeps; ++k) image->deps[k].image = NULL;
+    image->parent = parent;
+    image->initialized = image->bound = image->protected_ = image->observed = 0;
+    image->nuses = 0;
+    append_image(image);
+    s32_debug("loader: %s starts afresh at 0x%08x", path, image->low);
+    return image;
+}
+
 static struct gimage *open_image(const char *path, struct gimage *parent, int is_main)
 {
+    struct gimage *again = is_main ? NULL : reopen_image(path, parent);
+    if (again) return again;
     int fd = open(path, O_RDONLY);
     if (fd < 0) {
         s32_error("%s: %s", path, strerror(errno));
@@ -1456,7 +1509,7 @@ static int run_weak_binds(struct gimage *image)
                 skip = uleb(&p, end);
             }
             if (!name) return fail(image->path, "weak bind without a symbol");
-            uint32_t value = coalesced_lookup(name, 0);
+            uint32_t value = note_use(image, coalesced_lookup(name, 0));
             for (uint64_t n = 0; n < count && value; ++n) {
                 if (!mapped4(address)) return fail(image->path, "weak bind outside the image");
                 write_bind(address, value, type, (int32_t)addend);
@@ -1608,6 +1661,7 @@ struct gimage *loader_load_memory(const char *name, const void *bytes, size_t si
     memcpy(copy, bytes, size);
     struct gimage *image = open_bytes(name, copy, size, 1, requester, 0);
     if (!image) return NULL;
+    image->permanent = 1;
     if (load_dependencies(image) != 0 || bind_all() != 0) return NULL;
     return image;
 }
@@ -1746,6 +1800,7 @@ void loader_run_initializers(struct gimage *image)
     for (unsigned k = 0; k < image->ndeps; ++k) {
         if (!image->deps[k].upward) loader_run_initializers(image->deps[k].image);
     }
+    image->order = ++initialized_count;
     if (image->init_routine) {
         const uint32_t args[] = {loader_process.argc, loader_process.argv, loader_process.envp,
                                  loader_process.apple, loader_process.program_vars};
@@ -1763,6 +1818,80 @@ void loader_run_terminators(void)
         cpu_call(t->address, NULL, 0);
         free(t);
     }
+}
+
+static int has_thread_locals(const struct gimage *image)
+{
+    for (unsigned k = 0; k < image->nsections; ++k)
+        if ((image->sections[k].flags & SECTION_TYPE) == S_THREAD_LOCAL_VARIABLES) return 1;
+    return 0;
+}
+
+static void mark_needed(struct gimage *image, uint8_t *needed)
+{
+    if (!image || needed[image->index]) return;
+    needed[image->index] = 1;
+    for (unsigned k = 0; k < image->ndeps; ++k) mark_needed(image->deps[k].image, needed);
+    for (unsigned k = 0; k < image->nuses; ++k) mark_needed(image->uses[k], needed);
+}
+
+static void run_own_terminators(const struct gimage *image)
+{
+    for (struct term_func **link = &terminators; *link;) {
+        struct term_func *t = *link;
+        if (t->address < image->low || t->address >= image->high) {
+            link = &t->next;
+            continue;
+        }
+        *link = t->next;
+        cpu_call(t->address, NULL, 0);
+        free(t);
+        link = &terminators;
+    }
+}
+
+static void remove_image(struct gimage *image)
+{
+    struct gimage *before = NULL;
+    for (struct gimage *k = loader_images; k; k = k->next) {
+        if (k->next == image) before = k;
+        if (k->index > image->index) --k->index;
+    }
+    if (before) before->next = image->next;
+    else loader_images = image->next;
+    if (images_tail == image) images_tail = before;
+    --image_count;
+    image->next = closed_images;
+    closed_images = image;
+}
+
+/* The last dlclose unloads a library and those that only it needed, but, as on a Mac, none that the program links to,
+   that another way of loading brought in, or that has Objective-C classes or thread-local variables. */
+int loader_dlclose(struct gimage *image)
+{
+    if (!image->opened) return image->permanent || image == loader_main ? 0 : -1;
+    if (--image->opened) return 0;
+    uint8_t *needed = calloc((size_t)image_count, 1);
+    struct gimage **leaving = calloc((size_t)image_count, sizeof(*leaving));
+    unsigned count = 0;
+    mark_needed(loader_main, needed);
+    for (struct gimage *k = loader_images; k; k = k->next)
+        if (k->permanent || k->opened || k->runtime || k->inserted || !k->protected_ || uses_objc(k) || has_thread_locals(k)) mark_needed(k, needed);
+    for (struct gimage *k = loader_images; k; k = k->next) {
+        if (needed[k->index]) continue;
+        unsigned at = count++;
+        for (; at && leaving[at - 1]->order < k->order; --at) leaving[at] = leaving[at - 1];
+        leaving[at] = k;
+    }
+    for (unsigned k = 0; k < count; ++k) {
+        s32_debug("loader: unloading %s", leaving[k]->path);
+        if (loader_closing_hook) loader_closing_hook(leaving[k]);
+        run_own_terminators(leaving[k]);
+    }
+    for (unsigned k = 0; k < count; ++k) remove_image(leaving[k]);
+    free(needed);
+    free(leaving);
+    return 0;
 }
 
 struct gimage *loader_image_at(uint32_t address)

@@ -113,6 +113,7 @@ static struct gimage *load_bundle_image(CFBundleRef b)
     if (!ok) return NULL;
     int created = 0;
     image = loader_dlopen(exe_path, loader_main, &created);
+    if (image) image->permanent = 1;
     if (image && created) {
         loader_run_initializers(image);
         bridge_notify_image_added(image);

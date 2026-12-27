@@ -84,6 +84,12 @@ struct gimage {
     int inserted;
     int heap_mapping;
     int index;
+    int permanent;    /* not from dlopen: it stays loaded, with all it needs */
+    unsigned opened;  /* dlopen calls that dlclose has not matched */
+    unsigned order;   /* when it was initialized */
+    struct gimage **uses; /* libraries it found symbols in without linking to them */
+    unsigned nuses;
+    uint32_t guest_path;
     struct gimage *next;
 };
 
@@ -111,6 +117,8 @@ int loader_file_has_i386(const char *path);
 struct gimage *loader_load_memory(const char *name, const void *bytes, size_t size, struct gimage *requester);
 void loader_run_inserted_initializers(void);
 struct gimage *loader_dlopen(const char *path, struct gimage *requester, int *created);
+int loader_dlclose(struct gimage *image);
+extern void (*loader_closing_hook)(struct gimage *image);
 int loader_setup_process(int argc, char **argv, char **envp);
 void loader_run_initializers(struct gimage *image);
 void loader_run_terminators(void);

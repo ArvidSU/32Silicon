@@ -16,6 +16,8 @@ Sources in tests/guest/:
   host_NAME/      a host dylib (arm64 and x86_64) built from every host_NAME/*.c into
                   build/guest/NAME/NAME.dylib, for programs that load a host library
                   through a bridge
+  plug_NAME/      i386 dylibs, build/guest/plug_NAME/X.dylib from each plug_NAME/X.c, for programs that load
+                  them; a first line `// needs: Y` links X to Y.dylib
   NAME.expected   expected stdout of NAME (every variant prints the same)
 
 A source whose first line is `// sdk: 10.6` compiles against the Mac OS X 10.6 SDK's
@@ -178,7 +180,7 @@ def find_programs():
         name = os.path.basename(path)
         if path.endswith('.c') or path.endswith('.m'):
             programs.append((name[:-2], [path]))
-        elif os.path.isdir(path) and not name.startswith(('lib', 'app_', 'host_')):
+        elif os.path.isdir(path) and not name.startswith(('lib', 'app_', 'host_', 'plug_')):
             sources = sorted(glob.glob(os.path.join(path, '*.c')))
             if sources:
                 programs.append((name, sources))
@@ -288,6 +290,21 @@ def build_host_libraries():
     return count
 
 
+def build_plugs():
+    count = 0
+    for folder in sorted(glob.glob(os.path.join(GUEST, 'plug_*', ''))):
+        name = os.path.basename(folder.rstrip('/'))
+        for src in sorted(glob.glob(os.path.join(folder, '*.c'))):
+            plug = os.path.splitext(os.path.basename(src))[0]
+            objects = compile_sources([src], os.path.join(OUT, 'obj', name), [])
+            first = open(src).readline().split()
+            needs = [os.path.join(OUT, name, first[2] + '.dylib')] if first[:2] == ['//', 'needs:'] else []
+            link(objects + needs, os.path.join(OUT, name, plug + '.dylib'), 'compressed',
+                 ['-dylib', '-install_name', '@loader_path/%s.dylib' % plug] + link_flags(src))
+            count += 1
+    return count
+
+
 def build_dylib():
     sources = sorted(glob.glob(os.path.join(GUEST, DYLIB, '*.c')))
     objects = compile_sources(sources, os.path.join(OUT, 'obj', DYLIB), [])
@@ -311,6 +328,7 @@ def main(argv):
     os.makedirs(OUT, exist_ok=True)
     dylibs = build_dylib()
     hosts = build_host_libraries()
+    build_plugs()
     count = 0
     for name, sources in find_programs():
         if unbuildable(sources, name):

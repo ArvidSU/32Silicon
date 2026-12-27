@@ -56,10 +56,11 @@ struct exit_handler {
     uint32_t function;
     uint32_t argument;
     int with_argument;
+    uint32_t library; /* an address in the library it belongs to */
 };
 
-static struct exit_handler exit_handlers[1024];
-static int exit_handler_count;
+static struct exit_handler *exit_handlers;
+static int exit_handler_count, exit_handler_room;
 static pthread_mutex_t exit_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 
 __attribute__((noreturn)) static void guest_exit(int status)
@@ -125,26 +126,42 @@ BRIDGE(b_assert_rtn)
     s32_guest_abort("assertion failure", c->ret);
 }
 
-static void add_exit_handler(uint32_t function, uint32_t argument, int with_argument)
+static void add_exit_handler(uint32_t function, uint32_t argument, int with_argument, uint32_t library)
 {
     pthread_mutex_lock(&exit_lock);
-    if (exit_handler_count < 1024) {
-        exit_handlers[exit_handler_count].function = function;
-        exit_handlers[exit_handler_count].argument = argument;
-        exit_handlers[exit_handler_count].with_argument = with_argument;
-        ++exit_handler_count;
+    if (exit_handler_count == exit_handler_room) {
+        exit_handler_room = exit_handler_room ? exit_handler_room * 2 : 256;
+        exit_handlers = realloc(exit_handlers, (size_t)exit_handler_room * sizeof(*exit_handlers));
+    }
+    exit_handlers[exit_handler_count++] = (struct exit_handler){function, argument, with_argument, library};
+    pthread_mutex_unlock(&exit_lock);
+}
+
+static void run_exit_handlers(uint32_t low, uint32_t high)
+{
+    pthread_mutex_lock(&exit_lock);
+    for (int k = exit_handler_count - 1; k >= 0; --k) {
+        struct exit_handler h = exit_handlers[k];
+        if (h.library < low || h.library >= high) continue;
+        memmove(&exit_handlers[k], &exit_handlers[k + 1], (size_t)(--exit_handler_count - k) * sizeof(h));
+        cpu_call(h.function, &h.argument, h.with_argument);
+        k = exit_handler_count;
     }
     pthread_mutex_unlock(&exit_lock);
 }
 
 void s32_add_exit_handler(uint32_t function, uint32_t argument, int with_argument)
 {
-    add_exit_handler(function, argument, with_argument);
+    add_exit_handler(function, argument, with_argument, function);
 }
 
-BRIDGE(b_atexit) { add_exit_handler(A(c, 0), 0, 0); R32(c, 0); }
-BRIDGE(b_cxa_atexit) { add_exit_handler(A(c, 0), A(c, 1), 1); R32(c, 0); }
-BRIDGE(b_cxa_finalize) { (void)c; }
+BRIDGE(b_atexit) { add_exit_handler(A(c, 0), 0, 0, A(c, 0)); R32(c, 0); }
+BRIDGE(b_cxa_atexit) { add_exit_handler(A(c, 0), A(c, 1), 1, A(c, 2) ? A(c, 2) : A(c, 0)); R32(c, 0); }
+BRIDGE(b_cxa_finalize)
+{
+    struct gimage *image = A(c, 0) ? loader_image_at(A(c, 0)) : NULL;
+    if (image) run_exit_handlers(image->low, image->high);
+}
 
 BRIDGE(b_stack_chk_fail)
 {
@@ -266,16 +283,11 @@ BRIDGE(b_dyld_get_image_vmaddr_slide)
     R32(c, image ? image->slide : 0);
 }
 
-static uint32_t image_name_cache[1024];
-
 uint32_t s32_guest_image_name(struct gimage *image)
 {
     if (!image) return 0;
-    if (image->index < 1024) {
-        if (!image_name_cache[image->index]) image_name_cache[image->index] = gstrdup(image->path);
-        return image_name_cache[image->index];
-    }
-    return gstrdup(image->path);
+    if (!image->guest_path) image->guest_path = gstrdup(image->path);
+    return image->guest_path;
 }
 
 BRIDGE(b_dyld_get_image_name) { R32(c, s32_guest_image_name(loader_image_index(A(c, 0)))); }
@@ -289,6 +301,23 @@ void bridge_notify_image_added(struct gimage *image)
         const uint32_t args[] = {image->header, image->slide};
         cpu_call(add_image_callbacks[k], args, 2);
     }
+}
+
+static uint32_t remove_image_callbacks[64];
+static int remove_image_callback_count;
+
+static void image_closing(struct gimage *image)
+{
+    if (image->initialized) run_exit_handlers(image->low, image->high);
+    for (int k = 0; k < remove_image_callback_count; ++k) {
+        const uint32_t args[] = {image->header, image->slide};
+        cpu_call(remove_image_callbacks[k], args, 2);
+    }
+}
+
+BRIDGE(b_dyld_register_func_for_remove_image)
+{
+    if (remove_image_callback_count < 64) remove_image_callbacks[remove_image_callback_count++] = A(c, 0);
 }
 
 BRIDGE(b_dyld_register_func_for_add_image)
@@ -699,6 +728,7 @@ static uint32_t add_image(struct gcall *c, const char *path, uint32_t options, s
         struct gimage *requester = loader_image_at(c->ret);
         int created = 0;
         image = loader_dlopen(path, requester ? requester : loader_main, &created);
+        if (image) image->permanent = 1;
         if (image && created) {
             loader_run_initializers(image);
             bridge_notify_image_added(image);
@@ -2495,7 +2525,7 @@ static const struct bridge_def defs[] = {
     BFN("__dyld_get_image_vmaddr_slide", b_dyld_get_image_vmaddr_slide),
     BFN("__dyld_get_image_name", b_dyld_get_image_name),
     BFN("__dyld_register_func_for_add_image", b_dyld_register_func_for_add_image),
-    BFN("__dyld_register_func_for_remove_image", b_dyld_nop),
+    BFN("__dyld_register_func_for_remove_image", b_dyld_register_func_for_remove_image),
     BFN("__NSGetExecutablePath", b_NSGetExecutablePath),
     BFN("__NSGetArgc", b_NSGetArgc),
     BFN("__NSGetArgv", b_NSGetArgv),
@@ -2701,5 +2731,6 @@ static const struct bridge_def defs[] = {
 
 void bridge_system_register(void)
 {
+    loader_closing_hook = image_closing;
     bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
 }
