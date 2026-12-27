@@ -2515,7 +2515,10 @@ static void set_title(struct cwindow *w, CFStringRef title)
     CFStringRef copy = CFStringCreateCopy(NULL, title ? title : CFSTR(""));
     if (w->title) CFRelease(w->title);
     w->title = copy;
-    if (w->ns) [w->ns setTitle:(NSString *)copy];
+    NSWindow *ns = w->ns;
+    NSString *text = (NSString *)copy;
+    if (pthread_main_np()) [ns setTitle:text];
+    else dispatch_async(dispatch_get_main_queue(), ^{ [ns setTitle:text]; });
     carbon_send_window_event(w->ref, kEventWindowTitleChanged);
 }
 
@@ -9209,17 +9212,65 @@ void s32_window_unregister_drawable_observer(uint32_t window_ref, void (*changed
     if (cocoa) remove_observer(cocoa->observers, &cocoa->nobservers, changed, context);
 }
 
+/* macOS stops a program that changes a window on another thread, which Carbon used to let pass */
+ON_MAIN(b_ActivateWindow)
+ON_MAIN(b_BringToFront)
+ON_MAIN(b_ChangeWindowAttributes)
+ON_MAIN(b_CollapseAllWindows)
+ON_MAIN(b_CollapseWindow)
+ON_MAIN(b_ConstrainWindowToScreen)
+ON_MAIN(b_CreateCustomWindow)
+ON_MAIN(b_CreateNewWindow)
+ON_MAIN(b_CreateWindowFromCollection)
+ON_MAIN(b_CreateWindowFromNib)
+ON_MAIN(b_CreateWindowFromResource)
+ON_MAIN(b_DetachSheetWindow)
+ON_MAIN(b_DisposeWindow)
+ON_MAIN(b_HIWindowChangeAttributes)
+ON_MAIN(b_HIWindowChangeClass)
+ON_MAIN(b_HIWindowConstrain)
+ON_MAIN(b_HIWindowCreate)
+ON_MAIN(b_HIWindowSetBounds)
+ON_MAIN(b_HideFloatingWindows)
+ON_MAIN(b_HideSheetWindow)
+ON_MAIN(b_HideWindow)
+ON_MAIN(b_MoveWindow)
+ON_MAIN(b_MoveWindowStructure)
+ON_MAIN(b_NewWindow)
+ON_MAIN(b_ReleaseWindow)
+ON_MAIN(b_RepositionWindow)
+ON_MAIN(b_ReshapeCustomWindow)
+ON_MAIN(b_ResizeWindow)
+ON_MAIN(b_SelectWindow)
+ON_MAIN(b_SendBehind)
+ON_MAIN(b_SetWindowBounds)
+ON_MAIN(b_SetWindowClass)
+ON_MAIN(b_SetWindowGroup)
+ON_MAIN(b_SetWindowGroupLevel)
+ON_MAIN(b_SetWindowGroupLevelOfType)
+ON_MAIN(b_SetWindowGroupParent)
+ON_MAIN(b_ShowFloatingWindows)
+ON_MAIN(b_ShowHide)
+ON_MAIN(b_ShowSheetWindow)
+ON_MAIN(b_ShowWindow)
+ON_MAIN(b_SizeWindow)
+ON_MAIN(b_TransitionWindow)
+ON_MAIN(b_TransitionWindowAndParent)
+ON_MAIN(b_TransitionWindowWithOptions)
+ON_MAIN(b_ZoomWindow)
+ON_MAIN(b_ZoomWindowIdeal)
+
 static const struct bridge_def defs[] = {
     BFN("_RegisterToolboxObjectClass", b_RegisterToolboxObjectClass),
     BFN("_UnregisterToolboxObjectClass", b_UnregisterToolboxObjectClass),
-    BFN("_CreateCustomWindow", b_CreateCustomWindow),
+    BFN("_CreateCustomWindow", b_CreateCustomWindow_main),
     BFN("_RegisterWindowDefinition", b_RegisterWindowDefinition),
-    BFN("_ReshapeCustomWindow", b_ReshapeCustomWindow),
+    BFN("_ReshapeCustomWindow", b_ReshapeCustomWindow_main),
     BFN("_GetWindowStructurePort", b_GetWindowStructurePort),
     BFN("_GetWindowWidgetHilite", b_GetWindowWidgetHilite),
     BFN("_GetNewWindow", b_GetNewWindow),
-    BFN("_CreateWindowFromResource", b_CreateWindowFromResource),
-    BFN("_CreateWindowFromCollection", b_CreateWindowFromCollection),
+    BFN("_CreateWindowFromResource", b_CreateWindowFromResource_main),
+    BFN("_CreateWindowFromCollection", b_CreateWindowFromCollection_main),
     BFN("_StoreWindowIntoCollection", b_StoreWindowIntoCollection),
     BFN("_GetNewCWindow", b_GetNewWindow),
     BFN("_NewWindowDefUPP", bridge_upp_new),
@@ -9227,11 +9278,11 @@ static const struct bridge_def defs[] = {
     BFN("_InvokeWindowDefUPP", bridge_upp_invoke4),
     BFN("_DragWindow", b_DragWindow),
     BFN("_GrowWindow", b_GrowWindow),
-    BFN("_ResizeWindow", b_ResizeWindow),
+    BFN("_ResizeWindow", b_ResizeWindow_main),
     BFN("_TrackGoAway", b_TrackGoAway),
     BFN("_TrackBox", b_TrackBox),
-    BFN("_ZoomWindow", b_ZoomWindow),
-    BFN("_ZoomWindowIdeal", b_ZoomWindowIdeal),
+    BFN("_ZoomWindow", b_ZoomWindow_main),
+    BFN("_ZoomWindowIdeal", b_ZoomWindowIdeal_main),
     BFN("_GetWindowStandardState", b_GetWindowStandardState),
     BFN("_SetWindowStandardState", b_SetWindowStandardState),
     BFN("_GetWindowUserState", b_GetWindowUserState),
@@ -9274,14 +9325,14 @@ static const struct bridge_def defs[] = {
     BFN("_SetWindowDefaultButton", b_SetWindowDefaultButton),
     BFN("_GetWindowCancelButton", b_GetWindowCancelButton),
     BFN("_SetWindowCancelButton", b_SetWindowCancelButton),
-    BFN("_HideFloatingWindows", b_HideFloatingWindows),
-    BFN("_ShowFloatingWindows", b_ShowFloatingWindows),
+    BFN("_HideFloatingWindows", b_HideFloatingWindows_main),
+    BFN("_ShowFloatingWindows", b_ShowFloatingWindows_main),
     BFN("_AreFloatingWindowsVisible", b_AreFloatingWindowsVisible),
     BFN("_IsWindowLatentVisible", b_IsWindowLatentVisible),
-    BFN("_CollapseAllWindows", b_CollapseAllWindows),
-    BFN("_ShowSheetWindow", b_ShowSheetWindow),
-    BFN("_HideSheetWindow", b_HideSheetWindow),
-    BFN("_DetachSheetWindow", b_DetachSheetWindow),
+    BFN("_CollapseAllWindows", b_CollapseAllWindows_main),
+    BFN("_ShowSheetWindow", b_ShowSheetWindow_main),
+    BFN("_HideSheetWindow", b_HideSheetWindow_main),
+    BFN("_DetachSheetWindow", b_DetachSheetWindow_main),
     BFN("_GetSheetWindowParent", b_GetSheetWindowParent),
     BFN("_OpenDrawer", b_OpenDrawer),
     BFN("_CloseDrawer", b_CloseDrawer),
@@ -9295,9 +9346,9 @@ static const struct bridge_def defs[] = {
     BFN("_GetDrawerOffsets", b_GetDrawerOffsets),
     BFN("_SetDrawerOffsets", b_SetDrawerOffsets),
     BFN("_HIWindowCopyDrawers", b_HIWindowCopyDrawers),
-    BFN("_TransitionWindow", b_TransitionWindow),
-    BFN("_TransitionWindowAndParent", b_TransitionWindowAndParent),
-    BFN("_TransitionWindowWithOptions", b_TransitionWindowWithOptions),
+    BFN("_TransitionWindow", b_TransitionWindow_main),
+    BFN("_TransitionWindowAndParent", b_TransitionWindowAndParent_main),
+    BFN("_TransitionWindowWithOptions", b_TransitionWindowWithOptions_main),
     BFN("_DragTheRgn", b_DragGrayRgn),
     BFN("_IsWindowUpdatePending", b_IsWindowUpdatePending),
     BFN("_CheckUpdate", b_CheckUpdate),
@@ -9326,20 +9377,20 @@ static const struct bridge_def defs[] = {
     BFN("_NewWindowPaintUPP", bridge_upp_new),
     BFN("_DisposeWindowPaintUPP", bridge_upp_dispose),
     BFN("_InvokeWindowPaintUPP", bridge_upp_invoke6),
-    BFN("_NewWindow", b_NewWindow),
-    BFN("_NewCWindow", b_NewWindow),
+    BFN("_NewWindow", b_NewWindow_main),
+    BFN("_NewCWindow", b_NewWindow_main),
     BFN("_GetWTitle", b_GetWTitle),
-    BFN("_SetWindowClass", b_SetWindowClass),
-    BFN("_HIWindowChangeClass", b_HIWindowChangeClass),
-    BFN("_HIWindowCreate", b_HIWindowCreate),
+    BFN("_SetWindowClass", b_SetWindowClass_main),
+    BFN("_HIWindowChangeClass", b_HIWindowChangeClass_main),
+    BFN("_HIWindowCreate", b_HIWindowCreate_main),
     BFN("_IsValidWindowClass", b_IsValidWindowClass),
     BFN("_GetAvailableWindowAttributes", b_GetAvailableWindowAttributes),
     BFN("_HIWindowIsAttributeAvailable", b_HIWindowIsAttributeAvailable),
-    BFN("_HIWindowChangeAttributes", b_HIWindowChangeAttributes),
+    BFN("_HIWindowChangeAttributes", b_HIWindowChangeAttributes_main),
     BFN("_HIWindowTestAttribute", b_HIWindowTestAttribute),
     BFN("_HIWindowChangeFeatures", b_HIWindowChangeFeatures),
     BFN("_GetWindowFeatures", b_GetWindowFeatures),
-    BFN("_ReleaseWindow", b_ReleaseWindow),
+    BFN("_ReleaseWindow", b_ReleaseWindow_main),
     BFN("_RetainWindow", b_RetainWindow),
     BFN("_GetWindowList", b_GetWindowList),
     BFN("_GetNextWindow", b_GetNextWindow),
@@ -9357,10 +9408,10 @@ static const struct bridge_def defs[] = {
     BFN("_HIWindowCopyShape", b_HIWindowCopyShape),
     BFN("_GetWindowStructureWidths", b_GetWindowStructureWidths),
     BFN("_HIWindowGetBounds", b_HIWindowGetBounds),
-    BFN("_HIWindowSetBounds", b_HIWindowSetBounds),
-    BFN("_MoveWindowStructure", b_MoveWindowStructure),
-    BFN("_ConstrainWindowToScreen", b_ConstrainWindowToScreen),
-    BFN("_HIWindowConstrain", b_HIWindowConstrain),
+    BFN("_HIWindowSetBounds", b_HIWindowSetBounds_main),
+    BFN("_MoveWindowStructure", b_MoveWindowStructure_main),
+    BFN("_ConstrainWindowToScreen", b_ConstrainWindowToScreen_main),
+    BFN("_HIWindowConstrain", b_HIWindowConstrain_main),
     BFN("_GetAvailableWindowPositioningBounds", b_GetAvailableWindowPositioningBounds),
     BFN("_GetAvailableWindowPositioningRegion", b_GetAvailableWindowPositioningRegion),
     BFN("_HIWindowGetAvailablePositioningBounds", b_HIWindowGetAvailablePositioningBounds),
@@ -9379,7 +9430,7 @@ static const struct bridge_def defs[] = {
     BFN("_GetWindowGroupContents", b_GetWindowGroupContents),
     BFN("_GetWindowGroupAttributes", b_GetWindowGroupAttributes),
     BFN("_GetWindowGroupLevelOfType", b_GetWindowGroupLevelOfType),
-    BFN("_SetWindowGroupLevelOfType", b_SetWindowGroupLevelOfType),
+    BFN("_SetWindowGroupLevelOfType", b_SetWindowGroupLevelOfType_main),
     BFN("_GetWindowGroupOwner", b_GetWindowGroupOwner),
     BFN("_SetWindowGroupOwner", b_SetWindowGroupOwner),
     BFN("_GetWindowGroupRetainCount", b_GetWindowGroupRetainCount),
@@ -9398,15 +9449,15 @@ static const struct bridge_def defs[] = {
     BFN("_HIWindowGetScaleMode", b_HIWindowGetScaleMode),
     BFN("_HIGrowBoxViewIsTransparent", b_HIGrowBoxViewIsTransparent),
     BFN("_HIGrowBoxViewSetTransparent", b_HIGrowBoxViewSetTransparent),
-    BFN("_CreateNewWindow", b_CreateNewWindow),
-    BFN("_DisposeWindow", b_DisposeWindow),
-    BFN("_ShowWindow", b_ShowWindow),
-    BFN("_HideWindow", b_HideWindow),
-    BFN("_ShowHide", b_ShowHide),
-    BFN("_SelectWindow", b_SelectWindow),
-    BFN("_BringToFront", b_BringToFront),
-    BFN("_SendBehind", b_SendBehind),
-    BFN("_ActivateWindow", b_ActivateWindow),
+    BFN("_CreateNewWindow", b_CreateNewWindow_main),
+    BFN("_DisposeWindow", b_DisposeWindow_main),
+    BFN("_ShowWindow", b_ShowWindow_main),
+    BFN("_HideWindow", b_HideWindow_main),
+    BFN("_ShowHide", b_ShowHide_main),
+    BFN("_SelectWindow", b_SelectWindow_main),
+    BFN("_BringToFront", b_BringToFront_main),
+    BFN("_SendBehind", b_SendBehind_main),
+    BFN("_ActivateWindow", b_ActivateWindow_main),
     BFN("_FrontWindow", b_FrontWindow),
     BFN("_FrontNonFloatingWindow", b_FrontNonFloatingWindow),
     BFN("_ActiveNonFloatingWindow", b_ActiveNonFloatingWindow),
@@ -9416,16 +9467,16 @@ static const struct bridge_def defs[] = {
     BFN("_IsWindowActive", b_IsWindowActive),
     BFN("_IsValidWindowPtr", b_IsValidWindowPtr),
     BFN("_IsWindowCollapsed", b_IsWindowCollapsed),
-    BFN("_CollapseWindow", b_CollapseWindow),
+    BFN("_CollapseWindow", b_CollapseWindow_main),
     BFN("_GetWindowClass", b_GetWindowClass),
     BFN("_GetWindowAttributes", b_GetWindowAttributes),
-    BFN("_ChangeWindowAttributes", b_ChangeWindowAttributes),
+    BFN("_ChangeWindowAttributes", b_ChangeWindowAttributes_main),
     BFN("_GetWindowBounds", b_GetWindowBounds),
-    BFN("_SetWindowBounds", b_SetWindowBounds),
+    BFN("_SetWindowBounds", b_SetWindowBounds_main),
     BFN("_GetWindowPortBounds", b_GetWindowPortBounds),
-    BFN("_SizeWindow", b_SizeWindow),
-    BFN("_MoveWindow", b_MoveWindow),
-    BFN("_RepositionWindow", b_RepositionWindow),
+    BFN("_SizeWindow", b_SizeWindow_main),
+    BFN("_MoveWindow", b_MoveWindow_main),
+    BFN("_RepositionWindow", b_RepositionWindow_main),
     BFN("_SetWindowTitleWithCFString", b_SetWindowTitleWithCFString),
     BFN("_CopyWindowTitleAsCFString", b_CopyWindowTitleAsCFString),
     BFN("_SetWTitle", b_SetWTitle),
@@ -9442,11 +9493,11 @@ static const struct bridge_def defs[] = {
     BFN("_ReleaseWindowGroup", b_ReleaseWindowGroup),
     BFN("_RetainWindowGroup", b_RetainWindowGroup),
     BFN("_GetWindowGroupOfClass", b_GetWindowGroupOfClass),
-    BFN("_SetWindowGroupParent", b_SetWindowGroupParent),
+    BFN("_SetWindowGroupParent", b_SetWindowGroupParent_main),
     BFN("_ChangeWindowGroupAttributes", b_ChangeWindowGroupAttributes),
-    BFN("_SetWindowGroup", b_SetWindowGroup),
+    BFN("_SetWindowGroup", b_SetWindowGroup_main),
     BFN("_GetWindowGroup", b_GetWindowGroup),
-    BFN("_SetWindowGroupLevel", b_SetWindowGroupLevel),
+    BFN("_SetWindowGroupLevel", b_SetWindowGroupLevel_main),
     BFN("_GetWindowGroupLevel", b_GetWindowGroupLevel),
     BFN("_FindWindow", b_FindWindow),
     BFN("_GetWindowPort", b_GetWindowPort),
@@ -9477,7 +9528,7 @@ static const struct bridge_def defs[] = {
     BFN("_CreateNibReference", b_CreateNibReference),
     BFN("_CreateNibReferenceWithCFBundle", b_CreateNibReferenceWithCFBundle),
     BFN("_DisposeNibReference", b_DisposeNibReference),
-    BFN("_CreateWindowFromNib", b_CreateWindowFromNib),
+    BFN("_CreateWindowFromNib", b_CreateWindowFromNib_main),
     BFN("_SetMenuBarFromNib", b_SetMenuBarFromNib),
     BFN("_CreateMenuBarFromNib", b_CreateMenuBarFromNib),
     BFN("_CreateMenuFromNib", b_CreateMenuFromNib),

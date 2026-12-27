@@ -2658,6 +2658,8 @@ void carbon_drag_toolbar_release_window(struct cwindow *w)
     x->proxy_path = NULL;
 }
 
+ON_MAIN(b_SetWindowModified)
+
 static const struct bridge_def defs[] = {
     BFN("_HIToolbarCreate", b_HIToolbarCreate),
     BFN("_HIToolbarCopyIdentifier", b_HIToolbarCopyIdentifier),
@@ -2760,7 +2762,7 @@ static const struct bridge_def defs[] = {
     BFN("_SetWindowProxyIcon", b_SetWindowProxyIcon),
     BFN("_GetWindowProxyIcon", b_GetWindowProxyIcon),
     BFN("_RemoveWindowProxy", b_RemoveWindowProxy),
-    BFN("_SetWindowModified", b_SetWindowModified),
+    BFN("_SetWindowModified", b_SetWindowModified_main),
     BFN("_IsWindowModified", b_IsWindowModified),
     BFN("_BeginWindowProxyDrag", b_BeginWindowProxyDrag),
     BFN("_EndWindowProxyDrag", b_EndWindowProxyDrag),

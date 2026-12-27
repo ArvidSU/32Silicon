@@ -872,6 +872,12 @@ int s32_try_on_main(void (^block)(void))
     return ran;
 }
 
+void s32_bridge_on_main(struct gcall *c, bridge_fn fn)
+{
+    if (pthread_main_np()) fn(c);
+    else dispatch_sync(dispatch_get_main_queue(), ^{ fn(c); });
+}
+
 static uint32_t remote_call(uint32_t proc, uint32_t parameter)
 {
     if (pthread_main_np()) return (uint32_t)cpu_call(proc, &parameter, 1);

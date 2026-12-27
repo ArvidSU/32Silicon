@@ -198,6 +198,9 @@ static inline void s32_time_field_to_host(void *base, size_t offset)
     memcpy((char *)base + offset, &v, 8);
 }
 int s32_try_on_main(void (^block)(void));
+void s32_bridge_on_main(struct gcall *c, bridge_fn fn);
+/* name_main runs the bridge name on the main thread, whichever thread calls it */
+#define ON_MAIN(name) static void name##_main(struct gcall *c) { s32_bridge_on_main(c, name); }
 const char *s32_system_file(const char *path);
 struct stat;
 void s32_stat_out(uint32_t address, const struct stat *s, int wide);
