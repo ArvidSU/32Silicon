@@ -113,7 +113,18 @@ static void write_back(const struct gmapping *m, uint64_t start, uint64_t end)
     }
 }
 
-static void release_range(uint32_t start, uint32_t size)
+static void forget_range(uint64_t start, uint64_t end, uint64_t keep, uint64_t keep_end)
+{
+    if (keep_end <= start || keep >= end || keep >= keep_end) {
+        if (end > start) gmem_forget((uint32_t)start, (uint32_t)(end - start));
+        return;
+    }
+    if (keep > start) gmem_forget((uint32_t)start, (uint32_t)(keep - start));
+    if (end > keep_end) gmem_forget((uint32_t)keep_end, (uint32_t)(end - keep_end));
+}
+
+/* with again set, the range is about to be mapped anew and stays taken until then */
+static void release_range(uint32_t start, uint32_t size, int again)
 {
     uint64_t end = (uint64_t)start + size;
     uint64_t hp = gmem_host_page();
@@ -131,7 +142,7 @@ static void release_range(uint32_t start, uint32_t size)
             oe = me;
             shmdt(g2h(m.start));
             host_blank(ms, m.size);
-            gmem_forget(m.start, m.size);
+            forget_range(ms, me, start, again ? end : start);
         } else if (m.kind == MAP_KIND_HOST) {
             /* a host page goes back once the program has let go of all of it */
             if (gmem_code_hook) gmem_code_hook((uint32_t)os, (uint32_t)(oe - os), 0);
@@ -146,10 +157,10 @@ static void release_range(uint32_t start, uint32_t size)
                 continue;
             }
             host_blank(os, oe - os);
-            gmem_forget((uint32_t)os, (uint32_t)(oe - os));
+            forget_range(os, oe, start, again ? end : start);
         } else {
             write_back(&m, os, oe);
-            gmem_unmap((uint32_t)os, (uint32_t)(oe - os));
+            if (!again) gmem_unmap((uint32_t)os, (uint32_t)(oe - os));
         }
         mappings[k] = mappings[--mapping_count];
         int pieces = 0;
@@ -172,7 +183,7 @@ static void release_range(uint32_t start, uint32_t size)
     }
     uint64_t cursor = start;
     end = round_up(end, GMEM_PAGE);
-    while (cursor < end) {
+    while (cursor < end && !again) {
         uint64_t gap_end = end, next = end;
         for (int k = 0; k < mapping_count; ++k) {
             uint64_t ms = mappings[k].start, me = ms + mappings[k].size;
@@ -205,7 +216,7 @@ static uint32_t guest_mmap(uint32_t address, uint32_t length, int prot, int flag
         *error = EINVAL;
         return G_MAP_FAILED;
     }
-    if (fixed) release_range(address, (uint32_t)round_up(length, GMEM_PAGE));
+    if (fixed) release_range(address, (uint32_t)round_up(length, GMEM_PAGE), 1);
     if (flags & G_MAP_ANON) {
         uint32_t result = gmem_map(address, length, prot & GPROT_RWX, fixed);
         if (!result) {
@@ -339,7 +350,7 @@ BRIDGE(b_munmap)
         R32(c, (uint32_t)-1);
         return;
     }
-    release_range(address, (uint32_t)round_up(length, GMEM_PAGE));
+    release_range(address, (uint32_t)round_up(length, GMEM_PAGE), 0);
     R32(c, 0);
 }
 
@@ -433,7 +444,7 @@ BRIDGE(b_shmdt)
         if (mappings[k].kind == MAP_KIND_SYSV && mappings[k].start == address) {
             uint32_t size = mappings[k].size;
             pthread_mutex_unlock(&mappings_lock);
-            release_range(address, size);
+            release_range(address, size, 0);
             R32(c, 0);
             return;
         }
@@ -1520,7 +1531,7 @@ BRIDGE(b_mach_vm_region) { region(c, 1, A(c, 1), A(c, 2), A(c, 3), A(c, 4), A(c,
 
 BRIDGE(b_vm_deallocate)
 {
-    if (A(c, 2)) release_range(A(c, 1) & ~(uint32_t)(GMEM_PAGE - 1), (uint32_t)round_up(A(c, 2), GMEM_PAGE));
+    if (A(c, 2)) release_range(A(c, 1) & ~(uint32_t)(GMEM_PAGE - 1), (uint32_t)round_up(A(c, 2), GMEM_PAGE), 0);
     R32(c, KERN_SUCCESS);
 }
 

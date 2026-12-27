@@ -479,6 +479,34 @@ static uint32_t map_locked(uint32_t address, uint32_t size, int prot)
     return address;
 }
 
+static void drop_spare(uint32_t host)
+{
+    uint32_t n = guest_per_host();
+    if (host_page_used(host)) return;
+    memset(pages + host * n, 0, n);
+    pages_freed(host * n, n);
+}
+
+static void unmap_locked(uint32_t address, uint32_t size)
+{
+    if (address < GMEM_LOW) open_low_locked();
+    uint32_t first = address >> 12, end = (uint32_t)(((uint64_t)address + size) >> 12);
+    for (uint32_t page = first; page < end;) {
+        if (!pages[page]) {
+            ++page;
+            continue;
+        }
+        uint32_t run = page;
+        while (run < end && pages[run]) ++run;
+        memset(pages + page, 0, run - page);
+        pages_freed(page, run - page);
+        drop_spare(page / guest_per_host());
+        drop_spare((run - 1) / guest_per_host());
+        host_release(page << 12, (run - page) << 12);
+        page = run;
+    }
+}
+
 void (*gmem_code_hook)(uint32_t address, uint32_t size, int written);
 void (*gmem_share_hook)(void);
 void (*gmem_faults_hook)(void);
@@ -492,7 +520,11 @@ uint32_t gmem_map(uint32_t address, uint32_t size, int prot, int fixed)
     uint32_t result = 0;
     if (fixed) {
         pages_changing_locked();
-        if (range_ok(address, size)) result = map_locked(address, size, prot);
+        if (range_ok(address, size)) {
+            /* in one step, or another thread is given the range in between */
+            unmap_locked(address, size);
+            result = map_locked(address, size, prot);
+        }
     } else {
         if (address) tag_parked_locked();
         if (address && range_ok(address & ~(uint32_t)(GMEM_PAGE - 1), size) &&
@@ -528,14 +560,6 @@ uint32_t gmem_map_top_down(uint32_t size, uint32_t below, int prot)
     return result;
 }
 
-static void drop_spare(uint32_t host)
-{
-    uint32_t n = guest_per_host();
-    if (host_page_used(host)) return;
-    memset(pages + host * n, 0, n);
-    pages_freed(host * n, n);
-}
-
 void gmem_spare(uint32_t address, uint32_t size)
 {
     if (!size || identity_mode || !range_ok(address, size)) return;
@@ -555,22 +579,7 @@ int gmem_unmap(uint32_t address, uint32_t size)
     if (gmem_code_hook) gmem_code_hook(address, size, 0);
     os_unfair_lock_lock(&map_lock);
     pages_changing_locked();
-    if (address < GMEM_LOW) open_low_locked();
-    uint32_t first = address >> 12, end = (uint32_t)(((uint64_t)address + size) >> 12);
-    for (uint32_t page = first; page < end;) {
-        if (!pages[page]) {
-            ++page;
-            continue;
-        }
-        uint32_t run = page;
-        while (run < end && pages[run]) ++run;
-        memset(pages + page, 0, run - page);
-        pages_freed(page, run - page);
-        drop_spare(page / guest_per_host());
-        drop_spare((run - 1) / guest_per_host());
-        host_release(page << 12, (run - page) << 12);
-        page = run;
-    }
+    unmap_locked(address, size);
     os_unfair_lock_unlock(&map_lock);
     return 0;
 }
