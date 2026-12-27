@@ -123,6 +123,51 @@ static void post_carbon_mouse(NSEventType type, NSInteger clicks)
     carbon_event_release(event);
 }
 
+static void areas_under_pointer(NSView *view, NSPoint location, NSMutableArray *found)
+{
+    NSPoint point = [view convertPoint:location fromView:nil];
+    for (NSTrackingArea *area in [view trackingAreas]) {
+        NSRect rect = [area options] & NSTrackingInVisibleRect ? [view visibleRect] : [area rect];
+        if ([area options] & NSTrackingMouseEnteredAndExited && NSMouseInRect(point, rect, [view isFlipped]))
+            [found addObject:area];
+    }
+    for (NSView *child in [view subviews])
+        if (![child isHidden]) areas_under_pointer(child, location, found);
+}
+
+static void refresh_tracking_areas(NSView *view)
+{
+    [view updateTrackingAreas];
+    for (NSView *child in [view subviews]) refresh_tracking_areas(child);
+}
+
+static void cross_tracking_areas(NSWindow *window, NSPoint location)
+{
+    static NSMutableArray *inside;
+    static NSRect refreshed;
+    if (window && !NSEqualRects(refreshed, [window frame])) {
+        refreshed = [window frame];
+        refresh_tracking_areas([window contentView]);
+    }
+    NSMutableArray *now = [NSMutableArray array];
+    if (window) areas_under_pointer([window contentView], location, now);
+    NSArray *before = [[inside retain] autorelease];
+    [inside release];
+    inside = [now retain];
+    for (int entered = 0; entered < 2; ++entered) {
+        for (NSTrackingArea *area in entered ? now : before) {
+            if ([entered ? before : now containsObject:area]) continue;
+            NSEvent *event = [NSEvent enterExitEventWithType:entered ? NSEventTypeMouseEntered : NSEventTypeMouseExited
+                                                    location:location modifierFlags:0
+                                                   timestamp:[[NSProcessInfo processInfo] systemUptime]
+                                                windowNumber:[window windowNumber] context:nil eventNumber:0
+                                              trackingNumber:0 userData:NULL];
+            SEL action = entered ? @selector(mouseEntered:) : @selector(mouseExited:);
+            if ([[area owner] respondsToSelector:action]) [[area owner] performSelector:action withObject:event];
+        }
+    }
+}
+
 static void post_mouse(NSEventType type, NSInteger clicks)
 {
     point_held = 0;
@@ -142,6 +187,7 @@ static void post_mouse(NSEventType type, NSInteger clicks)
         return;
     }
     NSPoint location = window ? [window convertPointFromScreen:pointer] : pointer;
+    if (s32_headless() && type == NSEventTypeMouseMoved) cross_tracking_areas(window, location);
     NSEvent *event = [NSEvent mouseEventWithType:type location:location modifierFlags:0
                                        timestamp:[[NSProcessInfo processInfo] systemUptime]
                                     windowNumber:window ? [window windowNumber] : 0 context:nil eventNumber:0
@@ -248,6 +294,20 @@ static void post_key(uint16_t code, unichar character, uint32_t modifiers)
 {
     post_key_event(code, character ? [NSString stringWithCharacters:&character length:1] : key_characters(code), 0, modifiers);
     defer_key(0.08, NSEventTypeKeyUp, code, character, modifiers);
+}
+
+static void queue_key(uint16_t code, int up)
+{
+    static const NSUInteger flags[] = {0x100010, 0x100008, 0x20002, 0x10000, 0x80020, 0x40001, 0x20004, 0x80040, 0x42000};
+    int modifier = code >= 54 && code <= 62;
+    NSString *characters = modifier ? @"" : key_characters(code);
+    s32_input_hold_key(code, !up);
+    s32_event_poll_reset();
+    [NSApp postEvent:[NSEvent keyEventWithType:modifier ? NSEventTypeFlagsChanged : up ? NSEventTypeKeyUp : NSEventTypeKeyDown
+                                      location:pointer modifierFlags:modifier && !up ? flags[code - 54] : 0
+                                     timestamp:[[NSProcessInfo processInfo] systemUptime] windowNumber:0 context:nil
+                                    characters:characters charactersIgnoringModifiers:characters isARepeat:NO keyCode:code]
+             atStart:NO];
 }
 
 static void type_text(const char *text)
@@ -636,6 +696,12 @@ static void perform(const char *action, const char *argument)
         }
         if (k[0] && !k[1] && !isdigit((unsigned char)k[0])) post_key(key_code_for((unichar)k[0]), (unichar)k[0], modifiers);
         else post_key((uint16_t)atoi(k), 0, modifiers);
+    } else if (!strcmp(action, "hold")) {
+        uint16_t code = (uint16_t)atoi(argument);
+        const char *comma = strchr(argument, ',');
+        double seconds = comma ? atof(comma + 1) : 1;
+        queue_key(code, 0);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ queue_key(code, 1); });
     } else if (!strcmp(action, "hidkey")) {
         uint32_t usage = (uint32_t)strtoul(argument, NULL, 0);
         int delivered = s32_iohid_key(usage, 1);
