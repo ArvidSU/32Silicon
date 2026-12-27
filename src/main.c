@@ -197,6 +197,14 @@ static uint32_t count_strings(uint32_t array)
     return n;
 }
 
+/* What the initializers left on the stack would be main's uninitialized variables. On a Mac dyld's own frames lie
+   between the two, so a program never meets its own leftovers there (Deus Ex stores through such a pointer). */
+static void clear_stack_below(uint32_t sp)
+{
+    enum { CLEARED = 256 * 1024 };
+    memset(g2h(sp - CLEARED), 0, CLEARED);
+}
+
 static uint32_t kernel_stack(void)
 {
     struct gthread *t = gthread_attach();
@@ -212,6 +220,7 @@ static uint32_t kernel_stack(void)
     for (uint32_t k = 0; k <= argc; ++k, p += 4) gw32(p, gr32(loader_process.argv + 4 * k));
     for (uint32_t k = 0; k <= envc; ++k, p += 4) gw32(p, gr32(loader_process.envp + 4 * k));
     for (uint32_t k = 0; k <= applec; ++k, p += 4) gw32(p, gr32(loader_process.apple + 4 * k));
+    clear_stack_below(sp);
     return sp;
 }
 
@@ -441,6 +450,7 @@ int main(int argc, char **argv)
     if (loader_main->entry_is_main) {
         const uint32_t args[] = {loader_process.argc, loader_process.argv, loader_process.envp,
                                  loader_process.apple};
+        clear_stack_below(gthread_attach()->stack_high);
         uint32_t status = (uint32_t)cpu_call(loader_main->entry, args, 4);
         bridge_guest_exit((int)status);
     }
