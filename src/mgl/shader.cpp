@@ -45,9 +45,35 @@ static EShLanguage language(int stage)
 
 static const EShMessages messages = (EShMessages)(EShMsgSpvRules | EShMsgVulkanRules);
 
+static size_t word_at(const std::string &s, const char *word, size_t from)
+{
+    const size_t n = strlen(word);
+    auto part = [&](size_t at) { return at < s.size() && (isalnum((unsigned char)s[at]) || s[at] == '_'); };
+    for (size_t at = s.find(word, from); at != std::string::npos; at = s.find(word, at + 1))
+        if (!(at && part(at - 1)) && !part(at + n)) return at;
+    return std::string::npos;
+}
+
+/* glslang has no subroutines, but the eON games only declare a subroutine type at the top of every shader. */
+static void drop_unused_subroutine_types(std::string &text)
+{
+    std::vector<std::pair<size_t, size_t>> types;
+    for (size_t at = word_at(text, "subroutine", 0); at != std::string::npos; at = word_at(text, "subroutine", at + 1)) {
+        size_t line = text.rfind('\n', at), first = text.find_first_not_of(" \t", line == std::string::npos ? 0 : line + 1);
+        if (text[first] == '#' || text.compare(first, 2, "//") == 0) continue;
+        size_t next = text.find_first_not_of(" \t\r\n", at + strlen("subroutine")), end = text.find(';', at);
+        if (next == std::string::npos || end == std::string::npos || text[next] == '(' || word_at(text, "uniform", next) == next) return;
+        types.push_back({at, end + 1});
+    }
+    for (const auto &t : types)
+        for (size_t k = t.first; k < t.second; ++k)
+            if (text[k] != '\n') text[k] = ' ';
+}
+
 static std::string prepared(int stage, const char *source, unsigned extra, std::set<std::string> *rect = nullptr)
 {
     std::string text = source;
+    drop_unused_subroutine_types(text);
     if (mgl_glsl::legacy_source(text, nullptr)) return mgl_glsl::rewrite(stage, text, extra, rect);
     size_t at = text.find("#version");
     if (at == std::string::npos) return "#version 150\n" + text;

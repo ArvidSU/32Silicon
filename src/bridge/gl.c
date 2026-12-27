@@ -1542,6 +1542,42 @@ BRIDGE(b_glShaderSource)
     if (sources != small) free(sources);
 }
 
+/* OpenGL describes this one by the calls it stands for, which may be ours or the Metal layer's */
+static uint32_t gl_step(const char *name, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    const uint32_t args[] = {a, b, c, d};
+    return (uint32_t)cpu_call(bridge_lookup(name), args, 4);
+}
+
+void s32_gl_one_stage_program(struct gcall *c)
+{
+    uint32_t count = A(c, 1), strings = A(c, 2), shader = gl_step("_glCreateShader", A(c, 0), 0, 0, 0), program = 0;
+    if (shader) {
+        gl_step("_glShaderSource", shader, count, strings, 0);
+        gl_step("_glCompileShader", shader, 0, 0, 0);
+        program = gl_step("_glCreateProgram", 0, 0, 0, 0);
+        if (program) {
+            gl_step("_glProgramParameteri", program, 0x8258 /* GL_PROGRAM_SEPARABLE */, 1, 0);
+            gl_step("_glAttachShader", program, shader, 0, 0);
+            gl_step("_glLinkProgram", program, 0, 0, 0);
+            gl_step("_glDetachShader", program, shader, 0, 0);
+        }
+        gl_step("_glDeleteShader", shader, 0, 0, 0);
+    }
+    R32(c, program);
+}
+
+extern void glTransformFeedbackVaryings(GLuint program, GLsizei count, const GLchar *const *names, GLenum mode);
+
+BRIDGE(b_glTransformFeedbackVaryings)
+{
+    GLsizei count = (GLsizei)A(c, 1);
+    const GLchar *small[16];
+    const GLchar **names = count > 0 && A(c, 2) ? guest_string_array(A(c, 2), count, small, 16) : NULL;
+    glTransformFeedbackVaryings((GLuint)A(c, 0), count, names, (GLenum)A(c, 3));
+    if (names != small) free(names);
+}
+
 BRIDGE(b_glShaderSourceARB)
 {
     GLsizei count = (GLsizei)A(c, 1);
@@ -3416,6 +3452,9 @@ static const struct bridge_def gl_defs[] = {
     BFN("_glDeleteVertexArraysAPPLE", b_glDeleteVertexArraysAPPLE),
     BFN("_glPopClientAttrib", b_glPopClientAttrib),
     BFN("_glShaderSource", b_glShaderSource),
+    BFN("_glCreateShaderProgramv", s32_gl_one_stage_program),
+    BFN("_glTransformFeedbackVaryings", b_glTransformFeedbackVaryings),
+    BFN("_glTransformFeedbackVaryingsEXT", b_glTransformFeedbackVaryings),
     BFN("_glShaderSourceARB", b_glShaderSourceARB),
     BFN("_glTransformFeedbackVaryingsEXT", b_glTransformFeedbackVaryingsEXT),
     BFN("_glMultiDrawElements", b_glMultiDrawElements),

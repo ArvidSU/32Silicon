@@ -1,0 +1,10 @@
+viewport: 72 pixels from 2,3
+scissor: 6 pixels from 4,5
+viewport 2 3 8 9, scissor 4 5 3 2
+vectors: 16 pixels from 1,1
+another viewport: 16 pixels from 1,1
+arrays: 16 pixels from 6,6
+first scissor test 1, outside it 0
+depth range 0.25 0.5
+patch vertices 3, error 0
+no such viewport: error 501

@@ -13,6 +13,7 @@
     if (!ctx) return v
 
 char *s32_gl_invariant_position(const char *text);
+static void dump_failed(const char *text, const char *kind, const char *error);
 
 static uint32_t new_object_name(struct mgl_share *s)
 {
@@ -96,7 +97,9 @@ void mgl_glCompileShader(GLuint name)
         return;
     }
     s->compiled = mgl_sl_compile_check(s->type == GL_VERTEX_SHADER ? MGL_VERTEX : MGL_FRAGMENT, s->source ? s->source : "", &s->log);
-    if (!s->compiled) mgl_log("shader %u did not compile: %s", name, s->log ? s->log : "");
+    if (s->compiled) return;
+    mgl_log("shader %u did not compile: %s", name, s->log ? s->log : "");
+    dump_failed(s->source, "glsl", s->log);
 }
 
 void mgl_shader_release(struct mgl_ctx *ctx, struct mgl_shader *s)
@@ -422,7 +425,7 @@ static id<MTLFunction> specialized(id<MTLLibrary> library, int alpha_test, char 
 
 static id<MTLLibrary> library_of(struct mgl_ctx *ctx, const char *msl, char **log);
 
-void mgl_dump_failed(const char *msl, const char *error)
+static void dump_failed(const char *text, const char *kind, const char *error)
 {
     static const char *dir;
     static int checked, count;
@@ -432,12 +435,14 @@ void mgl_dump_failed(const char *msl, const char *error)
     }
     if (!dir || count >= 50) return;
     char path[1024];
-    snprintf(path, sizeof(path), "%s/failed-%03d.metal", dir, count++);
+    snprintf(path, sizeof(path), "%s/failed-%03d.%s", dir, count++, kind);
     FILE *f = fopen(path, "w");
     if (!f) return;
-    fprintf(f, "// %s\n%s", error ? error : "", msl);
+    fprintf(f, "// %s\n%s", error ? error : "", text ? text : "");
     fclose(f);
 }
+
+void mgl_dump_failed(const char *msl, const char *error) { dump_failed(msl, "metal", error); }
 
 int mgl_program_broadcasts(struct mgl_program *p)
 {
@@ -778,6 +783,7 @@ void mgl_glGetProgramiv(GLuint program, GLenum pname, GLint *out)
     case GL_VALIDATE_STATUS: *out = p->linked; break;
     case GL_INFO_LOG_LENGTH: *out = p->log && *p->log ? (GLint)strlen(p->log) + 1 : 0; break;
     case GL_ATTACHED_SHADERS: *out = p->nshaders; break;
+    case GL_PROGRAM_SEPARABLE: *out = p->separable; break;
     case GL_ACTIVE_UNIFORMS: *out = p->nvisible; break;
     case GL_ACTIVE_UNIFORM_MAX_LENGTH: *out = max_name(p, 0); break;
     case GL_ACTIVE_ATTRIBUTES: *out = visible_attributes(p); break;

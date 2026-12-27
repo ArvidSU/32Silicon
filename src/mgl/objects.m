@@ -2137,12 +2137,22 @@ void mgl_glCompressedTexSubImage3D(GLenum target, GLint level, GLint x, GLint y,
     }
 }
 
+/* the smallest count the GPU has that is not below the one asked for, as in Apple's OpenGL; 0 if there is none */
+static int sample_count_for(struct mgl_ctx *ctx, GLsizei asked)
+{
+    if (asked <= 0) return 1;
+    for (int s = 2; s <= 4; s <<= 1)
+        if (s >= asked && [ctx->device supportsTextureSampleCount:(NSUInteger)s]) return s;
+    return 0;
+}
+
 void mgl_glTexImage2DMultisample(GLenum target, GLsizei samples, GLint internal, GLsizei w, GLsizei h, GLboolean fixed)
 {
     CTX;
     (void)fixed;
     struct mgl_texture *t = mgl_texture_object(ctx, target);
-    if (!t) {
+    int count = sample_count_for(ctx, samples);
+    if (!t || !count) {
         mgl_error(ctx, GL_INVALID_OPERATION);
         return;
     }
@@ -2150,7 +2160,7 @@ void mgl_glTexImage2DMultisample(GLenum target, GLsizei samples, GLint internal,
     memset(t->levels, 0, sizeof(t->levels));
     t->format = mgl_pixel_format((GLenum)internal);
     t->internal = (GLenum)internal;
-    t->samples = samples > 1 ? samples : 1;
+    t->samples = count;
     t->levels[0].width = w;
     t->levels[0].height = h;
     t->levels[0].depth = 1;
@@ -2741,22 +2751,13 @@ void mgl_glRenderbufferStorageMultisample(GLenum target, GLsizei samples, GLenum
         mgl_error(ctx, GL_INVALID_ENUM);
         return;
     }
-    if (t->mtl && t->format == f && t->levels[0].width == w && t->levels[0].height == h && t->samples == (samples > 1 ? samples : 1))
-        return;
+    int count = sample_count_for(ctx, samples < 4 ? samples : 4);
+    if (t->mtl && t->format == f && t->levels[0].width == w && t->levels[0].height == h && t->samples == count) return;
     if (t->mtl) mgl_texture_retire_metal(ctx, t);
     memset(t->levels, 0, sizeof(t->levels));
     t->format = f;
     t->internal = internal;
-    t->samples = samples > 1 ? samples : 1;
-    if (t->samples > 1) {
-        int ok = 0;
-        for (int s = t->samples; s > 1 && !ok; s >>= 1)
-            if ([ctx->device supportsTextureSampleCount:(NSUInteger)s]) {
-                t->samples = s;
-                ok = 1;
-            }
-        if (!ok) t->samples = 1;
-    }
+    t->samples = count;
     t->levels[0].width = w;
     t->levels[0].height = h;
     t->levels[0].depth = 1;

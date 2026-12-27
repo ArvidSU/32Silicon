@@ -279,6 +279,9 @@ static void d_glDepthMask(struct gcall *c, const void *data) { mgl_imm_sync(); m
 BRIDGE(m_glDepthMask) { if (mgl_w_on()) { mgl_w_put(d_glDepthMask, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthMask((GLboolean)A(c, 0)); }
 static void d_glDepthRange(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRange(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glDepthRange) { if (mgl_w_on()) { mgl_w_put(d_glDepthRange, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRange(AD(c, 0), AD(c, 2)); }
+BRIDGE(m_glDepthRangeArrayv) { mgl_imm_sync(); mgl_glDepthRangeArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static void d_glDepthRangeIndexed(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRangeIndexed((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
+BRIDGE(m_glDepthRangeIndexed) { if (mgl_w_on()) { mgl_w_put(d_glDepthRangeIndexed, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRangeIndexed((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
 static void d_glDepthRangef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRangef(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glDepthRangef) { if (mgl_w_on()) { mgl_w_put(d_glDepthRangef, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRangef(AF(c, 0), AF(c, 1)); }
 static void d_glDetachObjectARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDetachObjectARB((GLhandleARB)(uintptr_t)A(c, 0), (GLhandleARB)(uintptr_t)A(c, 1)); }
@@ -478,8 +481,10 @@ BRIDGE(m_glGetCompressedTexImage) { mgl_imm_sync(); mgl_glGetCompressedTexImage(
 BRIDGE(m_glGetConvolutionFilter) { mgl_imm_sync(); mgl_glGetConvolutionFilter((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), mgl_pack_ptr(A(c, 3))); }
 BRIDGE(m_glGetConvolutionParameterfv) { mgl_imm_sync(); mgl_glGetConvolutionParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glGetConvolutionParameteriv) { mgl_imm_sync(); mgl_glGetConvolutionParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glGetDoublei_v) { mgl_imm_sync(); mgl_glGetDoublei_v((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glGetDoublev) { mgl_imm_sync(); mgl_glGetDoublev((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glGetError) { R32(c, (uint32_t)mgl_glGetError()); }
+BRIDGE(m_glGetFloati_v) { mgl_imm_sync(); mgl_glGetFloati_v((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glGetFloatv) { mgl_imm_sync(); mgl_glGetFloatv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glGetFragDataLocation) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glGetFragDataLocation((GLuint)A(c, 0), gp(A(c, 1)))); }
 BRIDGE(m_glGetFramebufferAttachmentParameteriv) { mgl_imm_sync(); mgl_glGetFramebufferAttachmentParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), gp(A(c, 3))); }
@@ -1052,6 +1057,10 @@ static void d_glScalef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_
 BRIDGE(m_glScalef) { if (mgl_w_on()) { mgl_w_put(d_glScalef, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScalef(AF(c, 0), AF(c, 1), AF(c, 2)); }
 static void d_glScissor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScissor((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glScissor) { if (mgl_w_on()) { mgl_w_put(d_glScissor, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScissor((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+BRIDGE(m_glScissorArrayv) { mgl_imm_sync(); mgl_glScissorArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static void d_glScissorIndexed(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScissorIndexed((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+BRIDGE(m_glScissorIndexed) { if (mgl_w_on()) { mgl_w_put(d_glScissorIndexed, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScissorIndexed((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+BRIDGE(m_glScissorIndexedv) { mgl_imm_sync(); mgl_glScissorIndexedv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glSecondaryColor3b(struct gcall *c, const void *data) { mgl_glSecondaryColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3b) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3b, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 static void d_glSecondaryColor3bEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3bEXT((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
@@ -1511,6 +1520,10 @@ static void d_glVertexPointer(struct gcall *c, const void *data) { mgl_imm_sync(
 BRIDGE(m_glVertexPointer) { if (mgl_w_on() && mgl_w_array_ok(0, A(c, 3))) { mgl_w_put(d_glVertexPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 static void d_glViewport(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glViewport((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glViewport) { if (mgl_w_on()) { mgl_w_put(d_glViewport, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glViewport((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+BRIDGE(m_glViewportArrayv) { mgl_imm_sync(); mgl_glViewportArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static void d_glViewportIndexedf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glViewportIndexedf((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+BRIDGE(m_glViewportIndexedf) { if (mgl_w_on()) { mgl_w_put(d_glViewportIndexedf, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glViewportIndexedf((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+BRIDGE(m_glViewportIndexedfv) { mgl_imm_sync(); mgl_glViewportIndexedfv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glWeightPointerARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWeightPointerARB((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glWeightPointerARB) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 3))) { mgl_w_put(d_glWeightPointerARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWeightPointerARB((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glWeightbvARB) { mgl_imm_sync(); mgl_glWeightbvARB((GLint)A(c, 0), gp(A(c, 1))); }
@@ -1741,6 +1754,8 @@ static const struct mgl_bridge mgl_generated[] = {
     {"_glDepthFunc", m_glDepthFunc, 1},
     {"_glDepthMask", m_glDepthMask, 1},
     {"_glDepthRange", m_glDepthRange, 1},
+    {"_glDepthRangeArrayv", m_glDepthRangeArrayv, 0},
+    {"_glDepthRangeIndexed", m_glDepthRangeIndexed, 1},
     {"_glDepthRangef", m_glDepthRangef, 1},
     {"_glDetachObjectARB", m_glDetachObjectARB, 1},
     {"_glDetachShader", m_glDetachShader, 1},
@@ -1867,8 +1882,10 @@ static const struct mgl_bridge mgl_generated[] = {
     {"_glGetConvolutionFilter", m_glGetConvolutionFilter, 0},
     {"_glGetConvolutionParameterfv", m_glGetConvolutionParameterfv, 0},
     {"_glGetConvolutionParameteriv", m_glGetConvolutionParameteriv, 0},
+    {"_glGetDoublei_v", m_glGetDoublei_v, 0},
     {"_glGetDoublev", m_glGetDoublev, 0},
     {"_glGetError", m_glGetError, 0},
+    {"_glGetFloati_v", m_glGetFloati_v, 0},
     {"_glGetFloatv", m_glGetFloatv, 0},
     {"_glGetFragDataLocation", m_glGetFragDataLocation, 0},
     {"_glGetFramebufferAttachmentParameteriv", m_glGetFramebufferAttachmentParameteriv, 0},
@@ -2244,6 +2261,9 @@ static const struct mgl_bridge mgl_generated[] = {
     {"_glScaled", m_glScaled, 1},
     {"_glScalef", m_glScalef, 1},
     {"_glScissor", m_glScissor, 1},
+    {"_glScissorArrayv", m_glScissorArrayv, 0},
+    {"_glScissorIndexed", m_glScissorIndexed, 1},
+    {"_glScissorIndexedv", m_glScissorIndexedv, 0},
     {"_glSecondaryColor3b", m_glSecondaryColor3b, 1},
     {"_glSecondaryColor3bEXT", m_glSecondaryColor3bEXT, 1},
     {"_glSecondaryColor3bv", m_glSecondaryColor3bv, 0},
@@ -2514,6 +2534,9 @@ static const struct mgl_bridge mgl_generated[] = {
     {"_glVertexPointSizefAPPLE", m_glVertexPointSizefAPPLE, 1},
     {"_glVertexPointer", m_glVertexPointer, 1},
     {"_glViewport", m_glViewport, 1},
+    {"_glViewportArrayv", m_glViewportArrayv, 0},
+    {"_glViewportIndexedf", m_glViewportIndexedf, 1},
+    {"_glViewportIndexedfv", m_glViewportIndexedfv, 0},
     {"_glWeightPointerARB", m_glWeightPointerARB, 1},
     {"_glWeightbvARB", m_glWeightbvARB, 0},
     {"_glWeightdvARB", m_glWeightdvARB, 0},

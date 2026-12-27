@@ -425,6 +425,7 @@ struct mgl_hand {
 
 static const struct mgl_hand handwritten[] = {
     {"_glShaderSource", h_glShaderSource},
+    {"_glCreateShaderProgramv", s32_gl_one_stage_program},
     {"_glTransformFeedbackVaryings", h_glTransformFeedbackVaryings},
     {"_glTransformFeedbackVaryingsEXT", h_glTransformFeedbackVaryingsEXT},
     {"_glShaderSourceARB", h_glShaderSourceARB},

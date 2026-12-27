@@ -1,0 +1,6 @@
+found 1 1
+vertex 1 linked 1 shaders 0 separable 1
+fragment 1 linked 1
+broken 1 linked 0
+no such stage 0 error 500
+pixel 255 0 102 255 error 0

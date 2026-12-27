@@ -1,6 +1,7 @@
 #include "fixed.h"
 
 #include <OpenGL/OpenGL.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,6 +65,9 @@ static const GLenum limit_names[] = {
     0x0D50, 0x0D52, 0x0D53, 0x0D54, 0x0D55, 0x0D56, 0x0D57, /* SUBPIXEL/RED/GREEN/BLUE/ALPHA/DEPTH/STENCIL bits */
     0x846D, 0x8A10, 0x86A4, 0x862E, 0x854D, 0x8520, 0x8504, 0x8505, 0x80B3, 0x6091, 0x0D30, 0x0B31, 0x0D37, 0x0D34,
     0x8B4D, 0x8B4C, 0x8869, 0x8DFB, 0x8DFC, 0x8DFD,
+    0x8E7D, 0x8E7E, 0x8E7F, 0x8E80, 0x8E81, 0x8E82, 0x8E83, 0x8E84, 0x8E85, 0x8E86, 0x8E89, 0x8E8A, 0x8E1E, 0x8E1F,
+    0x886C, 0x886D, /* tessellation */
+    0x8E5A, 0x8E5B, 0x8E5C, 0x8E5D, 0x8E5E, 0x8E5F, 0x8E70, 0x8E71, 0x8E72, 0x8DE7, 0x8DE8, /* the rest of OpenGL 4 */
 };
 
 /* Metal has no geometry stage. */
@@ -260,6 +264,7 @@ static void set_cap(GLenum cap, GLuint index, int indexed, int on)
         ctx->dirty |= MGL_DIRTY_PIPELINE;
         return;
     }
+    if (indexed && index && index < 16 && cap == GL_SCISSOR_TEST) return;
     unsigned dirty;
     int *f = flag(ctx, cap, &dirty);
     if (!f && ctx->ffp && mgl_ffp_cap(ctx, cap, on)) return;
@@ -364,6 +369,44 @@ void mgl_glScissor(GLint x, GLint y, GLsizei w, GLsizei h)
     ctx->scissor[2] = w;
     ctx->scissor[3] = h;
     ctx->dirty |= MGL_DIRTY_SCISSOR;
+}
+
+/* Only a geometry shader can choose another viewport than the first, and Metal has none. */
+static int first_viewport(GLuint index, GLsizei count)
+{
+    if (index < 16 && count >= 0 && index + (GLuint)count <= 16) return index == 0 && count > 0;
+    CTXV(0);
+    mgl_error(ctx, GL_INVALID_VALUE);
+    return 0;
+}
+
+void mgl_glViewportIndexedf(GLuint index, GLfloat x, GLfloat y, GLfloat w, GLfloat h)
+{
+    if (first_viewport(index, 1)) mgl_glViewport((GLint)lroundf(x), (GLint)lroundf(y), (GLsizei)lroundf(w), (GLsizei)lroundf(h));
+}
+void mgl_glViewportArrayv(GLuint first, GLsizei count, const GLfloat *v)
+{
+    if (first_viewport(first, count)) mgl_glViewportIndexedf(0, v[0], v[1], v[2], v[3]);
+}
+void mgl_glViewportIndexedfv(GLuint index, const GLfloat *v) { mgl_glViewportArrayv(index, 1, v); }
+
+void mgl_glScissorIndexed(GLuint index, GLint x, GLint y, GLsizei w, GLsizei h)
+{
+    if (first_viewport(index, 1)) mgl_glScissor(x, y, w, h);
+}
+void mgl_glScissorArrayv(GLuint first, GLsizei count, const GLint *v)
+{
+    if (first_viewport(first, count)) mgl_glScissor(v[0], v[1], v[2], v[3]);
+}
+void mgl_glScissorIndexedv(GLuint index, const GLint *v) { mgl_glScissorArrayv(index, 1, v); }
+
+void mgl_glDepthRangeIndexed(GLuint index, GLclampd n, GLclampd f)
+{
+    if (first_viewport(index, 1)) mgl_glDepthRange(n, f);
+}
+void mgl_glDepthRangeArrayv(GLuint first, GLsizei count, const GLclampd *v)
+{
+    if (first_viewport(first, count)) mgl_glDepthRange(v[0], v[1]);
 }
 
 void mgl_glCullFace(GLenum mode)
@@ -829,6 +872,10 @@ static int query(struct mgl_ctx *ctx, GLenum pname, GLuint index, int indexed, s
             if (index >= MGL_UNIFORM_BINDINGS) return 0;
             put_i(v, 1, (GLint64)ctx->ubo[index].size);
             return 1;
+        case GL_VIEWPORT:
+        case GL_SCISSOR_BOX:
+        case GL_DEPTH_RANGE:
+            return index < 16 && query(ctx, pname, 0, 0, v);
         case GL_BLEND:
             if (index >= MGL_DRAW_BUFFERS) return 0;
             put_i(v, 1, (GLint64)ctx->blend[index].enabled);
@@ -1039,6 +1086,8 @@ void mgl_glGetDoublev(GLenum pname, GLdouble *out) { get_into(pname, 0, 0, 3, ou
 void mgl_glGetInteger64v(GLenum pname, GLint64 *out) { get_into(pname, 0, 0, 4, out); }
 void mgl_glGetIntegeri_v(GLenum pname, GLuint index, GLint *out) { get_into(pname, index, 1, 0, out); }
 void mgl_glGetIntegerIndexedvEXT(GLenum pname, GLuint index, GLint *out) { get_into(pname, index, 1, 0, out); }
+void mgl_glGetFloati_v(GLenum pname, GLuint index, GLfloat *out) { get_into(pname, index, 1, 1, out); }
+void mgl_glGetDoublei_v(GLenum pname, GLuint index, GLdouble *out) { get_into(pname, index, 1, 3, out); }
 void mgl_glGetInteger64i_v(GLenum pname, GLuint index, GLint64 *out) { get_into(pname, index, 1, 4, out); }
 void mgl_glGetBooleani_v(GLenum pname, GLuint index, GLboolean *out) { get_into(pname, index, 1, 2, out); }
 void mgl_glGetBooleanIndexedvEXT(GLenum pname, GLuint index, GLboolean *out) { get_into(pname, index, 1, 2, out); }
