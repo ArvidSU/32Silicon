@@ -931,6 +931,13 @@ static int two_byte_integer(unsigned op)
     }
 }
 
+static void put_flags(struct icpu *c, uint32_t v)
+{
+    const uint32_t writable = F_ARITH | F_DF | 0x40000u | F_ID;
+    c->eflags = (c->eflags & ~writable) | (v & writable) | 0x2 | F_IF;
+    c->lf_op = LF_NONE;
+}
+
 static void exec(struct icpu *c, const struct insn *i)
 {
     unsigned op = i->op;
@@ -1140,13 +1147,9 @@ static void exec(struct icpu *c, const struct insn *i)
         else push32(c, f);
         return;
     }
-    case 0x9d: {
-        uint32_t v = osz == 2 ? (pop16(c) | (c->eflags & 0xffff0000u)) : pop32(c);
-        const uint32_t writable = F_ARITH | F_DF | 0x40000u | F_ID;
-        c->eflags = (c->eflags & ~writable) | (v & writable) | 0x2 | F_IF;
-        c->lf_op = LF_NONE;
+    case 0x9d:
+        put_flags(c, osz == 2 ? (pop16(c) | (c->eflags & 0xffff0000u)) : pop32(c));
         return;
-    }
     case 0x9e: {
         uint32_t ah = (c->r[R_EAX] >> 8) & 0xff;
         interp_flags(c);
@@ -1205,6 +1208,12 @@ static void exec(struct icpu *c, const struct insn *i)
         return;
     case 0xc3:
         c->eip = pop32(c);
+        return;
+    case 0xcf:
+        if (osz == 2) break;
+        c->eip = pop32(c);
+        c->r[R_ESP] += 4; /* cs */
+        put_flags(c, pop32(c));
         return;
     case 0xc6:
         if (i->mod == 3) sreg(c, i->rm, 1, i->imm);
