@@ -748,12 +748,25 @@ void objc_sync_app(void)
     }
 }
 
-void s32_request_activation(void)
+static int app_was_active;
+
+/* macOS drops a request made while the app is still being launched, so ask again until it was in front once. */
+static void ask_to_be_active(int again)
 {
-    if (s32_headless() || !NSApp) return;
     s32_debug("appkit: asking to be the active app");
     /* -[NSApplication activate] is refused while another app that didn't start this one, such as Steam, is in front. */
     [NSApp activateIgnoringOtherApps:YES];
+    if (!again || [NSApp activationPolicy] != NSApplicationActivationPolicyRegular) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{
+        if (!app_was_active && ![NSApp isActive]) ask_to_be_active(again - 1);
+    });
+}
+
+void s32_request_activation(void)
+{
+    if (s32_headless() || !NSApp) return;
+    static int asked;
+    ask_to_be_active(asked++ ? 0 : 12);
 }
 
 void s32_app_ensure(void)
@@ -2239,7 +2252,6 @@ static void quiet_no_responder(id self, SEL _cmd, SEL event)
 static IMP original_finish_launching;
 
 static IMP original_make_key_front;
-static int app_was_active;
 static void finish_launching(id self, SEL _cmd);
 
 static void make_key_front_on_screen(id self, SEL _cmd, id sender)
