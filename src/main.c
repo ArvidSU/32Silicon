@@ -215,6 +215,15 @@ static uint32_t kernel_stack(void)
     return sp;
 }
 
+/* Initializers run on the main thread and leave their values below its first frame. Games that read a variable they never
+   set got by with what a Mac of the time left there; give them zeros, the same in every start. */
+static void clear_used_stack(void)
+{
+    enum { CLEARED = 0x10000 };
+    uint32_t high = gthread_attach()->stack_high;
+    memset(g2h(high - CLEARED), 0, CLEARED);
+}
+
 static void early_crash(int signal_number)
 {
     fprintf(stderr, "32silicon: host signal %d before the guest started\n", signal_number);
@@ -427,6 +436,7 @@ int main(int argc, char **argv)
 
     loader_run_inserted_initializers();
     loader_run_initializers(loader_main);
+    clear_used_stack();
 
     if (loader_main->entry_is_main) {
         const uint32_t args[] = {loader_process.argc, loader_process.argv, loader_process.envp,
