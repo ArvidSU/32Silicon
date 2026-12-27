@@ -696,6 +696,18 @@ static const char *widen(const char *t, int geometry, struct out *o)
         return t + 1;
     case '^':
         put(o, *t++);
+        if (*t == '{' && otype_next(t) - t > 256) {
+            /* C++ classes run to thousands of characters; what a pointer leads to is only of use where it is short */
+            const char *end = otype_next(t), *name = t;
+            while (t < end && *t != '=') ++t;
+            if (t - name < 256) {
+                while (name < t) put(o, *name++);
+                put(o, '}');
+            } else {
+                put(o, 'v');
+            }
+            return end;
+        }
         return widen(t, 0, o);
     case '@':
         put(o, *t++);
