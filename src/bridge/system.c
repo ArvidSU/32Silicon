@@ -76,8 +76,7 @@ __attribute__((noreturn)) static void guest_exit(int status)
     loader_run_terminators();
     pthread_mutex_unlock(&exit_lock);
     bridge_report_unused();
-    fflush(NULL);
-    exit(status);
+    s32_exit(status);
 }
 
 void bridge_guest_exit(int status)

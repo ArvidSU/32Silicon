@@ -33,7 +33,7 @@ static int loaded(const char *name)
     return found;
 }
 
-static void state(void) { printf("top %d base %d weak %d\n", loaded("top"), loaded("base"), loaded("weak")); }
+static void state(void) { printf("top %d base %d weak %d holder %d\n", loaded("top"), loaded("base"), loaded("weak"), loaded("holder")); }
 
 static void removed(const struct mach_header *header, intptr_t slide) { printf("  removed, magic %d\n", header->magic == MH_MAGIC); }
 
@@ -69,6 +69,12 @@ int main(void)
     printf("%d\n", call(weak, "weak_call"));
     dlclose(weak);
     state();
+
+    void *holder = open_plug("holder");
+    printf("%d\n", call(holder, "holder_open"));
+    printf("close %d\n", dlclose(holder));
+    state();
+    printf("this program is listed: %d\n", _dyld_image_count() > 0 && _dyld_get_image_header(0)->filetype == MH_EXECUTE);
 
     top = open_plug("top");
     printf("%d\n", call(top, "top_call"));

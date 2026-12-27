@@ -1865,12 +1865,8 @@ static void remove_image(struct gimage *image)
     closed_images = image;
 }
 
-/* The last dlclose unloads a library and those that only it needed, but, as on a Mac, none that the program links to,
-   that another way of loading brought in, or that has Objective-C classes or thread-local variables. */
-int loader_dlclose(struct gimage *image)
+static void unload_unneeded(void)
 {
-    if (!image->opened) return image->permanent || image == loader_main ? 0 : -1;
-    if (--image->opened) return 0;
     uint8_t *needed = calloc((size_t)image_count, 1);
     struct gimage **leaving = calloc((size_t)image_count, sizeof(*leaving));
     unsigned count = 0;
@@ -1891,6 +1887,24 @@ int loader_dlclose(struct gimage *image)
     for (unsigned k = 0; k < count; ++k) remove_image(leaving[k]);
     free(needed);
     free(leaving);
+}
+
+/* The last dlclose unloads a library and those that only it needed, but, as on a Mac, none that the program links to,
+   that another way of loading brought in, or that has Objective-C classes or thread-local variables. A library that
+   closes others while it leaves lets them go after it. */
+int loader_dlclose(struct gimage *image)
+{
+    static int unloading, again;
+    if (!image->opened) return image->permanent || image == loader_main ? 0 : -1;
+    if (--image->opened) return 0;
+    again = 1;
+    if (unloading) return 0;
+    unloading = 1;
+    while (again) {
+        again = 0;
+        unload_unneeded();
+    }
+    unloading = 0;
     return 0;
 }
 

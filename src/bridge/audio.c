@@ -2,6 +2,7 @@
 #include "handles.h"
 #include "sound_internal.h"
 #include "window.h"
+#include "../host.h"
 #include "../log.h"
 
 #include <stdarg.h>
@@ -341,7 +342,7 @@ struct audio_tap *audio_tap_new(const char *kind)
     static int registered;
     if (!registered && capturing()) {
         registered = 1;
-        atexit(flush_all);
+        s32_at_exit(flush_all);
     }
     t->next = taps;
     taps = t;

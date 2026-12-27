@@ -50,6 +50,11 @@ void s32_host_before_threads(void);
 void s32_host_before_fork(void);
 void s32_host_descriptors(uint64_t most);
 void s32_early_imports(void);
+void s32_at_exit(void (*work)(void)); /* our own atexit, which s32_exit runs in any case */
+/* Steam's library takes itself apart in exit() while its thread still works in it; with this, the process ends without
+   the frameworks' own handlers. */
+void s32_leave_early(void);
+__attribute__((noreturn)) void s32_exit(int status);
 void *s32_symbol(const char *name);
 #define S32_SYMBOL(type, name) (*({ static type *at; if (!at) at = s32_symbol(name); at; }))
 

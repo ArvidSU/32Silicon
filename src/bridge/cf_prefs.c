@@ -1,5 +1,6 @@
 #include "cf.h"
 #include "objc.h"
+#include "../host.h"
 #include "../log.h"
 
 #include <dirent.h>
@@ -586,5 +587,5 @@ static const struct bridge_def defs[] = {
 void cf_prefs_register(void)
 {
     bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
-    atexit(flush_all);
+    s32_at_exit(flush_all);
 }

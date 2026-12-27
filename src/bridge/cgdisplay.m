@@ -8,6 +8,7 @@
 #include "glcontext.h"
 #include "handles.h"
 #include "window.h"
+#include "../host.h"
 #include "../log.h"
 
 #include <math.h>
@@ -661,7 +662,7 @@ BRIDGE(b_CGAssociateMouseAndMouseCursorPosition)
     if (!s32_headless()) {
         static dispatch_once_t once;
         dispatch_once(&once, ^{
-            atexit(reattach_at_exit);
+            s32_at_exit(reattach_at_exit);
             dispatch_async(dispatch_get_main_queue(), ^{
                 NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
                 for (NSString *name in @[NSApplicationDidBecomeActiveNotification, NSApplicationDidResignActiveNotification])

@@ -3,30 +3,41 @@
 6 7
 the same handle 1
 close 0
-top 1 base 1 weak 0
+top 1 base 1 weak 0 holder 0
   top ends, calls 2
   removed, magic 1
   base ends
   base atexit, count 7
   removed, magic 1
 close 0
-top 0 base 0 weak 0
+top 0 base 0 weak 0 holder 0
 close -1 1
   base starts, count 5
   top starts, calls 0, zeroed 0
 6
   top ends, calls 1
   removed, magic 1
-top 0 base 1 weak 0
+top 0 base 1 weak 0 holder 0
 7
 8
-top 0 base 1 weak 1
+top 0 base 1 weak 1 holder 0
 9
   removed, magic 1
   base ends
   base atexit, count 9
   removed, magic 1
-top 0 base 0 weak 0
+top 0 base 0 weak 0 holder 0
+  base starts, count 5
+1
+  holder ends
+  holder closes base: 0
+  removed, magic 1
+  base ends
+  base atexit, count 5
+  removed, magic 1
+close 0
+top 0 base 0 weak 0 holder 0
+this program is listed: 1
   base starts, count 5
   top starts, calls 0, zeroed 0
 6

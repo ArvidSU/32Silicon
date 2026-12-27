@@ -37,6 +37,46 @@ int s32_muted(void)
     return cached;
 }
 
+static pthread_mutex_t ending_lock = PTHREAD_MUTEX_INITIALIZER;
+static void (*ending[16])(void);
+static unsigned ending_count;
+static int leave_early;
+
+static void run_ending(void)
+{
+    for (;;) {
+        pthread_mutex_lock(&ending_lock);
+        void (*work)(void) = ending_count ? ending[--ending_count] : NULL;
+        pthread_mutex_unlock(&ending_lock);
+        if (!work) return;
+        work();
+    }
+}
+
+void s32_at_exit(void (*work)(void))
+{
+    static int registered;
+    pthread_mutex_lock(&ending_lock);
+    int room = ending_count < sizeof(ending) / sizeof(ending[0]);
+    if (room) ending[ending_count++] = work;
+    if (!registered) {
+        registered = 1;
+        atexit(run_ending);
+    }
+    pthread_mutex_unlock(&ending_lock);
+    if (!room) atexit(work);
+}
+
+void s32_leave_early(void) { leave_early = 1; }
+
+void s32_exit(int status)
+{
+    fflush(NULL);
+    if (!leave_early) exit(status);
+    run_ending();
+    _exit(status);
+}
+
 #ifdef S32_SPLIT
 #define LIBRARY "libs32host.dylib"
 

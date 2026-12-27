@@ -2762,7 +2762,7 @@ static void jstats_init(void)
     }
     jstats_path = path;
     jstats_on = 1;
-    atexit(jstats_dump);
+    s32_at_exit(jstats_dump);
     pthread_t th;
     if (!pthread_create(&th, NULL, jstats_thread, NULL)) pthread_detach(th);
 }

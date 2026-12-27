@@ -200,7 +200,7 @@ void s32_record_start(const char *program, const char *bundle)
     signal(SIGTERM, on_signal);
     signal(SIGINT, on_signal);
     signal(SIGHUP, on_signal);
-    atexit(at_exit);
+    s32_at_exit(at_exit);
 }
 
 void s32_record_missing(const char *name)
