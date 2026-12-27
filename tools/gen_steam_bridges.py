@@ -11,7 +11,8 @@ Signature letters, return first:
   v void, b 8-bit or bool, h 16-bit, i 32-bit, q 64-bit or CSteamID/CGameID by value,
   f float, d double, s const char *, S returned C string, p pointer to plain data,
   I returned interface (named by the method's version argument), n callback pointer
-  passed as NULL, x not bridgeable (the call reports failure with a warning).
+  passed as NULL, x not bridgeable (the call reports failure with a warning),
+  t const SteamParamStringArray_t *, o char ** that receives a string.
   A and M return controller analog action data (16 bytes) and motion data (40 bytes)
   by value: the same layout on both sides, returned through a hidden pointer on i386.
   Digital action data (two bools) comes back in a register, so it is h.
@@ -37,6 +38,9 @@ STRUCT_RETURNS = {
     'InputAnalogActionData_t': 'A', 'ControllerAnalogActionData_t': 'A',
     'InputMotionData_t': 'M', 'ControllerMotionData_t': 'M',
 }
+# Structs without pointers, packed to 4 bytes on the Mac in both word sizes.
+PLAIN_STRUCTS = {'SteamUGCDetails_t', 'FriendGameInfo_t', 'LeaderboardEntry_t'}
+MAX_INTEGERS = 9
 CALLBACK_TYPES = {'SteamAPIWarningMessageHook_t', 'SteamAPI_PostAPIResultInProcess_t',
                   'SteamAPI_CheckCallbackRegistered_t', 'SteamAPI_CheckCallbackRegistered_t'}
 
@@ -148,8 +152,12 @@ def classify(type_text, sizes, enums, is_return):
         return 'S' if is_return else 's'
     if is_return:
         return 'I' if base.startswith('ISteam') else 'x'
-    if pointer == 1 and (base in ('void', 'char') or base in sizes or base in enums):
+    if pointer == 1 and (base in ('void', 'char') or base in sizes or base in enums or base in PLAIN_STRUCTS):
         return 'p'
+    if pointer == 1 and base == 'SteamParamStringArray_t':
+        return 't'
+    if pointer == 2 and base == 'char' and 'const' not in t:
+        return 'o'
     return 'x'
 
 
@@ -208,7 +216,8 @@ def interfaces_in(path, sizes, enums):
                 sig = 'I'
             if sig == 'I' and 's' not in args:
                 sig = 'x'
-            if sum(1 for a in args if a in 'bhiqspnx') > 7:
+            integers = [a for a in args if a not in 'fd']
+            if len(integers) > MAX_INTEGERS or len(integers) == 9 and integers[7] in 'bhi' and integers[8] in 'bhi':
                 sig = 'x'
             methods.append((method, sig + ''.join(args)))
         found[versions[key]] = methods

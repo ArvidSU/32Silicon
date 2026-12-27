@@ -1,0 +1,10 @@
+result 0: 0
+result 1: 1
+  1122334455667788 "A mod" owner 110000100000001 updated 1234 tags Map,Sound
+  file 8877665544332211 mod.zip 4096 score 0.75 children 3
+tags 1
+entry 1: user 110000100000002 rank 5 score 5000 details 2 (10 20 0) file abcdef0123456789
+file 1: app 480 name shared.dat size 99 owner 110000100000003
+published a.dat a.png 480 Title Text 2 [Map] 5
+call 5566778899
+voice 3: voice 8, raw 11032

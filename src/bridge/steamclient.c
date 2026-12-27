@@ -126,8 +126,8 @@ static uint32_t guest_string(const char *text)
     return result;
 }
 
-typedef uint64_t (*int_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, double,
-                               double, double, double);
+typedef uint64_t (*int_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
+                               uint64_t, double, double, double, double);
 typedef double (*float_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, double,
                                double, double, double);
 
@@ -138,6 +138,13 @@ struct analog_data {
 struct motion_data {
     uint32_t words[10];
 };
+
+#pragma pack(push, 4)
+struct string_array {
+    const char **strings;
+    int32_t count;
+};
+#pragma pack(pop)
 
 typedef struct analog_data (*analog_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                                             uint64_t, double, double, double, double);
@@ -280,6 +287,19 @@ static int remote_storage(struct gcall *c, const char *method, const char *sig, 
     return 1;
 }
 
+static uint64_t host_strings(uint32_t guest, struct string_array *out)
+{
+    *out = (struct string_array){0};
+    if (!guest) return 0;
+    uint32_t list = gr32(guest), count = gr32(guest + 4);
+    if (list && count && count < 65536) {
+        out->strings = calloc(count, sizeof(*out->strings));
+        out->count = (int32_t)count;
+        for (uint32_t k = 0; k < count; ++k) out->strings[k] = gp(gr32(list + 4 * k));
+    }
+    return (uintptr_t)out;
+}
+
 static void call_method(struct gcall *c)
 {
     struct slot_ref ref = c->id < STUB_CAPACITY && slots_by_id ? slots_by_id[c->id] : (struct slot_ref){0};
@@ -302,12 +322,16 @@ static void call_method(struct gcall *c)
         R64(c, 0);
         return;
     }
-    uint64_t x[7] = {0};
+    uint64_t x[9] = {0};
     double f[4] = {0};
+    struct string_array lists[2] = {{0}};
+    unsigned nlists = 0;
+    const char *text = NULL;
+    uint32_t text_out = 0;
     unsigned nx = 0, nf = 0, at = 1 + hidden;
     const char *version = NULL;
     for (const char *t = sig + 1; *t; ++t) {
-        if (nx >= 7 || nf >= 4) s32_fatal("steamclient: %s takes too many arguments", bridge_current_name(c));
+        if (nx >= 9 || nf >= 4 || nlists >= 2) s32_fatal("steamclient: %s takes too many arguments", bridge_current_name(c));
         switch (*t) {
         case 'i': x[nx++] = A(c, at++); break;
         case 'h': x[nx++] = A(c, at++) & 0xffff; break;
@@ -316,6 +340,11 @@ static void call_method(struct gcall *c)
         case 's': version = gp(A(c, at)); x[nx++] = (uintptr_t)version; ++at; break;
         case 'p': x[nx++] = (uintptr_t)gp(A(c, at++)); break;
         case 'n': ++at; x[nx++] = 0; break;
+        case 't': x[nx++] = host_strings(A(c, at++), &lists[nlists]); ++nlists; break;
+        case 'o':
+            text_out = A(c, at++);
+            x[nx++] = text_out ? (uintptr_t)&text : 0;
+            break;
         case 'f': f[nf++] = float_in_double(AF(c, at++)); break;
         case 'd': f[nf++] = AD(c, at); at += 2; break;
         default: s32_fatal("steamclient: bad signature %s", sig);
@@ -346,7 +375,10 @@ static void call_method(struct gcall *c)
         R32(c, out);
         return;
     }
-    uint64_t r = ((int_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], f[0], f[1], f[2], f[3]);
+    uint64_t r =
+        ((int_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], f[0], f[1], f[2], f[3]);
+    for (unsigned k = 0; k < nlists; ++k) free(lists[k].strings);
+    if (text_out) gw32(text_out, guest_string(text));
     if (s32_verbose > 1)
         s32_debug("steamclient: %s(%llx, %llx, %llx%s%s) -> %llx", bridge_current_name(c), (unsigned long long)x[0],
                   (unsigned long long)x[1], (unsigned long long)x[2], version ? ", " : "", version ? version : "",
