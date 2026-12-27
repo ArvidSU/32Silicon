@@ -92,6 +92,9 @@ static void observer_callout(CFRunLoopObserverRef observer, CFRunLoopActivity ac
 static Boolean source_equal(const void *a, const void *b)
 {
     const struct record *x = a, *y = b;
+    static const int callbacks[] = {CX_HASH, CX_SCHEDULE, CX_CANCEL, CX_PERFORM};
+    for (unsigned k = 0; k < sizeof(callbacks) / sizeof(callbacks[0]); ++k)
+        if (x->context[callbacks[k]] != y->context[callbacks[k]]) return false;
     if (!x->context[CX_EQUAL]) return x->context[CX_INFO] == y->context[CX_INFO];
     const uint32_t args[] = {x->context[CX_INFO], y->context[CX_INFO]};
     return (cpu_call(x->context[CX_EQUAL], args, 2) & 0xff) != 0;

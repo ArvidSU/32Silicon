@@ -1,0 +1,6 @@
+with an equal callback: a and b different, a and c equal
+  performed 1 and 1
+  b stays
+without one: a and b different, a and c equal
+  performed 1 and 1
+  b stays
