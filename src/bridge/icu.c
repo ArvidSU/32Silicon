@@ -1,11 +1,13 @@
 #include "bridge.h"
 #include "handles.h"
 #include "../gmem.h"
+#include "../log.h"
 
+#include <unicode/uchar.h>
 #include <unicode/uregex.h>
 #include <unicode/ustring.h>
 
-/* what RegexKitLite uses of libicucore. An expression reads the text it was given in place, so the guest keeps that
+/* what RegexKitLite and the eON games use of libicucore. An expression reads the text it was given in place, so the guest keeps that
    memory for as long as it would on a Mac */
 
 _Static_assert(sizeof(UChar) == 2 && sizeof(UErrorCode) == 4 && sizeof(UParseError) == 72, "as on i386");
@@ -60,11 +62,178 @@ BRIDGE(b_uregex_appendTail)
 BRIDGE(b_u_errorName) { R32(c, s32_static_string(u_errorName((UErrorCode)A(c, 0)))); }
 BRIDGE(b_u_strlen) { R32(c, (uint32_t)u_strlen(AP(c, 0))); }
 
+BRIDGE(b_u_tolower) { R32(c, (uint32_t)u_tolower((UChar32)A(c, 0))); }
+BRIDGE(b_u_toupper) { R32(c, (uint32_t)u_toupper((UChar32)A(c, 0))); }
+
+/* The converters. libicucore exports them and ICU documents them, but the SDK has no ucnv.h. */
+
+typedef struct UConverter UConverter;
+typedef void (*converter_action)(void);
+
+UConverter *ucnv_open(const char *name, UErrorCode *status);
+void ucnv_close(UConverter *converter);
+void ucnv_reset(UConverter *converter);
+const char *ucnv_getName(const UConverter *converter, UErrorCode *status);
+const char *ucnv_getDefaultName(void);
+int8_t ucnv_getMinCharSize(const UConverter *converter);
+int8_t ucnv_getMaxCharSize(const UConverter *converter);
+int32_t ucnv_fromUChars(UConverter *converter, char *to, int32_t capacity, const UChar *from, int32_t length, UErrorCode *status);
+int32_t ucnv_toUChars(UConverter *converter, UChar *to, int32_t capacity, const char *from, int32_t length, UErrorCode *status);
+void ucnv_fromUnicode(UConverter *converter, char **to, const char *to_end, const UChar **from, const UChar *from_end,
+                      int32_t *offsets, UBool flush, UErrorCode *status);
+void ucnv_toUnicode(UConverter *converter, UChar **to, const UChar *to_end, const char **from, const char *from_end,
+                    int32_t *offsets, UBool flush, UErrorCode *status);
+int32_t ucnv_convert(const char *to_name, const char *from_name, char *to, int32_t capacity, const char *from, int32_t length,
+                     UErrorCode *status);
+void ucnv_setFallback(UConverter *converter, UBool uses);
+UBool ucnv_usesFallback(const UConverter *converter);
+void ucnv_setSubstChars(UConverter *converter, const char *text, int8_t length, UErrorCode *status);
+void ucnv_getSubstChars(const UConverter *converter, char *text, int8_t *length, UErrorCode *status);
+void ucnv_setFromUCallBack(UConverter *converter, converter_action action, const void *context, converter_action *old,
+                           const void **old_context, UErrorCode *status);
+void ucnv_setToUCallBack(UConverter *converter, converter_action action, const void *context, converter_action *old,
+                         const void **old_context, UErrorCode *status);
+void UCNV_FROM_U_CALLBACK_STOP(void), UCNV_FROM_U_CALLBACK_SKIP(void), UCNV_FROM_U_CALLBACK_SUBSTITUTE(void),
+    UCNV_FROM_U_CALLBACK_ESCAPE(void), UCNV_TO_U_CALLBACK_STOP(void), UCNV_TO_U_CALLBACK_SKIP(void),
+    UCNV_TO_U_CALLBACK_SUBSTITUTE(void), UCNV_TO_U_CALLBACK_ESCAPE(void);
+
+static UConverter *converter_at(uint32_t handle)
+{
+    return handle && handle_is_opaque(handle) ? handle_host(handle) : NULL;
+}
+
+/* the library's data belongs to the whole process, which goes on using it after the guest is done */
+BRIDGE(b_u_init)
+{
+    int32_t *status = AP(c, 0);
+    if (status && U_SUCCESS(*status)) *status = U_ZERO_ERROR;
+}
+BRIDGE(b_u_cleanup) { (void)c; }
+
+BRIDGE(b_ucnv_open)
+{
+    UConverter *converter = ucnv_open(AP(c, 0), AP(c, 1));
+    R32(c, converter ? handle_for_opaque(converter) : 0);
+}
+
+BRIDGE(b_ucnv_close)
+{
+    UConverter *converter = converter_at(A(c, 0));
+    if (!converter) return;
+    handle_drop(A(c, 0));
+    ucnv_close(converter);
+}
+
+BRIDGE(b_ucnv_reset) { ucnv_reset(converter_at(A(c, 0))); }
+BRIDGE(b_ucnv_getName)
+{
+    const char *name = ucnv_getName(converter_at(A(c, 0)), AP(c, 1));
+    R32(c, name ? s32_static_string(name) : 0);
+}
+BRIDGE(b_ucnv_getDefaultName) { R32(c, s32_static_string(ucnv_getDefaultName())); }
+BRIDGE(b_ucnv_getMinCharSize) { R32(c, (uint32_t)ucnv_getMinCharSize(converter_at(A(c, 0)))); }
+BRIDGE(b_ucnv_getMaxCharSize) { R32(c, (uint32_t)ucnv_getMaxCharSize(converter_at(A(c, 0)))); }
+
+BRIDGE(b_ucnv_fromUChars)
+{
+    R32(c, (uint32_t)ucnv_fromUChars(converter_at(A(c, 0)), AP(c, 1), (int32_t)A(c, 2), AP(c, 3), (int32_t)A(c, 4), AP(c, 5)));
+}
+
+BRIDGE(b_ucnv_toUChars)
+{
+    R32(c, (uint32_t)ucnv_toUChars(converter_at(A(c, 0)), AP(c, 1), (int32_t)A(c, 2), AP(c, 3), (int32_t)A(c, 4), AP(c, 5)));
+}
+
+BRIDGE(b_ucnv_convert)
+{
+    R32(c, (uint32_t)ucnv_convert(AP(c, 0), AP(c, 1), AP(c, 2), (int32_t)A(c, 3), AP(c, 4), (int32_t)A(c, 5), AP(c, 6)));
+}
+
+/* both pointers move on through the guest's 32-bit cells */
+BRIDGE(b_ucnv_fromUnicode)
+{
+    uint32_t to_cell = A(c, 1), from_cell = A(c, 3);
+    char *to = to_cell ? gp(gr32(to_cell)) : NULL;
+    const UChar *from = from_cell ? gp(gr32(from_cell)) : NULL;
+    ucnv_fromUnicode(converter_at(A(c, 0)), to_cell ? &to : NULL, AP(c, 2), from_cell ? &from : NULL, AP(c, 4), AP(c, 5),
+                     (UBool)A(c, 6), AP(c, 7));
+    if (to) gw32(to_cell, h2g(to));
+    if (from) gw32(from_cell, h2g(from));
+}
+
+BRIDGE(b_ucnv_toUnicode)
+{
+    uint32_t to_cell = A(c, 1), from_cell = A(c, 3);
+    UChar *to = to_cell ? gp(gr32(to_cell)) : NULL;
+    const char *from = from_cell ? gp(gr32(from_cell)) : NULL;
+    ucnv_toUnicode(converter_at(A(c, 0)), to_cell ? &to : NULL, AP(c, 2), from_cell ? &from : NULL, AP(c, 4), AP(c, 5),
+                   (UBool)A(c, 6), AP(c, 7));
+    if (to) gw32(to_cell, h2g(to));
+    if (from) gw32(from_cell, h2g(from));
+}
+
+BRIDGE(b_ucnv_setFallback) { ucnv_setFallback(converter_at(A(c, 0)), (UBool)A(c, 1)); }
+BRIDGE(b_ucnv_usesFallback) { R32(c, (uint8_t)ucnv_usesFallback(converter_at(A(c, 0)))); }
+BRIDGE(b_ucnv_setSubstChars) { ucnv_setSubstChars(converter_at(A(c, 0)), AP(c, 1), (int8_t)A(c, 2), AP(c, 3)); }
+BRIDGE(b_ucnv_getSubstChars) { ucnv_getSubstChars(converter_at(A(c, 0)), AP(c, 1), AP(c, 2), AP(c, 3)); }
+
+/* What to do with a character that has no counterpart. Programs pass on the address of one of these; none calls them. */
+#define ACTIONS(X) X(FROM_U, STOP) X(FROM_U, SKIP) X(FROM_U, SUBSTITUTE) X(FROM_U, ESCAPE) \
+                   X(TO_U, STOP) X(TO_U, SKIP) X(TO_U, SUBSTITUTE) X(TO_U, ESCAPE)
+
+#define ACTION(way, what) BRIDGE(b_UCNV_##way##_CALLBACK_##what) { (void)c; }
+ACTIONS(ACTION)
+#undef ACTION
+
+static const struct {
+    const char *name;
+    converter_action host;
+} actions[] = {
+#define ACTION(way, what) {"_UCNV_" #way "_CALLBACK_" #what, UCNV_##way##_CALLBACK_##what},
+    ACTIONS(ACTION)
+#undef ACTION
+};
+
+typedef void (*set_action)(UConverter *, converter_action, const void *, converter_action *, const void **, UErrorCode *);
+
+static void change_action(struct gcall *c, set_action set, converter_action usual)
+{
+    converter_action action = NULL, old = NULL;
+    const void *context = AP(c, 2), *old_context = NULL;
+    for (size_t k = 0; k < sizeof(actions) / sizeof(actions[0]); ++k)
+        if (bridge_lookup(actions[k].name) == A(c, 1)) action = actions[k].host;
+    if (!action) {
+        s32_warn("a text converter was given the program's own error callback; unknown characters are substituted instead");
+        action = usual;
+        context = NULL;
+    }
+    UErrorCode *status = AP(c, 5);
+    set(converter_at(A(c, 0)), action, context, &old, &old_context, status);
+    if (!status || U_FAILURE(*status)) return;
+    if (A(c, 3)) {
+        uint32_t was = 0;
+        for (size_t k = 0; k < sizeof(actions) / sizeof(actions[0]); ++k)
+            if (actions[k].host == old) was = bridge_lookup(actions[k].name);
+        gw32(A(c, 3), was);
+    }
+    if (A(c, 4)) gw32(A(c, 4), old_context ? h2g(old_context) : 0);
+}
+
+BRIDGE(b_ucnv_setFromUCallBack) { change_action(c, ucnv_setFromUCallBack, UCNV_FROM_U_CALLBACK_SUBSTITUTE); }
+BRIDGE(b_ucnv_setToUCallBack) { change_action(c, ucnv_setToUCallBack, UCNV_TO_U_CALLBACK_SUBSTITUTE); }
+
 static const struct bridge_def defs[] = {
 #define D(name) BFN("_" #name, b_##name)
     D(uregex_open), D(uregex_clone), D(uregex_close), D(uregex_setText), D(uregex_reset), D(uregex_find), D(uregex_findNext),
     D(uregex_groupCount), D(uregex_start), D(uregex_end), D(uregex_appendReplacement), D(uregex_appendTail),
-    D(u_errorName), D(u_strlen),
+    D(u_errorName), D(u_strlen), D(u_init), D(u_cleanup), D(u_tolower), D(u_toupper),
+    D(ucnv_open), D(ucnv_close), D(ucnv_reset), D(ucnv_getName), D(ucnv_getDefaultName), D(ucnv_getMinCharSize),
+    D(ucnv_getMaxCharSize), D(ucnv_fromUChars), D(ucnv_toUChars), D(ucnv_convert), D(ucnv_fromUnicode), D(ucnv_toUnicode),
+    D(ucnv_setFallback), D(ucnv_usesFallback), D(ucnv_setSubstChars), D(ucnv_getSubstChars), D(ucnv_setFromUCallBack),
+    D(ucnv_setToUCallBack),
+#define ACTION(way, what) D(UCNV_##way##_CALLBACK_##what),
+    ACTIONS(ACTION)
+#undef ACTION
 };
 
 void bridge_icu_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }

@@ -93,9 +93,9 @@ The 10.6 i386 `fenv_t` is `{uint16_t control, uint16_t status, uint32_t mxcsr, c
 
 `tests/guest/longdouble_math.c` calls every function through a volatile function pointer, so clang cannot fold the call or replace it with an x87 instruction. It also covers the rounding modes, the environment calls and `wcstold`. The expected output is the program built natively for arm64, except `lrintl(1e20L)` (see above). The x86_64 native build prints the same. The test uses `log1pl(1.5L)`, because Rosetta's x87 gives `log1pl(1e-10L)` as 1.00000000029e-10, wrong in the ninth digit. That would make the compat32 run disagree with an Intel Mac.
 
-## ICU regular expressions (`src/bridge/icu.c`)
+## ICU (`src/bridge/icu.c`)
 
-The 14 functions RegexKitLite imports from `libicucore`: 12 of `uregex_*`, `u_errorName` and `u_strlen`. They go to the host's `libicucore`. A `URegularExpression` is an opaque handle. ICU reads the text given to `uregex_setText` in place, so it stays in guest memory, which the guest must keep as it would on a Mac. `uregex_appendReplacement` and `uregex_appendTail` move the guest's 32-bit buffer pointer on. The rest of ICU is not bridged. The test is `tests/guest/icu_regex.c`, whose expected output is the program built natively for arm64.
+The 14 functions RegexKitLite imports from `libicucore`: 12 of `uregex_*`, `u_errorName` and `u_strlen`. They go to the host's `libicucore`. A `URegularExpression` is an opaque handle. ICU reads the text given to `uregex_setText` in place, so it stays in guest memory, which the guest must keep as it would on a Mac. `uregex_appendReplacement` and `uregex_appendTail` move the guest's 32-bit buffer pointer on. The converters (`ucnv_*`) that turn text between Unicode and older character sets go to the host too, because eON, the layer under DiRT Showdown, converts all its text with them. ICU's own callbacks for characters it can't convert are passed on; a program's own callback isn't called, and the characters are replaced instead. `u_init`, `u_cleanup`, `u_tolower` and `u_toupper` are bridged as well, and the rest of ICU is not. The tests are `tests/guest/icu_regex.c` and `icu_convert.c`, whose expected output is the program built natively for arm64.
 
 ## zlib (`src/bridge/zlib.c`)
 

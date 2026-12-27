@@ -1,0 +1,21 @@
+init U_ZERO_ERROR, case c9 436 31
+open 1 U_AMBIGUOUS_ALIAS_WARNING ibm-5348_P100-1997 min 1 max 1
+usual: 9 64 e9 6a e0 20 80 20 1a 21 U_AMBIGUOUS_ALIAS_WARNING
+before: substitute, context 0
+skip: 8 64 e9 6a e0 20 80 20 21 U_AMBIGUOUS_ALIAS_WARNING
+before: skip
+escape: 14 \u3042
+substitute: 9 64 e9 6a e0 20 80 20 23 21 U_AMBIGUOUS_ALIAS_WARNING
+substitute with 1 #
+stop: U_INVALID_CHAR_FOUND
+measure: 4 U_BUFFER_OVERFLOW_ERROR
+fallback 1
+to wide: 6 e9 20ac U_ZERO_ERROR
+before: 1
+skip bad: 2 ab U_ZERO_ERROR
+stop bad: U_ILLEGAL_CHAR_FOUND
+piece: 4 chars, 6 bytes, U_BUFFER_OVERFLOW_ERROR
+whole: 15 64 c3 a9 6a c3 a0 20 e2 82 ac 20 e3 81 82 21 U_ZERO_ERROR
+back: 9 0 U_ZERO_ERROR
+convert: 3 e3 81 82 U_AMBIGUOUS_ALIAS_WARNING
+unknown name: 0 U_FILE_ACCESS_ERROR
