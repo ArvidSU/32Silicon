@@ -468,7 +468,7 @@ BRIDGE(b_ATSFontActivateFromFileReference)
     char path[PATH_MAX];
     struct stat st;
     uint32_t out = A(c, 5);
-    if (!A(c, 0) || !out) FAIL(c, paramErr);
+    if (!A(c, 0)) FAIL(c, paramErr);
     const char *p = s32_fsref_path(A(c, 0));
     if (!p || strlcpy(path, p, sizeof(path)) >= sizeof(path) || stat(path, &st) != 0) FAIL(c, fnfErr);
     CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), S_ISDIR(st.st_mode));
@@ -480,7 +480,8 @@ BRIDGE(b_ATSFontActivateFromFileReference)
         if (url) CFRelease(url);
         FAIL(c, kATSInvalidFontAccess);
     }
-    gw32(out, container_for_url(url, 1));
+    uint32_t container = container_for_url(url, 1);
+    if (out) gw32(out, container);
     CFRelease(url);
     notify_all();
     R32(c, noErr);
@@ -489,7 +490,7 @@ BRIDGE(b_ATSFontActivateFromFileReference)
 BRIDGE(b_ATSFontActivateFromMemory)
 {
     uint32_t data = A(c, 0), size = A(c, 1), out = A(c, 6);
-    if (!data || !size || !out) FAIL(c, paramErr);
+    if (!data || !size) FAIL(c, paramErr);
     CFDataRef bytes = CFDataCreate(NULL, AP(c, 0), (CFIndex)size);
     CGDataProviderRef provider = CGDataProviderCreateWithCFData(bytes);
     CFRelease(bytes);
@@ -507,7 +508,8 @@ BRIDGE(b_ATSFontActivateFromMemory)
     k->activated = 1;
     known = realloc(known, ((size_t)known_count + 1) * sizeof(*known));
     known[known_count++] = k;
-    gw32(out, handle_for_opaque(k));
+    uint32_t container = handle_for_opaque(k);
+    if (out) gw32(out, container);
     notify_all();
     R32(c, noErr);
 }

@@ -1,4 +1,5 @@
 #include "bridge.h"
+#include "steam_servers.h"
 #include "../cpu/cpu.h"
 #include "../gmem.h"
 #include "../log.h"
@@ -13,7 +14,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-enum { STEAMCLIENT_HANDLE = 0x5c1e0000u, SLOTS = 64, MAX_PROXIES = 512 };
+enum { STEAMCLIENT_HANDLE = 0x5c1e0000u, SLOTS = 128, MAX_PROXIES = 512 };
 
 struct method {
     const char *name;
@@ -72,6 +73,7 @@ static struct iface *iface_for(const char *version)
     struct iface *i = calloc(1, sizeof(*i));
     i->version = strdup(version);
     i->descriptor = describe(version);
+    if (i->descriptor && i->descriptor->count > SLOTS) s32_warn("Steam's %s has more than %d functions", version, SLOTS);
     i->vtable = gmalloc(SLOTS * 4);
     if (!slots_by_id) slots_by_id = calloc(STUB_CAPACITY, sizeof(*slots_by_id));
     for (unsigned k = 0; k < SLOTS; ++k) {
@@ -139,6 +141,10 @@ struct motion_data {
     uint32_t words[10];
 };
 
+struct ip_address {
+    uint32_t words[5];
+};
+
 #pragma pack(push, 4)
 struct string_array {
     const char **strings;
@@ -148,6 +154,7 @@ struct string_array {
 
 typedef struct analog_data (*analog_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                                             uint64_t, double, double, double, double);
+typedef struct ip_address (*address_method)(void *);
 typedef struct motion_data (*motion_method)(void *, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                                             uint64_t, double, double, double, double);
 
@@ -305,7 +312,7 @@ static void call_method(struct gcall *c)
     struct slot_ref ref = c->id < STUB_CAPACITY && slots_by_id ? slots_by_id[c->id] : (struct slot_ref){0};
     const struct descriptor *d = ref.iface ? ref.iface->descriptor : NULL;
     const char *sig = d && ref.slot < d->count ? d->methods[ref.slot].sig : NULL;
-    unsigned hidden = sig && (sig[0] == 'A' || sig[0] == 'M');
+    unsigned hidden = sig && strchr("AMP", sig[0]);
     uint32_t self = A(c, hidden);
     uint32_t index = self ? gr32(self + 4) : MAX_PROXIES;
     if (!ref.iface || index >= proxy_count || proxies[index].guest != self) {
@@ -325,6 +332,7 @@ static void call_method(struct gcall *c)
     uint64_t x[9] = {0};
     double f[4] = {0};
     struct string_array lists[2] = {{0}};
+    const void *filters = NULL;
     unsigned nlists = 0;
     const char *text = NULL;
     uint32_t text_out = 0;
@@ -345,6 +353,15 @@ static void call_method(struct gcall *c)
             text_out = A(c, at++);
             x[nx++] = text_out ? (uintptr_t)&text : 0;
             break;
+        case 'r': x[nx++] = (uintptr_t)s32_steam_request_host(A(c, at++)); break;
+        case 'k':
+            filters = A(c, at) ? gp(gr32(A(c, at))) : NULL;
+            x[nx++] = A(c, at) ? (uintptr_t)&filters : 0;
+            for (uint32_t k = 0; s32_verbose > 1 && filters && k < A(c, at + 1) && k < 16; ++k)
+                s32_debug("steamclient: server filter %s = %s", (const char *)filters + k * 512, (const char *)filters + k * 512 + 256);
+            ++at;
+            break;
+        case 'l': case 'm': case 'g': case 'y': case 'u': x[nx++] = (uintptr_t)s32_steam_response(A(c, at++), *t); break;
         case 'f': f[nf++] = float_in_double(AF(c, at++)); break;
         case 'd': f[nf++] = AD(c, at); at += 2; break;
         default: s32_fatal("steamclient: bad signature %s", sig);
@@ -366,6 +383,9 @@ static void call_method(struct gcall *c)
             struct analog_data r =
                 ((analog_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], f[0], f[1], f[2], f[3]);
             if (out) memcpy(g2h(out), &r, sizeof(r));
+        } else if (sig[0] == 'P') {
+            struct ip_address r = ((address_method)fn)(host);
+            if (out) memcpy(g2h(out), &r, sizeof(r));
         } else {
             struct motion_data r =
                 ((motion_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], f[0], f[1], f[2], f[3]);
@@ -383,8 +403,11 @@ static void call_method(struct gcall *c)
         s32_debug("steamclient: %s(%llx, %llx, %llx%s%s) -> %llx", bridge_current_name(c), (unsigned long long)x[0],
                   (unsigned long long)x[1], (unsigned long long)x[2], version ? ", " : "", version ? version : "",
                   (unsigned long long)r);
+    if (!strcmp(d->methods[ref.slot].name, "ReleaseRequest")) s32_steam_request_released(A(c, 1));
     switch (sig[0]) {
     case 'v': R32(c, 0); break;
+    case 'H': R32(c, s32_steam_request((void *)(uintptr_t)r)); break;
+    case 'D': R32(c, s32_steam_server_details((const void *)(uintptr_t)r, A(c, 1), A(c, 2))); break;
     case 'b': R32(c, (uint32_t)(r & 0xff)); break;
     case 'h': R32(c, (uint32_t)(r & 0xffff)); break;
     case 'q': R64(c, r); break;
@@ -418,6 +441,58 @@ struct callback_buffer {
 
 static _Thread_local struct callback_buffer last_callback;
 
+/* The messages of Steam's web browser carry pointers. u is 32 bits, b a bool, s text, p a picture whose width and
+   height are the next two fields. */
+static const struct {
+    int32_t id;
+    const char *fields;
+} pointer_messages[] = {
+    {4502, "upuuuuuuuuuu"}, {4503, "usssb"}, {4505, "ussbsb"}, {4506, "uss"}, {4507, "us"},
+    {4508, "us"}, {4513, "uuusbb"}, {4514, "us"}, {4515, "us"}, {4516, "uss"},
+    {4521, "usuuuuu"}, {4523, "us"}, {4524, "us"}, {4525, "us"},
+};
+
+static uint32_t pointer_length(const unsigned char *message, size_t at, char kind, const char *text)
+{
+    if (!text) return 0;
+    if (kind == 's') return (uint32_t)strlen(text) + 1;
+    uint32_t area[2];
+    memcpy(area, message + at + sizeof(text), sizeof(area));
+    uint64_t bytes = (uint64_t)area[0] * area[1] * 4;
+    return bytes < 1u << 28 ? (uint32_t)bytes : 0;
+}
+
+/* Writes the 32-bit form of a message at guest, or only counts its bytes. */
+static uint32_t convert_message(const char *fields, const unsigned char *message, size_t size, uint32_t guest,
+                                uint32_t *length)
+{
+    uint32_t fixed = 0;
+    if (guest) convert_message(fields, message, size, 0, &fixed);
+    size_t from = 0;
+    uint32_t to = 0, extra = fixed;
+    for (const char *f = fields; *f; ++f) {
+        size_t width = *f == 'b' ? 1 : *f == 'u' ? 4 : sizeof(void *);
+        if (*f != 'b') from = (from + 3) & ~(size_t)3, to = (to + 3) & ~3u;
+        if (from + width > size) break;
+        if (*f == 'b' || *f == 'u') {
+            if (guest) memcpy(g2h(guest + to), message + from, width);
+        } else {
+            const char *data;
+            memcpy(&data, message + from, sizeof(data));
+            uint32_t bytes = pointer_length(message, from, *f, data);
+            if (guest) {
+                gw32(guest + to, bytes ? guest + extra : 0);
+                if (bytes) memcpy(g2h(guest + extra), data, bytes);
+            }
+            extra += bytes;
+        }
+        from += width;
+        to += *f == 'b' ? 1 : 4;
+    }
+    *length = (to + 3) & ~3u;
+    return *length + extra - fixed;
+}
+
 static void b_get_callback(struct gcall *c)
 {
     int (*get)(int, void *) = (int (*)(int, void *))host_symbol("Steam_BGetCallback");
@@ -433,9 +508,19 @@ static void b_get_callback(struct gcall *c)
     memcpy(&param, message + 8, sizeof(param));
     memcpy(&size, message + 8 + sizeof(param), 4);
     if (last_callback.guest) gfree(last_callback.guest);
-    last_callback.guest = size > 0 ? gmalloc((size_t)size) : 0;
+    const char *fields = NULL;
+    for (size_t k = 0; k < sizeof(pointer_messages) / sizeof(pointer_messages[0]); ++k)
+        if (pointer_messages[k].id == id) fields = pointer_messages[k].fields;
+    if (fields && param && size > 0) {
+        uint32_t length, total = convert_message(fields, param, (size_t)size, 0, &length);
+        last_callback.guest = gcalloc(1, total);
+        if (last_callback.guest) convert_message(fields, param, (size_t)size, last_callback.guest, &length);
+        size = (int32_t)length;
+    } else {
+        last_callback.guest = size > 0 ? gmalloc((size_t)size) : 0;
+        if (last_callback.guest && param) memcpy(g2h(last_callback.guest), param, (size_t)size);
+    }
     last_callback.size = size > 0 ? (uint32_t)size : 0;
-    if (last_callback.guest && param) memcpy(g2h(last_callback.guest), param, (size_t)size);
     uint32_t out = A(c, 1);
     gw32(out, (uint32_t)user);
     gw32(out + 4, (uint32_t)id);

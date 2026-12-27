@@ -123,7 +123,13 @@ BRIDGE(b_MDItemGetTypeID) { R32(c, (uint32_t)MDItemGetTypeID()); }
 BRIDGE(b_KCCountKeychains) { R32(c, KCCountKeychains()); }
 BRIDGE(b_KCIsInteractionAllowed) { R32(c, KCIsInteractionAllowed()); }
 
+/* SDL asks the window server not to act on the system's shortcuts while it has the keyboard. They stay on. */
+BRIDGE(b_CGSDefaultConnection) { R32(c, 1); }
+BRIDGE(b_CGSSetGlobalHotKeyOperatingMode) { R32(c, 0); }
+
 static const struct bridge_def defs[] = {
+    BFN("__CGSDefaultConnection", b_CGSDefaultConnection),
+    BFN("_CGSSetGlobalHotKeyOperatingMode", b_CGSSetGlobalHotKeyOperatingMode),
     BFN("_MDItemGetTypeID", b_MDItemGetTypeID),
     BFN("_KCCountKeychains", b_KCCountKeychains),
     BFN("_KCIsInteractionAllowed", b_KCIsInteractionAllowed),

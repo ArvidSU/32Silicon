@@ -144,8 +144,131 @@ static struct {
     void **vtable;
 } ugc = {ugc_methods}, stats = {stats_methods}, storage = {storage_methods}, user = {user_methods};
 
+typedef struct {
+    char key[256], value[256];
+} filter_t;
+
+typedef struct {
+    void **vtable;
+} object_t;
+
+typedef struct {
+    uint32_t words[5];
+} address_t;
+
+enum { DETAILS = 372, DETAILS_MAP = 48, PUBLIC_IP = 36 };
+
+static int list;
+static char server[DETAILS];
+
+static void *request_list(void *self, uint32_t app, const filter_t **filters, uint32_t count, object_t *response)
+{
+    printf("app %u", app);
+    for (uint32_t k = 0; k < count; ++k) printf(", %s = %s", (*filters)[k].key, (*filters)[k].value);
+    printf("\n");
+    fflush(stdout);
+    ((void (*)(void *, void *, int))response->vtable[0])(response, &list, 0);
+    ((void (*)(void *, void *, int))response->vtable[1])(response, &list, 1);
+    ((void (*)(void *, void *, int))response->vtable[2])(response, &list, 2);
+    return &list;
+}
+
+static void release_list(void *self, void *request)
+{
+    printf("released %d\n", request == &list);
+    fflush(stdout);
+}
+
+static void *server_details(void *self, void *request, int index)
+{
+    if (request != &list || index) return NULL;
+    strcpy(server + DETAILS_MAP, "de_dust2");
+    return server;
+}
+
+static int ping_server(void *self, uint32_t ip, uint16_t port, object_t *response)
+{
+    ((void (*)(void *, void *))response->vtable[0])(response, server_details(self, &list, 0));
+    ((void (*)(void *))response->vtable[1])(response);
+    return (int)(ip + port);
+}
+
+static int player_details(void *self, uint32_t ip, uint16_t port, object_t *response)
+{
+    ((void (*)(void *, const char *, int, float))response->vtable[0])(response, "Someone", 12, 34.5f);
+    ((void (*)(void *))response->vtable[1])(response);
+    ((void (*)(void *))response->vtable[2])(response);
+    return 5;
+}
+
+static int server_rules(void *self, uint32_t ip, uint16_t port, object_t *response)
+{
+    ((void (*)(void *, const char *, const char *))response->vtable[0])(response, "sv_gravity", "800");
+    ((void (*)(void *))response->vtable[1])(response);
+    ((void (*)(void *))response->vtable[2])(response);
+    return 6;
+}
+
+static address_t public_address(void *self) { return (address_t){{0x7f000001, 2, 3, 4, 0}}; }
+
+static void *servers_methods[] = {[0] = request_list, [6] = release_list, [7] = server_details,
+                                  [13] = ping_server, [14] = player_details, [15] = server_rules};
+static void *game_server_methods[64] = {[PUBLIC_IP] = public_address};
+static object_t servers = {servers_methods}, game_server = {game_server_methods};
+
+#pragma pack(push, 4)
+typedef struct {
+    uint32_t browser;
+    const char *url, *post;
+    bool redirect;
+    const char *title;
+    bool fresh;
+} url_changed_t;
+
+typedef struct {
+    uint32_t browser;
+    const char *picture;
+    uint32_t wide, tall, rest[8];
+} needs_paint_t;
+
+typedef struct {
+    int32_t user, id;
+    void *data;
+    int32_t size;
+} message_t;
+#pragma pack(pop)
+
+bool Steam_BGetCallback(int pipe, message_t *message)
+{
+    static url_changed_t changed;
+    static needs_paint_t paint;
+    static int next;
+    changed = (url_changed_t){9, "http://example.com/", NULL, true, "A page", true};
+    paint = (needs_paint_t){9, "blueblackred ", 2, 1, {7}};
+    switch (next++) {
+    case 0: *message = (message_t){1, 4505, &changed, sizeof(changed)}; return true;
+    case 1: *message = (message_t){1, 4502, &paint, sizeof(paint)}; return true;
+    default: return false;
+    }
+}
+
+bool Steam_FreeLastCallback(int pipe) { return true; }
+
+static uint32_t subscribed(void *self) { return 2; }
+
+static uint32_t subscribed_items(void *self, uint64_t *items, uint32_t room)
+{
+    for (uint32_t k = 0; k < room && k < 2; ++k) items[k] = 0x1234567890ull + k;
+    return room < 2 ? room : 2;
+}
+
 static void *workshop(const char *version)
 {
+    static void *late_methods[96] = {[70] = subscribed, [71] = subscribed_items};
+    static struct {
+        void **vtable;
+    } late = {late_methods};
+    if (!strcmp(version, "STEAMUGC_INTERFACE_VERSION017")) return &late;
     ugc_methods[3] = query_result;
     ugc_methods[UGC_SET_TAGS] = set_tags;
     stats_methods[LEADERBOARD_ENTRY] = leaderboard_entry;
@@ -156,6 +279,8 @@ static void *workshop(const char *version)
     if (!strcmp(version, "STEAMUSERSTATS_INTERFACE_VERSION011")) return &stats;
     if (!strcmp(version, "STEAMREMOTESTORAGE_INTERFACE_VERSION012")) return &storage;
     if (!strcmp(version, "SteamUser017")) return &user;
+    if (!strcmp(version, "SteamMatchMakingServers002")) return &servers;
+    if (!strcmp(version, "SteamGameServer013")) return &game_server;
     return NULL;
 }
 

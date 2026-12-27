@@ -37,6 +37,7 @@ static void register_bridges(void)
     bridge_zlib_register();
     bridge_bzip2_register();
     bridge_icu_register();
+    bridge_curl_register();
     bridge_charsets_register();
     bridge_xml_parser_register();
     bridge_dns_records_register();

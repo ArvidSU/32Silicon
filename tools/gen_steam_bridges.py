@@ -13,8 +13,11 @@ Signature letters, return first:
   I returned interface (named by the method's version argument), n callback pointer
   passed as NULL, x not bridgeable (the call reports failure with a warning),
   t const SteamParamStringArray_t *, o char ** that receives a string.
-  A and M return controller analog action data (16 bytes) and motion data (40 bytes)
-  by value: the same layout on both sides, returned through a hidden pointer on i386.
+  A, M and P return controller analog action data (16 bytes), motion data (40 bytes) and
+  an IP address (20 bytes) by value: the same layout on both sides, returned through a hidden pointer on i386.
+  H and r are a server list request, returned and passed; D returns a server's details;
+  k is the address of an array of filters; l, m (without a request), g, y and u are the
+  game's objects that receive a server list, a ping, players and rules.
   Digital action data (two bools) comes back in a register, so it is h.
 """
 import os
@@ -36,10 +39,14 @@ BASE_SIZES = {
 STRUCT_RETURNS = {
     'InputDigitalActionData_t': 'h', 'ControllerDigitalActionData_t': 'h',
     'InputAnalogActionData_t': 'A', 'ControllerAnalogActionData_t': 'A',
-    'InputMotionData_t': 'M', 'ControllerMotionData_t': 'M',
+    'InputMotionData_t': 'M', 'ControllerMotionData_t': 'M', 'SteamIPAddress_t': 'P',
 }
 # Structs without pointers, packed to 4 bytes on the Mac in both word sizes.
-PLAIN_STRUCTS = {'SteamUGCDetails_t', 'FriendGameInfo_t', 'LeaderboardEntry_t'}
+PLAIN_STRUCTS = {'SteamUGCDetails_t', 'FriendGameInfo_t', 'LeaderboardEntry_t', 'P2PSessionState_t', 'SteamItemDetails_t',
+                 'SteamNetworkingIPAddr', 'SteamNetworkingIdentity', 'SteamNetworkPingLocation_t', 'SteamRelayNetworkStatus_t',
+                 'SteamNetAuthenticationStatus_t', 'SteamNetConnectionInfo_t'}
+RESPONSES = {'ISteamMatchmakingServerListResponse': 'l', 'ISteamMatchmakingPingResponse': 'g',
+             'ISteamMatchmakingPlayersResponse': 'y', 'ISteamMatchmakingRulesResponse': 'u'}
 MAX_INTEGERS = 9
 CALLBACK_TYPES = {'SteamAPIWarningMessageHook_t', 'SteamAPI_PostAPIResultInProcess_t',
                   'SteamAPI_CheckCallbackRegistered_t', 'SteamAPI_CheckCallbackRegistered_t'}
@@ -91,7 +98,8 @@ def preprocess(text):
 def unwrap_macros(text):
     text = re.sub(r'STEAM_PRIVATE_API\s*\(\s*(virtual[^;]*;)\s*\)', r'\1', text)
     while True:
-        new = re.sub(r'\bSTEAM_[A-Z0-9_]+\s*\([^()]*\)', ' ', text)
+        new = re.sub(r'\b(?:STEAM_[A-Z0-9_]+|(?:OUT_)?(?:ARRAY|BUFFER|STRING)_(?:COUNT|CALL)(?:_D)?|OUT_STRUCT|OUT_STRING|'
+                     r'METHOD_DESC|DESC|IGNOREATTR|CALL_RESULT|CALL_BACK)\s*\([^()]*\)', ' ', text)
         if new == text:
             return text
         text = new
@@ -127,6 +135,8 @@ def classify(type_text, sizes, enums, is_return):
     pointer = t.count('*') + t.count('&')
     base = ' '.join(t.replace('*', ' ').replace('&', ' ').replace('const', ' ').split())
     base = re.sub(r'^(struct|class|enum)\s+', '', base)
+    if base == 'HServerListRequest' and pointer == 0:
+        return 'H' if is_return else 'r'
     if pointer == 0:
         if base in CALLBACK_TYPES:
             return 'n'
@@ -151,7 +161,11 @@ def classify(type_text, sizes, enums, is_return):
     if pointer == 1 and base == 'char' and 'const' in t.split('*')[0]:
         return 'S' if is_return else 's'
     if is_return:
-        return 'I' if base.startswith('ISteam') else 'x'
+        return 'I' if base.startswith('ISteam') else 'D' if base == 'gameserveritem_t' else 'x'
+    if pointer == 1 and base in RESPONSES:
+        return RESPONSES[base]
+    if pointer == 2 and base == 'MatchMakingKeyValuePair_t':
+        return 'k'
     if pointer == 1 and (base in ('void', 'char') or base in sizes or base in enums or base in PLAIN_STRUCTS):
         return 'p'
     if pointer == 1 and base == 'SteamParamStringArray_t':
@@ -207,11 +221,17 @@ def interfaces_in(path, sizes, enums):
             end += 1
         body = text[start:end - 1]
         methods = []
-        for decl in re.finditer(r'\bvirtual\s+([^;{}]*?)\b(\w+)\s*\(([^;{}]*)\)\s*(?:const\s*)?=\s*0\s*;', body):
+        for decl in re.finditer(r'\bvirtual\s+([^;{}]*?)\b(\w+)\s*\(([^;{}]*)\)\s*(?:const\s*)?=\s*0\s*;|'
+                                r'\bvirtual\s+(~\w+)\s*\(\s*\)', body):
+            if decl.group(4):
+                methods += [(decl.group(4), 'x')] * 2  # a virtual destructor takes two entries
+                continue
             ret, method, params = decl.group(1), decl.group(2), decl.group(3)
             arg_types = split_params(params)
             sig = classify(ret, sizes, enums, True)
             args = [classify(a, sizes, enums, False) for a in arg_types]
+            if sig == 'v':
+                args = ['m' if a == 'l' else a for a in args]
             if sig == 'x' and ret.strip().endswith('*') and any('pchVersion' in a or 'Version' in a for a in params.split(',')):
                 sig = 'I'
             if sig == 'I' and 's' not in args:

@@ -71,6 +71,12 @@ int main(void)
     bool (*set)(void *, uint64_t, const strings_t *) = method("STEAMUGC_INTERFACE_VERSION003", 20, &self);
     printf("tags %d\n", set(self, 78, &tags));
 
+    uint32_t (*count)(void *) = method("STEAMUGC_INTERFACE_VERSION017", 70, &self);
+    uint32_t (*list)(void *, uint64_t *, uint32_t) = method("STEAMUGC_INTERFACE_VERSION017", 71, &self);
+    uint64_t items[4] = {0};
+    uint32_t all = count(self), got = list(self, items, 4);
+    printf("subscribed %u, %u: %llx %llx\n", all, got, items[0], items[1]);
+
     entry_t e;
     int32_t values[3] = {0};
     bool (*entry)(void *, uint64_t, int, entry_t *, int32_t *, int) =

@@ -1,0 +1,27 @@
+start 0
+file: 0 text in a file, progress 1
+from byte 8: 0 a file
+refused: 23 message 1 named
+private 1
+into a file: 0 text in a file
+gone: 1
+list X-Test: one, X-Other: two, end 1
+get: 0 status 200 redirects 0 type text/test size right: GET /plain HTTP/1.1|X-Test: one|
+content type seen 1
+not followed: 0 status 302 redirects 0 type text/test size right: GET /moved HTTP/1.1|X-Test: one|
+followed: 0 status 200 redirects 1 type text/test size right: GET /new HTTP/1.1|X-Test: one|
+missing: 22 status 404 redirects 0 type text/test size right: 
+post: 0 status 200 redirects 0 type text/test size right: POST /post HTTP/1.1|X-Test: one|a=1&b=2
+supplied: 0 status 200 redirects 0 type text/test size right: POST /post HTTP/1.1|X-Test: one|body from a callback
+form 0 0 incomplete 1
+form has name 1 file 1 type 1
+form: 0 status 200 redirects 0 type text/test size right: POST /post HTTP/1.1|X-Test: one|a form
+several: running 0 done 3 known 3 good 3
+  GET /part0 HTTP/1.1||
+  GET /part1 HTTP/1.1||
+  GET /part2 HTTP/1.1||
+closed 0, bad handle 1
+escape a%20b%26c%2F%C3%A9, unescape a b& length 6
+date 784111777, no date -1
+bounded 7 abcdefg, made text-007
+version 1 http 2 ssl 1

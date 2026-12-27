@@ -9,7 +9,7 @@ SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c s
 	src/cpu/cpu.c src/cpu/compat32.m src/cpu/compat32.S src/reserve.S \
 	src/interp/decode.c src/interp/interp.c src/interp/low_page.c src/interp/level.m src/interp/x87.c src/interp/sse.c src/interp/forms.c \
 	src/bridge/bridge.c src/bridge/format.c src/bridge/libc.c src/bridge/malloc_zone.c src/bridge/stdio.c \
-	src/bridge/system.c src/bridge/posix.c src/bridge/iokit.c src/bridge/iohid.c src/bridge/forcefeedback.c src/bridge/iokit_more.c src/bridge/iokit_extra.c src/bridge/iokit_mig.c src/bridge/iohidsystem.c src/bridge/iosurface.c src/bridge/accelerate.c src/bridge/zlib.c src/bridge/bzip2.c src/bridge/icu.c src/bridge/pthread.c src/bridge/math.c src/bridge/cxx.c \
+	src/bridge/system.c src/bridge/posix.c src/bridge/iokit.c src/bridge/iohid.c src/bridge/forcefeedback.c src/bridge/iokit_more.c src/bridge/iokit_extra.c src/bridge/iokit_mig.c src/bridge/iohidsystem.c src/bridge/iosurface.c src/bridge/accelerate.c src/bridge/zlib.c src/bridge/bzip2.c src/bridge/icu.c src/bridge/curl.c src/bridge/pthread.c src/bridge/math.c src/bridge/cxx.c \
 	src/bridge/handles.c src/bridge/window.c src/bridge/carbon_core.c src/bridge/carbon_services.c src/bridge/carbon_avl.c src/bridge/carbon_files.c src/bridge/carbon_fsspec.c src/bridge/carbon_aliases.c src/bridge/carbon_folders.c src/bridge/carbon_resources.c src/bridge/carbon_misc.c src/bridge/open_transport.c src/bridge/ot_utilities.c src/bridge/glut.m src/bridge/glut_draw.c src/bridge/glut_tubes.c src/bridge/glu_context.c src/bridge/agl_memory.c src/bridge/video_decode.c src/bridge/opencl.c src/bridge/javascript.c src/bridge/draw_sprocket.c src/bridge/vimage.c src/bridge/power.c \
 	src/bridge/carbon_events.m src/bridge/carbon_windows.m src/bridge/carbon_menus.m src/bridge/carbon_menu_track.m src/bridge/carbon_menu_host.m src/bridge/carbon_help.m src/bridge/carbon_menu_extra.m src/bridge/carbon_menu_defs.m src/bridge/carbon_displays.m src/bridge/carbon_hiobject.m src/bridge/carbon_wm.c src/bridge/carbon_drag_toolbar.m src/bridge/carbon_ui_misc.m \
 	src/bridge/carbon_collections.c src/bridge/carbon_ctl_qd.c src/bridge/carbon_controls.m src/bridge/carbon_control_draw.m src/bridge/carbon_control_events.m src/bridge/carbon_control_api.m src/bridge/carbon_control_kinds.m src/bridge/carbon_hiview.m src/bridge/carbon_control_text.m src/bridge/carbon_control_menu.m src/bridge/carbon_control_nib.m src/bridge/carbon_appearance.m src/bridge/carbon_control_views.m src/bridge/carbon_control_hiviews.m src/bridge/carbon_control_rest.m \
@@ -20,7 +20,7 @@ SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c s
 	src/bridge/cf_core.c src/bridge/cf_string.c src/bridge/cf_collections.c src/bridge/cf_types.c \
 	src/bridge/cf_url.c src/bridge/cf_bundle.c src/bridge/cf_prefs.c src/bridge/cf_runloop.c src/bridge/cf_stream.c \
 	src/bridge/objc_runtime.m src/bridge/objc_runtime_more.m src/bridge/objc_layouts.m src/bridge/cocoa_functions.m src/bridge/constants.m src/bridge/objc_msg.m src/bridge/objc_foundation.m src/bridge/objc_types.c src/bridge/objc_prefs.c src/bridge/ns_functions.m src/bridge/ns_tables.m src/bridge/qc_view.m src/bridge/corevideo.c src/bridge/coremedia.c \
-	src/bridge/audio.c src/bridge/audio_hal.c src/bridge/audio_unit.c src/bridge/audio_toolbox.c src/bridge/sound.c src/bridge/sound_headers.c src/bridge/sound_system.c src/bridge/sound_converter.c src/bridge/sound_input.c src/bridge/openal.c src/bridge/mace.c src/bridge/audio_players.c src/bridge/music.c src/bridge/audio_codec.c src/bridge/audio_misc.c src/bridge/au_listener.c src/bridge/audio_queue.c src/bridge/midi.c src/bridge/speech.c src/bridge/input_script.m src/bridge/steamclient.c src/bridge/generated.c \
+	src/bridge/audio.c src/bridge/audio_hal.c src/bridge/audio_unit.c src/bridge/audio_toolbox.c src/bridge/sound.c src/bridge/sound_headers.c src/bridge/sound_system.c src/bridge/sound_converter.c src/bridge/sound_input.c src/bridge/openal.c src/bridge/mace.c src/bridge/audio_players.c src/bridge/music.c src/bridge/audio_codec.c src/bridge/audio_misc.c src/bridge/au_listener.c src/bridge/audio_queue.c src/bridge/midi.c src/bridge/speech.c src/bridge/input_script.m src/bridge/steamclient.c src/bridge/steam_servers.c src/bridge/generated.c \
 	src/bridge/qt_components.c src/bridge/qt_time.c src/bridge/qt_quickdraw.c src/bridge/qt_atoms.c \
 	src/bridge/qt_dataref.c src/bridge/qt_userdata.c src/bridge/qt_matrix.c src/bridge/qt_shapes.c src/bridge/qt_handlers.c src/bridge/qt_music.c src/bridge/qt_tune.c src/bridge/qt_sc_audio.c src/bridge/qt_effects.c src/bridge/qt_curves.c src/bridge/qt_data_parts.c src/bridge/qt_sprite_media.c src/bridge/qt_movies.c src/bridge/qt_file.c src/bridge/qt_qtkit.m src/bridge/qt_qtkit_objects.m src/bridge/qt_views.m src/bridge/qt_nsmovie.m src/bridge/qt_controller.c src/bridge/qt_codecs.c src/bridge/qt_graphics.c src/bridge/qt_vt.c src/bridge/qt_oldvideo.c src/bridge/oldcodecs.c src/bridge/qt_sorenson.c src/bridge/qt_icm.c src/bridge/qt_pict.c src/bridge/qt_playback.c src/bridge/qt_sc.c src/bridge/qt_mediaio.m src/bridge/qt_dv.c src/bridge/qt_sound.c src/bridge/qt_recompress.c \
 	src/bridge/qt_rest.c src/bridge/qt_samples.c src/bridge/qt_editstate.c src/bridge/qt_extract.c src/bridge/qt_sounddesc.c \
@@ -42,7 +42,6 @@ SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c s
 	src/bridge/aec.c src/bridge/ae_more.c src/bridge/ae_host.c src/bridge/atsui_more.c src/bridge/atsfont.c src/bridge/text_utils.c src/bridge/fs_more.c src/bridge/ls_more.c src/bridge/osa.c src/bridge/ax.c src/bridge/core_leftovers.c src/bridge/hi_more.c src/bridge/ic.c src/bridge/ink.c src/bridge/cg_more.c src/bridge/cg_events.m src/bridge/cfnet_more.c src/bridge/colorsync_cf.c src/bridge/misc_more.c src/bridge/font_panel.m src/bridge/keychain_kc.c src/bridge/speech_recognition.c \
 	src/bridge/cfm.c src/bridge/cf_more.c src/bridge/cf_net.c src/bridge/cg_extra.c src/bridge/gl_more.c src/bridge/ct_more.c src/bridge/font_guard.m src/bridge/unicode_converter.c src/bridge/thread_manager.c src/bridge/mp_services.c src/bridge/cs_misc.c src/bridge/fs_extra.c src/bridge/directories.m src/bridge/keyboard_layouts.m src/bridge/ls_open.m src/fixes/fixes.c src/fixes/portal_fonts.c src/fixes/zuma_revenge_capture.c src/fixes/zuma_revenge_aspect.c \
 	src/fixes/bioshock_infinite_displays.c src/fixes/bioshock_infinite_physics.c src/fixes/popcap_sound_release.c
-HEADERS := $(wildcard src/*.h src/*/*.h)
 MGL_SOURCES := $(wildcard src/mgl/*.m src/mgl/*.c)
 # arm64: what needs no framework is the runtime itself, the rest is libs32host.dylib, opened when a program needs it
 ENGINE_SOURCES := src/main.c src/host.c src/imports.c src/log.c src/record.c src/gmem.c src/loader/loader.c \
@@ -73,7 +72,7 @@ SHADER_OBJECTS := $(patsubst vendor/%.cpp,$(BUILD)/arm64/shader/%.o,$(GLSLANG_SO
 SHADER_LIB := $(BUILD)/arm64/libmglshader.a
 FRAMEWORKS := -framework CoreFoundation -framework Foundation -framework AppKit -framework OpenGL \
 	-framework AudioToolbox -framework AudioUnit -framework CoreAudio -framework IOKit -framework ApplicationServices -framework Carbon \
-	-framework SystemConfiguration -framework Accelerate -framework CoreText -framework ImageIO -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework AVFoundation -framework OpenAL -framework CoreMIDI -framework ColorSync -framework Security -framework DiskArbitration -framework IOSurface -framework ForceFeedback -framework QuartzCore -lz -lbz2 -lffi -liconv -lresolv -lexpat -licucore
+	-framework SystemConfiguration -framework Accelerate -framework CoreText -framework ImageIO -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework AVFoundation -framework OpenAL -framework CoreMIDI -framework ColorSync -framework Security -framework DiskArbitration -framework IOSurface -framework ForceFeedback -framework QuartzCore -lz -lbz2 -lffi -liconv -lresolv -lexpat -licucore -lcurl
 
 NO_HUGE := $(shell printf 'int main(void){return 0;}\n' | $(CLANG) -arch x86_64 -isysroot $(SDK) -x c - -Wl,-no_huge -o /dev/null >/dev/null 2>&1 && echo ,-no_huge)
 X86_LAYOUT := -Wl,-no_pie,-pagezero_size,0x1000,-segaddr,__TEXT,0x100000000,-segaddr,__LEGACY,0x1000,-segprot,__LEGACY,rwx,rwx,-segaddr,__LINKEDIT,0x110000000$(NO_HUGE)
@@ -86,9 +85,22 @@ both: x86_64 arm64
 x86_64: $(BUILD)/x86_64/32silicon
 arm64: $(BUILD)/arm64/32silicon
 
-$(BUILD)/x86_64/32silicon: $(SOURCES) $(HEADERS) Makefile
+objects = $(patsubst src/%,$(BUILD)/$(1)/objects/%.o,$(2))
+X86_64 := $(CLANG) -arch x86_64 -mmacosx-version-min=10.15 -isysroot $(SDK)
+ARM64 := $(CLANG) -arch arm64 -mmacosx-version-min=11.0 -isysroot $(SDK)
+
+$(BUILD)/x86_64/objects/%.o: src/% Makefile
 	@mkdir -p $(dir $@)
-	$(CLANG) -arch x86_64 -mmacosx-version-min=10.15 $(COMMON) $(X86_LAYOUT) $(SOURCES) $(FRAMEWORKS) -o $@
+	$(X86_64) $(COMMON) -MMD -MP -c $< -o $@
+
+$(BUILD)/arm64/objects/%.o: src/% Makefile
+	@mkdir -p $(dir $@)
+	$(ARM64) $(COMMON) -DS32_MGL -DS32_SPLIT -MMD -MP -c $< -o $@
+
+-include $(patsubst %.o,%.d,$(call objects,x86_64,$(SOURCES)) $(call objects,arm64,$(SOURCES) $(MGL_SOURCES)))
+
+$(BUILD)/x86_64/32silicon: $(call objects,x86_64,$(SOURCES)) Makefile
+	$(X86_64) $(X86_LAYOUT) $(call objects,x86_64,$(SOURCES)) $(FRAMEWORKS) -o $@
 	@legacy=$$(otool -l $@ | awk '/segname __LEGACY$$/ { getline; getline; print $$2; exit }'); \
 	if [ -z "$$legacy" ] || [ $$((legacy)) -eq 0 ]; then \
 		echo "32silicon: the linker moved the low-memory reservation; this build would be killed at launch" >&2; \
@@ -96,19 +108,18 @@ $(BUILD)/x86_64/32silicon: $(SOURCES) $(HEADERS) Makefile
 	fi
 	codesign --force --sign - $@
 
-ARM64 := $(CLANG) -arch arm64 -mmacosx-version-min=11.0 -isysroot $(SDK)
-ARM64_OBJECT := $(ARM64) $(filter-out -isysroot $(SDK),$(COMMON)) -DS32_MGL -DS32_SPLIT -r -nostdlib -Wl,-keep_private_externs
+JOIN := $(ARM64) -r -nostdlib -Wl,-keep_private_externs
 LINK := $(BUILD)/arm64/link
 CORE_LINK := $(ARM64) $(LINK)/engine.o $(LINK)/bridges.o -lobjc
 HOST_LINK = $(ARM64) $(LINK)/host.o $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
 	-Wl,-sectcreate,__TEXT,__core_uuid,$(LINK)/uuid
 TRIAL := -Wl,-no_fixup_chains -o $(LINK)/trial
 
-$(BUILD)/arm64/32silicon: $(SOURCES) $(MGL_SOURCES) $(HEADERS) $(SHADER_LIB) tools/lazy_imports.py Makefile
+$(BUILD)/arm64/32silicon: $(call objects,arm64,$(CORE_SOURCES) $(HOST_SOURCES)) $(SHADER_LIB) tools/lazy_imports.py Makefile
 	@mkdir -p $(LINK)
-	$(ARM64_OBJECT) $(ENGINE_SOURCES) -o $(LINK)/engine.o
-	$(ARM64_OBJECT) $(filter-out $(ENGINE_SOURCES),$(CORE_SOURCES)) -o $(LINK)/bridges.o
-	$(ARM64_OBJECT) $(HOST_SOURCES) -o $(LINK)/host.o
+	$(JOIN) $(call objects,arm64,$(ENGINE_SOURCES)) -o $(LINK)/engine.o
+	$(JOIN) $(call objects,arm64,$(filter-out $(ENGINE_SOURCES),$(CORE_SOURCES))) -o $(LINK)/bridges.o
+	$(JOIN) $(call objects,arm64,$(HOST_SOURCES)) -o $(LINK)/host.o
 	$(CORE_LINK) $(TRIAL)
 	python3 tools/lazy_imports.py $(LINK)/trial $(LINK)/core_imports.S $(LINK)/engine.o
 	$(CORE_LINK) $(LINK)/core_imports.S -o $(LINK)/32silicon

@@ -1,0 +1,21 @@
+app 240, gamedir = cstrike, map = de_dust2
+list: server 0 responded
+list: server 1 failed, same list 1
+list: complete 2, same list 1
+same list 1
+map de_dust2, same pointer 1, beyond the end 0
+ping: de_dust2
+ping: no answer
+28015
+players: Someone 12 34.5
+players: no answer
+players: done
+5
+rules: sv_gravity 800
+rules: no answer
+rules: done
+6
+released 1
+address 7f000001 2 3 4 0
+4505 bytes 1: 9 http://example.com/, post 0, redirect 1, A page, new 1
+4502 bytes 1: 9 blueblac 2x1 7
