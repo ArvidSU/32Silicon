@@ -1521,6 +1521,7 @@ static uint32_t importers[FORMAT_COUNT];
 
 static int32_t open_importer(const uint8_t *bytes, size_t size, uint32_t *out)
 {
+    qt_ensure_builtins();
     uint32_t type = bytes ? sniff(bytes, size) : 0;
     for (int k = 0; k < FORMAT_COUNT; ++k) {
         if (formats[k].type == type && importers[k]) return qt_open_component(importers[k], out);
