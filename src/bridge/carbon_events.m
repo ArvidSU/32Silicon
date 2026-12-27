@@ -1664,6 +1664,11 @@ int carbon_hot_key(uint32_t code, int down, uint32_t modifiers)
 
 static int pump_one(double wait)
 {
+    if (!pthread_main_np()) {
+        double part = wait < 0 || wait > 0.01 ? 0.01 : wait;
+        if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, part, true) == kCFRunLoopRunFinished && part > 0) usleep((useconds_t)(part * 1e6));
+        return 0;
+    }
     tell_active();
     if (wait == 0 && s32_event_poll_skip()) return 0;
     carbon_ui_ensure_app();

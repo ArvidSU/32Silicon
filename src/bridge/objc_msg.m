@@ -1766,11 +1766,17 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         if (p->nargs != 0) return 0;
         return pointer_return(c, p, target, start, sel, args, hidden, stret);
     case SP_NEXT_EVENT: {
-        if (stret || p->nargs != 4 || target != NSApp || !pthread_main_np()) return 0;
+        if (stret || p->nargs != 4 || target != NSApp) return 0;
         static id distant_past;
         if (!distant_past) distant_past = [[NSDate distantPast] retain];
-        int skip = s32_event_poll_skip();
         id until = objc_from_guest(gr32(args + p->args[p->special_arg].goff));
+        if (!pthread_main_np()) {
+            /* macOS now raises here; it used to look in a queue of the thread's own, where no event arrives */
+            if ([until isKindOfClass:[NSDate class]] && [until timeIntervalSinceNow] > 0) [NSThread sleepUntilDate:until];
+            R32(c, 0);
+            return 1;
+        }
+        int skip = s32_event_poll_skip();
         if (!until || until == distant_past ||
             ([until isKindOfClass:[NSDate class]] && [until timeIntervalSinceNow] <= 0)) {
             id mode = skip ? nil : objc_from_guest(gr32(args + p->args[2].goff));
@@ -2679,7 +2685,6 @@ static uintptr_t shadow_int_imp(id self, SEL _cmd, uintptr_t a0, uintptr_t a1, u
                                 uintptr_t a4, uintptr_t a5)
 {
     if (repeated_activation(_cmd, a0)) return 0;
-    uintptr_t in[6] = {a0, a1, a2, a3, a4, a5};
     uint32_t gself = 0;
     struct gmethod *m = guest_method_for(self, _cmd, &gself);
     if (!m) {
