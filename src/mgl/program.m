@@ -13,7 +13,6 @@
     if (!ctx) return v
 
 char *s32_gl_invariant_position(const char *text);
-static void dump_failed(const char *text, const char *kind, const char *error);
 
 static uint32_t new_object_name(struct mgl_share *s)
 {
@@ -99,7 +98,7 @@ void mgl_glCompileShader(GLuint name)
     s->compiled = mgl_sl_compile_check(s->type == GL_VERTEX_SHADER ? MGL_VERTEX : MGL_FRAGMENT, s->source ? s->source : "", &s->log);
     if (s->compiled) return;
     mgl_log("shader %u did not compile: %s", name, s->log ? s->log : "");
-    dump_failed(s->source, "glsl", s->log);
+    mgl_dump_failed(s->source, "glsl", s->log);
 }
 
 void mgl_shader_release(struct mgl_ctx *ctx, struct mgl_shader *s)
@@ -425,7 +424,7 @@ static id<MTLFunction> specialized(id<MTLLibrary> library, int alpha_test, char 
 
 static id<MTLLibrary> library_of(struct mgl_ctx *ctx, const char *msl, char **log);
 
-static void dump_failed(const char *text, const char *kind, const char *error)
+void mgl_dump_failed(const char *text, const char *kind, const char *error)
 {
     static const char *dir;
     static int checked, count;
@@ -441,8 +440,6 @@ static void dump_failed(const char *text, const char *kind, const char *error)
     fprintf(f, "// %s\n%s", error ? error : "", text ? text : "");
     fclose(f);
 }
-
-void mgl_dump_failed(const char *msl, const char *error) { dump_failed(msl, "metal", error); }
 
 int mgl_program_broadcasts(struct mgl_program *p)
 {
@@ -529,7 +526,7 @@ static id<MTLLibrary> library_of(struct mgl_ctx *ctx, const char *msl, char **lo
     id<MTLLibrary> library = [ctx->device newLibraryWithSource:source options:options error:&error];
     [source release];
     [options release];
-    if (!library) mgl_dump_failed(msl, error.localizedDescription.UTF8String);
+    if (!library) mgl_dump_failed(msl, "metal", error.localizedDescription.UTF8String);
     if (!library && log) {
         const char *text = error.localizedDescription.UTF8String;
         *log = strdup(text ? text : "Metal compile failed");
@@ -547,7 +544,7 @@ static id<MTLFunction> compile(struct mgl_ctx *ctx, const char *msl, int alpha_t
     id<MTLLibrary> library = [ctx->device newLibraryWithSource:source options:options error:&error];
     [source release];
     [options release];
-    if (!library) mgl_dump_failed(msl, error.localizedDescription.UTF8String);
+    if (!library) mgl_dump_failed(msl, "metal", error.localizedDescription.UTF8String);
     if (!library) {
         const char *text = error.localizedDescription.UTF8String;
         *log = strdup(text ? text : "Metal compile failed");

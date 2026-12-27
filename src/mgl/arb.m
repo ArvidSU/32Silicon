@@ -245,6 +245,9 @@ void mgl_glProgramStringARB(GLenum target, GLenum format, GLsizei length, const 
     if (!glsl) {
         set_error(a, info.error_position >= 0 ? info.error_position : 0, error);
         mgl_log("ARB %s program %u did not load: %s", s == MGL_VERTEX ? "vertex" : "fragment", p->name, error ? error : "");
+        char *text = strndup(string, (size_t)length);
+        mgl_dump_failed(text, "arb", error);
+        free(text);
         free(error);
         mgl_error(ctx, GL_INVALID_OPERATION);
         return;

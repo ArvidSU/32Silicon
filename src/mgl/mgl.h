@@ -778,5 +778,6 @@ struct mgl_texture *mgl_texture_lookup(struct mgl_ctx *ctx, GLuint name);
 struct mgl_program *mgl_arb_stage_program(struct mgl_ctx *ctx, int stage);
 
 void mgl_log(const char *format, ...) __attribute__((format(printf, 1, 2)));
+void mgl_dump_failed(const char *text, const char *kind, const char *error);
 
 #endif

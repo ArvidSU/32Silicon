@@ -74,7 +74,7 @@ is how many presented frames may still be on the GPU when a present returns.
 `S32_MGL_GPU_PASSES=seconds` log GPU time; `S32_MGL_PASS_DUMP` and
 `S32_MGL_DUMP_FRAME` (with `S32_MGL_DUMP_EVERY` and `S32_MGL_DUMP_COUNT` for
 more frames) write every render target, a line per draw and the ARB programs
-used; `S32_MGL_FAIL_DUMP` keeps GLSL that does not compile and MSL that Metal rejects.
+used; `S32_MGL_FAIL_DUMP` keeps GLSL and ARB programs that do not compile and MSL that Metal rejects.
 
 To compare with Apple's GL, which works with either backend: `S32_TRACE_FRAME`
 picks a frame, `S32_DUMP_TEX=names` with `S32_DUMP_TEX_DIR` saves those
