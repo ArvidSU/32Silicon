@@ -1792,6 +1792,14 @@ void mgl_glDrawElementsInstancedBaseVertex(GLenum mode, GLsizei count, GLenum ty
 
 /* clears */
 
+/* Metal's newest language takes ten times as long to compile a shader with a texture. */
+static MTLCompileOptions *builtin_options(void)
+{
+    MTLCompileOptions *options = [[MTLCompileOptions new] autorelease];
+    options.languageVersion = MTLLanguageVersion2_3;
+    return options;
+}
+
 static id<MTLRenderPipelineState> clear_pipeline(struct mgl_ctx *ctx, const struct targets *t, unsigned color_mask,
                                                   const uint8_t *write_masks, int samples)
 {
@@ -1838,7 +1846,7 @@ static id<MTLRenderPipelineState> clear_pipeline(struct mgl_ctx *ctx, const stru
     }
     [src appendString:@"  return o; }\n"];
     NSError *error = nil;
-    id<MTLLibrary> lib = [ctx->device newLibraryWithSource:src options:nil error:&error];
+    id<MTLLibrary> lib = [ctx->device newLibraryWithSource:src options:builtin_options() error:&error];
     if (!lib) {
         mgl_log("clear shader: %s", error.localizedDescription.UTF8String);
         return nil;
@@ -2320,7 +2328,7 @@ static id<MTLRenderPipelineState> blit_pipeline(struct mgl_ctx *ctx, MTLPixelFor
                                "  sampler s [[sampler(0)]], constant BlitIn &b [[buffer(0)]]) {\n"
                                "  return t.sample(s, in.uv, level(b.lod.x)); }\n";
     NSError *error = nil;
-    id<MTLLibrary> lib = [ctx->device newLibraryWithSource:source options:nil error:&error];
+    id<MTLLibrary> lib = [ctx->device newLibraryWithSource:source options:builtin_options() error:&error];
     if (!lib) {
         mgl_log("blit shader: %s", error.localizedDescription.UTF8String);
         return nil;
