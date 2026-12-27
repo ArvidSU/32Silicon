@@ -63,7 +63,14 @@ Two Windows versions are missing from the charts. DiRT 3 needed several seconds 
 | **Bossa Studios** | Surgeon Simulator 2013 |
 | **PopCap** | Bejeweled 2, Bejeweled 3, Bookworm Deluxe, Chuzzle Deluxe, Feeding Frenzy, Peggle, Peggle Nights, Plants vs. Zombies, Zuma Deluxe, Zuma's Revenge |
 
-Left 4 Dead 2 runs too, since version 0.1.2, but its speed has not been measured. So does Half-Life, with Valve's older Mac build: in Steam, open Half-Life's Properties, choose `steam_legacy` under Betas, then patch it. The current Mac build crashes because of a fault in Valve's own files. Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
+More games by Valve run too: Counter-Strike, Condition Zero and its Deleted Scenes, Counter-Strike: Source, Day of Defeat, Day of Defeat: Source, Deathmatch Classic, Half-Life, Blue Shift, Opposing Force, Half-Life: Source, Half-Life Deathmatch: Source, Half-Life 2, Episode One, Episode Two, Lost Coast, Half-Life 2: Deathmatch, Left 4 Dead, Left 4 Dead 2, Ricochet, Team Fortress Classic and Team Fortress 2.
+
+Four of them need an older build, because the current one does not start on any Mac. In Steam, open the game's Properties and choose this under Betas, then patch the game and start it with Play in 32Silicon:
+
+- `previous_build` for Counter-Strike: Source, Day of Defeat: Source and Half-Life Deathmatch: Source
+- `steam_legacy` for Half-Life 2: Deathmatch
+
+Apps and free games that also start and work include Firefox 45, iMovie HD 6, QuickTime Player 7, Angry Birds, VLC 1.1, Adium 1.4, DOSBox 0.74, ScummVM, Battle for Wesnoth 1.8, SuperTuxKart 0.6, Neverball, Nexuiz, Sauerbraten and AssaultCube.
 
 Many others should run, because they use the same parts of macOS. 32Silicon has not been tried with most of them.
 
@@ -90,6 +97,7 @@ Each has its strengths:
 |---|---|---|
 | **32Silicon** | Original Mac programs, many of them, no Rosetta | A function that is missing or behaves differently can break a program |
 | **Rosetta wrapper**, such as [PopSilicon](https://github.com/JacksonDam/PopSilicon) | Runs the game’s code exactly as an Intel Mac would | Needs Rosetta; each game needs work of its own |
+| **[mac32](https://github.com/vakesz/mac32)** | Counter-Strike, Half-Life and other games by Valve, with a ready-made setup for Counter-Strike 1.6 | Needs Rosetta; Counter-Strike: Source and Team Fortress 2 need files copied by hand |
 | **Game-specific launcher**, such as [DiRT 3 Launcher](https://github.com/PipeKnight/dirt3-apple-silicon-launcher) | Extras for that game, such as modern controllers | Needs Rosetta; one game |
 | **Recompilation**, such as [bioshock-infinite-recomp](https://github.com/bmbowdish/bioshock-infinite-recomp) and [portal2-recomp](https://github.com/yoshisuga/portal2-recomp) | Native code, can go to other devices such as the iPhone | This approach needs the user to reobtain recomps for each game and recomps are not always well optimised despite being native code |
 | **Rewrite**, such as [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) | Native, open to changes, runs almost anywhere | Some rewrites may not have full parity with the original game |
@@ -101,7 +109,7 @@ Each has its strengths:
 - PowerPC programs do not run. Neither do 64-bit Intel programs, which is what Rosetta is for.
 - Programs that need their own kernel extension, such as some copy protection, do not run.
 - Controller support is hit and miss.
-- Online play with anti-cheat has not been tried. 32Silicon replaces the program file of a Steam game, and nobody knows yet how Valve's VAC reacts to that. In Left 4 Dead 2, add `-insecure` to the launch options in Steam to stay off protected servers.
+- Online play with anti-cheat has not been tried. 32Silicon replaces the program file of a Steam game, and nobody knows yet how Valve's VAC reacts to that. A VAC ban is permanent, so add `-insecure` to the launch options of Valve's games in Steam to stay off protected servers. Games that you start with Play in 32Silicon already have it.
 - 32Silicon also builds on Intel Macs, where it runs the program's code directly on the processor. That version is tested far less.
 - You need your own copy of every program. 32Silicon contains none and does not remove the ownership check of Steam games.
 
