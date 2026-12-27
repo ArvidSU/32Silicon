@@ -7,7 +7,8 @@
 
 #include <string.h>
 
-/* Portal (Steam app 400), Valve's November 2024 Mac build, bin/vguimatsurface.dylib.
+/* Portal (Steam app 400), Half-Life 2 (app 220) and its episodes, Valve's November 2024 Mac build,
+   bin/vguimatsurface.dylib.
 
    Its font manager keeps fonts as IVGuiFontImpl, an interface this build introduced, but the Mac font class
    COSXFont was never made one: it still has its own older virtual table and derives from nothing. So the
@@ -20,7 +21,11 @@
    calls this library makes through it, and whose second word is the COSXFont. COSXFont keeps its own table,
    which its methods use on themselves. A proxy slot whose COSXFont method takes the same arguments is a
    few bytes of i386 code that swap the proxy for the font and jump to the method; the rest are bridges
-   here. Bitmap fonts are left alone: Portal's schemes use them only on the Xbox 360. */
+   here. Bitmap fonts are left alone: Portal's schemes use them only on the Xbox 360.
+
+   The game's own fonts are missing for another reason. AddCustomFontFile asks the file system for a copy of the
+   font and gets a path relative to the game's folder, such as resource/halflife2.ttf, which FSPathMakeRef does not
+   find. The second fix turns it into a full path with the file system's GetLocalPath. */
 
 enum {
     BROKEN_LENGTH = 0xd6,
@@ -34,6 +39,9 @@ enum {
     SLOTS = 19,
     THUNK_SIZE = 16,
     IS_EQUAL_SLOT = 0x10,
+    FONT_FILE_CALL = 0x49,
+    FONT_FILE_SLOT = 0x1e0,
+    LOCAL_PATH_SLOT = 0x80,
 };
 
 static const char *const methods[SLOTS] = {
@@ -174,10 +182,36 @@ BRIDGE(b_create_or_find_font)
     R32(c, proxy);
 }
 
+BRIDGE(b_font_file)
+{
+    uint32_t files = A(c, 0), path = A(c, 2), methods_of_files = gr32(files);
+    const uint32_t args[] = {files, A(c, 1), path, A(c, 3)};
+    uint32_t found = call(gr32(methods_of_files + FONT_FILE_SLOT), args, 4) & 0xff;
+    if (found && gr8(path) != '/') {
+        uint32_t name = gstrdup(g2h(path));
+        const uint32_t local[] = {files, name, path, A(c, 3)};
+        found = call(gr32(methods_of_files + LOCAL_PATH_SLOT), local, 4) != 0;
+        gfree(name);
+    }
+    R32(c, found);
+}
+
+static void find_font_files(struct gimage *image)
+{
+    static const uint8_t ask[] = {0xff, 0x91, 0xe0, 0x01, 0x00, 0x00, 0x84, 0xc0}; /* call *0x1e0(%ecx); test %al, %al */
+    static const uint8_t nop = 0x90;
+    uint32_t add = loader_local_symbol(image, "__ZN17CMatSystemSurface17AddCustomFontFileEPKcS1_");
+    if (!add || memcmp(g2h(add + FONT_FILE_CALL), ask, sizeof(ask))) return;
+    if (fixes_call(add + FONT_FILE_CALL, bridge_callback(b_font_file, "Portal font fix: font file")) == 0 &&
+        fixes_patch(add + FONT_FILE_CALL + 5, &nop, 1) == 0)
+        s32_debug("game fix: Portal finds its own font files");
+}
+
 static void apply(struct gimage *image)
 {
     uint32_t broken = loader_local_symbol(image, "__ZN12CFontManager21CreateOrFindWin32FontEPKciiiii");
     if (!broken || fixes_code_hash(broken, BROKEN_LENGTH) != BROKEN_HASH) return;
+    find_font_files(image);
     font_init = loader_local_symbol(image, "__ZN8COSXFontC2Ev");
     font_create = loader_local_symbol(image, "__ZN8COSXFont6CreateEPKciiiii");
     font_destroy = loader_local_symbol(image, "__ZN8COSXFontD2Ev");

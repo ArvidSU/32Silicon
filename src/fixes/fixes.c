@@ -9,7 +9,12 @@
 
 static const struct game_fix *const fixes[] = {&fix_portal_fonts, &fix_zuma_revenge_capture, &fix_zuma_revenge_aspect,
                                                &fix_bioshock_infinite_displays, &fix_bioshock_infinite_physics,
-                                               &fix_popcap_sound_release};
+                                               &fix_popcap_sound_release, &fix_half_life_steam_hw, &fix_half_life_steam_software,
+                                               &fix_half_life_steam_browser, &fix_half_life_properties,
+                                               &fix_half_life_classes_server, &fix_half_life_classes_client,
+                                               &fix_half_life_demos_hw, &fix_half_life_demos_software,
+                                               &fix_source_events_server, &fix_source_events_client,
+                                               &fix_source_window, &fix_source_panels, &fix_source_shaders};
 
 uint32_t fixes_code_hash(uint32_t address, uint32_t length)
 {

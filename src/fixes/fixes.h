@@ -25,5 +25,18 @@ extern const struct game_fix fix_zuma_revenge_aspect;
 extern const struct game_fix fix_bioshock_infinite_displays;
 extern const struct game_fix fix_bioshock_infinite_physics;
 extern const struct game_fix fix_popcap_sound_release;
+extern const struct game_fix fix_half_life_steam_hw;
+extern const struct game_fix fix_half_life_steam_software;
+extern const struct game_fix fix_half_life_steam_browser;
+extern const struct game_fix fix_half_life_properties;
+extern const struct game_fix fix_half_life_classes_server;
+extern const struct game_fix fix_half_life_classes_client;
+extern const struct game_fix fix_half_life_demos_hw;
+extern const struct game_fix fix_half_life_demos_software;
+extern const struct game_fix fix_source_events_server;
+extern const struct game_fix fix_source_events_client;
+extern const struct game_fix fix_source_window;
+extern const struct game_fix fix_source_panels;
+extern const struct game_fix fix_source_shaders;
 
 #endif
