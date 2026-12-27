@@ -232,6 +232,7 @@ static void begin_encoder(struct mgl_ctx *ctx)
     @autoreleasepool {
         MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
         int any = 0;
+        ctx->pass_id++;
         for (int k = 0; k < MGL_DRAW_BUFFERS; ++k) {
             id<MTLTexture> tex = target_texture(ctx, &t->color[k], k == 0 && t->fb0_color, 0);
             if (!tex) continue;
@@ -1048,6 +1049,7 @@ static void bind_textures(struct mgl_ctx *ctx, struct mgl_program *p, unsigned s
             struct mgl_texture *t = unit >= 0 && unit < MGL_UNITS ? ctx->units[unit][target_slot_of(u->target)] : NULL;
             struct mgl_sampler *so = unit >= 0 && unit < MGL_UNITS ? ctx->unit_samplers[unit] : NULL;
             int raw = t && (so ? so->params.srgb_decode : t->sampler.srgb_decode) == 0x8A4A;
+            if (t) t->read_pass = ctx->pass_id;
             id<MTLTexture> tex = t ? (t->twin && is_target(targets, t) ? t->twin : raw ? undecoded(ctx, t) : texture_for_sampling(ctx, t)) : nil;
             int depth = t ? mgl_format_is_depth(t->format) : u->shadow;
             if (tex && u->shadow && !depth) tex = nil;
@@ -2450,6 +2452,8 @@ static int resolve_at_pass_end(struct mgl_ctx *ctx, GLint sx0, GLint sy0, GLint 
     if (nt.fb0_color || !dt || dt->mtl != owner->resolve_ring[guess] || nt.color[0].level != owner->resolve_at[guess][0] ||
         nt.color[0].layer != owner->resolve_at[guess][1])
         return 0;
+    /* tiles finish one by one, and this pass may still read the picture that a finished tile would resolve over */
+    if (dt->read_pass == ctx->pass_id) return 0;
     owner->resolve_last = guess;
     for (int j = 1; j < MGL_DRAW_BUFFERS; ++j)
         if (nt.color[j].texture) return 0;

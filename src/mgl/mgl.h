@@ -131,6 +131,7 @@ struct mgl_texture {
         GLdouble depth_value;
         GLint stencil_value;
     } clear;
+    uint64_t read_pass; /* the last pass that sampled it */
     struct mgl_buffer *buffer;
     GLenum buffer_format;
     id<MTLBuffer> buffer_storage;
@@ -418,6 +419,7 @@ struct mgl_ctx {
     struct mgl_exec *exec;
     struct mgl_exec *worker;
     unsigned deferred_store, resolve_now;
+    uint64_t pass_id;
     struct mgl_texture *pass_resolve[8];
     struct mgl_chain {
         struct mgl_texture *texture, *scratch;

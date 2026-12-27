@@ -138,7 +138,8 @@ split. A whole-buffer depth or stencil clear waits until a draw tests depth or
 stencil; one still waiting when the pass ends is not stored but carried to
 the buffer's next use, and a clear to the value the buffer is known to hold
 is skipped. A full-size `glBlitFramebuffer` resolve right after a multisample
-pass becomes that pass's store-and-resolve.
+pass becomes that pass's store-and-resolve, unless the pass read the picture it
+resolves into: tiles finish one by one, so the others would read the new one.
 
 A texture's mip chain built the D3D9 way (blit level L into a scratch
 renderbuffer at half size, copy it back as level L+1) is recognised once and
