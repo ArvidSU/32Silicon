@@ -34,6 +34,7 @@ enum { STORAGE_CLASSES = 18, STORAGE_TRIES = 8 };
 /* What buffers had before they got new memory: in the order of that while the GPU may still use it, by size after it. */
 struct mgl_storage {
     struct dead_storage *oldest, *newest, *ready[STORAGE_CLASSES];
+    pthread_mutex_t lock; /* ready: with a gl worker, the program's thread takes from there as well */
 };
 
 static size_t dead_bytes;
@@ -60,8 +61,10 @@ static int storage_class(uint32_t reserved)
 static void storage_ready(struct mgl_storage *s, struct dead_storage *d)
 {
     struct dead_storage **ready = &s->ready[storage_class(d->reserved)];
+    pthread_mutex_lock(&s->lock);
     d->next = *ready;
     *ready = d;
+    pthread_mutex_unlock(&s->lock);
 }
 
 static void settle_storage(struct mgl_ctx *ctx, struct mgl_storage *s)
@@ -79,6 +82,7 @@ void mgl_collect_storage(struct mgl_ctx *ctx)
     struct mgl_storage *s = ctx->storage;
     if (!s) return;
     settle_storage(ctx, s);
+    pthread_mutex_lock(&s->lock);
     for (int k = 0; k < STORAGE_CLASSES; ++k)
         for (struct dead_storage **p = &s->ready[k]; *p;) {
             struct dead_storage *d = *p;
@@ -89,6 +93,7 @@ void mgl_collect_storage(struct mgl_ctx *ctx)
                 p = &d->next;
             }
         }
+    pthread_mutex_unlock(&s->lock);
 }
 
 void mgl_drop_storage(struct mgl_ctx *ctx)
@@ -100,40 +105,54 @@ void mgl_drop_storage(struct mgl_ctx *ctx)
             next = d->next;
             free_dead(d);
         }
+    pthread_mutex_destroy(&s->lock);
     free(s);
     ctx->storage = NULL;
 }
 
-static int reuse_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, uint32_t reserved)
+static struct dead_storage *take_ready(struct mgl_storage *s, uint32_t reserved)
 {
-    struct mgl_storage *s = ctx->storage;
-    if (!s) return 0;
-    settle_storage(ctx, s);
     uint64_t most = (uint64_t)reserved * 2 + 65536;
     int last = storage_class((uint32_t)MIN(most, UINT32_MAX));
-    for (int k = storage_class(reserved); k <= last; ++k) {
+    struct dead_storage *found = NULL;
+    pthread_mutex_lock(&s->lock);
+    for (int k = storage_class(reserved); k <= last && !found; ++k) {
         int tries = STORAGE_TRIES;
         for (struct dead_storage **p = &s->ready[k]; *p && tries; p = &(*p)->next, --tries) {
             struct dead_storage *d = *p;
             if (d->reserved < reserved || d->reserved > most) continue;
             *p = d->next;
-            __atomic_fetch_sub(&dead_bytes, d->reserved, __ATOMIC_RELAXED);
-            b->mtl = d->mtl;
-            b->guest = d->guest;
-            b->reserved = d->reserved;
-            b->data = g2h(d->guest);
-            free(d);
-            return 1;
+            found = d;
+            break;
         }
     }
-    return 0;
+    pthread_mutex_unlock(&s->lock);
+    if (found) __atomic_fetch_sub(&dead_bytes, found->reserved, __ATOMIC_RELAXED);
+    return found;
+}
+
+static void put_storage(struct mgl_buffer *b, struct dead_storage *d)
+{
+    b->mtl = d->mtl;
+    b->guest = d->guest;
+    b->reserved = d->reserved;
+    b->data = g2h(d->guest);
+    free(d);
+}
+
+static void storage_begin(struct mgl_ctx *ctx)
+{
+    if (ctx->storage) return;
+    struct mgl_storage *s = calloc(1, sizeof(*s));
+    pthread_mutex_init(&s->lock, NULL);
+    ctx->storage = s;
 }
 
 static void retire_storage(struct mgl_ctx *ctx, struct mgl_buffer *b)
 {
     if (!b->mtl) return;
+    storage_begin(ctx);
     struct mgl_storage *s = ctx->storage;
-    if (!s) s = ctx->storage = calloc(1, sizeof(*s));
     struct dead_storage *d = calloc(1, sizeof(*d));
     d->serial = b->used_serial;
     d->frame = ctx->frames;
@@ -160,28 +179,83 @@ uint32_t mgl_guest_pointer(const void *host)
     return h2g(host);
 }
 
-void mgl_buffer_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, GLsizeiptr size)
+static struct dead_storage *find_storage(struct mgl_ctx *ctx, GLsizeiptr size)
 {
-    mgl_buffer_resolve(ctx, b, 0);
-    retire_storage(ctx, b);
-    b->size = size;
     uint32_t reserved = (uint32_t)(((size_t)(size ? size : 1) + HOST_PAGE - 1) & ~(size_t)(HOST_PAGE - 1));
-    if (reuse_storage(ctx, b, reserved)) return;
+    struct dead_storage *d = ctx->storage ? take_ready(ctx->storage, reserved) : NULL;
+    if (d) return d;
     uint32_t guest = gmem_reserve(0, reserved, HOST_PAGE, PROT_READ | PROT_WRITE, 0);
     void *host = guest ? g2h(guest) : NULL;
     if (host && mmap(host, reserved, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0) == MAP_FAILED) {
         gmem_forget(guest, reserved);
         host = NULL;
     }
-    if (!host) {
-        mgl_log("out of guest memory for a %ld-byte buffer", (long)size);
-        mgl_error(ctx, GL_OUT_OF_MEMORY);
+    if (!host) return NULL;
+    d = calloc(1, sizeof(*d));
+    d->mtl = [ctx->device newBufferWithBytesNoCopy:host length:reserved options:MTLResourceStorageModeShared deallocator:nil];
+    d->guest = guest;
+    d->reserved = reserved;
+    return d;
+}
+
+void mgl_buffer_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, GLsizeiptr size)
+{
+    mgl_buffer_resolve(ctx, b, 0);
+    retire_storage(ctx, b);
+    b->size = size;
+    if (ctx->storage) settle_storage(ctx, ctx->storage);
+    struct dead_storage *d = find_storage(ctx, size);
+    if (d) {
+        put_storage(b, d);
         return;
     }
-    b->mtl = [ctx->device newBufferWithBytesNoCopy:host length:reserved options:MTLResourceStorageModeShared deallocator:nil];
-    b->data = host;
-    b->guest = guest;
-    b->reserved = reserved;
+    mgl_log("out of guest memory for a %ld-byte buffer", (long)size);
+    mgl_error(ctx, GL_OUT_OF_MEMORY);
+}
+
+/* Refilling a buffer while its context's calls run on a worker: the program's thread finds the memory for the new contents,
+   fills it, and the worker gives it to the buffer when it gets there. */
+void mgl_w_storage(struct mgl_ctx *ctx) { storage_begin(ctx); }
+
+void *mgl_w_new_storage(struct mgl_ctx *ctx, GLsizeiptr size, void **memory)
+{
+    struct dead_storage *d = find_storage(ctx, size);
+    *memory = d ? g2h(d->guest) : NULL;
+    return d;
+}
+
+void mgl_w_give_storage(struct mgl_ctx *ctx, GLenum target, GLsizeiptr size, GLenum usage, void *storage)
+{
+    struct mgl_buffer *b = mgl_bound_buffer(ctx, target);
+    if (!b) {
+        storage_ready(ctx->storage, storage);
+        __atomic_fetch_add(&dead_bytes, ((struct dead_storage *)storage)->reserved, __ATOMIC_RELAXED);
+        mgl_error(ctx, GL_INVALID_OPERATION);
+        return;
+    }
+    mgl_buffer_resolve(ctx, b, 0);
+    retire_storage(ctx, b);
+    settle_storage(ctx, ctx->storage);
+    put_storage(b, storage);
+    b->size = size;
+    b->mapped = 0;
+    ++b->version;
+    b->usage = usage;
+    ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_UNIFORMS;
+    if (b->bindable) ctx->dirty |= MGL_DIRTY_PIPELINE;
+}
+
+void mgl_w_map(struct mgl_ctx *ctx, GLenum target, int mapped)
+{
+    struct mgl_buffer *b = mgl_bound_buffer(ctx, target);
+    if (!b) return;
+    if (mapped) {
+        ++b->version;
+        b->map_access = GL_MAP_WRITE_BIT;
+        b->map_offset = 0;
+        b->map_length = b->size;
+    }
+    b->mapped = mapped;
 }
 
 static int busy(struct mgl_ctx *ctx, struct mgl_buffer *b)

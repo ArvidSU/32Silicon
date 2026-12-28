@@ -369,6 +369,8 @@ static inline void color(struct mgl_ctx *ctx, GLubyte r, GLubyte g, GLubyte b, G
     }
 LEAVES(LEAF)
 
+bridge_leaf_fn mgl_w_leaf(const char *name);
+
 bridge_leaf_fn s32_mgl_leaf(const char *name)
 {
 #define ENTRY(fn, call) {"_" #fn, l_##fn},
@@ -376,7 +378,7 @@ bridge_leaf_fn s32_mgl_leaf(const char *name)
 #undef ENTRY
     for (size_t k = 0; k < sizeof(table) / sizeof(table[0]); ++k)
         if (!strcmp(table[k].name, name)) return table[k].leaf;
-    return NULL;
+    return mgl_w_leaf(name);
 }
 
 /* primitives as indexed lists; the provoking vertex comes first when that matters */

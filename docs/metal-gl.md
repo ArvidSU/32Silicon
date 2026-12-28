@@ -62,14 +62,22 @@ Known differences from Apple's GL:
 - Logic operations need an Apple GPU and a colour buffer of normalized integers.
 - `CGLCopyContext` does not copy texture bindings between contexts that share nothing.
 
-Other switches: `S32_MGL_THREADED=0` keeps Metal encoding on the game's
-thread even for a context that enables `kCGLCEMPEngine` (such a context
-otherwise gets a worker that encodes its Metal commands); `=1` gives every
-context that worker, `=2` also runs GL calls on it. `S32_MGL_SHADER_CACHE`
+A context that enables `kCGLCEMPEngine` runs its GL calls on a worker thread,
+as Apple's multithreaded engine did. The worker gets them in pieces of 128 KB, so
+that it sleeps most of the time and leaves the fast cores to the game. It also
+presents, with the game at most one frame ahead of it. A buffer that is emptied
+and mapped gets new memory on the game's thread, so refilling it waits for nobody.
+A call waits for the worker only if it returns something, or takes data of unknown size. `S32_MGL_THREADED=0` keeps everything on
+the game's thread, `=1` gives every context a worker that only encodes Metal
+commands, and `=2` runs every context's GL calls on a worker. `S32_MGL_SHADER_CACHE`
 moves (or with `0` turns off) the translation cache in
 `~/Library/Caches/32Silicon/mgl-shaders`; the cache ignores comments and drops
 what no game used for two weeks. `S32_MGL_FRAMES_AHEAD` (default 2)
 is how many presented frames may still be on the GPU when a present returns.
+Without V-Sync the game draws as fast as it can and a queue of its own copies the
+newest frame that the GPU has finished to the screen, once per refresh. In the
+game's own queue that copy waited behind the frames drawn since, and a busy GPU
+missed up to a third of the refreshes (Deus Ex: 82 to 112 of 144 a second shown).
 `S32_MGL_GPU_TIME` and
 `S32_MGL_GPU_PASSES=seconds` log GPU time; `S32_MGL_PASS_DUMP` and
 `S32_MGL_DUMP_FRAME` (with `S32_MGL_DUMP_EVERY` and `S32_MGL_DUMP_COUNT` for

@@ -75,7 +75,7 @@ struct mgl_exec {
     _Atomic size_t tail;
     _Atomic int sleeping;
     _Atomic int producer_waiting;
-    unsigned unsignalled;
+    _Atomic size_t written; /* what the worker hasn't been told of lies between head and this */
     dispatch_semaphore_t wake;
     dispatch_semaphore_t space;
     pthread_t thread;
@@ -87,15 +87,27 @@ struct mgl_exec {
 
 static size_t align16(size_t n) { return (n + 15) & ~(size_t)15; }
 
+/* The worker hears of its work in pieces: if it waited for each call it would keep one of the few fast cores busy all the time. */
+enum { PIECE = 128 << 10 };
+
+/* from any thread */
+static void hand_over(struct mgl_exec *x)
+{
+    size_t written = atomic_load_explicit(&x->written, memory_order_acquire), head = atomic_load(&x->head);
+    while (head < written && !atomic_compare_exchange_weak(&x->head, &head, written)) {}
+    if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+}
+
 static uint8_t *reserve(struct mgl_exec *x, size_t bytes, size_t *need_out)
 {
     size_t need = align16(sizeof(struct header) + bytes);
-    size_t head = atomic_load_explicit(&x->head, memory_order_relaxed);
+    size_t head = atomic_load_explicit(&x->written, memory_order_relaxed);
     size_t pos = head % x->size;
     size_t room = x->size - pos;
     for (int pass = 0; pass < 2; ++pass) {
         size_t want = pass == 0 && room < need ? room : need;
         while (head + want - atomic_load_explicit(&x->tail, memory_order_acquire) > x->size) {
+            hand_over(x);
             atomic_store(&x->producer_waiting, 1);
             if (head + want - atomic_load(&x->tail) > x->size)
                 dispatch_semaphore_wait(x->space, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC));
@@ -106,7 +118,7 @@ static uint8_t *reserve(struct mgl_exec *x, size_t bytes, size_t *need_out)
             h->op = OP_WRAP;
             h->size = (uint32_t)room;
             head += room;
-            atomic_store_explicit(&x->head, head, memory_order_release);
+            atomic_store_explicit(&x->written, head, memory_order_release);
             pos = 0;
             continue;
         }
@@ -121,12 +133,10 @@ static void publish(struct mgl_exec *x, uint8_t *at, uint32_t op, size_t need)
     struct header *h = (struct header *)at;
     h->op = op;
     h->size = (uint32_t)need;
-    size_t head = atomic_load_explicit(&x->head, memory_order_relaxed) + need;
-    atomic_store(&x->head, head);
+    size_t written = atomic_load_explicit(&x->written, memory_order_relaxed) + need;
+    atomic_store_explicit(&x->written, written, memory_order_release);
     int boundary = op == OP_COMMIT || op == OP_RENDER_END || op == OP_BLIT_END || op == OP_STOP || op == OP_PRESENT;
-    if (++x->unsignalled < 64 && !boundary) return;
-    x->unsignalled = 0;
-    if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+    if (boundary || written - atomic_load_explicit(&x->head, memory_order_relaxed) >= PIECE) hand_over(x);
 }
 
 #define RECORD(x, op, type, name)                                                                                       \
@@ -651,7 +661,7 @@ static void *worker(void *arg)
         size_t tail = atomic_load_explicit(&x->tail, memory_order_relaxed);
         size_t head = atomic_load(&x->head);
         if (tail == head) {
-            uint64_t until = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + 30000;
+            uint64_t until = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + 5000;
             while (tail == head) {
                 for (int k = 0; k < 64 && tail == head; ++k) {
                     __asm__ volatile("yield");
@@ -711,9 +721,8 @@ struct mgl_exec *mgl_exec_create(id<MTLCommandQueue> queue)
 
 void mgl_exec_drain(struct mgl_exec *x)
 {
-    if (!x || atomic_load(&x->tail) == atomic_load(&x->head)) return;
-    x->unsignalled = 0;
-    if (atomic_load(&x->sleeping)) dispatch_semaphore_signal(x->wake);
+    if (!x || atomic_load(&x->tail) == atomic_load(&x->written)) return;
+    hand_over(x);
     uint64_t start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     while (atomic_load_explicit(&x->tail, memory_order_acquire) != atomic_load(&x->head)) {
         if (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start < 2000000) {
@@ -761,7 +770,11 @@ id<MTLCommandBuffer> mgl_exec_command_buffer(struct mgl_exec *x, int slot)
 
 void mgl_w_put(mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size)
 {
-    struct mgl_ctx *ctx = mgl_current;
+    mgl_w_put_in(mgl_current, fn, c, nargs, data, size);
+}
+
+void mgl_w_put_in(struct mgl_ctx *ctx, mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size)
+{
     struct mgl_exec *x = ctx->worker;
     if (size > (1u << 20)) {
         mgl_exec_drain(x);
@@ -775,14 +788,47 @@ void mgl_w_put(mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t
     g->ctx = ctx;
     g->nargs = (uint32_t)nargs;
     g->size = (uint32_t)size;
-    memcpy(g->args, c->args, (size_t)nargs * 4);
-    if (size) memcpy(g->args + nargs, data, size);
+    for (int k = 0; k < nargs; ++k) g->args[k] = c->args[k];
+    if (size == 16) memcpy(g->args + nargs, data, 16);
+    else if (size) memcpy(g->args + nargs, data, size);
     publish(x, at, OP_GLCALL, need);
 }
 
 void mgl_w_drain(struct mgl_ctx *ctx)
 {
     if (ctx && ctx->worker) mgl_exec_drain(ctx->worker);
+}
+
+size_t mgl_w_written(struct mgl_ctx *ctx) { return atomic_load_explicit(&ctx->worker->written, memory_order_relaxed); }
+
+/* the name of the buffer that the program has bound there, or 0 where that isn't known */
+uint32_t mgl_w_bound(struct mgl_ctx *ctx, uint32_t target)
+{
+    if (target == GL_ARRAY_BUFFER) return ctx->sh_array;
+    return target == GL_ELEMENT_ARRAY_BUFFER && ctx->sh_element_known ? ctx->sh_element : 0;
+}
+
+/* the worker starts on what is there, however little */
+void mgl_w_kick(struct mgl_ctx *ctx)
+{
+    hand_over(ctx->worker);
+}
+
+/* until the worker has counted that far */
+void mgl_w_wait(struct mgl_ctx *ctx, _Atomic uint32_t *count, uint32_t least)
+{
+    struct mgl_exec *x = ctx->worker;
+    if ((int32_t)(atomic_load(count) - least) >= 0) return;
+    hand_over(x);
+    for (int k = 0; (int32_t)(atomic_load(count) - least) < 0; ++k) {
+        if (k < 200) {
+            for (int j = 0; j < 32; ++j) __asm__ volatile("yield");
+            continue;
+        }
+        atomic_store(&x->producer_waiting, 1);
+        if ((int32_t)(atomic_load(count) - least) < 0) dispatch_semaphore_wait(x->space, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC));
+        atomic_store(&x->producer_waiting, 0);
+    }
 }
 
 static void shadow_store(struct mgl_ctx *ctx)
@@ -804,6 +850,21 @@ void mgl_w_refresh(struct mgl_ctx *ctx)
     ctx->sh_element = ctx->vao && ctx->vao->elements ? ctx->vao->elements->name : 0;
     ctx->sh_element_known = 1;
     shadow_store(ctx);
+}
+
+/* gl calls run on a worker from here on, whatever the context has been used for before */
+void mgl_w_start(struct mgl_ctx *ctx)
+{
+    if (ctx->worker || !(ctx->worker = mgl_exec_create(ctx->share->queue))) return;
+    mgl_w_storage(ctx);
+    ctx->sh_enabled = ctx->sh_client = 0;
+    ctx->sh_nvaos = 0;
+    for (unsigned k = 0; k < MGL_ATTRIBS; ++k) {
+        const struct mgl_attrib *a = &ctx->vao->attribs[k];
+        if (a->enabled) ctx->sh_enabled |= 1ull << k;
+        if (!a->buffer && a->offset) ctx->sh_client |= 1ull << k;
+    }
+    mgl_w_refresh(ctx);
 }
 
 static void demote(struct mgl_ctx *ctx, const char *why)

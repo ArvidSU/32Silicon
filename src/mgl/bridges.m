@@ -6,6 +6,7 @@
 
 #include <IOSurface/IOSurface.h>
 #include <OpenGL/OpenGL.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -15,6 +16,7 @@ struct mgl_bridge {
     const char *name;
     bridge_fn fn;
     int deferred;
+    bridge_leaf_fn leaf;
 };
 
 uint32_t s32_gl_guest_string(const char *text);
@@ -54,6 +56,44 @@ static inline void *mgl_unpack_ptr(uint32_t a)
     if (ctx && ctx->unpack_buffer) return (void *)(uintptr_t)a;
     return a ? g2h(a) : NULL;
 }
+
+static __thread struct {
+    CGLContextObj host;
+    unsigned generation;
+    struct mgl_ctx **current; /* this thread's mgl_current */
+} seen = {NULL, ~0u, NULL};
+
+void *s32_mgl_sync(void)
+{
+    CGLContextObj host = CGLGetCurrentContext();
+    unsigned generation = s32_cgl_generation();
+    if (host != seen.host || generation != seen.generation) {
+        seen.host = host;
+        seen.generation = generation;
+        seen.current = &mgl_current;
+        mgl_current = host ? s32_cgl_mgl_for_host(host) : NULL;
+        mgl_imm_left();
+    }
+    return mgl_current;
+}
+
+/* the context, if its calls go to a worker */
+static inline struct mgl_ctx *leaf_context(void)
+{
+    typeof(seen) *s = &seen;
+    if (__builtin_expect(CGLGetCurrentContext() != s->host || s32_cgl_generation() != s->generation, 0)) s32_mgl_sync();
+    struct mgl_ctx *ctx = s->current ? *s->current : NULL;
+    return ctx && ctx->worker && !ctx->worker_off ? ctx : NULL;
+}
+
+#define LEAF_CALL                                                                                                      \
+    struct gcall call;                                                                                                 \
+    struct gcall *c = &call;                                                                                           \
+    c->args = (uint32_t *)(uintptr_t)a;                                                                                \
+    struct mgl_ctx *ctx = leaf_context();
+#define LEAF_ELSE(name)                                                                                                \
+    static uint32_t id;                                                                                                \
+    return bridge_leaf_general(name, &id, a);
 
 #include "bridges_generated.h"
 
@@ -98,6 +138,79 @@ BRIDGE(h_glGetStringi)
 {
     const GLubyte *s = mgl_glGetStringi((GLenum)A(c, 0), (GLuint)A(c, 1));
     R32(c, s ? s32_gl_guest_string((const char *)s) : 0);
+}
+
+struct refill {
+    uint32_t target, usage;
+    int64_t size;
+    void *storage;
+};
+
+static void d_refill(struct gcall *c, const void *data)
+{
+    (void)c;
+    struct refill r;
+    memcpy(&r, data, sizeof(r));
+    mgl_w_give_storage(mgl_current, r.target, (GLsizeiptr)r.size, r.usage, r.storage);
+}
+
+static void d_map(struct gcall *c, const void *data)
+{
+    (void)c;
+    uint32_t v[2];
+    memcpy(v, data, sizeof(v));
+    mgl_w_map(mgl_current, v[0], (int)v[1]);
+}
+
+static uint32_t l_glBufferData(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    uint32_t name = ctx ? mgl_w_bound(ctx, a[0]) : 0;
+    struct refill r = {a[0], a[3], (int32_t)a[1], NULL};
+    void *memory;
+    if (name && r.size > 0 && (r.storage = mgl_w_new_storage(ctx, (GLsizeiptr)r.size, &memory))) {
+        if (a[2]) memcpy(memory, gp(a[2]), (size_t)r.size);
+        struct gcall none = {0};
+        mgl_w_put_in(ctx, d_refill, &none, 0, &r, sizeof(r));
+        ctx->w_fresh.target = r.target;
+        ctx->w_fresh.name = name;
+        ctx->w_fresh.at = mgl_w_written(ctx);
+        ctx->w_fresh.memory = memory;
+        ctx->w_fresh.mapped = 0;
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glBufferData", &id, a);
+}
+
+static uint32_t l_glMapBuffer(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx && a[1] == GL_WRITE_ONLY && ctx->w_fresh.memory && !ctx->w_fresh.mapped && ctx->w_fresh.target == a[0] && ctx->w_fresh.at == mgl_w_written(ctx) &&
+        ctx->w_fresh.name == mgl_w_bound(ctx, a[0])) {
+        struct gcall none = {0};
+        uint32_t v[2] = {a[0], 1};
+        mgl_w_put_in(ctx, d_map, &none, 0, v, sizeof(v));
+        ctx->w_fresh.mapped = 1;
+        return h2g(ctx->w_fresh.memory);
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glMapBuffer", &id, a);
+}
+
+static uint32_t l_glUnmapBuffer(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx && ctx->w_fresh.mapped && ctx->w_fresh.target == a[0] && ctx->w_fresh.name == mgl_w_bound(ctx, a[0])) {
+        struct gcall none = {0};
+        uint32_t v[2] = {a[0], 0};
+        mgl_w_put_in(ctx, d_map, &none, 0, v, sizeof(v));
+        ctx->w_fresh.mapped = 0;
+        ctx->w_fresh.memory = NULL;
+        return GL_TRUE;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glUnmapBuffer", &id, a);
 }
 
 BRIDGE(h_glMapBuffer)
@@ -489,6 +602,18 @@ static const struct mgl_hand handwritten[] = {
     {"_glFinishObjectAPPLE", h_glFinishObjectAPPLE},
 };
 
+bridge_leaf_fn mgl_w_leaf(const char *name)
+{
+    if (!strcmp(name, "_glBufferData") || !strcmp(name, "_glBufferDataARB")) return l_glBufferData;
+    if (!strcmp(name, "_glMapBuffer") || !strcmp(name, "_glMapBufferARB")) return l_glMapBuffer;
+    if (!strcmp(name, "_glUnmapBuffer") || !strcmp(name, "_glUnmapBufferARB")) return l_glUnmapBuffer;
+    for (size_t k = 0; k < sizeof(handwritten) / sizeof(handwritten[0]); ++k)
+        if (!strcmp(handwritten[k].name, name)) return NULL;
+    for (size_t k = 0; k < sizeof(mgl_generated) / sizeof(mgl_generated[0]); ++k)
+        if (!strcmp(mgl_generated[k].name, name)) return mgl_generated[k].leaf;
+    return NULL;
+}
+
 static bridge_fn named_bridge(const char *name, int *deferred)
 {
     *deferred = 0;
@@ -529,22 +654,6 @@ __attribute__((constructor)) static void read_switch(void)
     s32_mgl_enabled = text ? (atoi(text) > 0 ? atoi(text) : 0) : 2;
 }
 
-static __thread CGLContextObj seen_host;
-static __thread unsigned seen_generation = ~0u;
-
-void *s32_mgl_sync(void)
-{
-    CGLContextObj host = CGLGetCurrentContext();
-    unsigned generation = s32_cgl_generation();
-    if (host != seen_host || generation != seen_generation) {
-        seen_host = host;
-        seen_generation = generation;
-        mgl_current = host ? s32_cgl_mgl_for_host(host) : NULL;
-        mgl_imm_left();
-    }
-    return mgl_current;
-}
-
 void s32_mgl_missing(struct gcall *c)
 {
     const char *name = bridge_current_name(c);
@@ -569,9 +678,11 @@ void s32_mgl_threads(void *opaque)
     struct mgl_ctx *ctx = opaque;
     const char *text = getenv("S32_MGL_THREADED");
     if (ctx->exec || ctx->worker || (text && atoi(text) == 0) || getenv("S32_MGL_PASS_DUMP")) return;
+    if (ctx->imm_pending) mgl_imm_flush(ctx);
     mgl_finish(ctx);
-    ctx->exec = mgl_exec_create(ctx->share->queue);
-    if (ctx->exec) mgl_log("the context asked for the multithreaded gl engine; metal commands are encoded on a worker");
+    if (text && atoi(text) == 1) ctx->exec = mgl_exec_create(ctx->share->queue);
+    else mgl_w_start(ctx);
+    mgl_log("the context asked for the multithreaded gl engine; %s", ctx->exec ? "metal commands are encoded on a worker" : "gl calls run on a worker");
 }
 void s32_mgl_capture(int core) { mgl_capture_limits(core); }
 
@@ -668,10 +779,41 @@ int s32_mgl_surface_image(void *opaque, GLenum target, GLenum internal, int widt
 
 void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync);
 
-void s32_mgl_present_layer(void *ctx, void *layer, int width, int height, int sync)
+static void present_queued(struct gcall *c, const void *data)
 {
-    mgl_w_drain(ctx);
+    (void)c;
+    struct mgl_ctx *ctx = mgl_current;
+    CAMetalLayer *layer;
+    int size[3];
+    memcpy(&layer, data, sizeof(layer));
+    memcpy(size, (const char *)data + sizeof(layer), sizeof(size));
+    mgl_present_layer(ctx, layer, size[0], size[1], size[2]);
+    [layer release];
+    atomic_fetch_add(&ctx->w_presents_done, 1);
+}
+
+/* A context whose calls run on a worker shows its frames from there as well, one frame behind the program at the most. What changes
+   the layer or its size happens in step. */
+void s32_mgl_present_layer(void *opaque, void *layer, int width, int height, int sync)
+{
+    struct mgl_ctx *ctx = opaque;
     mgl_w_frame(ctx);
+    int size[3] = {width, height, sync};
+    if (mgl_w_on() && mgl_current == ctx && ctx->w_layer == layer && !memcmp(size, ctx->w_size, sizeof(size))) {
+        char data[sizeof(void *) + sizeof(size)];
+        [(CAMetalLayer *)layer retain];
+        memcpy(data, &layer, sizeof(layer));
+        memcpy(data + sizeof(layer), size, sizeof(size));
+        struct gcall none = {0};
+        mgl_w_wait(ctx, &ctx->w_presents_done, ctx->w_presents);
+        ++ctx->w_presents;
+        mgl_w_put(present_queued, &none, 0, data, sizeof(data));
+        mgl_w_kick(ctx);
+        return;
+    }
+    mgl_w_drain(ctx);
+    ctx->w_layer = layer;
+    memcpy(ctx->w_size, size, sizeof(size));
     mgl_present_layer(ctx, layer, width, height, sync);
 }
 
@@ -709,7 +851,7 @@ void s32_mgl_set_surface(void *opaque, int width, int height, int depth, int ste
 {
     struct mgl_ctx *ctx = opaque;
     int drawing_here = mgl_current == ctx; /* else AppKit resized a view another thread may be in the middle of drawing */
-    if (drawing_here) mgl_w_drain(ctx);
+    if (drawing_here && !(ctx->surface_w == width && ctx->surface_h == height && ctx->fb0_color)) mgl_w_drain(ctx);
     if (ctx->surface_w == width && ctx->surface_h == height && ctx->fb0_color) return;
     ctx->surface_w = width;
     ctx->surface_h = height;

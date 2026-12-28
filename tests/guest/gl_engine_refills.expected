@@ -1,0 +1,11 @@
+engine 0
+emptied, mapped and filled: 32, drawn 16
+given anew: drawn 16
+changed in place: drawn 16
+two open at once: drawn 16
+what it was given can be read: 1
+mapped 1, access 88ba, size 96
+mapped 1, access 88b9, size 100, same pointer 1
+unmapped 1, twice 0, error 502
+without a buffer: error 502
+lock: 80000 rounds, 1 inside at most

@@ -187,19 +187,17 @@ struct mgl_ctx *mgl_context_create(struct mgl_ctx *share_with, int core)
     ctx->event = [ctx->device newSharedEvent];
     const char *threaded = getenv("S32_MGL_THREADED");
     if (threaded && atoi(threaded) == 1 && !getenv("S32_MGL_PASS_DUMP")) ctx->exec = mgl_exec_create(ctx->share->queue);
-    if (threaded && atoi(threaded) == 2 && !getenv("S32_MGL_PASS_DUMP")) {
-        ctx->worker = mgl_exec_create(ctx->share->queue);
-        ctx->sh_element_known = 1;
-        ctx->sh_nvaos = 1;
-    }
     ctx->vao = &ctx->default_vao;
     framebuffer_defaults(&ctx->default_fb, 1);
     ctx->draw_fb = ctx->read_fb = &ctx->default_fb;
     ctx->swap_interval = 1;
     mgl_reset_state(ctx);
     if (!core) mgl_ffp_create(ctx);
+    if (threaded && atoi(threaded) == 2 && !getenv("S32_MGL_PASS_DUMP")) mgl_w_start(ctx);
     return ctx;
 }
+
+static void drop_presenter(struct mgl_presenter *p);
 
 void mgl_context_destroy(struct mgl_ctx *ctx)
 {
@@ -225,7 +223,7 @@ void mgl_context_destroy(struct mgl_ctx *ctx)
     free(ctx->pipeline_memo);
     [ctx->fb0_color release];
     [ctx->fb0_depth release];
-    [ctx->present_frame release];
+    if (ctx->presenter) drop_presenter(ctx->presenter);
     [ctx->fine release];
     mgl_cache_clear(&ctx->pipe_cache);
     mgl_cache_clear(&ctx->ds_cache);
@@ -636,19 +634,41 @@ static void frames_ahead(struct mgl_ctx *ctx)
     if (ahead > 0 && ctx->frames >= (unsigned)ahead) mgl_wait_serial(ctx, ctx->frame_serial[(ctx->frames - (unsigned)ahead) & 7]);
 }
 
+enum { SHOWN_FRAMES = 5 };
+
 struct mgl_presenter {
     pthread_mutex_t lock;
     dispatch_queue_t queue;
-    id<MTLCommandQueue> commands;
+    id<MTLCommandQueue> commands; /* its own: in the game's queue a copy would wait for everything the game has drawn since */
+    id<MTLSharedEvent> event;
     CAMetalLayer *layer;
-    id<MTLTexture> frame;
-    int pending, busy, changed;
+    struct {
+        id<MTLTexture> picture;
+        uint64_t serial;
+        int drawing, copying;
+    } frames[SHOWN_FRAMES];
+    int newest, pending, busy, changed;
+    uint64_t shown;
 };
 
 /* A layer's changes wait for the end of the calling thread's transaction, and a game's own thread has no run loop to end it. */
 static void commit_layer(void)
 {
     if (!pthread_main_np()) [CATransaction flush];
+}
+
+/* the newest frame that the GPU has finished, or the newest of all when that isn't newer than what is on the screen */
+static int next_shown(struct mgl_presenter *p)
+{
+    int best = p->newest;
+    uint64_t done = p->event.signaledValue;
+    if (p->frames[best].serial <= done) return best;
+    for (int k = 0; k < SHOWN_FRAMES; ++k) {
+        uint64_t serial = p->frames[k].serial;
+        if (p->frames[k].drawing || !p->frames[k].picture || serial > done || serial <= p->shown) continue;
+        if (best == p->newest || serial > p->frames[best].serial) best = k;
+    }
+    return best;
 }
 
 static void presenter_run(void *opaque)
@@ -662,25 +682,42 @@ static void presenter_run(void *opaque)
             return;
         }
         int changed = p->changed;
-        p->pending = p->changed = 0;
+        p->changed = 0;
         CAMetalLayer *layer = [p->layer retain];
-        id<MTLTexture> frame = [p->frame retain];
         pthread_mutex_unlock(&p->lock);
         @autoreleasepool {
             id<CAMetalDrawable> drawable = [layer nextDrawable];
             id<MTLTexture> t = drawable.texture;
             if (changed) commit_layer();
+            pthread_mutex_lock(&p->lock);
+            int k = next_shown(p);
+            id<MTLTexture> frame = p->frames[k].picture;
+            uint64_t serial = p->frames[k].serial;
+            p->pending = k != p->newest;
+            ++p->frames[k].copying;
+            p->shown = serial;
+            pthread_mutex_unlock(&p->lock);
             if (t && t.width == frame.width && t.height == frame.height && t.pixelFormat == frame.pixelFormat) {
                 id<MTLCommandBuffer> cb = [p->commands commandBuffer];
+                if (p->event.signaledValue < serial) [cb encodeWaitForEvent:p->event value:serial];
                 id<MTLBlitCommandEncoder> blit = [cb blitCommandEncoder];
                 [blit copyFromTexture:frame toTexture:t];
                 [blit endEncoding];
                 [cb presentDrawable:drawable];
+                [cb addCompletedHandler:^(id<MTLCommandBuffer> done) {
+                    (void)done;
+                    pthread_mutex_lock(&p->lock);
+                    --p->frames[k].copying;
+                    pthread_mutex_unlock(&p->lock);
+                }];
                 [cb commit];
+            } else {
+                pthread_mutex_lock(&p->lock);
+                --p->frames[k].copying;
+                pthread_mutex_unlock(&p->lock);
             }
         }
         [layer release];
-        [frame release];
     }
 }
 
@@ -691,27 +728,38 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
         p = ctx->presenter = calloc(1, sizeof(*p));
         pthread_mutex_init(&p->lock, NULL);
         p->queue = dispatch_queue_create("mgl.present", DISPATCH_QUEUE_SERIAL);
-        p->commands = [ctx->share->queue retain];
+        p->commands = [ctx->device newCommandQueue];
+        p->event = [ctx->event retain];
     }
     if (layer.framebufferOnly) {
         layer.framebufferOnly = NO;
         changed = 1;
     }
     if (changed) commit_layer();
-    id<MTLTexture> frame = ctx->present_frame;
+    int k = -1;
+    pthread_mutex_lock(&p->lock);
+    for (int j = 0; j < SHOWN_FRAMES; ++j)
+        if (j != p->newest && !p->frames[j].copying && (k < 0 || p->frames[j].serial < p->frames[k].serial)) k = j;
+    if (k < 0) k = p->newest;
+    p->frames[k].drawing = 1;
+    pthread_mutex_unlock(&p->lock);
+    id<MTLTexture> frame = p->frames[k].picture;
     if (!frame || (int)frame.width != width || (int)frame.height != height || frame.pixelFormat != layer.pixelFormat) {
         MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:layer.pixelFormat width:(NSUInteger)width
                                                                                     height:(NSUInteger)height mipmapped:NO];
         d.storageMode = MTLStorageModePrivate;
         d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-        [ctx->present_frame release];
-        frame = ctx->present_frame = [ctx->device newTextureWithDescriptor:d];
+        [frame release];
+        frame = p->frames[k].picture = [ctx->device newTextureWithDescriptor:d];
     }
     mgl_present_texture(ctx, frame);
+    mgl_command_buffer(ctx);
+    uint64_t serial = ctx->serial;
     mgl_flush(ctx);
     pthread_mutex_lock(&p->lock);
-    [p->frame release];
-    p->frame = [frame retain];
+    p->frames[k].serial = serial;
+    p->frames[k].drawing = 0;
+    p->newest = k;
     [p->layer release];
     p->layer = [layer retain];
     p->pending = 1;
@@ -720,6 +768,25 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
     p->busy = 1;
     pthread_mutex_unlock(&p->lock);
     if (start) dispatch_async_f(p->queue, p, presenter_run);
+}
+
+static void drop_presenter(struct mgl_presenter *p)
+{
+    dispatch_queue_t queue = p->queue;
+    dispatch_async(queue, ^{
+        @autoreleasepool {
+            id<MTLCommandBuffer> last = [p->commands commandBuffer];
+            [last commit];
+            [last waitUntilCompleted];
+        }
+        for (int k = 0; k < SHOWN_FRAMES; ++k) [p->frames[k].picture release];
+        [p->layer release];
+        [p->event release];
+        [p->commands release];
+        pthread_mutex_destroy(&p->lock);
+        free(p);
+    });
+    dispatch_release(queue);
 }
 
 void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync)

@@ -463,6 +463,16 @@ struct mgl_ctx {
     uint32_t sh_client_unit;
     uint32_t sh_vaos[32][2];
     unsigned sh_nvaos, sh_syncs, sh_heavy;
+    void *w_layer;
+    int w_size[3];
+    _Atomic uint32_t w_presents_done;
+    uint32_t w_presents;
+    struct {
+        uint32_t target, name;
+        size_t at; /* how far the queue went when the buffer got its memory */
+        void *memory;
+        int mapped;
+    } w_fresh;
     uint64_t serial;
     uint64_t completed;
     id<MTLSharedEvent> event;
@@ -519,7 +529,6 @@ struct mgl_ctx {
     unsigned frames;
     uint64_t frame_serial[8];
     struct mgl_presenter *presenter;
-    id<MTLTexture> present_frame;
     const void *presented_layer; /* only compared */
     id<MTLTexture> fine; /* the picture as it was before a last blit shrank it to the points of a Retina window */
     int fine_shown, fine_limit[2];
@@ -561,9 +570,11 @@ static inline int mgl_w_on(void)
     struct mgl_ctx *ctx = mgl_current;
     return ctx && ctx->worker && !ctx->worker_off;
 }
+void mgl_w_start(struct mgl_ctx *ctx);
 struct gcall;
 typedef void (*mgl_w_fn)(struct gcall *c, const void *data);
 void mgl_w_put(mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size);
+void mgl_w_put_in(struct mgl_ctx *ctx, mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size);
 void mgl_w_note_buffer(uint32_t target, uint32_t name);
 void mgl_w_note_vao(uint32_t name);
 int mgl_w_elements_ok(void);
@@ -576,6 +587,14 @@ void mgl_w_note_client_state(uint32_t cap, int on);
 void mgl_w_drain(struct mgl_ctx *ctx);
 void mgl_w_refresh(struct mgl_ctx *ctx);
 void mgl_w_frame(struct mgl_ctx *ctx);
+void mgl_w_kick(struct mgl_ctx *ctx);
+size_t mgl_w_written(struct mgl_ctx *ctx);
+uint32_t mgl_w_bound(struct mgl_ctx *ctx, uint32_t target);
+void mgl_w_storage(struct mgl_ctx *ctx);
+void *mgl_w_new_storage(struct mgl_ctx *ctx, GLsizeiptr size, void **memory);
+void mgl_w_give_storage(struct mgl_ctx *ctx, GLenum target, GLsizeiptr size, GLenum usage, void *storage);
+void mgl_w_map(struct mgl_ctx *ctx, GLenum target, int mapped);
+void mgl_w_wait(struct mgl_ctx *ctx, _Atomic uint32_t *count, uint32_t least);
 int mgl_gpu_passes(void);
 void mgl_gpu_note(struct mgl_ctx *ctx, const char *format, ...) __attribute__((format(printf, 2, 3)));
 

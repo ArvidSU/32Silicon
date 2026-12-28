@@ -86,6 +86,7 @@ def pointer_sizes():
                  ('glSamplerParameteriv', 16), ('glClipPlane', 32), ('glTexGenfv', 16), ('glTexGeniv', 16),
                  ('glTexGendv', 32), ('glPointParameterfv', 12), ('glPointParameteriv', 12)):
         sizes[f] = str(k)
+    sizes['glBufferSubData'] = sizes['glBufferSubDataARB'] = 'A(c, 2)'
     sizes['glDrawBuffers'] = 'A(c, 0) * 4'
     sizes['glDrawBuffersARB'] = 'A(c, 0) * 4'
     return sizes
@@ -111,8 +112,9 @@ def deferral(name, call):
             return None
         replay = call.replace('gp(A(c, %s))' % pointers[0], '(void *)data')
         data, size = 'gp(A(c, %s))' % pointers[0], POINTER_SIZES[name]
+        cond = ' && A(c, %s)' % pointers[0]
     if name.startswith(('glDraw', 'glMultiDraw')):
-        cond = ' && mgl_w_draw_ok()'
+        cond += ' && mgl_w_draw_ok()'
     if 'mgl_element_ptr(' in call:
         cond += ' && mgl_w_elements_ok()'
     arrays = re.findall(r'mgl_array_ptr\(A\(c, (\d+)\)\)', call)
@@ -166,9 +168,11 @@ def main():
             bridges.append('static void d_%s(struct gcall *c, const void *data) {%s}' % (name, replay))
             bridges.append('BRIDGE(m_%s) { if (mgl_w_on()%s) { %smgl_w_put(d_%s, c, %d, %s, (size_t)(%s)); return; }%s}' %
                            (name, cond, hook, name, nargs, data, size, call))
+            bridges.append('static uint32_t l_%s(const uint32_t *a) { LEAF_CALL if (ctx%s) { %smgl_w_put_in(ctx, d_%s, c, %d, %s, (size_t)(%s)); '
+                           'return 0; } LEAF_ELSE("_%s") }' % (name, cond, hook, name, nargs, data, size, name))
         else:
             bridges.append('BRIDGE(m_%s) {%s}' % (name, call))
-        table.append('    {"_%s", m_%s, %d},' % (name, name, 1 if plan else 0))
+        table.append('    {"_%s", m_%s, %d, %s},' % (name, name, 1 if plan else 0, 'l_' + name if plan else 'NULL'))
     bridges += ['', 'static const struct mgl_bridge mgl_generated[] = {'] + table + ['};', '']
     outputs = {MGL / 'api.h': '\n'.join(api), MGL / 'bridges_generated.h': '\n'.join(bridges)}
     stale = False

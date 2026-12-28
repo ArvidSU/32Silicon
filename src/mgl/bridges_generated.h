@@ -2,210 +2,301 @@
 
 static void d_glAccum(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glAccum((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glAccum) { if (mgl_w_on()) { mgl_w_put(d_glAccum, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glAccum((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glAccum(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glAccum, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glAccum") }
 static void d_glActiveShaderProgram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glActiveShaderProgram((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glActiveShaderProgram) { if (mgl_w_on()) { mgl_w_put(d_glActiveShaderProgram, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveShaderProgram((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glActiveShaderProgram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glActiveShaderProgram, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glActiveShaderProgram") }
 static void d_glActiveStencilFaceEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glActiveStencilFaceEXT((GLenum)A(c, 0)); }
 BRIDGE(m_glActiveStencilFaceEXT) { if (mgl_w_on()) { mgl_w_put(d_glActiveStencilFaceEXT, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glActiveStencilFaceEXT((GLenum)A(c, 0)); }
+static uint32_t l_glActiveStencilFaceEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glActiveStencilFaceEXT, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glActiveStencilFaceEXT") }
 static void d_glActiveTexture(struct gcall *c, const void *data) { mgl_glActiveTexture((GLenum)A(c, 0)); }
 BRIDGE(m_glActiveTexture) { if (mgl_w_on()) { mgl_w_put(d_glActiveTexture, c, 1, NULL, (size_t)(0)); return; } mgl_glActiveTexture((GLenum)A(c, 0)); }
+static uint32_t l_glActiveTexture(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glActiveTexture, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glActiveTexture") }
 static void d_glActiveTextureARB(struct gcall *c, const void *data) { mgl_glActiveTextureARB((GLenum)A(c, 0)); }
 BRIDGE(m_glActiveTextureARB) { if (mgl_w_on()) { mgl_w_put(d_glActiveTextureARB, c, 1, NULL, (size_t)(0)); return; } mgl_glActiveTextureARB((GLenum)A(c, 0)); }
+static uint32_t l_glActiveTextureARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glActiveTextureARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glActiveTextureARB") }
 static void d_glAlphaFunc(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glAlphaFunc((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glAlphaFunc) { if (mgl_w_on()) { mgl_w_put(d_glAlphaFunc, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glAlphaFunc((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glAlphaFunc(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glAlphaFunc, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glAlphaFunc") }
 BRIDGE(m_glAreTexturesResident) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glAreTexturesResident((GLsizei)A(c, 0), gp(A(c, 1)), gp(A(c, 2)))); }
 static void d_glArrayElement(struct gcall *c, const void *data) { mgl_glArrayElement((GLint)A(c, 0)); }
 BRIDGE(m_glArrayElement) { if (mgl_w_on()) { mgl_w_put(d_glArrayElement, c, 1, NULL, (size_t)(0)); return; } mgl_glArrayElement((GLint)A(c, 0)); }
+static uint32_t l_glArrayElement(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glArrayElement, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glArrayElement") }
 static void d_glAttachObjectARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glAttachObjectARB((GLhandleARB)(uintptr_t)A(c, 0), (GLhandleARB)(uintptr_t)A(c, 1)); }
 BRIDGE(m_glAttachObjectARB) { if (mgl_w_on()) { mgl_w_put(d_glAttachObjectARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glAttachObjectARB((GLhandleARB)(uintptr_t)A(c, 0), (GLhandleARB)(uintptr_t)A(c, 1)); }
+static uint32_t l_glAttachObjectARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glAttachObjectARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glAttachObjectARB") }
 static void d_glAttachShader(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glAttachShader((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glAttachShader) { if (mgl_w_on()) { mgl_w_put(d_glAttachShader, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glAttachShader((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glAttachShader(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glAttachShader, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glAttachShader") }
 static void d_glBegin(struct gcall *c, const void *data) { mgl_glBegin((GLenum)A(c, 0)); }
 BRIDGE(m_glBegin) { if (mgl_w_on()) { mgl_w_put(d_glBegin, c, 1, NULL, (size_t)(0)); return; } mgl_glBegin((GLenum)A(c, 0)); }
+static uint32_t l_glBegin(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBegin, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBegin") }
 static void d_glBeginConditionalRender(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBeginConditionalRender((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBeginConditionalRender) { if (mgl_w_on()) { mgl_w_put(d_glBeginConditionalRender, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBeginConditionalRender((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBeginConditionalRender(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBeginConditionalRender, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBeginConditionalRender") }
 static void d_glBeginConditionalRenderNV(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBeginConditionalRenderNV((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBeginConditionalRenderNV) { if (mgl_w_on()) { mgl_w_put(d_glBeginConditionalRenderNV, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBeginConditionalRenderNV((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBeginConditionalRenderNV(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBeginConditionalRenderNV, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBeginConditionalRenderNV") }
 static void d_glBeginQuery(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBeginQuery((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBeginQuery) { if (mgl_w_on()) { mgl_w_put(d_glBeginQuery, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBeginQuery((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBeginQuery(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBeginQuery, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBeginQuery") }
 static void d_glBeginQueryARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBeginQueryARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBeginQueryARB) { if (mgl_w_on()) { mgl_w_put(d_glBeginQueryARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBeginQueryARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBeginQueryARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBeginQueryARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBeginQueryARB") }
 static void d_glBeginTransformFeedback(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBeginTransformFeedback((GLenum)A(c, 0)); }
 BRIDGE(m_glBeginTransformFeedback) { if (mgl_w_on()) { mgl_w_put(d_glBeginTransformFeedback, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBeginTransformFeedback((GLenum)A(c, 0)); }
+static uint32_t l_glBeginTransformFeedback(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBeginTransformFeedback, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBeginTransformFeedback") }
 BRIDGE(m_glBindAttribLocation) { mgl_imm_sync(); mgl_glBindAttribLocation((GLuint)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glBindAttribLocationARB) { mgl_imm_sync(); mgl_glBindAttribLocationARB((GLhandleARB)(uintptr_t)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 static void d_glBindBuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindBuffer) { if (mgl_w_on()) { mgl_w_note_buffer(A(c, 0), A(c, 1));mgl_w_put(d_glBindBuffer, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindBuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_buffer(A(c, 0), A(c, 1));mgl_w_put_in(ctx, d_glBindBuffer, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBuffer") }
 static void d_glBindBufferARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBufferARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindBufferARB) { if (mgl_w_on()) { mgl_w_note_buffer(A(c, 0), A(c, 1));mgl_w_put(d_glBindBufferARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBufferARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindBufferARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_buffer(A(c, 0), A(c, 1));mgl_w_put_in(ctx, d_glBindBufferARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBufferARB") }
 static void d_glBindBufferBase(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBufferBase((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glBindBufferBase) { if (mgl_w_on()) { mgl_w_put(d_glBindBufferBase, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBufferBase((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glBindBufferBase(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindBufferBase, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBufferBase") }
 static void d_glBindBufferBaseEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBufferBaseEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glBindBufferBaseEXT) { if (mgl_w_on()) { mgl_w_put(d_glBindBufferBaseEXT, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBufferBaseEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glBindBufferBaseEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindBufferBaseEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBufferBaseEXT") }
 static void d_glBindBufferOffsetEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBufferOffsetEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLintptr)(int32_t)A(c, 3)); }
 BRIDGE(m_glBindBufferOffsetEXT) { if (mgl_w_on()) { mgl_w_put(d_glBindBufferOffsetEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBufferOffsetEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLintptr)(int32_t)A(c, 3)); }
+static uint32_t l_glBindBufferOffsetEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindBufferOffsetEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBufferOffsetEXT") }
 static void d_glBindBufferRange(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindBufferRange((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLintptr)(int32_t)A(c, 3), (GLsizeiptr)(int32_t)A(c, 4)); }
 BRIDGE(m_glBindBufferRange) { if (mgl_w_on()) { mgl_w_put(d_glBindBufferRange, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindBufferRange((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLintptr)(int32_t)A(c, 3), (GLsizeiptr)(int32_t)A(c, 4)); }
+static uint32_t l_glBindBufferRange(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindBufferRange, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindBufferRange") }
 BRIDGE(m_glBindFragDataLocation) { mgl_imm_sync(); mgl_glBindFragDataLocation((GLuint)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glBindFragDataLocationEXT) { mgl_imm_sync(); mgl_glBindFragDataLocationEXT((GLuint)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
 static void d_glBindFramebuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindFramebuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindFramebuffer) { if (mgl_w_on()) { mgl_w_put(d_glBindFramebuffer, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindFramebuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindFramebuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindFramebuffer, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindFramebuffer") }
 static void d_glBindFramebufferEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindFramebufferEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindFramebufferEXT) { if (mgl_w_on()) { mgl_w_put(d_glBindFramebufferEXT, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindFramebufferEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindFramebufferEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindFramebufferEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindFramebufferEXT") }
 static void d_glBindProgramARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindProgramARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindProgramARB) { if (mgl_w_on()) { mgl_w_put(d_glBindProgramARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindProgramARB((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindProgramARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindProgramARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindProgramARB") }
 static void d_glBindProgramPipeline(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindProgramPipeline((GLuint)A(c, 0)); }
 BRIDGE(m_glBindProgramPipeline) { if (mgl_w_on()) { mgl_w_put(d_glBindProgramPipeline, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindProgramPipeline((GLuint)A(c, 0)); }
+static uint32_t l_glBindProgramPipeline(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindProgramPipeline, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindProgramPipeline") }
 static void d_glBindRenderbuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindRenderbuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindRenderbuffer) { if (mgl_w_on()) { mgl_w_put(d_glBindRenderbuffer, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindRenderbuffer((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindRenderbuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindRenderbuffer, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindRenderbuffer") }
 static void d_glBindRenderbufferEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindRenderbufferEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindRenderbufferEXT) { if (mgl_w_on()) { mgl_w_put(d_glBindRenderbufferEXT, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindRenderbufferEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindRenderbufferEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindRenderbufferEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindRenderbufferEXT") }
 static void d_glBindSampler(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindSampler((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindSampler) { if (mgl_w_on()) { mgl_w_put(d_glBindSampler, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindSampler((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindSampler(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindSampler, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindSampler") }
 static void d_glBindTexture(struct gcall *c, const void *data) { mgl_glBindTexture((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glBindTexture) { if (mgl_w_on()) { mgl_w_put(d_glBindTexture, c, 2, NULL, (size_t)(0)); return; } mgl_glBindTexture((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glBindTexture(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBindTexture, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindTexture") }
 static void d_glBindVertexArray(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBindVertexArray((GLuint)A(c, 0)); }
 BRIDGE(m_glBindVertexArray) { if (mgl_w_on()) { mgl_w_note_vao(A(c, 0));mgl_w_put(d_glBindVertexArray, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBindVertexArray((GLuint)A(c, 0)); }
+static uint32_t l_glBindVertexArray(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_vao(A(c, 0));mgl_w_put_in(ctx, d_glBindVertexArray, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBindVertexArray") }
 BRIDGE(m_glBitmap) { mgl_imm_sync(); mgl_glBitmap((GLsizei)A(c, 0), (GLsizei)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5), mgl_unpack_ptr(A(c, 6))); }
 static void d_glBlendColor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendColor(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glBlendColor) { if (mgl_w_on()) { mgl_w_put(d_glBlendColor, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendColor(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glBlendColor(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendColor, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendColor") }
 static void d_glBlendEquation(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendEquation((GLenum)A(c, 0)); }
 BRIDGE(m_glBlendEquation) { if (mgl_w_on()) { mgl_w_put(d_glBlendEquation, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendEquation((GLenum)A(c, 0)); }
+static uint32_t l_glBlendEquation(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendEquation, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendEquation") }
 static void d_glBlendEquationSeparate(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendEquationSeparate((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBlendEquationSeparate) { if (mgl_w_on()) { mgl_w_put(d_glBlendEquationSeparate, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendEquationSeparate((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBlendEquationSeparate(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendEquationSeparate, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendEquationSeparate") }
 static void d_glBlendEquationSeparateEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendEquationSeparateEXT((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBlendEquationSeparateEXT) { if (mgl_w_on()) { mgl_w_put(d_glBlendEquationSeparateEXT, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendEquationSeparateEXT((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBlendEquationSeparateEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendEquationSeparateEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendEquationSeparateEXT") }
 static void d_glBlendEquationSeparatei(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendEquationSeparatei((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
 BRIDGE(m_glBlendEquationSeparatei) { if (mgl_w_on()) { mgl_w_put(d_glBlendEquationSeparatei, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendEquationSeparatei((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
+static uint32_t l_glBlendEquationSeparatei(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendEquationSeparatei, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendEquationSeparatei") }
 static void d_glBlendEquationi(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendEquationi((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBlendEquationi) { if (mgl_w_on()) { mgl_w_put(d_glBlendEquationi, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendEquationi((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBlendEquationi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendEquationi, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendEquationi") }
 static void d_glBlendFunc(struct gcall *c, const void *data) { mgl_glBlendFunc((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glBlendFunc) { if (mgl_w_on()) { mgl_w_put(d_glBlendFunc, c, 2, NULL, (size_t)(0)); return; } mgl_glBlendFunc((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glBlendFunc(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendFunc, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendFunc") }
 static void d_glBlendFuncSeparate(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendFuncSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
 BRIDGE(m_glBlendFuncSeparate) { if (mgl_w_on()) { mgl_w_put(d_glBlendFuncSeparate, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendFuncSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
+static uint32_t l_glBlendFuncSeparate(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendFuncSeparate, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendFuncSeparate") }
 static void d_glBlendFuncSeparateEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendFuncSeparateEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
 BRIDGE(m_glBlendFuncSeparateEXT) { if (mgl_w_on()) { mgl_w_put(d_glBlendFuncSeparateEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendFuncSeparateEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
+static uint32_t l_glBlendFuncSeparateEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendFuncSeparateEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendFuncSeparateEXT") }
 static void d_glBlendFuncSeparatei(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendFuncSeparatei((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3), (GLenum)A(c, 4)); }
 BRIDGE(m_glBlendFuncSeparatei) { if (mgl_w_on()) { mgl_w_put(d_glBlendFuncSeparatei, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendFuncSeparatei((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3), (GLenum)A(c, 4)); }
+static uint32_t l_glBlendFuncSeparatei(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendFuncSeparatei, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendFuncSeparatei") }
 static void d_glBlendFunci(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlendFunci((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
 BRIDGE(m_glBlendFunci) { if (mgl_w_on()) { mgl_w_put(d_glBlendFunci, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlendFunci((GLuint)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
+static uint32_t l_glBlendFunci(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlendFunci, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlendFunci") }
 static void d_glBlitFramebuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlitFramebuffer((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLint)A(c, 7), (GLbitfield)A(c, 8), (GLenum)A(c, 9)); }
 BRIDGE(m_glBlitFramebuffer) { if (mgl_w_on()) { mgl_w_put(d_glBlitFramebuffer, c, 10, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlitFramebuffer((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLint)A(c, 7), (GLbitfield)A(c, 8), (GLenum)A(c, 9)); }
+static uint32_t l_glBlitFramebuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlitFramebuffer, c, 10, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlitFramebuffer") }
 static void d_glBlitFramebufferEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBlitFramebufferEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLint)A(c, 7), (GLbitfield)A(c, 8), (GLenum)A(c, 9)); }
 BRIDGE(m_glBlitFramebufferEXT) { if (mgl_w_on()) { mgl_w_put(d_glBlitFramebufferEXT, c, 10, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBlitFramebufferEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLint)A(c, 7), (GLbitfield)A(c, 8), (GLenum)A(c, 9)); }
+static uint32_t l_glBlitFramebufferEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBlitFramebufferEXT, c, 10, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBlitFramebufferEXT") }
 BRIDGE(m_glBufferData) { mgl_imm_sync(); mgl_glBufferData((GLenum)A(c, 0), (GLsizeiptr)(int32_t)A(c, 1), gp(A(c, 2)), (GLenum)A(c, 3)); }
 BRIDGE(m_glBufferDataARB) { mgl_imm_sync(); mgl_glBufferDataARB((GLenum)A(c, 0), (GLsizeiptrARB)(int32_t)A(c, 1), gp(A(c, 2)), (GLenum)A(c, 3)); }
 static void d_glBufferParameteriAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBufferParameteriAPPLE((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glBufferParameteriAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glBufferParameteriAPPLE, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glBufferParameteriAPPLE((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
-BRIDGE(m_glBufferSubData) { mgl_imm_sync(); mgl_glBufferSubData((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), gp(A(c, 3))); }
-BRIDGE(m_glBufferSubDataARB) { mgl_imm_sync(); mgl_glBufferSubDataARB((GLenum)A(c, 0), (GLintptrARB)(int32_t)A(c, 1), (GLsizeiptrARB)(int32_t)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glBufferParameteriAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glBufferParameteriAPPLE, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glBufferParameteriAPPLE") }
+static void d_glBufferSubData(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBufferSubData((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), (void *)data); }
+BRIDGE(m_glBufferSubData) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glBufferSubData, c, 4, gp(A(c, 3)), (size_t)(A(c, 2))); return; } mgl_imm_sync(); mgl_glBufferSubData((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glBufferSubData(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glBufferSubData, c, 4, gp(A(c, 3)), (size_t)(A(c, 2))); return 0; } LEAF_ELSE("_glBufferSubData") }
+static void d_glBufferSubDataARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glBufferSubDataARB((GLenum)A(c, 0), (GLintptrARB)(int32_t)A(c, 1), (GLsizeiptrARB)(int32_t)A(c, 2), (void *)data); }
+BRIDGE(m_glBufferSubDataARB) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glBufferSubDataARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 2))); return; } mgl_imm_sync(); mgl_glBufferSubDataARB((GLenum)A(c, 0), (GLintptrARB)(int32_t)A(c, 1), (GLsizeiptrARB)(int32_t)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glBufferSubDataARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glBufferSubDataARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 2))); return 0; } LEAF_ELSE("_glBufferSubDataARB") }
 static void d_glCallList(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCallList((GLuint)A(c, 0)); }
 BRIDGE(m_glCallList) { if (mgl_w_on()) { mgl_w_put(d_glCallList, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCallList((GLuint)A(c, 0)); }
+static uint32_t l_glCallList(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCallList, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCallList") }
 BRIDGE(m_glCallLists) { mgl_imm_sync(); mgl_glCallLists((GLsizei)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glCheckFramebufferStatus) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glCheckFramebufferStatus((GLenum)A(c, 0))); }
 BRIDGE(m_glCheckFramebufferStatusEXT) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glCheckFramebufferStatusEXT((GLenum)A(c, 0))); }
 static void d_glClampColor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClampColor((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glClampColor) { if (mgl_w_on()) { mgl_w_put(d_glClampColor, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClampColor((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glClampColor(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClampColor, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClampColor") }
 static void d_glClampColorARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClampColorARB((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glClampColorARB) { if (mgl_w_on()) { mgl_w_put(d_glClampColorARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClampColorARB((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glClampColorARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClampColorARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClampColorARB") }
 static void d_glClear(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClear((GLbitfield)A(c, 0)); }
 BRIDGE(m_glClear) { if (mgl_w_on()) { mgl_w_put(d_glClear, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClear((GLbitfield)A(c, 0)); }
+static uint32_t l_glClear(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClear, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClear") }
 static void d_glClearAccum(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearAccum(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glClearAccum) { if (mgl_w_on()) { mgl_w_put(d_glClearAccum, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearAccum(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glClearAccum(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearAccum, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearAccum") }
 static void d_glClearBufferfi(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearBufferfi((GLenum)A(c, 0), (GLint)A(c, 1), AF(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glClearBufferfi) { if (mgl_w_on()) { mgl_w_put(d_glClearBufferfi, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearBufferfi((GLenum)A(c, 0), (GLint)A(c, 1), AF(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glClearBufferfi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearBufferfi, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearBufferfi") }
 BRIDGE(m_glClearBufferfv) { mgl_imm_sync(); mgl_glClearBufferfv((GLenum)A(c, 0), (GLint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glClearBufferiv) { mgl_imm_sync(); mgl_glClearBufferiv((GLenum)A(c, 0), (GLint)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glClearBufferuiv) { mgl_imm_sync(); mgl_glClearBufferuiv((GLenum)A(c, 0), (GLint)A(c, 1), gp(A(c, 2))); }
 static void d_glClearColor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearColor(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glClearColor) { if (mgl_w_on()) { mgl_w_put(d_glClearColor, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearColor(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glClearColor(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearColor, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearColor") }
 static void d_glClearColorIiEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearColorIiEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glClearColorIiEXT) { if (mgl_w_on()) { mgl_w_put(d_glClearColorIiEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearColorIiEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glClearColorIiEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearColorIiEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearColorIiEXT") }
 static void d_glClearColorIuiEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearColorIuiEXT((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glClearColorIuiEXT) { if (mgl_w_on()) { mgl_w_put(d_glClearColorIuiEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearColorIuiEXT((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glClearColorIuiEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearColorIuiEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearColorIuiEXT") }
 static void d_glClearDepth(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearDepth(AD(c, 0)); }
 BRIDGE(m_glClearDepth) { if (mgl_w_on()) { mgl_w_put(d_glClearDepth, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearDepth(AD(c, 0)); }
+static uint32_t l_glClearDepth(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearDepth, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearDepth") }
 static void d_glClearDepthf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearDepthf(AF(c, 0)); }
 BRIDGE(m_glClearDepthf) { if (mgl_w_on()) { mgl_w_put(d_glClearDepthf, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearDepthf(AF(c, 0)); }
+static uint32_t l_glClearDepthf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearDepthf, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearDepthf") }
 static void d_glClearIndex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearIndex(AF(c, 0)); }
 BRIDGE(m_glClearIndex) { if (mgl_w_on()) { mgl_w_put(d_glClearIndex, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearIndex(AF(c, 0)); }
+static uint32_t l_glClearIndex(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearIndex, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearIndex") }
 static void d_glClearStencil(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClearStencil((GLint)A(c, 0)); }
 BRIDGE(m_glClearStencil) { if (mgl_w_on()) { mgl_w_put(d_glClearStencil, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClearStencil((GLint)A(c, 0)); }
+static uint32_t l_glClearStencil(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glClearStencil, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClearStencil") }
 static void d_glClientActiveTexture(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClientActiveTexture((GLenum)A(c, 0)); }
 BRIDGE(m_glClientActiveTexture) { if (mgl_w_on()) { mgl_w_note_client_unit(A(c, 0));mgl_w_put(d_glClientActiveTexture, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClientActiveTexture((GLenum)A(c, 0)); }
+static uint32_t l_glClientActiveTexture(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_client_unit(A(c, 0));mgl_w_put_in(ctx, d_glClientActiveTexture, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClientActiveTexture") }
 static void d_glClientActiveTextureARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClientActiveTextureARB((GLenum)A(c, 0)); }
 BRIDGE(m_glClientActiveTextureARB) { if (mgl_w_on()) { mgl_w_note_client_unit(A(c, 0));mgl_w_put(d_glClientActiveTextureARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glClientActiveTextureARB((GLenum)A(c, 0)); }
+static uint32_t l_glClientActiveTextureARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_client_unit(A(c, 0));mgl_w_put_in(ctx, d_glClientActiveTextureARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glClientActiveTextureARB") }
 static void d_glClipPlane(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glClipPlane((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glClipPlane) { if (mgl_w_on()) { mgl_w_put(d_glClipPlane, c, 2, gp(A(c, 1)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glClipPlane((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glClipPlane) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glClipPlane, c, 2, gp(A(c, 1)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glClipPlane((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glClipPlane(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glClipPlane, c, 2, gp(A(c, 1)), (size_t)(32)); return 0; } LEAF_ELSE("_glClipPlane") }
 static void d_glColor3b(struct gcall *c, const void *data) { mgl_glColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 BRIDGE(m_glColor3b) { if (mgl_w_on()) { mgl_w_put(d_glColor3b, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
+static uint32_t l_glColor3b(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3b, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3b") }
 BRIDGE(m_glColor3bv) { mgl_glColor3bv(gp(A(c, 0))); }
 static void d_glColor3d(struct gcall *c, const void *data) { mgl_glColor3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glColor3d) { if (mgl_w_on()) { mgl_w_put(d_glColor3d, c, 6, NULL, (size_t)(0)); return; } mgl_glColor3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glColor3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3d") }
 BRIDGE(m_glColor3dv) { mgl_glColor3dv(gp(A(c, 0))); }
 static void d_glColor3f(struct gcall *c, const void *data) { mgl_glColor3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glColor3f) { if (mgl_w_on()) { mgl_w_put(d_glColor3f, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glColor3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3f") }
 static void d_glColor3fv(struct gcall *c, const void *data) { mgl_glColor3fv((void *)data); }
-BRIDGE(m_glColor3fv) { if (mgl_w_on()) { mgl_w_put(d_glColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glColor3fv(gp(A(c, 0))); }
+BRIDGE(m_glColor3fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glColor3fv(gp(A(c, 0))); }
+static uint32_t l_glColor3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return 0; } LEAF_ELSE("_glColor3fv") }
 static void d_glColor3i(struct gcall *c, const void *data) { mgl_glColor3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glColor3i) { if (mgl_w_on()) { mgl_w_put(d_glColor3i, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glColor3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3i") }
 BRIDGE(m_glColor3iv) { mgl_glColor3iv(gp(A(c, 0))); }
 static void d_glColor3s(struct gcall *c, const void *data) { mgl_glColor3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glColor3s) { if (mgl_w_on()) { mgl_w_put(d_glColor3s, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glColor3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3s") }
 BRIDGE(m_glColor3sv) { mgl_glColor3sv(gp(A(c, 0))); }
 static void d_glColor3ub(struct gcall *c, const void *data) { mgl_glColor3ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
 BRIDGE(m_glColor3ub) { if (mgl_w_on()) { mgl_w_put(d_glColor3ub, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
+static uint32_t l_glColor3ub(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3ub, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3ub") }
 static void d_glColor3ubv(struct gcall *c, const void *data) { mgl_glColor3ubv((void *)data); }
-BRIDGE(m_glColor3ubv) { if (mgl_w_on()) { mgl_w_put(d_glColor3ubv, c, 1, gp(A(c, 0)), (size_t)(3)); return; } mgl_glColor3ubv(gp(A(c, 0))); }
+BRIDGE(m_glColor3ubv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glColor3ubv, c, 1, gp(A(c, 0)), (size_t)(3)); return; } mgl_glColor3ubv(gp(A(c, 0))); }
+static uint32_t l_glColor3ubv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glColor3ubv, c, 1, gp(A(c, 0)), (size_t)(3)); return 0; } LEAF_ELSE("_glColor3ubv") }
 static void d_glColor3ui(struct gcall *c, const void *data) { mgl_glColor3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glColor3ui) { if (mgl_w_on()) { mgl_w_put(d_glColor3ui, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glColor3ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3ui, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3ui") }
 BRIDGE(m_glColor3uiv) { mgl_glColor3uiv(gp(A(c, 0))); }
 static void d_glColor3us(struct gcall *c, const void *data) { mgl_glColor3us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
 BRIDGE(m_glColor3us) { if (mgl_w_on()) { mgl_w_put(d_glColor3us, c, 3, NULL, (size_t)(0)); return; } mgl_glColor3us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
+static uint32_t l_glColor3us(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor3us, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor3us") }
 BRIDGE(m_glColor3usv) { mgl_glColor3usv(gp(A(c, 0))); }
 static void d_glColor4b(struct gcall *c, const void *data) { mgl_glColor4b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2), (GLbyte)A(c, 3)); }
 BRIDGE(m_glColor4b) { if (mgl_w_on()) { mgl_w_put(d_glColor4b, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2), (GLbyte)A(c, 3)); }
+static uint32_t l_glColor4b(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4b, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4b") }
 BRIDGE(m_glColor4bv) { mgl_glColor4bv(gp(A(c, 0))); }
 static void d_glColor4d(struct gcall *c, const void *data) { mgl_glColor4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glColor4d) { if (mgl_w_on()) { mgl_w_put(d_glColor4d, c, 8, NULL, (size_t)(0)); return; } mgl_glColor4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glColor4d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4d, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4d") }
 BRIDGE(m_glColor4dv) { mgl_glColor4dv(gp(A(c, 0))); }
 static void d_glColor4f(struct gcall *c, const void *data) { mgl_glColor4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glColor4f) { if (mgl_w_on()) { mgl_w_put(d_glColor4f, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glColor4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4f") }
 static void d_glColor4fv(struct gcall *c, const void *data) { mgl_glColor4fv((void *)data); }
-BRIDGE(m_glColor4fv) { if (mgl_w_on()) { mgl_w_put(d_glColor4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glColor4fv(gp(A(c, 0))); }
+BRIDGE(m_glColor4fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glColor4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glColor4fv(gp(A(c, 0))); }
+static uint32_t l_glColor4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glColor4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return 0; } LEAF_ELSE("_glColor4fv") }
 static void d_glColor4i(struct gcall *c, const void *data) { mgl_glColor4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glColor4i) { if (mgl_w_on()) { mgl_w_put(d_glColor4i, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glColor4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4i") }
 BRIDGE(m_glColor4iv) { mgl_glColor4iv(gp(A(c, 0))); }
 static void d_glColor4s(struct gcall *c, const void *data) { mgl_glColor4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glColor4s) { if (mgl_w_on()) { mgl_w_put(d_glColor4s, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glColor4s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4s, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4s") }
 BRIDGE(m_glColor4sv) { mgl_glColor4sv(gp(A(c, 0))); }
 static void d_glColor4ub(struct gcall *c, const void *data) { mgl_glColor4ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2), (GLubyte)A(c, 3)); }
 BRIDGE(m_glColor4ub) { if (mgl_w_on()) { mgl_w_put(d_glColor4ub, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2), (GLubyte)A(c, 3)); }
+static uint32_t l_glColor4ub(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4ub, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4ub") }
 static void d_glColor4ubv(struct gcall *c, const void *data) { mgl_glColor4ubv((void *)data); }
-BRIDGE(m_glColor4ubv) { if (mgl_w_on()) { mgl_w_put(d_glColor4ubv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glColor4ubv(gp(A(c, 0))); }
+BRIDGE(m_glColor4ubv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glColor4ubv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glColor4ubv(gp(A(c, 0))); }
+static uint32_t l_glColor4ubv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glColor4ubv, c, 1, gp(A(c, 0)), (size_t)(4)); return 0; } LEAF_ELSE("_glColor4ubv") }
 static void d_glColor4ui(struct gcall *c, const void *data) { mgl_glColor4ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glColor4ui) { if (mgl_w_on()) { mgl_w_put(d_glColor4ui, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glColor4ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4ui, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4ui") }
 BRIDGE(m_glColor4uiv) { mgl_glColor4uiv(gp(A(c, 0))); }
 static void d_glColor4us(struct gcall *c, const void *data) { mgl_glColor4us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2), (GLushort)A(c, 3)); }
 BRIDGE(m_glColor4us) { if (mgl_w_on()) { mgl_w_put(d_glColor4us, c, 4, NULL, (size_t)(0)); return; } mgl_glColor4us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2), (GLushort)A(c, 3)); }
+static uint32_t l_glColor4us(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColor4us, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColor4us") }
 BRIDGE(m_glColor4usv) { mgl_glColor4usv(gp(A(c, 0))); }
 static void d_glColorMask(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glColorMask((GLboolean)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3)); }
 BRIDGE(m_glColorMask) { if (mgl_w_on()) { mgl_w_put(d_glColorMask, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glColorMask((GLboolean)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3)); }
+static uint32_t l_glColorMask(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColorMask, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColorMask") }
 static void d_glColorMaskIndexedEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glColorMaskIndexedEXT((GLuint)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3), (GLboolean)A(c, 4)); }
 BRIDGE(m_glColorMaskIndexedEXT) { if (mgl_w_on()) { mgl_w_put(d_glColorMaskIndexedEXT, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glColorMaskIndexedEXT((GLuint)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3), (GLboolean)A(c, 4)); }
+static uint32_t l_glColorMaskIndexedEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColorMaskIndexedEXT, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColorMaskIndexedEXT") }
 static void d_glColorMaski(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glColorMaski((GLuint)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3), (GLboolean)A(c, 4)); }
 BRIDGE(m_glColorMaski) { if (mgl_w_on()) { mgl_w_put(d_glColorMaski, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glColorMaski((GLuint)A(c, 0), (GLboolean)A(c, 1), (GLboolean)A(c, 2), (GLboolean)A(c, 3), (GLboolean)A(c, 4)); }
+static uint32_t l_glColorMaski(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColorMaski, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColorMaski") }
 static void d_glColorMaterial(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glColorMaterial((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glColorMaterial) { if (mgl_w_on()) { mgl_w_put(d_glColorMaterial, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glColorMaterial((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glColorMaterial(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glColorMaterial, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColorMaterial") }
 static void d_glColorPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glColorPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glColorPointer) { if (mgl_w_on() && mgl_w_array_ok(3, A(c, 3))) { mgl_w_put(d_glColorPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glColorPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glColorPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(3, A(c, 3))) { mgl_w_put_in(ctx, d_glColorPointer, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glColorPointer") }
 BRIDGE(m_glColorSubTable) { mgl_imm_sync(); mgl_glColorSubTable((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLsizei)A(c, 2), (GLenum)A(c, 3), (GLenum)A(c, 4), mgl_unpack_ptr(A(c, 5))); }
 BRIDGE(m_glColorTable) { mgl_imm_sync(); mgl_glColorTable((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLenum)A(c, 3), (GLenum)A(c, 4), mgl_unpack_ptr(A(c, 5))); }
 BRIDGE(m_glColorTableParameterfv) { mgl_imm_sync(); mgl_glColorTableParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glColorTableParameteriv) { mgl_imm_sync(); mgl_glColorTableParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glCompileShader(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCompileShader((GLuint)A(c, 0)); }
 BRIDGE(m_glCompileShader) { if (mgl_w_on()) { mgl_w_put(d_glCompileShader, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCompileShader((GLuint)A(c, 0)); }
+static uint32_t l_glCompileShader(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCompileShader, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCompileShader") }
 static void d_glCompileShaderARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCompileShaderARB((GLhandleARB)(uintptr_t)A(c, 0)); }
 BRIDGE(m_glCompileShaderARB) { if (mgl_w_on()) { mgl_w_put(d_glCompileShaderARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCompileShaderARB((GLhandleARB)(uintptr_t)A(c, 0)); }
+static uint32_t l_glCompileShaderARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCompileShaderARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCompileShaderARB") }
 BRIDGE(m_glCompressedTexImage1D) { mgl_imm_sync(); mgl_glCompressedTexImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), mgl_unpack_ptr(A(c, 6))); }
 BRIDGE(m_glCompressedTexImage2D) { mgl_imm_sync(); mgl_glCompressedTexImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLint)A(c, 5), (GLsizei)A(c, 6), mgl_unpack_ptr(A(c, 7))); }
 BRIDGE(m_glCompressedTexImage2DARB) { mgl_imm_sync(); mgl_glCompressedTexImage2DARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLint)A(c, 5), (GLsizei)A(c, 6), mgl_unpack_ptr(A(c, 7))); }
@@ -218,48 +309,65 @@ BRIDGE(m_glConvolutionFilter1D) { mgl_imm_sync(); mgl_glConvolutionFilter1D((GLe
 BRIDGE(m_glConvolutionFilter2D) { mgl_imm_sync(); mgl_glConvolutionFilter2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), (GLenum)A(c, 5), mgl_unpack_ptr(A(c, 6))); }
 static void d_glConvolutionParameterf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glConvolutionParameterf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glConvolutionParameterf) { if (mgl_w_on()) { mgl_w_put(d_glConvolutionParameterf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glConvolutionParameterf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glConvolutionParameterf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glConvolutionParameterf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glConvolutionParameterf") }
 BRIDGE(m_glConvolutionParameterfv) { mgl_imm_sync(); mgl_glConvolutionParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glConvolutionParameteri(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glConvolutionParameteri((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glConvolutionParameteri) { if (mgl_w_on()) { mgl_w_put(d_glConvolutionParameteri, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glConvolutionParameteri((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glConvolutionParameteri(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glConvolutionParameteri, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glConvolutionParameteri") }
 BRIDGE(m_glConvolutionParameteriv) { mgl_imm_sync(); mgl_glConvolutionParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glCopyBufferSubData(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyBufferSubData((GLenum)A(c, 0), (GLenum)A(c, 1), (GLintptr)(int32_t)A(c, 2), (GLintptr)(int32_t)A(c, 3), (GLsizeiptr)(int32_t)A(c, 4)); }
 BRIDGE(m_glCopyBufferSubData) { if (mgl_w_on()) { mgl_w_put(d_glCopyBufferSubData, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyBufferSubData((GLenum)A(c, 0), (GLenum)A(c, 1), (GLintptr)(int32_t)A(c, 2), (GLintptr)(int32_t)A(c, 3), (GLsizeiptr)(int32_t)A(c, 4)); }
+static uint32_t l_glCopyBufferSubData(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyBufferSubData, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyBufferSubData") }
 static void d_glCopyColorSubTable(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyColorSubTable((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glCopyColorSubTable) { if (mgl_w_on()) { mgl_w_put(d_glCopyColorSubTable, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyColorSubTable((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glCopyColorSubTable(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyColorSubTable, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyColorSubTable") }
 static void d_glCopyColorTable(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyColorTable((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glCopyColorTable) { if (mgl_w_on()) { mgl_w_put(d_glCopyColorTable, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyColorTable((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glCopyColorTable(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyColorTable, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyColorTable") }
 static void d_glCopyConvolutionFilter1D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyConvolutionFilter1D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glCopyConvolutionFilter1D) { if (mgl_w_on()) { mgl_w_put(d_glCopyConvolutionFilter1D, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyConvolutionFilter1D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glCopyConvolutionFilter1D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyConvolutionFilter1D, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyConvolutionFilter1D") }
 static void d_glCopyConvolutionFilter2D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyConvolutionFilter2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5)); }
 BRIDGE(m_glCopyConvolutionFilter2D) { if (mgl_w_on()) { mgl_w_put(d_glCopyConvolutionFilter2D, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyConvolutionFilter2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5)); }
+static uint32_t l_glCopyConvolutionFilter2D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyConvolutionFilter2D, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyConvolutionFilter2D") }
 static void d_glCopyPixels(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyPixels((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4)); }
 BRIDGE(m_glCopyPixels) { if (mgl_w_on()) { mgl_w_put(d_glCopyPixels, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyPixels((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4)); }
+static uint32_t l_glCopyPixels(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyPixels, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyPixels") }
 static void d_glCopyTexImage1D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyTexImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), (GLint)A(c, 6)); }
 BRIDGE(m_glCopyTexImage1D) { if (mgl_w_on()) { mgl_w_put(d_glCopyTexImage1D, c, 7, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyTexImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), (GLint)A(c, 6)); }
+static uint32_t l_glCopyTexImage1D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyTexImage1D, c, 7, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyTexImage1D") }
 static void d_glCopyTexImage2D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyTexImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), (GLsizei)A(c, 6), (GLint)A(c, 7)); }
 BRIDGE(m_glCopyTexImage2D) { if (mgl_w_on()) { mgl_w_put(d_glCopyTexImage2D, c, 8, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyTexImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), (GLsizei)A(c, 6), (GLint)A(c, 7)); }
+static uint32_t l_glCopyTexImage2D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyTexImage2D, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyTexImage2D") }
 static void d_glCopyTexSubImage1D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyTexSubImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5)); }
 BRIDGE(m_glCopyTexSubImage1D) { if (mgl_w_on()) { mgl_w_put(d_glCopyTexSubImage1D, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyTexSubImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5)); }
+static uint32_t l_glCopyTexSubImage1D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyTexSubImage1D, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyTexSubImage1D") }
 static void d_glCopyTexSubImage2D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyTexSubImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLsizei)A(c, 6), (GLsizei)A(c, 7)); }
 BRIDGE(m_glCopyTexSubImage2D) { if (mgl_w_on()) { mgl_w_put(d_glCopyTexSubImage2D, c, 8, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyTexSubImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLsizei)A(c, 6), (GLsizei)A(c, 7)); }
+static uint32_t l_glCopyTexSubImage2D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyTexSubImage2D, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyTexSubImage2D") }
 static void d_glCopyTexSubImage3D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCopyTexSubImage3D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLsizei)A(c, 7), (GLsizei)A(c, 8)); }
 BRIDGE(m_glCopyTexSubImage3D) { if (mgl_w_on()) { mgl_w_put(d_glCopyTexSubImage3D, c, 9, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCopyTexSubImage3D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), (GLint)A(c, 6), (GLsizei)A(c, 7), (GLsizei)A(c, 8)); }
+static uint32_t l_glCopyTexSubImage3D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCopyTexSubImage3D, c, 9, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCopyTexSubImage3D") }
 BRIDGE(m_glCreateProgram) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glCreateProgram()); }
 BRIDGE(m_glCreateProgramObjectARB) { mgl_imm_sync(); R32(c, (uint32_t)(uintptr_t)mgl_glCreateProgramObjectARB()); }
 BRIDGE(m_glCreateShader) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glCreateShader((GLenum)A(c, 0))); }
 BRIDGE(m_glCreateShaderObjectARB) { mgl_imm_sync(); R32(c, (uint32_t)(uintptr_t)mgl_glCreateShaderObjectARB((GLenum)A(c, 0))); }
 static void d_glCullFace(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glCullFace((GLenum)A(c, 0)); }
 BRIDGE(m_glCullFace) { if (mgl_w_on()) { mgl_w_put(d_glCullFace, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glCullFace((GLenum)A(c, 0)); }
+static uint32_t l_glCullFace(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glCullFace, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glCullFace") }
 BRIDGE(m_glDeleteBuffers) { mgl_imm_sync(); mgl_glDeleteBuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteBuffersARB) { mgl_imm_sync(); mgl_glDeleteBuffersARB((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteFramebuffers) { mgl_imm_sync(); mgl_glDeleteFramebuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteFramebuffersEXT) { mgl_imm_sync(); mgl_glDeleteFramebuffersEXT((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glDeleteLists(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDeleteLists((GLuint)A(c, 0), (GLsizei)A(c, 1)); }
 BRIDGE(m_glDeleteLists) { if (mgl_w_on()) { mgl_w_put(d_glDeleteLists, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDeleteLists((GLuint)A(c, 0), (GLsizei)A(c, 1)); }
+static uint32_t l_glDeleteLists(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDeleteLists, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDeleteLists") }
 static void d_glDeleteObjectARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDeleteObjectARB((GLhandleARB)(uintptr_t)A(c, 0)); }
 BRIDGE(m_glDeleteObjectARB) { if (mgl_w_on()) { mgl_w_put(d_glDeleteObjectARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDeleteObjectARB((GLhandleARB)(uintptr_t)A(c, 0)); }
+static uint32_t l_glDeleteObjectARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDeleteObjectARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDeleteObjectARB") }
 static void d_glDeleteProgram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDeleteProgram((GLuint)A(c, 0)); }
 BRIDGE(m_glDeleteProgram) { if (mgl_w_on()) { mgl_w_put(d_glDeleteProgram, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDeleteProgram((GLuint)A(c, 0)); }
+static uint32_t l_glDeleteProgram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDeleteProgram, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDeleteProgram") }
 BRIDGE(m_glDeleteProgramPipelines) { mgl_imm_sync(); mgl_glDeleteProgramPipelines((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteProgramsARB) { mgl_imm_sync(); mgl_glDeleteProgramsARB((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteQueries) { mgl_imm_sync(); mgl_glDeleteQueries((GLsizei)A(c, 0), gp(A(c, 1))); }
@@ -269,176 +377,253 @@ BRIDGE(m_glDeleteRenderbuffersEXT) { mgl_imm_sync(); mgl_glDeleteRenderbuffersEX
 BRIDGE(m_glDeleteSamplers) { mgl_imm_sync(); mgl_glDeleteSamplers((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glDeleteShader(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDeleteShader((GLuint)A(c, 0)); }
 BRIDGE(m_glDeleteShader) { if (mgl_w_on()) { mgl_w_put(d_glDeleteShader, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDeleteShader((GLuint)A(c, 0)); }
+static uint32_t l_glDeleteShader(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDeleteShader, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDeleteShader") }
 BRIDGE(m_glDeleteTextures) { mgl_imm_sync(); mgl_glDeleteTextures((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glDeleteVertexArrays) { mgl_imm_sync(); mgl_glDeleteVertexArrays((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glDepthBoundsEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthBoundsEXT(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glDepthBoundsEXT) { if (mgl_w_on()) { mgl_w_put(d_glDepthBoundsEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthBoundsEXT(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glDepthBoundsEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthBoundsEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthBoundsEXT") }
 static void d_glDepthFunc(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthFunc((GLenum)A(c, 0)); }
 BRIDGE(m_glDepthFunc) { if (mgl_w_on()) { mgl_w_put(d_glDepthFunc, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthFunc((GLenum)A(c, 0)); }
+static uint32_t l_glDepthFunc(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthFunc, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthFunc") }
 static void d_glDepthMask(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthMask((GLboolean)A(c, 0)); }
 BRIDGE(m_glDepthMask) { if (mgl_w_on()) { mgl_w_put(d_glDepthMask, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthMask((GLboolean)A(c, 0)); }
+static uint32_t l_glDepthMask(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthMask, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthMask") }
 static void d_glDepthRange(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRange(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glDepthRange) { if (mgl_w_on()) { mgl_w_put(d_glDepthRange, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRange(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glDepthRange(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthRange, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthRange") }
 BRIDGE(m_glDepthRangeArrayv) { mgl_imm_sync(); mgl_glDepthRangeArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
 static void d_glDepthRangeIndexed(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRangeIndexed((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
 BRIDGE(m_glDepthRangeIndexed) { if (mgl_w_on()) { mgl_w_put(d_glDepthRangeIndexed, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRangeIndexed((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
+static uint32_t l_glDepthRangeIndexed(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthRangeIndexed, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthRangeIndexed") }
 static void d_glDepthRangef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDepthRangef(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glDepthRangef) { if (mgl_w_on()) { mgl_w_put(d_glDepthRangef, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDepthRangef(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glDepthRangef(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDepthRangef, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDepthRangef") }
 static void d_glDetachObjectARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDetachObjectARB((GLhandleARB)(uintptr_t)A(c, 0), (GLhandleARB)(uintptr_t)A(c, 1)); }
 BRIDGE(m_glDetachObjectARB) { if (mgl_w_on()) { mgl_w_put(d_glDetachObjectARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDetachObjectARB((GLhandleARB)(uintptr_t)A(c, 0), (GLhandleARB)(uintptr_t)A(c, 1)); }
+static uint32_t l_glDetachObjectARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDetachObjectARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDetachObjectARB") }
 static void d_glDetachShader(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDetachShader((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glDetachShader) { if (mgl_w_on()) { mgl_w_put(d_glDetachShader, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDetachShader((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glDetachShader(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDetachShader, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDetachShader") }
 static void d_glDisable(struct gcall *c, const void *data) { mgl_glDisable((GLenum)A(c, 0)); }
 BRIDGE(m_glDisable) { if (mgl_w_on()) { mgl_w_put(d_glDisable, c, 1, NULL, (size_t)(0)); return; } mgl_glDisable((GLenum)A(c, 0)); }
+static uint32_t l_glDisable(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDisable, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisable") }
 static void d_glDisableClientState(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisableClientState((GLenum)A(c, 0)); }
 BRIDGE(m_glDisableClientState) { if (mgl_w_on()) { mgl_w_note_client_state(A(c, 0), 0);mgl_w_put(d_glDisableClientState, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisableClientState((GLenum)A(c, 0)); }
+static uint32_t l_glDisableClientState(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_client_state(A(c, 0), 0);mgl_w_put_in(ctx, d_glDisableClientState, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisableClientState") }
 static void d_glDisableIndexedEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisableIndexedEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glDisableIndexedEXT) { if (mgl_w_on()) { mgl_w_put(d_glDisableIndexedEXT, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisableIndexedEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glDisableIndexedEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDisableIndexedEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisableIndexedEXT") }
 static void d_glDisableVertexAttribAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisableVertexAttribAPPLE((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glDisableVertexAttribAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glDisableVertexAttribAPPLE, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisableVertexAttribAPPLE((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glDisableVertexAttribAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDisableVertexAttribAPPLE, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisableVertexAttribAPPLE") }
 static void d_glDisableVertexAttribArray(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisableVertexAttribArray((GLuint)A(c, 0)); }
 BRIDGE(m_glDisableVertexAttribArray) { if (mgl_w_on()) { mgl_w_note_enable(A(c, 0), 0);mgl_w_put(d_glDisableVertexAttribArray, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisableVertexAttribArray((GLuint)A(c, 0)); }
+static uint32_t l_glDisableVertexAttribArray(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_enable(A(c, 0), 0);mgl_w_put_in(ctx, d_glDisableVertexAttribArray, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisableVertexAttribArray") }
 static void d_glDisableVertexAttribArrayARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisableVertexAttribArrayARB((GLuint)A(c, 0)); }
 BRIDGE(m_glDisableVertexAttribArrayARB) { if (mgl_w_on()) { mgl_w_note_enable(A(c, 0), 0);mgl_w_put(d_glDisableVertexAttribArrayARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisableVertexAttribArrayARB((GLuint)A(c, 0)); }
+static uint32_t l_glDisableVertexAttribArrayARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_enable(A(c, 0), 0);mgl_w_put_in(ctx, d_glDisableVertexAttribArrayARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisableVertexAttribArrayARB") }
 static void d_glDisablei(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDisablei((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glDisablei) { if (mgl_w_on()) { mgl_w_put(d_glDisablei, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDisablei((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glDisablei(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glDisablei, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDisablei") }
 static void d_glDrawArrays(struct gcall *c, const void *data) { mgl_draw_sync(); mgl_glDrawArrays((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2)); }
 BRIDGE(m_glDrawArrays) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawArrays, c, 3, NULL, (size_t)(0)); return; } mgl_draw_sync(); mgl_glDrawArrays((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2)); }
+static uint32_t l_glDrawArrays(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawArrays, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawArrays") }
 static void d_glDrawArraysInstanced(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawArraysInstanced((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glDrawArraysInstanced) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawArraysInstanced, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawArraysInstanced((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glDrawArraysInstanced(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawArraysInstanced, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawArraysInstanced") }
 static void d_glDrawArraysInstancedARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawArraysInstancedARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glDrawArraysInstancedARB) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawArraysInstancedARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawArraysInstancedARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glDrawArraysInstancedARB(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawArraysInstancedARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawArraysInstancedARB") }
 static void d_glDrawBuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawBuffer((GLenum)A(c, 0)); }
 BRIDGE(m_glDrawBuffer) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawBuffer, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawBuffer((GLenum)A(c, 0)); }
+static uint32_t l_glDrawBuffer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawBuffer, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawBuffer") }
 static void d_glDrawBuffers(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawBuffers((GLsizei)A(c, 0), (void *)data); }
-BRIDGE(m_glDrawBuffers) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawBuffers, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return; } mgl_imm_sync(); mgl_glDrawBuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glDrawBuffers) { if (mgl_w_on() && A(c, 1) && mgl_w_draw_ok()) { mgl_w_put(d_glDrawBuffers, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return; } mgl_imm_sync(); mgl_glDrawBuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glDrawBuffers(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1) && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawBuffers, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return 0; } LEAF_ELSE("_glDrawBuffers") }
 static void d_glDrawBuffersARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawBuffersARB((GLsizei)A(c, 0), (void *)data); }
-BRIDGE(m_glDrawBuffersARB) { if (mgl_w_on() && mgl_w_draw_ok()) { mgl_w_put(d_glDrawBuffersARB, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return; } mgl_imm_sync(); mgl_glDrawBuffersARB((GLsizei)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glDrawBuffersARB) { if (mgl_w_on() && A(c, 1) && mgl_w_draw_ok()) { mgl_w_put(d_glDrawBuffersARB, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return; } mgl_imm_sync(); mgl_glDrawBuffersARB((GLsizei)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glDrawBuffersARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1) && mgl_w_draw_ok()) { mgl_w_put_in(ctx, d_glDrawBuffersARB, c, 2, gp(A(c, 1)), (size_t)(A(c, 0) * 4)); return 0; } LEAF_ELSE("_glDrawBuffersARB") }
 static void d_glDrawElements(struct gcall *c, const void *data) { mgl_draw_sync(); mgl_glDrawElements((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3))); }
 BRIDGE(m_glDrawElements) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawElements, c, 4, NULL, (size_t)(0)); return; } mgl_draw_sync(); mgl_glDrawElements((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3))); }
+static uint32_t l_glDrawElements(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawElements, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawElements") }
 static void d_glDrawElementsBaseVertex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawElementsBaseVertex((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLint)A(c, 4)); }
 BRIDGE(m_glDrawElementsBaseVertex) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawElementsBaseVertex, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawElementsBaseVertex((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLint)A(c, 4)); }
+static uint32_t l_glDrawElementsBaseVertex(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawElementsBaseVertex, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawElementsBaseVertex") }
 static void d_glDrawElementsInstanced(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawElementsInstanced((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4)); }
 BRIDGE(m_glDrawElementsInstanced) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawElementsInstanced, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawElementsInstanced((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4)); }
+static uint32_t l_glDrawElementsInstanced(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawElementsInstanced, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawElementsInstanced") }
 static void d_glDrawElementsInstancedARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawElementsInstancedARB((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4)); }
 BRIDGE(m_glDrawElementsInstancedARB) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawElementsInstancedARB, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawElementsInstancedARB((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4)); }
+static uint32_t l_glDrawElementsInstancedARB(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawElementsInstancedARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawElementsInstancedARB") }
 static void d_glDrawElementsInstancedBaseVertex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawElementsInstancedBaseVertex((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4), (GLint)A(c, 5)); }
 BRIDGE(m_glDrawElementsInstancedBaseVertex) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawElementsInstancedBaseVertex, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawElementsInstancedBaseVertex((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), mgl_element_ptr(A(c, 3)), (GLsizei)A(c, 4), (GLint)A(c, 5)); }
+static uint32_t l_glDrawElementsInstancedBaseVertex(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawElementsInstancedBaseVertex, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawElementsInstancedBaseVertex") }
 BRIDGE(m_glDrawPixels) { mgl_imm_sync(); mgl_glDrawPixels((GLsizei)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3), mgl_unpack_ptr(A(c, 4))); }
 static void d_glDrawRangeElements(struct gcall *c, const void *data) { mgl_draw_sync(); mgl_glDrawRangeElements((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), mgl_element_ptr(A(c, 5))); }
 BRIDGE(m_glDrawRangeElements) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawRangeElements, c, 6, NULL, (size_t)(0)); return; } mgl_draw_sync(); mgl_glDrawRangeElements((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), mgl_element_ptr(A(c, 5))); }
+static uint32_t l_glDrawRangeElements(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawRangeElements, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawRangeElements") }
 static void d_glDrawRangeElementsBaseVertex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glDrawRangeElementsBaseVertex((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), mgl_element_ptr(A(c, 5)), (GLint)A(c, 6)); }
 BRIDGE(m_glDrawRangeElementsBaseVertex) { if (mgl_w_on() && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put(d_glDrawRangeElementsBaseVertex, c, 7, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glDrawRangeElementsBaseVertex((GLenum)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), mgl_element_ptr(A(c, 5)), (GLint)A(c, 6)); }
+static uint32_t l_glDrawRangeElementsBaseVertex(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_draw_ok() && mgl_w_elements_ok()) { mgl_w_put_in(ctx, d_glDrawRangeElementsBaseVertex, c, 7, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glDrawRangeElementsBaseVertex") }
 static void d_glEdgeFlag(struct gcall *c, const void *data) { mgl_glEdgeFlag((GLboolean)A(c, 0)); }
 BRIDGE(m_glEdgeFlag) { if (mgl_w_on()) { mgl_w_put(d_glEdgeFlag, c, 1, NULL, (size_t)(0)); return; } mgl_glEdgeFlag((GLboolean)A(c, 0)); }
+static uint32_t l_glEdgeFlag(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEdgeFlag, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEdgeFlag") }
 static void d_glEdgeFlagPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEdgeFlagPointer((GLsizei)A(c, 0), mgl_array_ptr(A(c, 1))); }
 BRIDGE(m_glEdgeFlagPointer) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 1))) { mgl_w_put(d_glEdgeFlagPointer, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEdgeFlagPointer((GLsizei)A(c, 0), mgl_array_ptr(A(c, 1))); }
+static uint32_t l_glEdgeFlagPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(~0u, A(c, 1))) { mgl_w_put_in(ctx, d_glEdgeFlagPointer, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEdgeFlagPointer") }
 BRIDGE(m_glEdgeFlagv) { mgl_glEdgeFlagv(gp(A(c, 0))); }
 static void d_glEnable(struct gcall *c, const void *data) { mgl_glEnable((GLenum)A(c, 0)); }
 BRIDGE(m_glEnable) { if (mgl_w_on()) { mgl_w_put(d_glEnable, c, 1, NULL, (size_t)(0)); return; } mgl_glEnable((GLenum)A(c, 0)); }
+static uint32_t l_glEnable(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEnable, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnable") }
 static void d_glEnableClientState(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnableClientState((GLenum)A(c, 0)); }
 BRIDGE(m_glEnableClientState) { if (mgl_w_on()) { mgl_w_note_client_state(A(c, 0), 1);mgl_w_put(d_glEnableClientState, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnableClientState((GLenum)A(c, 0)); }
+static uint32_t l_glEnableClientState(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_client_state(A(c, 0), 1);mgl_w_put_in(ctx, d_glEnableClientState, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnableClientState") }
 static void d_glEnableIndexedEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnableIndexedEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glEnableIndexedEXT) { if (mgl_w_on()) { mgl_w_put(d_glEnableIndexedEXT, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnableIndexedEXT((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glEnableIndexedEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEnableIndexedEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnableIndexedEXT") }
 static void d_glEnableVertexAttribAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnableVertexAttribAPPLE((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glEnableVertexAttribAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glEnableVertexAttribAPPLE, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnableVertexAttribAPPLE((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glEnableVertexAttribAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEnableVertexAttribAPPLE, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnableVertexAttribAPPLE") }
 static void d_glEnableVertexAttribArray(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnableVertexAttribArray((GLuint)A(c, 0)); }
 BRIDGE(m_glEnableVertexAttribArray) { if (mgl_w_on()) { mgl_w_note_enable(A(c, 0), 1);mgl_w_put(d_glEnableVertexAttribArray, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnableVertexAttribArray((GLuint)A(c, 0)); }
+static uint32_t l_glEnableVertexAttribArray(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_enable(A(c, 0), 1);mgl_w_put_in(ctx, d_glEnableVertexAttribArray, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnableVertexAttribArray") }
 static void d_glEnableVertexAttribArrayARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnableVertexAttribArrayARB((GLuint)A(c, 0)); }
 BRIDGE(m_glEnableVertexAttribArrayARB) { if (mgl_w_on()) { mgl_w_note_enable(A(c, 0), 1);mgl_w_put(d_glEnableVertexAttribArrayARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnableVertexAttribArrayARB((GLuint)A(c, 0)); }
+static uint32_t l_glEnableVertexAttribArrayARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_note_enable(A(c, 0), 1);mgl_w_put_in(ctx, d_glEnableVertexAttribArrayARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnableVertexAttribArrayARB") }
 static void d_glEnablei(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEnablei((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glEnablei) { if (mgl_w_on()) { mgl_w_put(d_glEnablei, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEnablei((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glEnablei(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEnablei, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnablei") }
 static void d_glEnd(struct gcall *c, const void *data) { mgl_glEnd(); }
 BRIDGE(m_glEnd) { if (mgl_w_on()) { mgl_w_put(d_glEnd, c, 0, NULL, (size_t)(0)); return; } mgl_glEnd(); }
+static uint32_t l_glEnd(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEnd, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEnd") }
 static void d_glEndConditionalRender(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndConditionalRender(); }
 BRIDGE(m_glEndConditionalRender) { if (mgl_w_on()) { mgl_w_put(d_glEndConditionalRender, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndConditionalRender(); }
+static uint32_t l_glEndConditionalRender(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndConditionalRender, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndConditionalRender") }
 static void d_glEndConditionalRenderNV(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndConditionalRenderNV(); }
 BRIDGE(m_glEndConditionalRenderNV) { if (mgl_w_on()) { mgl_w_put(d_glEndConditionalRenderNV, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndConditionalRenderNV(); }
+static uint32_t l_glEndConditionalRenderNV(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndConditionalRenderNV, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndConditionalRenderNV") }
 static void d_glEndList(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndList(); }
 BRIDGE(m_glEndList) { if (mgl_w_on()) { mgl_w_put(d_glEndList, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndList(); }
+static uint32_t l_glEndList(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndList, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndList") }
 static void d_glEndQuery(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndQuery((GLenum)A(c, 0)); }
 BRIDGE(m_glEndQuery) { if (mgl_w_on()) { mgl_w_put(d_glEndQuery, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndQuery((GLenum)A(c, 0)); }
+static uint32_t l_glEndQuery(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndQuery, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndQuery") }
 static void d_glEndQueryARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndQueryARB((GLenum)A(c, 0)); }
 BRIDGE(m_glEndQueryARB) { if (mgl_w_on()) { mgl_w_put(d_glEndQueryARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndQueryARB((GLenum)A(c, 0)); }
+static uint32_t l_glEndQueryARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndQueryARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndQueryARB") }
 static void d_glEndTransformFeedback(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEndTransformFeedback(); }
 BRIDGE(m_glEndTransformFeedback) { if (mgl_w_on()) { mgl_w_put(d_glEndTransformFeedback, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEndTransformFeedback(); }
+static uint32_t l_glEndTransformFeedback(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEndTransformFeedback, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEndTransformFeedback") }
 static void d_glEvalCoord1d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalCoord1d(AD(c, 0)); }
 BRIDGE(m_glEvalCoord1d) { if (mgl_w_on()) { mgl_w_put(d_glEvalCoord1d, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalCoord1d(AD(c, 0)); }
+static uint32_t l_glEvalCoord1d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalCoord1d, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalCoord1d") }
 BRIDGE(m_glEvalCoord1dv) { mgl_imm_sync(); mgl_glEvalCoord1dv(gp(A(c, 0))); }
 static void d_glEvalCoord1f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalCoord1f(AF(c, 0)); }
 BRIDGE(m_glEvalCoord1f) { if (mgl_w_on()) { mgl_w_put(d_glEvalCoord1f, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalCoord1f(AF(c, 0)); }
+static uint32_t l_glEvalCoord1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalCoord1f, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalCoord1f") }
 BRIDGE(m_glEvalCoord1fv) { mgl_imm_sync(); mgl_glEvalCoord1fv(gp(A(c, 0))); }
 static void d_glEvalCoord2d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalCoord2d(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glEvalCoord2d) { if (mgl_w_on()) { mgl_w_put(d_glEvalCoord2d, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalCoord2d(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glEvalCoord2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalCoord2d, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalCoord2d") }
 BRIDGE(m_glEvalCoord2dv) { mgl_imm_sync(); mgl_glEvalCoord2dv(gp(A(c, 0))); }
 static void d_glEvalCoord2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalCoord2f(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glEvalCoord2f) { if (mgl_w_on()) { mgl_w_put(d_glEvalCoord2f, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalCoord2f(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glEvalCoord2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalCoord2f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalCoord2f") }
 BRIDGE(m_glEvalCoord2fv) { mgl_imm_sync(); mgl_glEvalCoord2fv(gp(A(c, 0))); }
 static void d_glEvalMesh1(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalMesh1((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glEvalMesh1) { if (mgl_w_on()) { mgl_w_put(d_glEvalMesh1, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalMesh1((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glEvalMesh1(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalMesh1, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalMesh1") }
 static void d_glEvalMesh2(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalMesh2((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glEvalMesh2) { if (mgl_w_on()) { mgl_w_put(d_glEvalMesh2, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalMesh2((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glEvalMesh2(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalMesh2, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalMesh2") }
 static void d_glEvalPoint1(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalPoint1((GLint)A(c, 0)); }
 BRIDGE(m_glEvalPoint1) { if (mgl_w_on()) { mgl_w_put(d_glEvalPoint1, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalPoint1((GLint)A(c, 0)); }
+static uint32_t l_glEvalPoint1(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalPoint1, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalPoint1") }
 static void d_glEvalPoint2(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glEvalPoint2((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glEvalPoint2) { if (mgl_w_on()) { mgl_w_put(d_glEvalPoint2, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glEvalPoint2((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glEvalPoint2(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glEvalPoint2, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glEvalPoint2") }
 BRIDGE(m_glFeedbackBuffer) { mgl_imm_sync(); mgl_glFeedbackBuffer((GLsizei)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glFinish) { mgl_imm_sync(); mgl_glFinish(); }
 BRIDGE(m_glFinishRenderAPPLE) { mgl_imm_sync(); mgl_glFinishRenderAPPLE(); }
 BRIDGE(m_glFlush) { mgl_imm_sync(); mgl_glFlush(); }
 static void d_glFlushMappedBufferRange(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFlushMappedBufferRange((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2)); }
 BRIDGE(m_glFlushMappedBufferRange) { if (mgl_w_on()) { mgl_w_put(d_glFlushMappedBufferRange, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFlushMappedBufferRange((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2)); }
+static uint32_t l_glFlushMappedBufferRange(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFlushMappedBufferRange, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFlushMappedBufferRange") }
 static void d_glFlushMappedBufferRangeAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFlushMappedBufferRangeAPPLE((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2)); }
 BRIDGE(m_glFlushMappedBufferRangeAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glFlushMappedBufferRangeAPPLE, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFlushMappedBufferRangeAPPLE((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2)); }
+static uint32_t l_glFlushMappedBufferRangeAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFlushMappedBufferRangeAPPLE, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFlushMappedBufferRangeAPPLE") }
 BRIDGE(m_glFlushRenderAPPLE) { mgl_imm_sync(); mgl_glFlushRenderAPPLE(); }
 BRIDGE(m_glFlushVertexArrayRangeAPPLE) { mgl_imm_sync(); mgl_glFlushVertexArrayRangeAPPLE((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glFogCoordPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogCoordPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glFogCoordPointer) { if (mgl_w_on() && mgl_w_array_ok(5, A(c, 2))) { mgl_w_put(d_glFogCoordPointer, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFogCoordPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glFogCoordPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(5, A(c, 2))) { mgl_w_put_in(ctx, d_glFogCoordPointer, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoordPointer") }
 static void d_glFogCoordPointerEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogCoordPointerEXT((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glFogCoordPointerEXT) { if (mgl_w_on() && mgl_w_array_ok(5, A(c, 2))) { mgl_w_put(d_glFogCoordPointerEXT, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFogCoordPointerEXT((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glFogCoordPointerEXT(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(5, A(c, 2))) { mgl_w_put_in(ctx, d_glFogCoordPointerEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoordPointerEXT") }
 static void d_glFogCoordd(struct gcall *c, const void *data) { mgl_glFogCoordd(AD(c, 0)); }
 BRIDGE(m_glFogCoordd) { if (mgl_w_on()) { mgl_w_put(d_glFogCoordd, c, 2, NULL, (size_t)(0)); return; } mgl_glFogCoordd(AD(c, 0)); }
+static uint32_t l_glFogCoordd(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogCoordd, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoordd") }
 static void d_glFogCoorddEXT(struct gcall *c, const void *data) { mgl_glFogCoorddEXT(AD(c, 0)); }
 BRIDGE(m_glFogCoorddEXT) { if (mgl_w_on()) { mgl_w_put(d_glFogCoorddEXT, c, 2, NULL, (size_t)(0)); return; } mgl_glFogCoorddEXT(AD(c, 0)); }
+static uint32_t l_glFogCoorddEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogCoorddEXT, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoorddEXT") }
 BRIDGE(m_glFogCoorddv) { mgl_glFogCoorddv(gp(A(c, 0))); }
 BRIDGE(m_glFogCoorddvEXT) { mgl_glFogCoorddvEXT(gp(A(c, 0))); }
 static void d_glFogCoordf(struct gcall *c, const void *data) { mgl_glFogCoordf(AF(c, 0)); }
 BRIDGE(m_glFogCoordf) { if (mgl_w_on()) { mgl_w_put(d_glFogCoordf, c, 1, NULL, (size_t)(0)); return; } mgl_glFogCoordf(AF(c, 0)); }
+static uint32_t l_glFogCoordf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogCoordf, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoordf") }
 static void d_glFogCoordfEXT(struct gcall *c, const void *data) { mgl_glFogCoordfEXT(AF(c, 0)); }
 BRIDGE(m_glFogCoordfEXT) { if (mgl_w_on()) { mgl_w_put(d_glFogCoordfEXT, c, 1, NULL, (size_t)(0)); return; } mgl_glFogCoordfEXT(AF(c, 0)); }
+static uint32_t l_glFogCoordfEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogCoordfEXT, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogCoordfEXT") }
 static void d_glFogCoordfv(struct gcall *c, const void *data) { mgl_glFogCoordfv((void *)data); }
-BRIDGE(m_glFogCoordfv) { if (mgl_w_on()) { mgl_w_put(d_glFogCoordfv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glFogCoordfv(gp(A(c, 0))); }
+BRIDGE(m_glFogCoordfv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glFogCoordfv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glFogCoordfv(gp(A(c, 0))); }
+static uint32_t l_glFogCoordfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glFogCoordfv, c, 1, gp(A(c, 0)), (size_t)(4)); return 0; } LEAF_ELSE("_glFogCoordfv") }
 BRIDGE(m_glFogCoordfvEXT) { mgl_glFogCoordfvEXT(gp(A(c, 0))); }
 static void d_glFogf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogf((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glFogf) { if (mgl_w_on()) { mgl_w_put(d_glFogf, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFogf((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glFogf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogf, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogf") }
 static void d_glFogfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogfv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glFogfv) { if (mgl_w_on()) { mgl_w_put(d_glFogfv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glFogfv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glFogfv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glFogfv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glFogfv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glFogfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glFogfv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glFogfv") }
 static void d_glFogi(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogi((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glFogi) { if (mgl_w_on()) { mgl_w_put(d_glFogi, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFogi((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glFogi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFogi, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFogi") }
 static void d_glFogiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFogiv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glFogiv) { if (mgl_w_on()) { mgl_w_put(d_glFogiv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glFogiv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glFogiv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glFogiv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glFogiv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glFogiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glFogiv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glFogiv") }
 static void d_glFramebufferRenderbuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferRenderbuffer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glFramebufferRenderbuffer) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferRenderbuffer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferRenderbuffer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glFramebufferRenderbuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferRenderbuffer, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferRenderbuffer") }
 static void d_glFramebufferRenderbufferEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferRenderbufferEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glFramebufferRenderbufferEXT) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferRenderbufferEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferRenderbufferEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glFramebufferRenderbufferEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferRenderbufferEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferRenderbufferEXT") }
 static void d_glFramebufferTexture(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTexture((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glFramebufferTexture) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTexture, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTexture((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glFramebufferTexture(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTexture, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTexture") }
 static void d_glFramebufferTexture1D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTexture1D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glFramebufferTexture1D) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTexture1D, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTexture1D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glFramebufferTexture1D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTexture1D, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTexture1D") }
 static void d_glFramebufferTexture2D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTexture2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glFramebufferTexture2D) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTexture2D, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTexture2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glFramebufferTexture2D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTexture2D, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTexture2D") }
 static void d_glFramebufferTexture2DEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTexture2DEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glFramebufferTexture2DEXT) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTexture2DEXT, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTexture2DEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glFramebufferTexture2DEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTexture2DEXT, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTexture2DEXT") }
 static void d_glFramebufferTexture3D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTexture3D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5)); }
 BRIDGE(m_glFramebufferTexture3D) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTexture3D, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTexture3D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLuint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5)); }
+static uint32_t l_glFramebufferTexture3D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTexture3D, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTexture3D") }
 static void d_glFramebufferTextureFaceEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTextureFaceEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3), (GLenum)A(c, 4)); }
 BRIDGE(m_glFramebufferTextureFaceEXT) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTextureFaceEXT, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTextureFaceEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3), (GLenum)A(c, 4)); }
+static uint32_t l_glFramebufferTextureFaceEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTextureFaceEXT, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTextureFaceEXT") }
 static void d_glFramebufferTextureLayer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFramebufferTextureLayer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glFramebufferTextureLayer) { if (mgl_w_on()) { mgl_w_put(d_glFramebufferTextureLayer, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFramebufferTextureLayer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glFramebufferTextureLayer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFramebufferTextureLayer, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFramebufferTextureLayer") }
 static void d_glFrontFace(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFrontFace((GLenum)A(c, 0)); }
 BRIDGE(m_glFrontFace) { if (mgl_w_on()) { mgl_w_put(d_glFrontFace, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFrontFace((GLenum)A(c, 0)); }
+static uint32_t l_glFrontFace(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFrontFace, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFrontFace") }
 static void d_glFrustum(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glFrustum(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8), AD(c, 10)); }
 BRIDGE(m_glFrustum) { if (mgl_w_on()) { mgl_w_put(d_glFrustum, c, 12, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glFrustum(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8), AD(c, 10)); }
+static uint32_t l_glFrustum(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glFrustum, c, 12, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glFrustum") }
 BRIDGE(m_glGenBuffers) { mgl_imm_sync(); mgl_glGenBuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glGenBuffersARB) { mgl_imm_sync(); mgl_glGenBuffersARB((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glGenFramebuffers) { mgl_imm_sync(); mgl_glGenFramebuffers((GLsizei)A(c, 0), gp(A(c, 1))); }
@@ -455,8 +640,10 @@ BRIDGE(m_glGenTextures) { mgl_imm_sync(); mgl_glGenTextures((GLsizei)A(c, 0), gp
 BRIDGE(m_glGenVertexArrays) { mgl_imm_sync(); mgl_glGenVertexArrays((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glGenerateMipmap(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glGenerateMipmap((GLenum)A(c, 0)); }
 BRIDGE(m_glGenerateMipmap) { if (mgl_w_on()) { mgl_w_put(d_glGenerateMipmap, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glGenerateMipmap((GLenum)A(c, 0)); }
+static uint32_t l_glGenerateMipmap(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glGenerateMipmap, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glGenerateMipmap") }
 static void d_glGenerateMipmapEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glGenerateMipmapEXT((GLenum)A(c, 0)); }
 BRIDGE(m_glGenerateMipmapEXT) { if (mgl_w_on()) { mgl_w_put(d_glGenerateMipmapEXT, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glGenerateMipmapEXT((GLenum)A(c, 0)); }
+static uint32_t l_glGenerateMipmapEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glGenerateMipmapEXT, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glGenerateMipmapEXT") }
 BRIDGE(m_glGetActiveAttrib) { mgl_imm_sync(); mgl_glGetActiveAttrib((GLuint)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3)), gp(A(c, 4)), gp(A(c, 5)), gp(A(c, 6))); }
 BRIDGE(m_glGetActiveAttribARB) { mgl_imm_sync(); mgl_glGetActiveAttribARB((GLhandleARB)(uintptr_t)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3)), gp(A(c, 4)), gp(A(c, 5)), gp(A(c, 6))); }
 BRIDGE(m_glGetActiveUniform) { mgl_imm_sync(); mgl_glGetActiveUniform((GLuint)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3)), gp(A(c, 4)), gp(A(c, 5)), gp(A(c, 6))); }
@@ -573,31 +760,42 @@ BRIDGE(m_glGetVertexAttribiv) { mgl_imm_sync(); mgl_glGetVertexAttribiv((GLuint)
 BRIDGE(m_glGetVertexAttribivARB) { mgl_imm_sync(); mgl_glGetVertexAttribivARB((GLuint)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glHint(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glHint((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glHint) { if (mgl_w_on()) { mgl_w_put(d_glHint, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glHint((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glHint(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glHint, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glHint") }
 static void d_glHistogram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glHistogram((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3)); }
 BRIDGE(m_glHistogram) { if (mgl_w_on()) { mgl_w_put(d_glHistogram, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glHistogram((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3)); }
+static uint32_t l_glHistogram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glHistogram, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glHistogram") }
 static void d_glIndexMask(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glIndexMask((GLuint)A(c, 0)); }
 BRIDGE(m_glIndexMask) { if (mgl_w_on()) { mgl_w_put(d_glIndexMask, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glIndexMask((GLuint)A(c, 0)); }
+static uint32_t l_glIndexMask(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexMask, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexMask") }
 static void d_glIndexPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glIndexPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glIndexPointer) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put(d_glIndexPointer, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glIndexPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glIndexPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put_in(ctx, d_glIndexPointer, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexPointer") }
 static void d_glIndexd(struct gcall *c, const void *data) { mgl_glIndexd(AD(c, 0)); }
 BRIDGE(m_glIndexd) { if (mgl_w_on()) { mgl_w_put(d_glIndexd, c, 2, NULL, (size_t)(0)); return; } mgl_glIndexd(AD(c, 0)); }
+static uint32_t l_glIndexd(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexd, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexd") }
 BRIDGE(m_glIndexdv) { mgl_glIndexdv(gp(A(c, 0))); }
 static void d_glIndexf(struct gcall *c, const void *data) { mgl_glIndexf(AF(c, 0)); }
 BRIDGE(m_glIndexf) { if (mgl_w_on()) { mgl_w_put(d_glIndexf, c, 1, NULL, (size_t)(0)); return; } mgl_glIndexf(AF(c, 0)); }
+static uint32_t l_glIndexf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexf, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexf") }
 BRIDGE(m_glIndexfv) { mgl_glIndexfv(gp(A(c, 0))); }
 static void d_glIndexi(struct gcall *c, const void *data) { mgl_glIndexi((GLint)A(c, 0)); }
 BRIDGE(m_glIndexi) { if (mgl_w_on()) { mgl_w_put(d_glIndexi, c, 1, NULL, (size_t)(0)); return; } mgl_glIndexi((GLint)A(c, 0)); }
+static uint32_t l_glIndexi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexi, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexi") }
 BRIDGE(m_glIndexiv) { mgl_glIndexiv(gp(A(c, 0))); }
 static void d_glIndexs(struct gcall *c, const void *data) { mgl_glIndexs((GLshort)A(c, 0)); }
 BRIDGE(m_glIndexs) { if (mgl_w_on()) { mgl_w_put(d_glIndexs, c, 1, NULL, (size_t)(0)); return; } mgl_glIndexs((GLshort)A(c, 0)); }
+static uint32_t l_glIndexs(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexs, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexs") }
 BRIDGE(m_glIndexsv) { mgl_glIndexsv(gp(A(c, 0))); }
 static void d_glIndexub(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glIndexub((GLubyte)A(c, 0)); }
 BRIDGE(m_glIndexub) { if (mgl_w_on()) { mgl_w_put(d_glIndexub, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glIndexub((GLubyte)A(c, 0)); }
+static uint32_t l_glIndexub(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glIndexub, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glIndexub") }
 BRIDGE(m_glIndexubv) { mgl_imm_sync(); mgl_glIndexubv(gp(A(c, 0))); }
 static void d_glInitNames(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glInitNames(); }
 BRIDGE(m_glInitNames) { if (mgl_w_on()) { mgl_w_put(d_glInitNames, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glInitNames(); }
+static uint32_t l_glInitNames(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glInitNames, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glInitNames") }
 static void d_glInterleavedArrays(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glInterleavedArrays((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glInterleavedArrays) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put(d_glInterleavedArrays, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glInterleavedArrays((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glInterleavedArrays(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put_in(ctx, d_glInterleavedArrays, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glInterleavedArrays") }
 BRIDGE(m_glIsBuffer) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glIsBuffer((GLuint)A(c, 0))); }
 BRIDGE(m_glIsEnabled) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glIsEnabled((GLenum)A(c, 0))); }
 BRIDGE(m_glIsEnabledIndexedEXT) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glIsEnabledIndexedEXT((GLenum)A(c, 0), (GLuint)A(c, 1))); }
@@ -616,916 +814,1294 @@ BRIDGE(m_glIsVertexArray) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glIsVertexArray
 BRIDGE(m_glIsVertexAttribEnabledAPPLE) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glIsVertexAttribEnabledAPPLE((GLuint)A(c, 0), (GLenum)A(c, 1))); }
 static void d_glLightModelf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightModelf((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glLightModelf) { if (mgl_w_on()) { mgl_w_put(d_glLightModelf, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLightModelf((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glLightModelf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLightModelf, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLightModelf") }
 static void d_glLightModelfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightModelfv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glLightModelfv) { if (mgl_w_on()) { mgl_w_put(d_glLightModelfv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightModelfv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glLightModelfv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glLightModelfv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightModelfv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glLightModelfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glLightModelfv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glLightModelfv") }
 static void d_glLightModeli(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightModeli((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glLightModeli) { if (mgl_w_on()) { mgl_w_put(d_glLightModeli, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLightModeli((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glLightModeli(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLightModeli, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLightModeli") }
 static void d_glLightModeliv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightModeliv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glLightModeliv) { if (mgl_w_on()) { mgl_w_put(d_glLightModeliv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightModeliv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glLightModeliv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glLightModeliv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightModeliv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glLightModeliv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glLightModeliv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glLightModeliv") }
 static void d_glLightf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glLightf) { if (mgl_w_on()) { mgl_w_put(d_glLightf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLightf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glLightf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLightf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLightf") }
 static void d_glLightfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glLightfv) { if (mgl_w_on()) { mgl_w_put(d_glLightfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glLightfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glLightfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glLightfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glLightfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glLightfv") }
 static void d_glLighti(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLighti((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glLighti) { if (mgl_w_on()) { mgl_w_put(d_glLighti, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLighti((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glLighti(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLighti, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLighti") }
 static void d_glLightiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLightiv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glLightiv) { if (mgl_w_on()) { mgl_w_put(d_glLightiv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glLightiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glLightiv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glLightiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glLightiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glLightiv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glLightiv") }
 static void d_glLineStipple(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLineStipple((GLint)A(c, 0), (GLushort)A(c, 1)); }
 BRIDGE(m_glLineStipple) { if (mgl_w_on()) { mgl_w_put(d_glLineStipple, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLineStipple((GLint)A(c, 0), (GLushort)A(c, 1)); }
+static uint32_t l_glLineStipple(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLineStipple, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLineStipple") }
 static void d_glLineWidth(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLineWidth(AF(c, 0)); }
 BRIDGE(m_glLineWidth) { if (mgl_w_on()) { mgl_w_put(d_glLineWidth, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLineWidth(AF(c, 0)); }
+static uint32_t l_glLineWidth(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLineWidth, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLineWidth") }
 static void d_glLinkProgram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLinkProgram((GLuint)A(c, 0)); }
 BRIDGE(m_glLinkProgram) { if (mgl_w_on()) { mgl_w_put(d_glLinkProgram, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLinkProgram((GLuint)A(c, 0)); }
+static uint32_t l_glLinkProgram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLinkProgram, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLinkProgram") }
 static void d_glLinkProgramARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLinkProgramARB((GLhandleARB)(uintptr_t)A(c, 0)); }
 BRIDGE(m_glLinkProgramARB) { if (mgl_w_on()) { mgl_w_put(d_glLinkProgramARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLinkProgramARB((GLhandleARB)(uintptr_t)A(c, 0)); }
+static uint32_t l_glLinkProgramARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLinkProgramARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLinkProgramARB") }
 static void d_glListBase(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glListBase((GLuint)A(c, 0)); }
 BRIDGE(m_glListBase) { if (mgl_w_on()) { mgl_w_put(d_glListBase, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glListBase((GLuint)A(c, 0)); }
+static uint32_t l_glListBase(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glListBase, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glListBase") }
 static void d_glLoadIdentity(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLoadIdentity(); }
 BRIDGE(m_glLoadIdentity) { if (mgl_w_on()) { mgl_w_put(d_glLoadIdentity, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLoadIdentity(); }
+static uint32_t l_glLoadIdentity(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLoadIdentity, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLoadIdentity") }
 static void d_glLoadMatrixd(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLoadMatrixd((void *)data); }
-BRIDGE(m_glLoadMatrixd) { if (mgl_w_on()) { mgl_w_put(d_glLoadMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return; } mgl_imm_sync(); mgl_glLoadMatrixd(gp(A(c, 0))); }
+BRIDGE(m_glLoadMatrixd) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glLoadMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return; } mgl_imm_sync(); mgl_glLoadMatrixd(gp(A(c, 0))); }
+static uint32_t l_glLoadMatrixd(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glLoadMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return 0; } LEAF_ELSE("_glLoadMatrixd") }
 static void d_glLoadMatrixf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLoadMatrixf((void *)data); }
-BRIDGE(m_glLoadMatrixf) { if (mgl_w_on()) { mgl_w_put(d_glLoadMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glLoadMatrixf(gp(A(c, 0))); }
+BRIDGE(m_glLoadMatrixf) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glLoadMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glLoadMatrixf(gp(A(c, 0))); }
+static uint32_t l_glLoadMatrixf(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glLoadMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return 0; } LEAF_ELSE("_glLoadMatrixf") }
 static void d_glLoadName(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLoadName((GLuint)A(c, 0)); }
 BRIDGE(m_glLoadName) { if (mgl_w_on()) { mgl_w_put(d_glLoadName, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLoadName((GLuint)A(c, 0)); }
+static uint32_t l_glLoadName(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLoadName, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLoadName") }
 BRIDGE(m_glLoadTransposeMatrixd) { mgl_imm_sync(); mgl_glLoadTransposeMatrixd(gp(A(c, 0))); }
 BRIDGE(m_glLoadTransposeMatrixdARB) { mgl_imm_sync(); mgl_glLoadTransposeMatrixdARB(gp(A(c, 0))); }
 static void d_glLoadTransposeMatrixf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLoadTransposeMatrixf((void *)data); }
-BRIDGE(m_glLoadTransposeMatrixf) { if (mgl_w_on()) { mgl_w_put(d_glLoadTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glLoadTransposeMatrixf(gp(A(c, 0))); }
+BRIDGE(m_glLoadTransposeMatrixf) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glLoadTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glLoadTransposeMatrixf(gp(A(c, 0))); }
+static uint32_t l_glLoadTransposeMatrixf(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glLoadTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return 0; } LEAF_ELSE("_glLoadTransposeMatrixf") }
 BRIDGE(m_glLoadTransposeMatrixfARB) { mgl_imm_sync(); mgl_glLoadTransposeMatrixfARB(gp(A(c, 0))); }
 static void d_glLogicOp(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glLogicOp((GLenum)A(c, 0)); }
 BRIDGE(m_glLogicOp) { if (mgl_w_on()) { mgl_w_put(d_glLogicOp, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glLogicOp((GLenum)A(c, 0)); }
+static uint32_t l_glLogicOp(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glLogicOp, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glLogicOp") }
 BRIDGE(m_glMap1d) { mgl_imm_sync(); mgl_glMap1d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), (GLint)A(c, 5), (GLint)A(c, 6), gp(A(c, 7))); }
 BRIDGE(m_glMap1f) { mgl_imm_sync(); mgl_glMap1f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), gp(A(c, 5))); }
 BRIDGE(m_glMap2d) { mgl_imm_sync(); mgl_glMap2d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), (GLint)A(c, 5), (GLint)A(c, 6), AD(c, 7), AD(c, 9), (GLint)A(c, 11), (GLint)A(c, 12), gp(A(c, 13))); }
 BRIDGE(m_glMap2f) { mgl_imm_sync(); mgl_glMap2f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), AF(c, 5), AF(c, 6), (GLint)A(c, 7), (GLint)A(c, 8), gp(A(c, 9))); }
 static void d_glMapGrid1d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMapGrid1d((GLint)A(c, 0), AD(c, 1), AD(c, 3)); }
 BRIDGE(m_glMapGrid1d) { if (mgl_w_on()) { mgl_w_put(d_glMapGrid1d, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMapGrid1d((GLint)A(c, 0), AD(c, 1), AD(c, 3)); }
+static uint32_t l_glMapGrid1d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMapGrid1d, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMapGrid1d") }
 static void d_glMapGrid1f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMapGrid1f((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glMapGrid1f) { if (mgl_w_on()) { mgl_w_put(d_glMapGrid1f, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMapGrid1f((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glMapGrid1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMapGrid1f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMapGrid1f") }
 static void d_glMapGrid2d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMapGrid2d((GLint)A(c, 0), AD(c, 1), AD(c, 3), (GLint)A(c, 5), AD(c, 6), AD(c, 8)); }
 BRIDGE(m_glMapGrid2d) { if (mgl_w_on()) { mgl_w_put(d_glMapGrid2d, c, 10, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMapGrid2d((GLint)A(c, 0), AD(c, 1), AD(c, 3), (GLint)A(c, 5), AD(c, 6), AD(c, 8)); }
+static uint32_t l_glMapGrid2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMapGrid2d, c, 10, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMapGrid2d") }
 static void d_glMapGrid2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMapGrid2f((GLint)A(c, 0), AF(c, 1), AF(c, 2), (GLint)A(c, 3), AF(c, 4), AF(c, 5)); }
 BRIDGE(m_glMapGrid2f) { if (mgl_w_on()) { mgl_w_put(d_glMapGrid2f, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMapGrid2f((GLint)A(c, 0), AF(c, 1), AF(c, 2), (GLint)A(c, 3), AF(c, 4), AF(c, 5)); }
+static uint32_t l_glMapGrid2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMapGrid2f, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMapGrid2f") }
 BRIDGE(m_glMapVertexAttrib1dAPPLE) { mgl_imm_sync(); mgl_glMapVertexAttrib1dAPPLE((GLuint)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), (GLint)A(c, 6), (GLint)A(c, 7), gp(A(c, 8))); }
 BRIDGE(m_glMapVertexAttrib1fAPPLE) { mgl_imm_sync(); mgl_glMapVertexAttrib1fAPPLE((GLuint)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), gp(A(c, 6))); }
 BRIDGE(m_glMapVertexAttrib2dAPPLE) { mgl_imm_sync(); mgl_glMapVertexAttrib2dAPPLE((GLuint)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), (GLint)A(c, 6), (GLint)A(c, 7), AD(c, 8), AD(c, 10), (GLint)A(c, 12), (GLint)A(c, 13), gp(A(c, 14))); }
 BRIDGE(m_glMapVertexAttrib2fAPPLE) { mgl_imm_sync(); mgl_glMapVertexAttrib2fAPPLE((GLuint)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), (GLint)A(c, 4), (GLint)A(c, 5), AF(c, 6), AF(c, 7), (GLint)A(c, 8), (GLint)A(c, 9), gp(A(c, 10))); }
 static void d_glMaterialf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMaterialf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glMaterialf) { if (mgl_w_on()) { mgl_w_put(d_glMaterialf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMaterialf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glMaterialf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMaterialf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMaterialf") }
 static void d_glMaterialfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMaterialfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glMaterialfv) { if (mgl_w_on()) { mgl_w_put(d_glMaterialfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glMaterialfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glMaterialfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glMaterialfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glMaterialfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glMaterialfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glMaterialfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glMaterialfv") }
 static void d_glMateriali(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMateriali((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glMateriali) { if (mgl_w_on()) { mgl_w_put(d_glMateriali, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMateriali((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glMateriali(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMateriali, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMateriali") }
 static void d_glMaterialiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMaterialiv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glMaterialiv) { if (mgl_w_on()) { mgl_w_put(d_glMaterialiv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glMaterialiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glMaterialiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glMaterialiv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glMaterialiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glMaterialiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glMaterialiv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glMaterialiv") }
 static void d_glMatrixMode(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMatrixMode((GLenum)A(c, 0)); }
 BRIDGE(m_glMatrixMode) { if (mgl_w_on()) { mgl_w_put(d_glMatrixMode, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMatrixMode((GLenum)A(c, 0)); }
+static uint32_t l_glMatrixMode(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMatrixMode, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMatrixMode") }
 static void d_glMinmax(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMinmax((GLenum)A(c, 0), (GLenum)A(c, 1), (GLboolean)A(c, 2)); }
 BRIDGE(m_glMinmax) { if (mgl_w_on()) { mgl_w_put(d_glMinmax, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glMinmax((GLenum)A(c, 0), (GLenum)A(c, 1), (GLboolean)A(c, 2)); }
+static uint32_t l_glMinmax(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMinmax, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMinmax") }
 static void d_glMultMatrixd(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMultMatrixd((void *)data); }
-BRIDGE(m_glMultMatrixd) { if (mgl_w_on()) { mgl_w_put(d_glMultMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return; } mgl_imm_sync(); mgl_glMultMatrixd(gp(A(c, 0))); }
+BRIDGE(m_glMultMatrixd) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glMultMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return; } mgl_imm_sync(); mgl_glMultMatrixd(gp(A(c, 0))); }
+static uint32_t l_glMultMatrixd(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glMultMatrixd, c, 1, gp(A(c, 0)), (size_t)(128)); return 0; } LEAF_ELSE("_glMultMatrixd") }
 static void d_glMultMatrixf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMultMatrixf((void *)data); }
-BRIDGE(m_glMultMatrixf) { if (mgl_w_on()) { mgl_w_put(d_glMultMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glMultMatrixf(gp(A(c, 0))); }
+BRIDGE(m_glMultMatrixf) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glMultMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glMultMatrixf(gp(A(c, 0))); }
+static uint32_t l_glMultMatrixf(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glMultMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return 0; } LEAF_ELSE("_glMultMatrixf") }
 BRIDGE(m_glMultTransposeMatrixd) { mgl_imm_sync(); mgl_glMultTransposeMatrixd(gp(A(c, 0))); }
 BRIDGE(m_glMultTransposeMatrixdARB) { mgl_imm_sync(); mgl_glMultTransposeMatrixdARB(gp(A(c, 0))); }
 static void d_glMultTransposeMatrixf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glMultTransposeMatrixf((void *)data); }
-BRIDGE(m_glMultTransposeMatrixf) { if (mgl_w_on()) { mgl_w_put(d_glMultTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glMultTransposeMatrixf(gp(A(c, 0))); }
+BRIDGE(m_glMultTransposeMatrixf) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glMultTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return; } mgl_imm_sync(); mgl_glMultTransposeMatrixf(gp(A(c, 0))); }
+static uint32_t l_glMultTransposeMatrixf(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glMultTransposeMatrixf, c, 1, gp(A(c, 0)), (size_t)(64)); return 0; } LEAF_ELSE("_glMultTransposeMatrixf") }
 BRIDGE(m_glMultTransposeMatrixfARB) { mgl_imm_sync(); mgl_glMultTransposeMatrixfARB(gp(A(c, 0))); }
 BRIDGE(m_glMultiDrawArrays) { mgl_draw_sync(); mgl_glMultiDrawArrays((GLenum)A(c, 0), gp(A(c, 1)), gp(A(c, 2)), (GLsizei)A(c, 3)); }
 static void d_glMultiTexCoord1d(struct gcall *c, const void *data) { mgl_glMultiTexCoord1d((GLenum)A(c, 0), AD(c, 1)); }
 BRIDGE(m_glMultiTexCoord1d) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1d, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1d((GLenum)A(c, 0), AD(c, 1)); }
+static uint32_t l_glMultiTexCoord1d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1d, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1d") }
 static void d_glMultiTexCoord1dARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord1dARB((GLenum)A(c, 0), AD(c, 1)); }
 BRIDGE(m_glMultiTexCoord1dARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1dARB, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1dARB((GLenum)A(c, 0), AD(c, 1)); }
+static uint32_t l_glMultiTexCoord1dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1dARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1dARB") }
 BRIDGE(m_glMultiTexCoord1dv) { mgl_glMultiTexCoord1dv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord1dvARB) { mgl_glMultiTexCoord1dvARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord1f(struct gcall *c, const void *data) { mgl_glMultiTexCoord1f((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glMultiTexCoord1f) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1f, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1f((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glMultiTexCoord1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1f") }
 static void d_glMultiTexCoord1fARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord1fARB((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glMultiTexCoord1fARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1fARB, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1fARB((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glMultiTexCoord1fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1fARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1fARB") }
 static void d_glMultiTexCoord1fv(struct gcall *c, const void *data) { mgl_glMultiTexCoord1fv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord1fv) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glMultiTexCoord1fv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord1fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glMultiTexCoord1fv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord1fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return 0; } LEAF_ELSE("_glMultiTexCoord1fv") }
 static void d_glMultiTexCoord1fvARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord1fvARB((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord1fvARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glMultiTexCoord1fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord1fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glMultiTexCoord1fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord1fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return 0; } LEAF_ELSE("_glMultiTexCoord1fvARB") }
 static void d_glMultiTexCoord1i(struct gcall *c, const void *data) { mgl_glMultiTexCoord1i((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glMultiTexCoord1i) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1i, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1i((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glMultiTexCoord1i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1i") }
 static void d_glMultiTexCoord1iARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord1iARB((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glMultiTexCoord1iARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1iARB, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1iARB((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glMultiTexCoord1iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1iARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1iARB") }
 BRIDGE(m_glMultiTexCoord1iv) { mgl_glMultiTexCoord1iv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord1ivARB) { mgl_glMultiTexCoord1ivARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord1s(struct gcall *c, const void *data) { mgl_glMultiTexCoord1s((GLenum)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glMultiTexCoord1s) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1s, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1s((GLenum)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glMultiTexCoord1s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1s, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1s") }
 static void d_glMultiTexCoord1sARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord1sARB((GLenum)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glMultiTexCoord1sARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord1sARB, c, 2, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord1sARB((GLenum)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glMultiTexCoord1sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord1sARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord1sARB") }
 BRIDGE(m_glMultiTexCoord1sv) { mgl_glMultiTexCoord1sv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord1svARB) { mgl_glMultiTexCoord1svARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord2d(struct gcall *c, const void *data) { mgl_glMultiTexCoord2d((GLenum)A(c, 0), AD(c, 1), AD(c, 3)); }
 BRIDGE(m_glMultiTexCoord2d) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2d, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2d((GLenum)A(c, 0), AD(c, 1), AD(c, 3)); }
+static uint32_t l_glMultiTexCoord2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2d, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2d") }
 static void d_glMultiTexCoord2dARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord2dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3)); }
 BRIDGE(m_glMultiTexCoord2dARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2dARB, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3)); }
+static uint32_t l_glMultiTexCoord2dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2dARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2dARB") }
 BRIDGE(m_glMultiTexCoord2dv) { mgl_glMultiTexCoord2dv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord2dvARB) { mgl_glMultiTexCoord2dvARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord2f(struct gcall *c, const void *data) { mgl_glMultiTexCoord2f((GLenum)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glMultiTexCoord2f) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2f, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2f((GLenum)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glMultiTexCoord2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2f") }
 static void d_glMultiTexCoord2fARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord2fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glMultiTexCoord2fARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2fARB, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glMultiTexCoord2fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2fARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2fARB") }
 static void d_glMultiTexCoord2fv(struct gcall *c, const void *data) { mgl_glMultiTexCoord2fv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord2fv) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glMultiTexCoord2fv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord2fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glMultiTexCoord2fv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return 0; } LEAF_ELSE("_glMultiTexCoord2fv") }
 static void d_glMultiTexCoord2fvARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord2fvARB((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord2fvARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glMultiTexCoord2fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord2fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glMultiTexCoord2fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord2fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return 0; } LEAF_ELSE("_glMultiTexCoord2fvARB") }
 static void d_glMultiTexCoord2i(struct gcall *c, const void *data) { mgl_glMultiTexCoord2i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glMultiTexCoord2i) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2i, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glMultiTexCoord2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2i") }
 static void d_glMultiTexCoord2iARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord2iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glMultiTexCoord2iARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2iARB, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glMultiTexCoord2iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2iARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2iARB") }
 BRIDGE(m_glMultiTexCoord2iv) { mgl_glMultiTexCoord2iv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord2ivARB) { mgl_glMultiTexCoord2ivARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord2s(struct gcall *c, const void *data) { mgl_glMultiTexCoord2s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glMultiTexCoord2s) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2s, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glMultiTexCoord2s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2s") }
 static void d_glMultiTexCoord2sARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord2sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glMultiTexCoord2sARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord2sARB, c, 3, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord2sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glMultiTexCoord2sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord2sARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord2sARB") }
 BRIDGE(m_glMultiTexCoord2sv) { mgl_glMultiTexCoord2sv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord2svARB) { mgl_glMultiTexCoord2svARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord3d(struct gcall *c, const void *data) { mgl_glMultiTexCoord3d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
 BRIDGE(m_glMultiTexCoord3d) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3d, c, 7, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
+static uint32_t l_glMultiTexCoord3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3d, c, 7, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3d") }
 static void d_glMultiTexCoord3dARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord3dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
 BRIDGE(m_glMultiTexCoord3dARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3dARB, c, 7, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
+static uint32_t l_glMultiTexCoord3dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3dARB, c, 7, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3dARB") }
 BRIDGE(m_glMultiTexCoord3dv) { mgl_glMultiTexCoord3dv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord3dvARB) { mgl_glMultiTexCoord3dvARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord3f(struct gcall *c, const void *data) { mgl_glMultiTexCoord3f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glMultiTexCoord3f) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3f, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glMultiTexCoord3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3f") }
 static void d_glMultiTexCoord3fARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord3fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glMultiTexCoord3fARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3fARB, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glMultiTexCoord3fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3fARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3fARB") }
 static void d_glMultiTexCoord3fv(struct gcall *c, const void *data) { mgl_glMultiTexCoord3fv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord3fv) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glMultiTexCoord3fv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord3fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glMultiTexCoord3fv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glMultiTexCoord3fv") }
 static void d_glMultiTexCoord3fvARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord3fvARB((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord3fvARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glMultiTexCoord3fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord3fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glMultiTexCoord3fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord3fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glMultiTexCoord3fvARB") }
 static void d_glMultiTexCoord3i(struct gcall *c, const void *data) { mgl_glMultiTexCoord3i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glMultiTexCoord3i) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3i, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glMultiTexCoord3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3i") }
 static void d_glMultiTexCoord3iARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord3iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glMultiTexCoord3iARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3iARB, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glMultiTexCoord3iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3iARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3iARB") }
 BRIDGE(m_glMultiTexCoord3iv) { mgl_glMultiTexCoord3iv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord3ivARB) { mgl_glMultiTexCoord3ivARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord3s(struct gcall *c, const void *data) { mgl_glMultiTexCoord3s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glMultiTexCoord3s) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3s, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glMultiTexCoord3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3s, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3s") }
 static void d_glMultiTexCoord3sARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord3sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glMultiTexCoord3sARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord3sARB, c, 4, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord3sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glMultiTexCoord3sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord3sARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord3sARB") }
 BRIDGE(m_glMultiTexCoord3sv) { mgl_glMultiTexCoord3sv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord3svARB) { mgl_glMultiTexCoord3svARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord4d(struct gcall *c, const void *data) { mgl_glMultiTexCoord4d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
 BRIDGE(m_glMultiTexCoord4d) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4d, c, 9, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4d((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
+static uint32_t l_glMultiTexCoord4d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4d, c, 9, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4d") }
 static void d_glMultiTexCoord4dARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord4dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
 BRIDGE(m_glMultiTexCoord4dARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4dARB, c, 9, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4dARB((GLenum)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
+static uint32_t l_glMultiTexCoord4dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4dARB, c, 9, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4dARB") }
 BRIDGE(m_glMultiTexCoord4dv) { mgl_glMultiTexCoord4dv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord4dvARB) { mgl_glMultiTexCoord4dvARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord4f(struct gcall *c, const void *data) { mgl_glMultiTexCoord4f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glMultiTexCoord4f) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4f, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4f((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glMultiTexCoord4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4f, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4f") }
 static void d_glMultiTexCoord4fARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord4fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glMultiTexCoord4fARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4fARB, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4fARB((GLenum)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glMultiTexCoord4fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4fARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4fARB") }
 static void d_glMultiTexCoord4fv(struct gcall *c, const void *data) { mgl_glMultiTexCoord4fv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord4fv) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glMultiTexCoord4fv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord4fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glMultiTexCoord4fv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glMultiTexCoord4fv") }
 static void d_glMultiTexCoord4fvARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord4fvARB((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glMultiTexCoord4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glMultiTexCoord4fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glMultiTexCoord4fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glMultiTexCoord4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glMultiTexCoord4fvARB((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glMultiTexCoord4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glMultiTexCoord4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glMultiTexCoord4fvARB") }
 static void d_glMultiTexCoord4i(struct gcall *c, const void *data) { mgl_glMultiTexCoord4i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glMultiTexCoord4i) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4i, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4i((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glMultiTexCoord4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4i, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4i") }
 static void d_glMultiTexCoord4iARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord4iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glMultiTexCoord4iARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4iARB, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4iARB((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glMultiTexCoord4iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4iARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4iARB") }
 BRIDGE(m_glMultiTexCoord4iv) { mgl_glMultiTexCoord4iv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord4ivARB) { mgl_glMultiTexCoord4ivARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glMultiTexCoord4s(struct gcall *c, const void *data) { mgl_glMultiTexCoord4s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
 BRIDGE(m_glMultiTexCoord4s) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4s, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4s((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
+static uint32_t l_glMultiTexCoord4s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4s, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4s") }
 static void d_glMultiTexCoord4sARB(struct gcall *c, const void *data) { mgl_glMultiTexCoord4sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
 BRIDGE(m_glMultiTexCoord4sARB) { if (mgl_w_on()) { mgl_w_put(d_glMultiTexCoord4sARB, c, 5, NULL, (size_t)(0)); return; } mgl_glMultiTexCoord4sARB((GLenum)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
+static uint32_t l_glMultiTexCoord4sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glMultiTexCoord4sARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glMultiTexCoord4sARB") }
 BRIDGE(m_glMultiTexCoord4sv) { mgl_glMultiTexCoord4sv((GLenum)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glMultiTexCoord4svARB) { mgl_glMultiTexCoord4svARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glNewList(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glNewList((GLuint)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glNewList) { if (mgl_w_on()) { mgl_w_put(d_glNewList, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glNewList((GLuint)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glNewList(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNewList, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNewList") }
 static void d_glNormal3b(struct gcall *c, const void *data) { mgl_glNormal3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 BRIDGE(m_glNormal3b) { if (mgl_w_on()) { mgl_w_put(d_glNormal3b, c, 3, NULL, (size_t)(0)); return; } mgl_glNormal3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
+static uint32_t l_glNormal3b(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNormal3b, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormal3b") }
 BRIDGE(m_glNormal3bv) { mgl_glNormal3bv(gp(A(c, 0))); }
 static void d_glNormal3d(struct gcall *c, const void *data) { mgl_glNormal3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glNormal3d) { if (mgl_w_on()) { mgl_w_put(d_glNormal3d, c, 6, NULL, (size_t)(0)); return; } mgl_glNormal3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glNormal3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNormal3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormal3d") }
 BRIDGE(m_glNormal3dv) { mgl_glNormal3dv(gp(A(c, 0))); }
 static void d_glNormal3f(struct gcall *c, const void *data) { mgl_glNormal3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glNormal3f) { if (mgl_w_on()) { mgl_w_put(d_glNormal3f, c, 3, NULL, (size_t)(0)); return; } mgl_glNormal3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glNormal3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNormal3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormal3f") }
 static void d_glNormal3fv(struct gcall *c, const void *data) { mgl_glNormal3fv((void *)data); }
-BRIDGE(m_glNormal3fv) { if (mgl_w_on()) { mgl_w_put(d_glNormal3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glNormal3fv(gp(A(c, 0))); }
+BRIDGE(m_glNormal3fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glNormal3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glNormal3fv(gp(A(c, 0))); }
+static uint32_t l_glNormal3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glNormal3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return 0; } LEAF_ELSE("_glNormal3fv") }
 static void d_glNormal3i(struct gcall *c, const void *data) { mgl_glNormal3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glNormal3i) { if (mgl_w_on()) { mgl_w_put(d_glNormal3i, c, 3, NULL, (size_t)(0)); return; } mgl_glNormal3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glNormal3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNormal3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormal3i") }
 BRIDGE(m_glNormal3iv) { mgl_glNormal3iv(gp(A(c, 0))); }
 static void d_glNormal3s(struct gcall *c, const void *data) { mgl_glNormal3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glNormal3s) { if (mgl_w_on()) { mgl_w_put(d_glNormal3s, c, 3, NULL, (size_t)(0)); return; } mgl_glNormal3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glNormal3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glNormal3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormal3s") }
 BRIDGE(m_glNormal3sv) { mgl_glNormal3sv(gp(A(c, 0))); }
 static void d_glNormalPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glNormalPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glNormalPointer) { if (mgl_w_on() && mgl_w_array_ok(2, A(c, 2))) { mgl_w_put(d_glNormalPointer, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glNormalPointer((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glNormalPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(2, A(c, 2))) { mgl_w_put_in(ctx, d_glNormalPointer, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glNormalPointer") }
 BRIDGE(m_glObjectPurgeableAPPLE) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glObjectPurgeableAPPLE((GLenum)A(c, 0), (GLuint)A(c, 1), (GLenum)A(c, 2))); }
 BRIDGE(m_glObjectUnpurgeableAPPLE) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glObjectUnpurgeableAPPLE((GLenum)A(c, 0), (GLuint)A(c, 1), (GLenum)A(c, 2))); }
 static void d_glOrtho(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glOrtho(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8), AD(c, 10)); }
 BRIDGE(m_glOrtho) { if (mgl_w_on()) { mgl_w_put(d_glOrtho, c, 12, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glOrtho(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8), AD(c, 10)); }
+static uint32_t l_glOrtho(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glOrtho, c, 12, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glOrtho") }
 static void d_glPassThrough(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPassThrough(AF(c, 0)); }
 BRIDGE(m_glPassThrough) { if (mgl_w_on()) { mgl_w_put(d_glPassThrough, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPassThrough(AF(c, 0)); }
+static uint32_t l_glPassThrough(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPassThrough, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPassThrough") }
 BRIDGE(m_glPixelMapfv) { mgl_imm_sync(); mgl_glPixelMapfv((GLenum)A(c, 0), (GLint)A(c, 1), mgl_unpack_ptr(A(c, 2))); }
 BRIDGE(m_glPixelMapuiv) { mgl_imm_sync(); mgl_glPixelMapuiv((GLenum)A(c, 0), (GLint)A(c, 1), mgl_unpack_ptr(A(c, 2))); }
 BRIDGE(m_glPixelMapusv) { mgl_imm_sync(); mgl_glPixelMapusv((GLenum)A(c, 0), (GLint)A(c, 1), mgl_unpack_ptr(A(c, 2))); }
 static void d_glPixelStoref(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPixelStoref((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glPixelStoref) { if (mgl_w_on()) { mgl_w_put(d_glPixelStoref, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPixelStoref((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glPixelStoref(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPixelStoref, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPixelStoref") }
 static void d_glPixelStorei(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPixelStorei((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glPixelStorei) { if (mgl_w_on()) { mgl_w_put(d_glPixelStorei, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPixelStorei((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glPixelStorei(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPixelStorei, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPixelStorei") }
 static void d_glPixelTransferf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPixelTransferf((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glPixelTransferf) { if (mgl_w_on()) { mgl_w_put(d_glPixelTransferf, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPixelTransferf((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glPixelTransferf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPixelTransferf, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPixelTransferf") }
 static void d_glPixelTransferi(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPixelTransferi((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glPixelTransferi) { if (mgl_w_on()) { mgl_w_put(d_glPixelTransferi, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPixelTransferi((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glPixelTransferi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPixelTransferi, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPixelTransferi") }
 static void d_glPixelZoom(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPixelZoom(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glPixelZoom) { if (mgl_w_on()) { mgl_w_put(d_glPixelZoom, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPixelZoom(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glPixelZoom(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPixelZoom, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPixelZoom") }
 static void d_glPointParameterf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameterf((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glPointParameterf) { if (mgl_w_on()) { mgl_w_put(d_glPointParameterf, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointParameterf((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glPointParameterf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPointParameterf, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointParameterf") }
 static void d_glPointParameterfARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameterfARB((GLenum)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glPointParameterfARB) { if (mgl_w_on()) { mgl_w_put(d_glPointParameterfARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointParameterfARB((GLenum)A(c, 0), AF(c, 1)); }
+static uint32_t l_glPointParameterfARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPointParameterfARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointParameterfARB") }
 static void d_glPointParameterfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameterfv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glPointParameterfv) { if (mgl_w_on()) { mgl_w_put(d_glPointParameterfv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_imm_sync(); mgl_glPointParameterfv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glPointParameterfv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glPointParameterfv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_imm_sync(); mgl_glPointParameterfv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glPointParameterfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glPointParameterfv, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glPointParameterfv") }
 BRIDGE(m_glPointParameterfvARB) { mgl_imm_sync(); mgl_glPointParameterfvARB((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glPointParameteri(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameteri((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glPointParameteri) { if (mgl_w_on()) { mgl_w_put(d_glPointParameteri, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointParameteri((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glPointParameteri(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPointParameteri, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointParameteri") }
 static void d_glPointParameteriNV(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameteriNV((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glPointParameteriNV) { if (mgl_w_on()) { mgl_w_put(d_glPointParameteriNV, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointParameteriNV((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glPointParameteriNV(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPointParameteriNV, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointParameteriNV") }
 static void d_glPointParameteriv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointParameteriv((GLenum)A(c, 0), (void *)data); }
-BRIDGE(m_glPointParameteriv) { if (mgl_w_on()) { mgl_w_put(d_glPointParameteriv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_imm_sync(); mgl_glPointParameteriv((GLenum)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glPointParameteriv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glPointParameteriv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_imm_sync(); mgl_glPointParameteriv((GLenum)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glPointParameteriv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glPointParameteriv, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glPointParameteriv") }
 BRIDGE(m_glPointParameterivNV) { mgl_imm_sync(); mgl_glPointParameterivNV((GLenum)A(c, 0), gp(A(c, 1))); }
 static void d_glPointSize(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointSize(AF(c, 0)); }
 BRIDGE(m_glPointSize) { if (mgl_w_on()) { mgl_w_put(d_glPointSize, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointSize(AF(c, 0)); }
+static uint32_t l_glPointSize(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPointSize, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointSize") }
 static void d_glPointSizePointerAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPointSizePointerAPPLE((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
 BRIDGE(m_glPointSizePointerAPPLE) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put(d_glPointSizePointerAPPLE, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPointSizePointerAPPLE((GLenum)A(c, 0), (GLsizei)A(c, 1), mgl_array_ptr(A(c, 2))); }
+static uint32_t l_glPointSizePointerAPPLE(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(~0u, A(c, 2))) { mgl_w_put_in(ctx, d_glPointSizePointerAPPLE, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPointSizePointerAPPLE") }
 static void d_glPolygonMode(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPolygonMode((GLenum)A(c, 0), (GLenum)A(c, 1)); }
 BRIDGE(m_glPolygonMode) { if (mgl_w_on()) { mgl_w_put(d_glPolygonMode, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPolygonMode((GLenum)A(c, 0), (GLenum)A(c, 1)); }
+static uint32_t l_glPolygonMode(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPolygonMode, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPolygonMode") }
 static void d_glPolygonOffset(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPolygonOffset(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glPolygonOffset) { if (mgl_w_on()) { mgl_w_put(d_glPolygonOffset, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPolygonOffset(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glPolygonOffset(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPolygonOffset, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPolygonOffset") }
 BRIDGE(m_glPolygonStipple) { mgl_imm_sync(); mgl_glPolygonStipple(mgl_unpack_ptr(A(c, 0))); }
 static void d_glPopAttrib(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPopAttrib(); }
 BRIDGE(m_glPopAttrib) { if (mgl_w_on()) { mgl_w_put(d_glPopAttrib, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPopAttrib(); }
+static uint32_t l_glPopAttrib(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPopAttrib, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPopAttrib") }
 static void d_glPopClientAttrib(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPopClientAttrib(); }
 BRIDGE(m_glPopClientAttrib) { if (mgl_w_on()) { mgl_w_put(d_glPopClientAttrib, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPopClientAttrib(); }
+static uint32_t l_glPopClientAttrib(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPopClientAttrib, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPopClientAttrib") }
 static void d_glPopMatrix(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPopMatrix(); }
 BRIDGE(m_glPopMatrix) { if (mgl_w_on()) { mgl_w_put(d_glPopMatrix, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPopMatrix(); }
+static uint32_t l_glPopMatrix(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPopMatrix, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPopMatrix") }
 static void d_glPopName(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPopName(); }
 BRIDGE(m_glPopName) { if (mgl_w_on()) { mgl_w_put(d_glPopName, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPopName(); }
+static uint32_t l_glPopName(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPopName, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPopName") }
 static void d_glPrimitiveRestartIndex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPrimitiveRestartIndex((GLuint)A(c, 0)); }
 BRIDGE(m_glPrimitiveRestartIndex) { if (mgl_w_on()) { mgl_w_put(d_glPrimitiveRestartIndex, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPrimitiveRestartIndex((GLuint)A(c, 0)); }
+static uint32_t l_glPrimitiveRestartIndex(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPrimitiveRestartIndex, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPrimitiveRestartIndex") }
 BRIDGE(m_glPrioritizeTextures) { mgl_imm_sync(); mgl_glPrioritizeTextures((GLsizei)A(c, 0), gp(A(c, 1)), gp(A(c, 2))); }
 static void d_glProgramEnvParameter4dARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramEnvParameter4dARB((GLenum)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8)); }
 BRIDGE(m_glProgramEnvParameter4dARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramEnvParameter4dARB, c, 10, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4dARB((GLenum)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8)); }
+static uint32_t l_glProgramEnvParameter4dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramEnvParameter4dARB, c, 10, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramEnvParameter4dARB") }
 static void d_glProgramEnvParameter4dvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramEnvParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), (void *)data); }
-BRIDGE(m_glProgramEnvParameter4dvARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramEnvParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glProgramEnvParameter4dvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glProgramEnvParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glProgramEnvParameter4dvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glProgramEnvParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return 0; } LEAF_ELSE("_glProgramEnvParameter4dvARB") }
 static void d_glProgramEnvParameter4fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramEnvParameter4fARB((GLenum)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
 BRIDGE(m_glProgramEnvParameter4fARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramEnvParameter4fARB, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4fARB((GLenum)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
+static uint32_t l_glProgramEnvParameter4fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramEnvParameter4fARB, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramEnvParameter4fARB") }
 static void d_glProgramEnvParameter4fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramEnvParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), (void *)data); }
-BRIDGE(m_glProgramEnvParameter4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramEnvParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glProgramEnvParameter4fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glProgramEnvParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glProgramEnvParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glProgramEnvParameter4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glProgramEnvParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glProgramEnvParameter4fvARB") }
 static void d_glProgramEnvParameters4fvEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramEnvParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramEnvParameters4fvEXT) { if (mgl_w_on()) { mgl_w_put(d_glProgramEnvParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramEnvParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramEnvParameters4fvEXT) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramEnvParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramEnvParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramEnvParameters4fvEXT(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramEnvParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramEnvParameters4fvEXT") }
 static void d_glProgramLocalParameter4dARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramLocalParameter4dARB((GLenum)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8)); }
 BRIDGE(m_glProgramLocalParameter4dARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramLocalParameter4dARB, c, 10, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4dARB((GLenum)A(c, 0), (GLuint)A(c, 1), AD(c, 2), AD(c, 4), AD(c, 6), AD(c, 8)); }
+static uint32_t l_glProgramLocalParameter4dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramLocalParameter4dARB, c, 10, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramLocalParameter4dARB") }
 static void d_glProgramLocalParameter4dvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramLocalParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), (void *)data); }
-BRIDGE(m_glProgramLocalParameter4dvARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramLocalParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glProgramLocalParameter4dvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glProgramLocalParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4dvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glProgramLocalParameter4dvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glProgramLocalParameter4dvARB, c, 3, gp(A(c, 2)), (size_t)(32)); return 0; } LEAF_ELSE("_glProgramLocalParameter4dvARB") }
 static void d_glProgramLocalParameter4fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramLocalParameter4fARB((GLenum)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
 BRIDGE(m_glProgramLocalParameter4fARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramLocalParameter4fARB, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4fARB((GLenum)A(c, 0), (GLuint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
+static uint32_t l_glProgramLocalParameter4fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramLocalParameter4fARB, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramLocalParameter4fARB") }
 static void d_glProgramLocalParameter4fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramLocalParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), (void *)data); }
-BRIDGE(m_glProgramLocalParameter4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glProgramLocalParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glProgramLocalParameter4fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glProgramLocalParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glProgramLocalParameter4fvARB((GLenum)A(c, 0), (GLuint)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glProgramLocalParameter4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glProgramLocalParameter4fvARB, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glProgramLocalParameter4fvARB") }
 static void d_glProgramLocalParameters4fvEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramLocalParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramLocalParameters4fvEXT) { if (mgl_w_on()) { mgl_w_put(d_glProgramLocalParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramLocalParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramLocalParameters4fvEXT) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramLocalParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramLocalParameters4fvEXT((GLenum)A(c, 0), (GLuint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramLocalParameters4fvEXT(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramLocalParameters4fvEXT, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramLocalParameters4fvEXT") }
 static void d_glProgramParameteri(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramParameteri((GLuint)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glProgramParameteri) { if (mgl_w_on()) { mgl_w_put(d_glProgramParameteri, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramParameteri((GLuint)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glProgramParameteri(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramParameteri, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramParameteri") }
 BRIDGE(m_glProgramStringARB) { mgl_imm_sync(); mgl_glProgramStringARB((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
 static void d_glProgramUniform1f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glProgramUniform1f) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1f, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform1f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2)); }
+static uint32_t l_glProgramUniform1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform1f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform1f") }
 static void d_glProgramUniform1fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform1fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform1fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform1fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform1fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform1fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return 0; } LEAF_ELSE("_glProgramUniform1fv") }
 static void d_glProgramUniform1i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glProgramUniform1i) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1i, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform1i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glProgramUniform1i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform1i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform1i") }
 static void d_glProgramUniform1iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform1iv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform1iv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform1iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform1iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform1iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return 0; } LEAF_ELSE("_glProgramUniform1iv") }
 static void d_glProgramUniform1ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glProgramUniform1ui) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1ui, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform1ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glProgramUniform1ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform1ui, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform1ui") }
 static void d_glProgramUniform1uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform1uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform1uiv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform1uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform1uiv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform1uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return; } mgl_imm_sync(); mgl_glProgramUniform1uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform1uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform1uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 4)); return 0; } LEAF_ELSE("_glProgramUniform1uiv") }
 static void d_glProgramUniform2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glProgramUniform2f) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2f, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform2f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glProgramUniform2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform2f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform2f") }
 static void d_glProgramUniform2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform2fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform2fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return 0; } LEAF_ELSE("_glProgramUniform2fv") }
 static void d_glProgramUniform2i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glProgramUniform2i) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2i, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform2i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glProgramUniform2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform2i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform2i") }
 static void d_glProgramUniform2iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform2iv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform2iv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform2iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform2iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform2iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return 0; } LEAF_ELSE("_glProgramUniform2iv") }
 static void d_glProgramUniform2ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glProgramUniform2ui) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2ui, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform2ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glProgramUniform2ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform2ui, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform2ui") }
 static void d_glProgramUniform2uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform2uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform2uiv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform2uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform2uiv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform2uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return; } mgl_imm_sync(); mgl_glProgramUniform2uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform2uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform2uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 8)); return 0; } LEAF_ELSE("_glProgramUniform2uiv") }
 static void d_glProgramUniform3f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glProgramUniform3f) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3f, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform3f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glProgramUniform3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform3f, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform3f") }
 static void d_glProgramUniform3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform3fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform3fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return 0; } LEAF_ELSE("_glProgramUniform3fv") }
 static void d_glProgramUniform3i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glProgramUniform3i) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3i, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform3i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glProgramUniform3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform3i, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform3i") }
 static void d_glProgramUniform3iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform3iv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform3iv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform3iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform3iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform3iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return 0; } LEAF_ELSE("_glProgramUniform3iv") }
 static void d_glProgramUniform3ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
 BRIDGE(m_glProgramUniform3ui) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3ui, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform3ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
+static uint32_t l_glProgramUniform3ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform3ui, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform3ui") }
 static void d_glProgramUniform3uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform3uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform3uiv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform3uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform3uiv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform3uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return; } mgl_imm_sync(); mgl_glProgramUniform3uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform3uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform3uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 12)); return 0; } LEAF_ELSE("_glProgramUniform3uiv") }
 static void d_glProgramUniform4f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
 BRIDGE(m_glProgramUniform4f) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4f, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform4f((GLuint)A(c, 0), (GLint)A(c, 1), AF(c, 2), AF(c, 3), AF(c, 4), AF(c, 5)); }
+static uint32_t l_glProgramUniform4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform4f, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform4f") }
 static void d_glProgramUniform4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform4fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform4fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramUniform4fv") }
 static void d_glProgramUniform4i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5)); }
 BRIDGE(m_glProgramUniform4i) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4i, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform4i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLint)A(c, 5)); }
+static uint32_t l_glProgramUniform4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform4i, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform4i") }
 static void d_glProgramUniform4iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform4iv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform4iv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform4iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4iv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform4iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform4iv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramUniform4iv") }
 static void d_glProgramUniform4ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4), (GLuint)A(c, 5)); }
 BRIDGE(m_glProgramUniform4ui) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4ui, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProgramUniform4ui((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4), (GLuint)A(c, 5)); }
+static uint32_t l_glProgramUniform4ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProgramUniform4ui, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProgramUniform4ui") }
 static void d_glProgramUniform4uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniform4uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (void *)data); }
-BRIDGE(m_glProgramUniform4uiv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniform4uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glProgramUniform4uiv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glProgramUniform4uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniform4uiv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glProgramUniform4uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glProgramUniform4uiv, c, 4, gp(A(c, 3)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramUniform4uiv") }
 static void d_glProgramUniformMatrix2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix2fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix2fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 16)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 16)); return 0; } LEAF_ELSE("_glProgramUniformMatrix2fv") }
 static void d_glProgramUniformMatrix2x3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix2x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix2x3fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix2x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix2x3fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix2x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix2x3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix2x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return 0; } LEAF_ELSE("_glProgramUniformMatrix2x3fv") }
 static void d_glProgramUniformMatrix2x4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix2x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix2x4fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix2x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix2x4fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix2x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix2x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix2x4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix2x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return 0; } LEAF_ELSE("_glProgramUniformMatrix2x4fv") }
 static void d_glProgramUniformMatrix3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix3fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 36)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix3fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 36)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 36)); return 0; } LEAF_ELSE("_glProgramUniformMatrix3fv") }
 static void d_glProgramUniformMatrix3x2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix3x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix3x2fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix3x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix3x2fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix3x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix3x2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix3x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 24)); return 0; } LEAF_ELSE("_glProgramUniformMatrix3x2fv") }
 static void d_glProgramUniformMatrix3x4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix3x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix3x4fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix3x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix3x4fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix3x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix3x4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix3x4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix3x4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return 0; } LEAF_ELSE("_glProgramUniformMatrix3x4fv") }
 static void d_glProgramUniformMatrix4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix4fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 64)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix4fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 64)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix4fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 64)); return 0; } LEAF_ELSE("_glProgramUniformMatrix4fv") }
 static void d_glProgramUniformMatrix4x2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix4x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix4x2fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix4x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix4x2fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix4x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4x2fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix4x2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix4x2fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 32)); return 0; } LEAF_ELSE("_glProgramUniformMatrix4x2fv") }
 static void d_glProgramUniformMatrix4x3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProgramUniformMatrix4x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), (void *)data); }
-BRIDGE(m_glProgramUniformMatrix4x3fv) { if (mgl_w_on()) { mgl_w_put(d_glProgramUniformMatrix4x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+BRIDGE(m_glProgramUniformMatrix4x3fv) { if (mgl_w_on() && A(c, 4)) { mgl_w_put(d_glProgramUniformMatrix4x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return; } mgl_imm_sync(); mgl_glProgramUniformMatrix4x3fv((GLuint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLboolean)A(c, 3), gp(A(c, 4))); }
+static uint32_t l_glProgramUniformMatrix4x3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 4)) { mgl_w_put_in(ctx, d_glProgramUniformMatrix4x3fv, c, 5, gp(A(c, 4)), (size_t)(A(c, 2) * 48)); return 0; } LEAF_ELSE("_glProgramUniformMatrix4x3fv") }
 static void d_glProvokingVertex(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProvokingVertex((GLenum)A(c, 0)); }
 BRIDGE(m_glProvokingVertex) { if (mgl_w_on()) { mgl_w_put(d_glProvokingVertex, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProvokingVertex((GLenum)A(c, 0)); }
+static uint32_t l_glProvokingVertex(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProvokingVertex, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProvokingVertex") }
 static void d_glProvokingVertexEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glProvokingVertexEXT((GLenum)A(c, 0)); }
 BRIDGE(m_glProvokingVertexEXT) { if (mgl_w_on()) { mgl_w_put(d_glProvokingVertexEXT, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glProvokingVertexEXT((GLenum)A(c, 0)); }
+static uint32_t l_glProvokingVertexEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glProvokingVertexEXT, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glProvokingVertexEXT") }
 static void d_glPushAttrib(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPushAttrib((GLbitfield)A(c, 0)); }
 BRIDGE(m_glPushAttrib) { if (mgl_w_on()) { mgl_w_put(d_glPushAttrib, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPushAttrib((GLbitfield)A(c, 0)); }
+static uint32_t l_glPushAttrib(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPushAttrib, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPushAttrib") }
 static void d_glPushClientAttrib(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPushClientAttrib((GLbitfield)A(c, 0)); }
 BRIDGE(m_glPushClientAttrib) { if (mgl_w_on()) { mgl_w_put(d_glPushClientAttrib, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPushClientAttrib((GLbitfield)A(c, 0)); }
+static uint32_t l_glPushClientAttrib(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPushClientAttrib, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPushClientAttrib") }
 static void d_glPushMatrix(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPushMatrix(); }
 BRIDGE(m_glPushMatrix) { if (mgl_w_on()) { mgl_w_put(d_glPushMatrix, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPushMatrix(); }
+static uint32_t l_glPushMatrix(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPushMatrix, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPushMatrix") }
 static void d_glPushName(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glPushName((GLuint)A(c, 0)); }
 BRIDGE(m_glPushName) { if (mgl_w_on()) { mgl_w_put(d_glPushName, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glPushName((GLuint)A(c, 0)); }
+static uint32_t l_glPushName(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glPushName, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glPushName") }
 static void d_glRasterPos2d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos2d(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glRasterPos2d) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos2d, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos2d(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glRasterPos2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos2d, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos2d") }
 BRIDGE(m_glRasterPos2dv) { mgl_imm_sync(); mgl_glRasterPos2dv(gp(A(c, 0))); }
 static void d_glRasterPos2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos2f(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glRasterPos2f) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos2f, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos2f(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glRasterPos2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos2f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos2f") }
 BRIDGE(m_glRasterPos2fv) { mgl_imm_sync(); mgl_glRasterPos2fv(gp(A(c, 0))); }
 static void d_glRasterPos2i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos2i((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glRasterPos2i) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos2i, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos2i((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glRasterPos2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos2i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos2i") }
 BRIDGE(m_glRasterPos2iv) { mgl_imm_sync(); mgl_glRasterPos2iv(gp(A(c, 0))); }
 static void d_glRasterPos2s(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glRasterPos2s) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos2s, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glRasterPos2s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos2s, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos2s") }
 BRIDGE(m_glRasterPos2sv) { mgl_imm_sync(); mgl_glRasterPos2sv(gp(A(c, 0))); }
 static void d_glRasterPos3d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glRasterPos3d) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos3d, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glRasterPos3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos3d") }
 BRIDGE(m_glRasterPos3dv) { mgl_imm_sync(); mgl_glRasterPos3dv(gp(A(c, 0))); }
 static void d_glRasterPos3f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glRasterPos3f) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos3f, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glRasterPos3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos3f") }
 BRIDGE(m_glRasterPos3fv) { mgl_imm_sync(); mgl_glRasterPos3fv(gp(A(c, 0))); }
 static void d_glRasterPos3i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glRasterPos3i) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos3i, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glRasterPos3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos3i") }
 BRIDGE(m_glRasterPos3iv) { mgl_imm_sync(); mgl_glRasterPos3iv(gp(A(c, 0))); }
 static void d_glRasterPos3s(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glRasterPos3s) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos3s, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glRasterPos3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos3s") }
 BRIDGE(m_glRasterPos3sv) { mgl_imm_sync(); mgl_glRasterPos3sv(gp(A(c, 0))); }
 static void d_glRasterPos4d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glRasterPos4d) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos4d, c, 8, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glRasterPos4d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos4d, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos4d") }
 BRIDGE(m_glRasterPos4dv) { mgl_imm_sync(); mgl_glRasterPos4dv(gp(A(c, 0))); }
 static void d_glRasterPos4f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glRasterPos4f) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos4f, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glRasterPos4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos4f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos4f") }
 BRIDGE(m_glRasterPos4fv) { mgl_imm_sync(); mgl_glRasterPos4fv(gp(A(c, 0))); }
 static void d_glRasterPos4i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glRasterPos4i) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos4i, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glRasterPos4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos4i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos4i") }
 BRIDGE(m_glRasterPos4iv) { mgl_imm_sync(); mgl_glRasterPos4iv(gp(A(c, 0))); }
 static void d_glRasterPos4s(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRasterPos4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glRasterPos4s) { if (mgl_w_on()) { mgl_w_put(d_glRasterPos4s, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRasterPos4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glRasterPos4s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRasterPos4s, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRasterPos4s") }
 BRIDGE(m_glRasterPos4sv) { mgl_imm_sync(); mgl_glRasterPos4sv(gp(A(c, 0))); }
 static void d_glReadBuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glReadBuffer((GLenum)A(c, 0)); }
 BRIDGE(m_glReadBuffer) { if (mgl_w_on()) { mgl_w_put(d_glReadBuffer, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glReadBuffer((GLenum)A(c, 0)); }
+static uint32_t l_glReadBuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glReadBuffer, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glReadBuffer") }
 BRIDGE(m_glReadPixels) { mgl_imm_sync(); mgl_glReadPixels((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), (GLenum)A(c, 5), mgl_pack_ptr(A(c, 6))); }
 static void d_glRectd(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRectd(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glRectd) { if (mgl_w_on()) { mgl_w_put(d_glRectd, c, 8, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRectd(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glRectd(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRectd, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRectd") }
 BRIDGE(m_glRectdv) { mgl_imm_sync(); mgl_glRectdv(gp(A(c, 0)), gp(A(c, 1))); }
 static void d_glRectf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRectf(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glRectf) { if (mgl_w_on()) { mgl_w_put(d_glRectf, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRectf(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glRectf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRectf, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRectf") }
 BRIDGE(m_glRectfv) { mgl_imm_sync(); mgl_glRectfv(gp(A(c, 0)), gp(A(c, 1))); }
 static void d_glRecti(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRecti((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glRecti) { if (mgl_w_on()) { mgl_w_put(d_glRecti, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRecti((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glRecti(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRecti, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRecti") }
 BRIDGE(m_glRectiv) { mgl_imm_sync(); mgl_glRectiv(gp(A(c, 0)), gp(A(c, 1))); }
 static void d_glRects(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRects((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glRects) { if (mgl_w_on()) { mgl_w_put(d_glRects, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRects((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glRects(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRects, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRects") }
 BRIDGE(m_glRectsv) { mgl_imm_sync(); mgl_glRectsv(gp(A(c, 0)), gp(A(c, 1))); }
 BRIDGE(m_glRenderMode) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glRenderMode((GLenum)A(c, 0))); }
 static void d_glRenderbufferStorage(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRenderbufferStorage((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glRenderbufferStorage) { if (mgl_w_on()) { mgl_w_put(d_glRenderbufferStorage, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRenderbufferStorage((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glRenderbufferStorage(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRenderbufferStorage, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRenderbufferStorage") }
 static void d_glRenderbufferStorageEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRenderbufferStorageEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glRenderbufferStorageEXT) { if (mgl_w_on()) { mgl_w_put(d_glRenderbufferStorageEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRenderbufferStorageEXT((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glRenderbufferStorageEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRenderbufferStorageEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRenderbufferStorageEXT") }
 static void d_glRenderbufferStorageMultisample(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRenderbufferStorageMultisample((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glRenderbufferStorageMultisample) { if (mgl_w_on()) { mgl_w_put(d_glRenderbufferStorageMultisample, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRenderbufferStorageMultisample((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glRenderbufferStorageMultisample(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRenderbufferStorageMultisample, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRenderbufferStorageMultisample") }
 static void d_glRenderbufferStorageMultisampleEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRenderbufferStorageMultisampleEXT((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glRenderbufferStorageMultisampleEXT) { if (mgl_w_on()) { mgl_w_put(d_glRenderbufferStorageMultisampleEXT, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRenderbufferStorageMultisampleEXT((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glRenderbufferStorageMultisampleEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRenderbufferStorageMultisampleEXT, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRenderbufferStorageMultisampleEXT") }
 static void d_glResetHistogram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glResetHistogram((GLenum)A(c, 0)); }
 BRIDGE(m_glResetHistogram) { if (mgl_w_on()) { mgl_w_put(d_glResetHistogram, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glResetHistogram((GLenum)A(c, 0)); }
+static uint32_t l_glResetHistogram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glResetHistogram, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glResetHistogram") }
 static void d_glResetMinmax(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glResetMinmax((GLenum)A(c, 0)); }
 BRIDGE(m_glResetMinmax) { if (mgl_w_on()) { mgl_w_put(d_glResetMinmax, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glResetMinmax((GLenum)A(c, 0)); }
+static uint32_t l_glResetMinmax(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glResetMinmax, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glResetMinmax") }
 static void d_glRotated(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRotated(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glRotated) { if (mgl_w_on()) { mgl_w_put(d_glRotated, c, 8, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRotated(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glRotated(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRotated, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRotated") }
 static void d_glRotatef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glRotatef(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glRotatef) { if (mgl_w_on()) { mgl_w_put(d_glRotatef, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glRotatef(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glRotatef(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glRotatef, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glRotatef") }
 static void d_glSampleCoverage(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSampleCoverage(AF(c, 0), (GLboolean)A(c, 1)); }
 BRIDGE(m_glSampleCoverage) { if (mgl_w_on()) { mgl_w_put(d_glSampleCoverage, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSampleCoverage(AF(c, 0), (GLboolean)A(c, 1)); }
+static uint32_t l_glSampleCoverage(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSampleCoverage, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSampleCoverage") }
 static void d_glSampleMaski(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSampleMaski((GLuint)A(c, 0), (GLbitfield)A(c, 1)); }
 BRIDGE(m_glSampleMaski) { if (mgl_w_on()) { mgl_w_put(d_glSampleMaski, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSampleMaski((GLuint)A(c, 0), (GLbitfield)A(c, 1)); }
+static uint32_t l_glSampleMaski(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSampleMaski, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSampleMaski") }
 static void d_glSamplerParameterf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSamplerParameterf((GLuint)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glSamplerParameterf) { if (mgl_w_on()) { mgl_w_put(d_glSamplerParameterf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSamplerParameterf((GLuint)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glSamplerParameterf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSamplerParameterf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSamplerParameterf") }
 static void d_glSamplerParameterfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSamplerParameterfv((GLuint)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glSamplerParameterfv) { if (mgl_w_on()) { mgl_w_put(d_glSamplerParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glSamplerParameterfv((GLuint)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glSamplerParameterfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glSamplerParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glSamplerParameterfv((GLuint)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glSamplerParameterfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glSamplerParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glSamplerParameterfv") }
 static void d_glSamplerParameteri(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSamplerParameteri((GLuint)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glSamplerParameteri) { if (mgl_w_on()) { mgl_w_put(d_glSamplerParameteri, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSamplerParameteri((GLuint)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glSamplerParameteri(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSamplerParameteri, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSamplerParameteri") }
 static void d_glSamplerParameteriv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSamplerParameteriv((GLuint)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glSamplerParameteriv) { if (mgl_w_on()) { mgl_w_put(d_glSamplerParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glSamplerParameteriv((GLuint)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glSamplerParameteriv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glSamplerParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glSamplerParameteriv((GLuint)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glSamplerParameteriv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glSamplerParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glSamplerParameteriv") }
 static void d_glScaled(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScaled(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glScaled) { if (mgl_w_on()) { mgl_w_put(d_glScaled, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScaled(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glScaled(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glScaled, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glScaled") }
 static void d_glScalef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScalef(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glScalef) { if (mgl_w_on()) { mgl_w_put(d_glScalef, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScalef(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glScalef(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glScalef, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glScalef") }
 static void d_glScissor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScissor((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glScissor) { if (mgl_w_on()) { mgl_w_put(d_glScissor, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScissor((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glScissor(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glScissor, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glScissor") }
 BRIDGE(m_glScissorArrayv) { mgl_imm_sync(); mgl_glScissorArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
 static void d_glScissorIndexed(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glScissorIndexed((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glScissorIndexed) { if (mgl_w_on()) { mgl_w_put(d_glScissorIndexed, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glScissorIndexed((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glScissorIndexed(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glScissorIndexed, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glScissorIndexed") }
 BRIDGE(m_glScissorIndexedv) { mgl_imm_sync(); mgl_glScissorIndexedv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glSecondaryColor3b(struct gcall *c, const void *data) { mgl_glSecondaryColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3b) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3b, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3b((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
+static uint32_t l_glSecondaryColor3b(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3b, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3b") }
 static void d_glSecondaryColor3bEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3bEXT((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3bEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3bEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3bEXT((GLbyte)A(c, 0), (GLbyte)A(c, 1), (GLbyte)A(c, 2)); }
+static uint32_t l_glSecondaryColor3bEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3bEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3bEXT") }
 BRIDGE(m_glSecondaryColor3bv) { mgl_glSecondaryColor3bv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3bvEXT) { mgl_glSecondaryColor3bvEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3d(struct gcall *c, const void *data) { mgl_glSecondaryColor3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glSecondaryColor3d) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3d, c, 6, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glSecondaryColor3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3d") }
 static void d_glSecondaryColor3dEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3dEXT(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glSecondaryColor3dEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3dEXT, c, 6, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3dEXT(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glSecondaryColor3dEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3dEXT, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3dEXT") }
 BRIDGE(m_glSecondaryColor3dv) { mgl_glSecondaryColor3dv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3dvEXT) { mgl_glSecondaryColor3dvEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3f(struct gcall *c, const void *data) { mgl_glSecondaryColor3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glSecondaryColor3f) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3f, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glSecondaryColor3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3f") }
 static void d_glSecondaryColor3fEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3fEXT(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glSecondaryColor3fEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3fEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3fEXT(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glSecondaryColor3fEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3fEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3fEXT") }
 static void d_glSecondaryColor3fv(struct gcall *c, const void *data) { mgl_glSecondaryColor3fv((void *)data); }
-BRIDGE(m_glSecondaryColor3fv) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glSecondaryColor3fv(gp(A(c, 0))); }
+BRIDGE(m_glSecondaryColor3fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glSecondaryColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glSecondaryColor3fv(gp(A(c, 0))); }
+static uint32_t l_glSecondaryColor3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glSecondaryColor3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return 0; } LEAF_ELSE("_glSecondaryColor3fv") }
 BRIDGE(m_glSecondaryColor3fvEXT) { mgl_glSecondaryColor3fvEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3i(struct gcall *c, const void *data) { mgl_glSecondaryColor3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3i) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3i, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glSecondaryColor3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3i") }
 static void d_glSecondaryColor3iEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3iEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3iEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3iEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3iEXT((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glSecondaryColor3iEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3iEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3iEXT") }
 BRIDGE(m_glSecondaryColor3iv) { mgl_glSecondaryColor3iv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3ivEXT) { mgl_glSecondaryColor3ivEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3s(struct gcall *c, const void *data) { mgl_glSecondaryColor3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3s) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3s, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glSecondaryColor3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3s") }
 static void d_glSecondaryColor3sEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3sEXT((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3sEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3sEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3sEXT((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glSecondaryColor3sEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3sEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3sEXT") }
 BRIDGE(m_glSecondaryColor3sv) { mgl_glSecondaryColor3sv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3svEXT) { mgl_glSecondaryColor3svEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3ub(struct gcall *c, const void *data) { mgl_glSecondaryColor3ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3ub) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3ub, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3ub((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
+static uint32_t l_glSecondaryColor3ub(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3ub, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3ub") }
 static void d_glSecondaryColor3ubEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3ubEXT((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3ubEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3ubEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3ubEXT((GLubyte)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2)); }
+static uint32_t l_glSecondaryColor3ubEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3ubEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3ubEXT") }
 BRIDGE(m_glSecondaryColor3ubv) { mgl_glSecondaryColor3ubv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3ubvEXT) { mgl_glSecondaryColor3ubvEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3ui(struct gcall *c, const void *data) { mgl_glSecondaryColor3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3ui) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3ui, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glSecondaryColor3ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3ui, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3ui") }
 static void d_glSecondaryColor3uiEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3uiEXT((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3uiEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3uiEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3uiEXT((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glSecondaryColor3uiEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3uiEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3uiEXT") }
 BRIDGE(m_glSecondaryColor3uiv) { mgl_glSecondaryColor3uiv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3uivEXT) { mgl_glSecondaryColor3uivEXT(gp(A(c, 0))); }
 static void d_glSecondaryColor3us(struct gcall *c, const void *data) { mgl_glSecondaryColor3us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3us) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3us, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3us((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
+static uint32_t l_glSecondaryColor3us(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3us, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3us") }
 static void d_glSecondaryColor3usEXT(struct gcall *c, const void *data) { mgl_glSecondaryColor3usEXT((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
 BRIDGE(m_glSecondaryColor3usEXT) { if (mgl_w_on()) { mgl_w_put(d_glSecondaryColor3usEXT, c, 3, NULL, (size_t)(0)); return; } mgl_glSecondaryColor3usEXT((GLushort)A(c, 0), (GLushort)A(c, 1), (GLushort)A(c, 2)); }
+static uint32_t l_glSecondaryColor3usEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glSecondaryColor3usEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColor3usEXT") }
 BRIDGE(m_glSecondaryColor3usv) { mgl_glSecondaryColor3usv(gp(A(c, 0))); }
 BRIDGE(m_glSecondaryColor3usvEXT) { mgl_glSecondaryColor3usvEXT(gp(A(c, 0))); }
 static void d_glSecondaryColorPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSecondaryColorPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glSecondaryColorPointer) { if (mgl_w_on() && mgl_w_array_ok(4, A(c, 3))) { mgl_w_put(d_glSecondaryColorPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSecondaryColorPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glSecondaryColorPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(4, A(c, 3))) { mgl_w_put_in(ctx, d_glSecondaryColorPointer, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColorPointer") }
 static void d_glSecondaryColorPointerEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glSecondaryColorPointerEXT((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glSecondaryColorPointerEXT) { if (mgl_w_on() && mgl_w_array_ok(4, A(c, 3))) { mgl_w_put(d_glSecondaryColorPointerEXT, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glSecondaryColorPointerEXT((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glSecondaryColorPointerEXT(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(4, A(c, 3))) { mgl_w_put_in(ctx, d_glSecondaryColorPointerEXT, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glSecondaryColorPointerEXT") }
 BRIDGE(m_glSelectBuffer) { mgl_imm_sync(); mgl_glSelectBuffer((GLsizei)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glSeparableFilter2D) { mgl_imm_sync(); mgl_glSeparableFilter2D((GLenum)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), (GLenum)A(c, 5), mgl_unpack_ptr(A(c, 6)), mgl_unpack_ptr(A(c, 7))); }
 static void d_glShadeModel(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glShadeModel((GLenum)A(c, 0)); }
 BRIDGE(m_glShadeModel) { if (mgl_w_on()) { mgl_w_put(d_glShadeModel, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glShadeModel((GLenum)A(c, 0)); }
+static uint32_t l_glShadeModel(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glShadeModel, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glShadeModel") }
 static void d_glStencilFunc(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilFunc((GLenum)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glStencilFunc) { if (mgl_w_on()) { mgl_w_put(d_glStencilFunc, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilFunc((GLenum)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glStencilFunc(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilFunc, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilFunc") }
 static void d_glStencilFuncSeparate(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilFuncSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glStencilFuncSeparate) { if (mgl_w_on()) { mgl_w_put(d_glStencilFuncSeparate, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilFuncSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glStencilFuncSeparate(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilFuncSeparate, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilFuncSeparate") }
 static void d_glStencilFuncSeparateATI(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilFuncSeparateATI((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glStencilFuncSeparateATI) { if (mgl_w_on()) { mgl_w_put(d_glStencilFuncSeparateATI, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilFuncSeparateATI((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glStencilFuncSeparateATI(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilFuncSeparateATI, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilFuncSeparateATI") }
 static void d_glStencilMask(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilMask((GLuint)A(c, 0)); }
 BRIDGE(m_glStencilMask) { if (mgl_w_on()) { mgl_w_put(d_glStencilMask, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilMask((GLuint)A(c, 0)); }
+static uint32_t l_glStencilMask(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilMask, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilMask") }
 static void d_glStencilMaskSeparate(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilMaskSeparate((GLenum)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glStencilMaskSeparate) { if (mgl_w_on()) { mgl_w_put(d_glStencilMaskSeparate, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilMaskSeparate((GLenum)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glStencilMaskSeparate(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilMaskSeparate, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilMaskSeparate") }
 static void d_glStencilOp(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilOp((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
 BRIDGE(m_glStencilOp) { if (mgl_w_on()) { mgl_w_put(d_glStencilOp, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilOp((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2)); }
+static uint32_t l_glStencilOp(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilOp, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilOp") }
 static void d_glStencilOpSeparate(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilOpSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
 BRIDGE(m_glStencilOpSeparate) { if (mgl_w_on()) { mgl_w_put(d_glStencilOpSeparate, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilOpSeparate((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
+static uint32_t l_glStencilOpSeparate(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilOpSeparate, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilOpSeparate") }
 static void d_glStencilOpSeparateATI(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glStencilOpSeparateATI((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
 BRIDGE(m_glStencilOpSeparateATI) { if (mgl_w_on()) { mgl_w_put(d_glStencilOpSeparateATI, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glStencilOpSeparateATI((GLenum)A(c, 0), (GLenum)A(c, 1), (GLenum)A(c, 2), (GLenum)A(c, 3)); }
+static uint32_t l_glStencilOpSeparateATI(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glStencilOpSeparateATI, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glStencilOpSeparateATI") }
 static void d_glTexBuffer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexBuffer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glTexBuffer) { if (mgl_w_on()) { mgl_w_put(d_glTexBuffer, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexBuffer((GLenum)A(c, 0), (GLenum)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glTexBuffer(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexBuffer, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexBuffer") }
 static void d_glTexCoord1d(struct gcall *c, const void *data) { mgl_glTexCoord1d(AD(c, 0)); }
 BRIDGE(m_glTexCoord1d) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord1d, c, 2, NULL, (size_t)(0)); return; } mgl_glTexCoord1d(AD(c, 0)); }
+static uint32_t l_glTexCoord1d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord1d, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord1d") }
 BRIDGE(m_glTexCoord1dv) { mgl_glTexCoord1dv(gp(A(c, 0))); }
 static void d_glTexCoord1f(struct gcall *c, const void *data) { mgl_glTexCoord1f(AF(c, 0)); }
 BRIDGE(m_glTexCoord1f) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord1f, c, 1, NULL, (size_t)(0)); return; } mgl_glTexCoord1f(AF(c, 0)); }
+static uint32_t l_glTexCoord1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord1f, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord1f") }
 static void d_glTexCoord1fv(struct gcall *c, const void *data) { mgl_glTexCoord1fv((void *)data); }
-BRIDGE(m_glTexCoord1fv) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord1fv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glTexCoord1fv(gp(A(c, 0))); }
+BRIDGE(m_glTexCoord1fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glTexCoord1fv, c, 1, gp(A(c, 0)), (size_t)(4)); return; } mgl_glTexCoord1fv(gp(A(c, 0))); }
+static uint32_t l_glTexCoord1fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glTexCoord1fv, c, 1, gp(A(c, 0)), (size_t)(4)); return 0; } LEAF_ELSE("_glTexCoord1fv") }
 static void d_glTexCoord1i(struct gcall *c, const void *data) { mgl_glTexCoord1i((GLint)A(c, 0)); }
 BRIDGE(m_glTexCoord1i) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord1i, c, 1, NULL, (size_t)(0)); return; } mgl_glTexCoord1i((GLint)A(c, 0)); }
+static uint32_t l_glTexCoord1i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord1i, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord1i") }
 BRIDGE(m_glTexCoord1iv) { mgl_glTexCoord1iv(gp(A(c, 0))); }
 static void d_glTexCoord1s(struct gcall *c, const void *data) { mgl_glTexCoord1s((GLshort)A(c, 0)); }
 BRIDGE(m_glTexCoord1s) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord1s, c, 1, NULL, (size_t)(0)); return; } mgl_glTexCoord1s((GLshort)A(c, 0)); }
+static uint32_t l_glTexCoord1s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord1s, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord1s") }
 BRIDGE(m_glTexCoord1sv) { mgl_glTexCoord1sv(gp(A(c, 0))); }
 static void d_glTexCoord2d(struct gcall *c, const void *data) { mgl_glTexCoord2d(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glTexCoord2d) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord2d, c, 4, NULL, (size_t)(0)); return; } mgl_glTexCoord2d(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glTexCoord2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord2d, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord2d") }
 BRIDGE(m_glTexCoord2dv) { mgl_glTexCoord2dv(gp(A(c, 0))); }
 static void d_glTexCoord2f(struct gcall *c, const void *data) { mgl_glTexCoord2f(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glTexCoord2f) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord2f, c, 2, NULL, (size_t)(0)); return; } mgl_glTexCoord2f(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glTexCoord2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord2f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord2f") }
 static void d_glTexCoord2fv(struct gcall *c, const void *data) { mgl_glTexCoord2fv((void *)data); }
-BRIDGE(m_glTexCoord2fv) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return; } mgl_glTexCoord2fv(gp(A(c, 0))); }
+BRIDGE(m_glTexCoord2fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glTexCoord2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return; } mgl_glTexCoord2fv(gp(A(c, 0))); }
+static uint32_t l_glTexCoord2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glTexCoord2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return 0; } LEAF_ELSE("_glTexCoord2fv") }
 static void d_glTexCoord2i(struct gcall *c, const void *data) { mgl_glTexCoord2i((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glTexCoord2i) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord2i, c, 2, NULL, (size_t)(0)); return; } mgl_glTexCoord2i((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glTexCoord2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord2i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord2i") }
 BRIDGE(m_glTexCoord2iv) { mgl_glTexCoord2iv(gp(A(c, 0))); }
 static void d_glTexCoord2s(struct gcall *c, const void *data) { mgl_glTexCoord2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glTexCoord2s) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord2s, c, 2, NULL, (size_t)(0)); return; } mgl_glTexCoord2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glTexCoord2s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord2s, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord2s") }
 BRIDGE(m_glTexCoord2sv) { mgl_glTexCoord2sv(gp(A(c, 0))); }
 static void d_glTexCoord3d(struct gcall *c, const void *data) { mgl_glTexCoord3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glTexCoord3d) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord3d, c, 6, NULL, (size_t)(0)); return; } mgl_glTexCoord3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glTexCoord3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord3d") }
 BRIDGE(m_glTexCoord3dv) { mgl_glTexCoord3dv(gp(A(c, 0))); }
 static void d_glTexCoord3f(struct gcall *c, const void *data) { mgl_glTexCoord3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glTexCoord3f) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord3f, c, 3, NULL, (size_t)(0)); return; } mgl_glTexCoord3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glTexCoord3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord3f") }
 static void d_glTexCoord3fv(struct gcall *c, const void *data) { mgl_glTexCoord3fv((void *)data); }
-BRIDGE(m_glTexCoord3fv) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glTexCoord3fv(gp(A(c, 0))); }
+BRIDGE(m_glTexCoord3fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glTexCoord3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glTexCoord3fv(gp(A(c, 0))); }
+static uint32_t l_glTexCoord3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glTexCoord3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return 0; } LEAF_ELSE("_glTexCoord3fv") }
 static void d_glTexCoord3i(struct gcall *c, const void *data) { mgl_glTexCoord3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glTexCoord3i) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord3i, c, 3, NULL, (size_t)(0)); return; } mgl_glTexCoord3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glTexCoord3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord3i") }
 BRIDGE(m_glTexCoord3iv) { mgl_glTexCoord3iv(gp(A(c, 0))); }
 static void d_glTexCoord3s(struct gcall *c, const void *data) { mgl_glTexCoord3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glTexCoord3s) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord3s, c, 3, NULL, (size_t)(0)); return; } mgl_glTexCoord3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glTexCoord3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord3s") }
 BRIDGE(m_glTexCoord3sv) { mgl_glTexCoord3sv(gp(A(c, 0))); }
 static void d_glTexCoord4d(struct gcall *c, const void *data) { mgl_glTexCoord4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glTexCoord4d) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4d, c, 8, NULL, (size_t)(0)); return; } mgl_glTexCoord4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glTexCoord4d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord4d, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord4d") }
 BRIDGE(m_glTexCoord4dv) { mgl_glTexCoord4dv(gp(A(c, 0))); }
 static void d_glTexCoord4f(struct gcall *c, const void *data) { mgl_glTexCoord4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glTexCoord4f) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4f, c, 4, NULL, (size_t)(0)); return; } mgl_glTexCoord4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glTexCoord4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord4f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord4f") }
 static void d_glTexCoord4fv(struct gcall *c, const void *data) { mgl_glTexCoord4fv((void *)data); }
-BRIDGE(m_glTexCoord4fv) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glTexCoord4fv(gp(A(c, 0))); }
+BRIDGE(m_glTexCoord4fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glTexCoord4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glTexCoord4fv(gp(A(c, 0))); }
+static uint32_t l_glTexCoord4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glTexCoord4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexCoord4fv") }
 static void d_glTexCoord4i(struct gcall *c, const void *data) { mgl_glTexCoord4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glTexCoord4i) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4i, c, 4, NULL, (size_t)(0)); return; } mgl_glTexCoord4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glTexCoord4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord4i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord4i") }
 BRIDGE(m_glTexCoord4iv) { mgl_glTexCoord4iv(gp(A(c, 0))); }
 static void d_glTexCoord4s(struct gcall *c, const void *data) { mgl_glTexCoord4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glTexCoord4s) { if (mgl_w_on()) { mgl_w_put(d_glTexCoord4s, c, 4, NULL, (size_t)(0)); return; } mgl_glTexCoord4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glTexCoord4s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexCoord4s, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoord4s") }
 BRIDGE(m_glTexCoord4sv) { mgl_glTexCoord4sv(gp(A(c, 0))); }
 static void d_glTexCoordPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexCoordPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glTexCoordPointer) { if (mgl_w_on() && mgl_w_array_ok(mgl_w_texcoord_index(), A(c, 3))) { mgl_w_put(d_glTexCoordPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexCoordPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glTexCoordPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(mgl_w_texcoord_index(), A(c, 3))) { mgl_w_put_in(ctx, d_glTexCoordPointer, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexCoordPointer") }
 static void d_glTexEnvf(struct gcall *c, const void *data) { mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glTexEnvf) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvf, c, 3, NULL, (size_t)(0)); return; } mgl_glTexEnvf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glTexEnvf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexEnvf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexEnvf") }
 static void d_glTexEnvfv(struct gcall *c, const void *data) { mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexEnvfv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexEnvfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexEnvfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnvfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexEnvfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexEnvfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexEnvfv") }
 static void d_glTexEnvi(struct gcall *c, const void *data) { mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glTexEnvi) { if (mgl_w_on()) { mgl_w_put(d_glTexEnvi, c, 3, NULL, (size_t)(0)); return; } mgl_glTexEnvi((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glTexEnvi(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexEnvi, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexEnvi") }
 static void d_glTexEnviv(struct gcall *c, const void *data) { mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexEnviv) { if (mgl_w_on()) { mgl_w_put(d_glTexEnviv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexEnviv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexEnviv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_glTexEnviv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexEnviv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexEnviv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexEnviv") }
 static void d_glTexGend(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGend((GLenum)A(c, 0), (GLenum)A(c, 1), AD(c, 2)); }
 BRIDGE(m_glTexGend) { if (mgl_w_on()) { mgl_w_put(d_glTexGend, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexGend((GLenum)A(c, 0), (GLenum)A(c, 1), AD(c, 2)); }
+static uint32_t l_glTexGend(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexGend, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexGend") }
 static void d_glTexGendv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGendv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexGendv) { if (mgl_w_on()) { mgl_w_put(d_glTexGendv, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glTexGendv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexGendv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexGendv, c, 3, gp(A(c, 2)), (size_t)(32)); return; } mgl_imm_sync(); mgl_glTexGendv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexGendv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexGendv, c, 3, gp(A(c, 2)), (size_t)(32)); return 0; } LEAF_ELSE("_glTexGendv") }
 static void d_glTexGenf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGenf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glTexGenf) { if (mgl_w_on()) { mgl_w_put(d_glTexGenf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexGenf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glTexGenf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexGenf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexGenf") }
 static void d_glTexGenfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGenfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexGenfv) { if (mgl_w_on()) { mgl_w_put(d_glTexGenfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexGenfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexGenfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexGenfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexGenfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexGenfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexGenfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexGenfv") }
 static void d_glTexGeni(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGeni((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glTexGeni) { if (mgl_w_on()) { mgl_w_put(d_glTexGeni, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexGeni((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glTexGeni(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexGeni, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexGeni") }
 static void d_glTexGeniv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexGeniv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexGeniv) { if (mgl_w_on()) { mgl_w_put(d_glTexGeniv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexGeniv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexGeniv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexGeniv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexGeniv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexGeniv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexGeniv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexGeniv") }
 BRIDGE(m_glTexImage1D) { mgl_imm_sync(); mgl_glTexImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLint)A(c, 4), (GLenum)A(c, 5), (GLenum)A(c, 6), mgl_unpack_ptr(A(c, 7))); }
 BRIDGE(m_glTexImage2D) { mgl_imm_sync(); mgl_glTexImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLint)A(c, 5), (GLenum)A(c, 6), (GLenum)A(c, 7), mgl_unpack_ptr(A(c, 8))); }
 static void d_glTexImage2DMultisample(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexImage2DMultisample((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLboolean)A(c, 5)); }
 BRIDGE(m_glTexImage2DMultisample) { if (mgl_w_on()) { mgl_w_put(d_glTexImage2DMultisample, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexImage2DMultisample((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLboolean)A(c, 5)); }
+static uint32_t l_glTexImage2DMultisample(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexImage2DMultisample, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexImage2DMultisample") }
 BRIDGE(m_glTexImage3D) { mgl_imm_sync(); mgl_glTexImage3D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5), (GLint)A(c, 6), (GLenum)A(c, 7), (GLenum)A(c, 8), mgl_unpack_ptr(A(c, 9))); }
 BRIDGE(m_glTexParameterIiv) { mgl_imm_sync(); mgl_glTexParameterIiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 BRIDGE(m_glTexParameterIuiv) { mgl_imm_sync(); mgl_glTexParameterIuiv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
 static void d_glTexParameterf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexParameterf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
 BRIDGE(m_glTexParameterf) { if (mgl_w_on()) { mgl_w_put(d_glTexParameterf, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexParameterf((GLenum)A(c, 0), (GLenum)A(c, 1), AF(c, 2)); }
+static uint32_t l_glTexParameterf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexParameterf, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexParameterf") }
 static void d_glTexParameterfv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexParameterfv) { if (mgl_w_on()) { mgl_w_put(d_glTexParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexParameterfv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexParameterfv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexParameterfv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexParameterfv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexParameterfv") }
 static void d_glTexParameteri(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexParameteri((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glTexParameteri) { if (mgl_w_on()) { mgl_w_put(d_glTexParameteri, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexParameteri((GLenum)A(c, 0), (GLenum)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glTexParameteri(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexParameteri, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexParameteri") }
 static void d_glTexParameteriv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), (void *)data); }
-BRIDGE(m_glTexParameteriv) { if (mgl_w_on()) { mgl_w_put(d_glTexParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glTexParameteriv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glTexParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return; } mgl_imm_sync(); mgl_glTexParameteriv((GLenum)A(c, 0), (GLenum)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glTexParameteriv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glTexParameteriv, c, 3, gp(A(c, 2)), (size_t)(16)); return 0; } LEAF_ELSE("_glTexParameteriv") }
 static void d_glTexStorage1D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexStorage1D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glTexStorage1D) { if (mgl_w_on()) { mgl_w_put(d_glTexStorage1D, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexStorage1D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glTexStorage1D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexStorage1D, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexStorage1D") }
 static void d_glTexStorage2D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexStorage2D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
 BRIDGE(m_glTexStorage2D) { if (mgl_w_on()) { mgl_w_put(d_glTexStorage2D, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexStorage2D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4)); }
+static uint32_t l_glTexStorage2D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexStorage2D, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexStorage2D") }
 static void d_glTexStorage3D(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTexStorage3D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5)); }
 BRIDGE(m_glTexStorage3D) { if (mgl_w_on()) { mgl_w_put(d_glTexStorage3D, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTexStorage3D((GLenum)A(c, 0), (GLsizei)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5)); }
+static uint32_t l_glTexStorage3D(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTexStorage3D, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTexStorage3D") }
 BRIDGE(m_glTexSubImage1D) { mgl_imm_sync(); mgl_glTexSubImage1D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLsizei)A(c, 3), (GLenum)A(c, 4), (GLenum)A(c, 5), mgl_unpack_ptr(A(c, 6))); }
 BRIDGE(m_glTexSubImage2D) { mgl_imm_sync(); mgl_glTexSubImage2D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLsizei)A(c, 4), (GLsizei)A(c, 5), (GLenum)A(c, 6), (GLenum)A(c, 7), mgl_unpack_ptr(A(c, 8))); }
 BRIDGE(m_glTexSubImage3D) { mgl_imm_sync(); mgl_glTexSubImage3D((GLenum)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4), (GLsizei)A(c, 5), (GLsizei)A(c, 6), (GLsizei)A(c, 7), (GLenum)A(c, 8), (GLenum)A(c, 9), mgl_unpack_ptr(A(c, 10))); }
 static void d_glTextureBarrierNV(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTextureBarrierNV(); }
 BRIDGE(m_glTextureBarrierNV) { if (mgl_w_on()) { mgl_w_put(d_glTextureBarrierNV, c, 0, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTextureBarrierNV(); }
+static uint32_t l_glTextureBarrierNV(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTextureBarrierNV, c, 0, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTextureBarrierNV") }
 BRIDGE(m_glTextureRangeAPPLE) { mgl_imm_sync(); mgl_glTextureRangeAPPLE((GLenum)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
 static void d_glTranslated(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTranslated(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glTranslated) { if (mgl_w_on()) { mgl_w_put(d_glTranslated, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTranslated(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glTranslated(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTranslated, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTranslated") }
 static void d_glTranslatef(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glTranslatef(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glTranslatef) { if (mgl_w_on()) { mgl_w_put(d_glTranslatef, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glTranslatef(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glTranslatef(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glTranslatef, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glTranslatef") }
 static void d_glUniform1f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1f((GLint)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glUniform1f) { if (mgl_w_on()) { mgl_w_put(d_glUniform1f, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform1f((GLint)A(c, 0), AF(c, 1)); }
+static uint32_t l_glUniform1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform1f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform1f") }
 static void d_glUniform1fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1fARB((GLint)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glUniform1fARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform1fARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform1fARB((GLint)A(c, 0), AF(c, 1)); }
+static uint32_t l_glUniform1fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform1fARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform1fARB") }
 static void d_glUniform1fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1fv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform1fv) { if (mgl_w_on()) { mgl_w_put(d_glUniform1fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform1fv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform1fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform1fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform1fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return 0; } LEAF_ELSE("_glUniform1fv") }
 static void d_glUniform1fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform1fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform1fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform1fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform1fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform1fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform1fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return 0; } LEAF_ELSE("_glUniform1fvARB") }
 static void d_glUniform1i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1i((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glUniform1i) { if (mgl_w_on()) { mgl_w_put(d_glUniform1i, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform1i((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glUniform1i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform1i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform1i") }
 static void d_glUniform1iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1iARB((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glUniform1iARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform1iARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform1iARB((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glUniform1iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform1iARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform1iARB") }
 static void d_glUniform1iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1iv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform1iv) { if (mgl_w_on()) { mgl_w_put(d_glUniform1iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform1iv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform1iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform1iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform1iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return 0; } LEAF_ELSE("_glUniform1iv") }
 static void d_glUniform1ivARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform1ivARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform1ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform1ivARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform1ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform1ivARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform1ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return 0; } LEAF_ELSE("_glUniform1ivARB") }
 static void d_glUniform1ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1ui((GLint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glUniform1ui) { if (mgl_w_on()) { mgl_w_put(d_glUniform1ui, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform1ui((GLint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glUniform1ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform1ui, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform1ui") }
 static void d_glUniform1uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform1uiv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform1uiv) { if (mgl_w_on()) { mgl_w_put(d_glUniform1uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform1uiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform1uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return; } mgl_imm_sync(); mgl_glUniform1uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform1uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform1uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 4)); return 0; } LEAF_ELSE("_glUniform1uiv") }
 static void d_glUniform2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2f((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glUniform2f) { if (mgl_w_on()) { mgl_w_put(d_glUniform2f, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform2f((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glUniform2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform2f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform2f") }
 static void d_glUniform2fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glUniform2fARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform2fARB, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform2fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glUniform2fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform2fARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform2fARB") }
 static void d_glUniform2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform2fv) { if (mgl_w_on()) { mgl_w_put(d_glUniform2fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform2fv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform2fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform2fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return 0; } LEAF_ELSE("_glUniform2fv") }
 static void d_glUniform2fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform2fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform2fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform2fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform2fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform2fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform2fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return 0; } LEAF_ELSE("_glUniform2fvARB") }
 static void d_glUniform2i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glUniform2i) { if (mgl_w_on()) { mgl_w_put(d_glUniform2i, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform2i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glUniform2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform2i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform2i") }
 static void d_glUniform2iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glUniform2iARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform2iARB, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform2iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glUniform2iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform2iARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform2iARB") }
 static void d_glUniform2iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2iv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform2iv) { if (mgl_w_on()) { mgl_w_put(d_glUniform2iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform2iv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform2iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform2iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform2iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return 0; } LEAF_ELSE("_glUniform2iv") }
 static void d_glUniform2ivARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform2ivARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform2ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform2ivARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform2ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform2ivARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform2ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return 0; } LEAF_ELSE("_glUniform2ivARB") }
 static void d_glUniform2ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glUniform2ui) { if (mgl_w_on()) { mgl_w_put(d_glUniform2ui, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform2ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glUniform2ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform2ui, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform2ui") }
 static void d_glUniform2uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform2uiv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform2uiv) { if (mgl_w_on()) { mgl_w_put(d_glUniform2uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform2uiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform2uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return; } mgl_imm_sync(); mgl_glUniform2uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform2uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform2uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 8)); return 0; } LEAF_ELSE("_glUniform2uiv") }
 static void d_glUniform3f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3f((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glUniform3f) { if (mgl_w_on()) { mgl_w_put(d_glUniform3f, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform3f((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glUniform3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform3f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform3f") }
 static void d_glUniform3fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glUniform3fARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform3fARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform3fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glUniform3fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform3fARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform3fARB") }
 static void d_glUniform3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform3fv) { if (mgl_w_on()) { mgl_w_put(d_glUniform3fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform3fv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform3fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform3fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return 0; } LEAF_ELSE("_glUniform3fv") }
 static void d_glUniform3fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform3fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform3fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform3fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform3fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform3fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform3fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return 0; } LEAF_ELSE("_glUniform3fvARB") }
 static void d_glUniform3i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glUniform3i) { if (mgl_w_on()) { mgl_w_put(d_glUniform3i, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glUniform3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform3i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform3i") }
 static void d_glUniform3iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glUniform3iARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform3iARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform3iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glUniform3iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform3iARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform3iARB") }
 static void d_glUniform3iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3iv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform3iv) { if (mgl_w_on()) { mgl_w_put(d_glUniform3iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform3iv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform3iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform3iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform3iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return 0; } LEAF_ELSE("_glUniform3iv") }
 static void d_glUniform3ivARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform3ivARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform3ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform3ivARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform3ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform3ivARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform3ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return 0; } LEAF_ELSE("_glUniform3ivARB") }
 static void d_glUniform3ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glUniform3ui) { if (mgl_w_on()) { mgl_w_put(d_glUniform3ui, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform3ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glUniform3ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform3ui, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform3ui") }
 static void d_glUniform3uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform3uiv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform3uiv) { if (mgl_w_on()) { mgl_w_put(d_glUniform3uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform3uiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform3uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return; } mgl_imm_sync(); mgl_glUniform3uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform3uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform3uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 12)); return 0; } LEAF_ELSE("_glUniform3uiv") }
 static void d_glUniform4f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4f((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glUniform4f) { if (mgl_w_on()) { mgl_w_put(d_glUniform4f, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform4f((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glUniform4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform4f, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform4f") }
 static void d_glUniform4fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glUniform4fARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform4fARB, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform4fARB((GLint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glUniform4fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform4fARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform4fARB") }
 static void d_glUniform4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform4fv) { if (mgl_w_on()) { mgl_w_put(d_glUniform4fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform4fv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform4fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4fv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform4fv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniform4fv") }
 static void d_glUniform4fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform4fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform4fvARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform4fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform4fvARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniform4fvARB") }
 static void d_glUniform4i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glUniform4i) { if (mgl_w_on()) { mgl_w_put(d_glUniform4i, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glUniform4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform4i, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform4i") }
 static void d_glUniform4iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glUniform4iARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform4iARB, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform4iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glUniform4iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform4iARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform4iARB") }
 static void d_glUniform4iv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4iv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform4iv) { if (mgl_w_on()) { mgl_w_put(d_glUniform4iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform4iv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform4iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4iv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform4iv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform4iv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniform4iv") }
 static void d_glUniform4ivARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform4ivARB) { if (mgl_w_on()) { mgl_w_put(d_glUniform4ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform4ivARB) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform4ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4ivARB((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform4ivARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform4ivARB, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniform4ivARB") }
 static void d_glUniform4ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
 BRIDGE(m_glUniform4ui) { if (mgl_w_on()) { mgl_w_put(d_glUniform4ui, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniform4ui((GLint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
+static uint32_t l_glUniform4ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniform4ui, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniform4ui") }
 static void d_glUniform4uiv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniform4uiv((GLint)A(c, 0), (GLsizei)A(c, 1), (void *)data); }
-BRIDGE(m_glUniform4uiv) { if (mgl_w_on()) { mgl_w_put(d_glUniform4uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+BRIDGE(m_glUniform4uiv) { if (mgl_w_on() && A(c, 2)) { mgl_w_put(d_glUniform4uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniform4uiv((GLint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
+static uint32_t l_glUniform4uiv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 2)) { mgl_w_put_in(ctx, d_glUniform4uiv, c, 3, gp(A(c, 2)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniform4uiv") }
 static void d_glUniformBlockBinding(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformBlockBinding((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glUniformBlockBinding) { if (mgl_w_on()) { mgl_w_put(d_glUniformBlockBinding, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniformBlockBinding((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glUniformBlockBinding(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniformBlockBinding, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniformBlockBinding") }
 static void d_glUniformBufferEXT(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformBufferEXT((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glUniformBufferEXT) { if (mgl_w_on()) { mgl_w_put(d_glUniformBufferEXT, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUniformBufferEXT((GLuint)A(c, 0), (GLint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glUniformBufferEXT(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUniformBufferEXT, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUniformBufferEXT") }
 static void d_glUniformMatrix2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix2fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniformMatrix2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix2fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniformMatrix2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniformMatrix2fv") }
 static void d_glUniformMatrix2fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix2fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix2fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniformMatrix2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix2fvARB) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix2fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return; } mgl_imm_sync(); mgl_glUniformMatrix2fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix2fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix2fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 16)); return 0; } LEAF_ELSE("_glUniformMatrix2fvARB") }
 static void d_glUniformMatrix2x3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix2x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix2x3fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix2x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return; } mgl_imm_sync(); mgl_glUniformMatrix2x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix2x3fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix2x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return; } mgl_imm_sync(); mgl_glUniformMatrix2x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix2x3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix2x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return 0; } LEAF_ELSE("_glUniformMatrix2x3fv") }
 static void d_glUniformMatrix2x4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix2x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix2x4fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix2x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return; } mgl_imm_sync(); mgl_glUniformMatrix2x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix2x4fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix2x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return; } mgl_imm_sync(); mgl_glUniformMatrix2x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix2x4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix2x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return 0; } LEAF_ELSE("_glUniformMatrix2x4fv") }
 static void d_glUniformMatrix3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix3fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return; } mgl_imm_sync(); mgl_glUniformMatrix3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix3fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return; } mgl_imm_sync(); mgl_glUniformMatrix3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return 0; } LEAF_ELSE("_glUniformMatrix3fv") }
 static void d_glUniformMatrix3fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix3fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix3fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return; } mgl_imm_sync(); mgl_glUniformMatrix3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix3fvARB) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix3fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return; } mgl_imm_sync(); mgl_glUniformMatrix3fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix3fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix3fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 36)); return 0; } LEAF_ELSE("_glUniformMatrix3fvARB") }
 static void d_glUniformMatrix3x2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix3x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix3x2fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix3x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return; } mgl_imm_sync(); mgl_glUniformMatrix3x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix3x2fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix3x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return; } mgl_imm_sync(); mgl_glUniformMatrix3x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix3x2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix3x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 24)); return 0; } LEAF_ELSE("_glUniformMatrix3x2fv") }
 static void d_glUniformMatrix3x4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix3x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix3x4fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix3x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return; } mgl_imm_sync(); mgl_glUniformMatrix3x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix3x4fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix3x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return; } mgl_imm_sync(); mgl_glUniformMatrix3x4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix3x4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix3x4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return 0; } LEAF_ELSE("_glUniformMatrix3x4fv") }
 static void d_glUniformMatrix4fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix4fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return; } mgl_imm_sync(); mgl_glUniformMatrix4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix4fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return; } mgl_imm_sync(); mgl_glUniformMatrix4fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix4fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return 0; } LEAF_ELSE("_glUniformMatrix4fv") }
 static void d_glUniformMatrix4fvARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix4fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return; } mgl_imm_sync(); mgl_glUniformMatrix4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix4fvARB) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix4fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return; } mgl_imm_sync(); mgl_glUniformMatrix4fvARB((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix4fvARB, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 64)); return 0; } LEAF_ELSE("_glUniformMatrix4fvARB") }
 static void d_glUniformMatrix4x2fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix4x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix4x2fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix4x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return; } mgl_imm_sync(); mgl_glUniformMatrix4x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix4x2fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix4x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return; } mgl_imm_sync(); mgl_glUniformMatrix4x2fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix4x2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix4x2fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 32)); return 0; } LEAF_ELSE("_glUniformMatrix4x2fv") }
 static void d_glUniformMatrix4x3fv(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUniformMatrix4x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), (void *)data); }
-BRIDGE(m_glUniformMatrix4x3fv) { if (mgl_w_on()) { mgl_w_put(d_glUniformMatrix4x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return; } mgl_imm_sync(); mgl_glUniformMatrix4x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+BRIDGE(m_glUniformMatrix4x3fv) { if (mgl_w_on() && A(c, 3)) { mgl_w_put(d_glUniformMatrix4x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return; } mgl_imm_sync(); mgl_glUniformMatrix4x3fv((GLint)A(c, 0), (GLsizei)A(c, 1), (GLboolean)A(c, 2), gp(A(c, 3))); }
+static uint32_t l_glUniformMatrix4x3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 3)) { mgl_w_put_in(ctx, d_glUniformMatrix4x3fv, c, 4, gp(A(c, 3)), (size_t)(A(c, 1) * 48)); return 0; } LEAF_ELSE("_glUniformMatrix4x3fv") }
 BRIDGE(m_glUnmapBuffer) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glUnmapBuffer((GLenum)A(c, 0))); }
 BRIDGE(m_glUnmapBufferARB) { mgl_imm_sync(); R32(c, (uint32_t)mgl_glUnmapBufferARB((GLenum)A(c, 0))); }
 static void d_glUseProgram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUseProgram((GLuint)A(c, 0)); }
 BRIDGE(m_glUseProgram) { if (mgl_w_on()) { mgl_w_put(d_glUseProgram, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUseProgram((GLuint)A(c, 0)); }
+static uint32_t l_glUseProgram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUseProgram, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUseProgram") }
 static void d_glUseProgramObjectARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUseProgramObjectARB((GLhandleARB)(uintptr_t)A(c, 0)); }
 BRIDGE(m_glUseProgramObjectARB) { if (mgl_w_on()) { mgl_w_put(d_glUseProgramObjectARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUseProgramObjectARB((GLhandleARB)(uintptr_t)A(c, 0)); }
+static uint32_t l_glUseProgramObjectARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUseProgramObjectARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUseProgramObjectARB") }
 static void d_glUseProgramStages(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glUseProgramStages((GLuint)A(c, 0), (GLbitfield)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glUseProgramStages) { if (mgl_w_on()) { mgl_w_put(d_glUseProgramStages, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glUseProgramStages((GLuint)A(c, 0), (GLbitfield)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glUseProgramStages(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glUseProgramStages, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glUseProgramStages") }
 static void d_glValidateProgram(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glValidateProgram((GLuint)A(c, 0)); }
 BRIDGE(m_glValidateProgram) { if (mgl_w_on()) { mgl_w_put(d_glValidateProgram, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glValidateProgram((GLuint)A(c, 0)); }
+static uint32_t l_glValidateProgram(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glValidateProgram, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glValidateProgram") }
 static void d_glValidateProgramARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glValidateProgramARB((GLhandleARB)(uintptr_t)A(c, 0)); }
 BRIDGE(m_glValidateProgramARB) { if (mgl_w_on()) { mgl_w_put(d_glValidateProgramARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glValidateProgramARB((GLhandleARB)(uintptr_t)A(c, 0)); }
+static uint32_t l_glValidateProgramARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glValidateProgramARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glValidateProgramARB") }
 static void d_glValidateProgramPipeline(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glValidateProgramPipeline((GLuint)A(c, 0)); }
 BRIDGE(m_glValidateProgramPipeline) { if (mgl_w_on()) { mgl_w_put(d_glValidateProgramPipeline, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glValidateProgramPipeline((GLuint)A(c, 0)); }
+static uint32_t l_glValidateProgramPipeline(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glValidateProgramPipeline, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glValidateProgramPipeline") }
 static void d_glVertex2d(struct gcall *c, const void *data) { mgl_glVertex2d(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glVertex2d) { if (mgl_w_on()) { mgl_w_put(d_glVertex2d, c, 4, NULL, (size_t)(0)); return; } mgl_glVertex2d(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glVertex2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex2d, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex2d") }
 BRIDGE(m_glVertex2dv) { mgl_glVertex2dv(gp(A(c, 0))); }
 static void d_glVertex2f(struct gcall *c, const void *data) { mgl_glVertex2f(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glVertex2f) { if (mgl_w_on()) { mgl_w_put(d_glVertex2f, c, 2, NULL, (size_t)(0)); return; } mgl_glVertex2f(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glVertex2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex2f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex2f") }
 static void d_glVertex2fv(struct gcall *c, const void *data) { mgl_glVertex2fv((void *)data); }
-BRIDGE(m_glVertex2fv) { if (mgl_w_on()) { mgl_w_put(d_glVertex2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return; } mgl_glVertex2fv(gp(A(c, 0))); }
+BRIDGE(m_glVertex2fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glVertex2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return; } mgl_glVertex2fv(gp(A(c, 0))); }
+static uint32_t l_glVertex2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glVertex2fv, c, 1, gp(A(c, 0)), (size_t)(8)); return 0; } LEAF_ELSE("_glVertex2fv") }
 static void d_glVertex2i(struct gcall *c, const void *data) { mgl_glVertex2i((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glVertex2i) { if (mgl_w_on()) { mgl_w_put(d_glVertex2i, c, 2, NULL, (size_t)(0)); return; } mgl_glVertex2i((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glVertex2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex2i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex2i") }
 BRIDGE(m_glVertex2iv) { mgl_glVertex2iv(gp(A(c, 0))); }
 static void d_glVertex2s(struct gcall *c, const void *data) { mgl_glVertex2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glVertex2s) { if (mgl_w_on()) { mgl_w_put(d_glVertex2s, c, 2, NULL, (size_t)(0)); return; } mgl_glVertex2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glVertex2s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex2s, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex2s") }
 BRIDGE(m_glVertex2sv) { mgl_glVertex2sv(gp(A(c, 0))); }
 static void d_glVertex3d(struct gcall *c, const void *data) { mgl_glVertex3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glVertex3d) { if (mgl_w_on()) { mgl_w_put(d_glVertex3d, c, 6, NULL, (size_t)(0)); return; } mgl_glVertex3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glVertex3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex3d") }
 BRIDGE(m_glVertex3dv) { mgl_glVertex3dv(gp(A(c, 0))); }
 static void d_glVertex3f(struct gcall *c, const void *data) { mgl_glVertex3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glVertex3f) { if (mgl_w_on()) { mgl_w_put(d_glVertex3f, c, 3, NULL, (size_t)(0)); return; } mgl_glVertex3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glVertex3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex3f") }
 static void d_glVertex3fv(struct gcall *c, const void *data) { mgl_glVertex3fv((void *)data); }
-BRIDGE(m_glVertex3fv) { if (mgl_w_on()) { mgl_w_put(d_glVertex3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glVertex3fv(gp(A(c, 0))); }
+BRIDGE(m_glVertex3fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glVertex3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return; } mgl_glVertex3fv(gp(A(c, 0))); }
+static uint32_t l_glVertex3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glVertex3fv, c, 1, gp(A(c, 0)), (size_t)(12)); return 0; } LEAF_ELSE("_glVertex3fv") }
 static void d_glVertex3i(struct gcall *c, const void *data) { mgl_glVertex3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glVertex3i) { if (mgl_w_on()) { mgl_w_put(d_glVertex3i, c, 3, NULL, (size_t)(0)); return; } mgl_glVertex3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glVertex3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex3i") }
 BRIDGE(m_glVertex3iv) { mgl_glVertex3iv(gp(A(c, 0))); }
 static void d_glVertex3s(struct gcall *c, const void *data) { mgl_glVertex3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glVertex3s) { if (mgl_w_on()) { mgl_w_put(d_glVertex3s, c, 3, NULL, (size_t)(0)); return; } mgl_glVertex3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glVertex3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex3s") }
 BRIDGE(m_glVertex3sv) { mgl_glVertex3sv(gp(A(c, 0))); }
 static void d_glVertex4d(struct gcall *c, const void *data) { mgl_glVertex4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
 BRIDGE(m_glVertex4d) { if (mgl_w_on()) { mgl_w_put(d_glVertex4d, c, 8, NULL, (size_t)(0)); return; } mgl_glVertex4d(AD(c, 0), AD(c, 2), AD(c, 4), AD(c, 6)); }
+static uint32_t l_glVertex4d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex4d, c, 8, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex4d") }
 BRIDGE(m_glVertex4dv) { mgl_glVertex4dv(gp(A(c, 0))); }
 static void d_glVertex4f(struct gcall *c, const void *data) { mgl_glVertex4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glVertex4f) { if (mgl_w_on()) { mgl_w_put(d_glVertex4f, c, 4, NULL, (size_t)(0)); return; } mgl_glVertex4f(AF(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glVertex4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex4f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex4f") }
 static void d_glVertex4fv(struct gcall *c, const void *data) { mgl_glVertex4fv((void *)data); }
-BRIDGE(m_glVertex4fv) { if (mgl_w_on()) { mgl_w_put(d_glVertex4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glVertex4fv(gp(A(c, 0))); }
+BRIDGE(m_glVertex4fv) { if (mgl_w_on() && A(c, 0)) { mgl_w_put(d_glVertex4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return; } mgl_glVertex4fv(gp(A(c, 0))); }
+static uint32_t l_glVertex4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 0)) { mgl_w_put_in(ctx, d_glVertex4fv, c, 1, gp(A(c, 0)), (size_t)(16)); return 0; } LEAF_ELSE("_glVertex4fv") }
 static void d_glVertex4i(struct gcall *c, const void *data) { mgl_glVertex4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glVertex4i) { if (mgl_w_on()) { mgl_w_put(d_glVertex4i, c, 4, NULL, (size_t)(0)); return; } mgl_glVertex4i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glVertex4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex4i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex4i") }
 BRIDGE(m_glVertex4iv) { mgl_glVertex4iv(gp(A(c, 0))); }
 static void d_glVertex4s(struct gcall *c, const void *data) { mgl_glVertex4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glVertex4s) { if (mgl_w_on()) { mgl_w_put(d_glVertex4s, c, 4, NULL, (size_t)(0)); return; } mgl_glVertex4s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glVertex4s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertex4s, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertex4s") }
 BRIDGE(m_glVertex4sv) { mgl_glVertex4sv(gp(A(c, 0))); }
 static void d_glVertexArrayParameteriAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexArrayParameteriAPPLE((GLenum)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glVertexArrayParameteriAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glVertexArrayParameteriAPPLE, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexArrayParameteriAPPLE((GLenum)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glVertexArrayParameteriAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexArrayParameteriAPPLE, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexArrayParameteriAPPLE") }
 BRIDGE(m_glVertexArrayRangeAPPLE) { mgl_imm_sync(); mgl_glVertexArrayRangeAPPLE((GLsizei)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib1dARB(struct gcall *c, const void *data) { mgl_glVertexAttrib1dARB((GLuint)A(c, 0), AD(c, 1)); }
 BRIDGE(m_glVertexAttrib1dARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1dARB, c, 3, NULL, (size_t)(0)); return; } mgl_glVertexAttrib1dARB((GLuint)A(c, 0), AD(c, 1)); }
+static uint32_t l_glVertexAttrib1dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib1dARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib1dARB") }
 BRIDGE(m_glVertexAttrib1dvARB) { mgl_glVertexAttrib1dvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib1f(struct gcall *c, const void *data) { mgl_glVertexAttrib1f((GLuint)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glVertexAttrib1f) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1f, c, 2, NULL, (size_t)(0)); return; } mgl_glVertexAttrib1f((GLuint)A(c, 0), AF(c, 1)); }
+static uint32_t l_glVertexAttrib1f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib1f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib1f") }
 static void d_glVertexAttrib1fARB(struct gcall *c, const void *data) { mgl_glVertexAttrib1fARB((GLuint)A(c, 0), AF(c, 1)); }
 BRIDGE(m_glVertexAttrib1fARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1fARB, c, 2, NULL, (size_t)(0)); return; } mgl_glVertexAttrib1fARB((GLuint)A(c, 0), AF(c, 1)); }
+static uint32_t l_glVertexAttrib1fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib1fARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib1fARB") }
 static void d_glVertexAttrib1fv(struct gcall *c, const void *data) { mgl_glVertexAttrib1fv((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib1fv) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glVertexAttrib1fv((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib1fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glVertexAttrib1fv((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib1fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib1fv, c, 2, gp(A(c, 1)), (size_t)(4)); return 0; } LEAF_ELSE("_glVertexAttrib1fv") }
 static void d_glVertexAttrib1fvARB(struct gcall *c, const void *data) { mgl_glVertexAttrib1fvARB((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib1fvARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glVertexAttrib1fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib1fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return; } mgl_glVertexAttrib1fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib1fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib1fvARB, c, 2, gp(A(c, 1)), (size_t)(4)); return 0; } LEAF_ELSE("_glVertexAttrib1fvARB") }
 static void d_glVertexAttrib1sARB(struct gcall *c, const void *data) { mgl_glVertexAttrib1sARB((GLuint)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glVertexAttrib1sARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib1sARB, c, 2, NULL, (size_t)(0)); return; } mgl_glVertexAttrib1sARB((GLuint)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glVertexAttrib1sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib1sARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib1sARB") }
 BRIDGE(m_glVertexAttrib1svARB) { mgl_glVertexAttrib1svARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib2dARB(struct gcall *c, const void *data) { mgl_glVertexAttrib2dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
 BRIDGE(m_glVertexAttrib2dARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2dARB, c, 5, NULL, (size_t)(0)); return; } mgl_glVertexAttrib2dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3)); }
+static uint32_t l_glVertexAttrib2dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib2dARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib2dARB") }
 BRIDGE(m_glVertexAttrib2dvARB) { mgl_glVertexAttrib2dvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib2f(struct gcall *c, const void *data) { mgl_glVertexAttrib2f((GLuint)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glVertexAttrib2f) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2f, c, 3, NULL, (size_t)(0)); return; } mgl_glVertexAttrib2f((GLuint)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glVertexAttrib2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib2f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib2f") }
 static void d_glVertexAttrib2fARB(struct gcall *c, const void *data) { mgl_glVertexAttrib2fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glVertexAttrib2fARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2fARB, c, 3, NULL, (size_t)(0)); return; } mgl_glVertexAttrib2fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glVertexAttrib2fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib2fARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib2fARB") }
 static void d_glVertexAttrib2fv(struct gcall *c, const void *data) { mgl_glVertexAttrib2fv((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib2fv) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glVertexAttrib2fv((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib2fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glVertexAttrib2fv((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib2fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib2fv, c, 2, gp(A(c, 1)), (size_t)(8)); return 0; } LEAF_ELSE("_glVertexAttrib2fv") }
 static void d_glVertexAttrib2fvARB(struct gcall *c, const void *data) { mgl_glVertexAttrib2fvARB((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib2fvARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glVertexAttrib2fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib2fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return; } mgl_glVertexAttrib2fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib2fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib2fvARB, c, 2, gp(A(c, 1)), (size_t)(8)); return 0; } LEAF_ELSE("_glVertexAttrib2fvARB") }
 static void d_glVertexAttrib2sARB(struct gcall *c, const void *data) { mgl_glVertexAttrib2sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glVertexAttrib2sARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib2sARB, c, 3, NULL, (size_t)(0)); return; } mgl_glVertexAttrib2sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glVertexAttrib2sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib2sARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib2sARB") }
 BRIDGE(m_glVertexAttrib2svARB) { mgl_glVertexAttrib2svARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib3dARB(struct gcall *c, const void *data) { mgl_glVertexAttrib3dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
 BRIDGE(m_glVertexAttrib3dARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3dARB, c, 7, NULL, (size_t)(0)); return; } mgl_glVertexAttrib3dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5)); }
+static uint32_t l_glVertexAttrib3dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib3dARB, c, 7, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib3dARB") }
 BRIDGE(m_glVertexAttrib3dvARB) { mgl_glVertexAttrib3dvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib3f(struct gcall *c, const void *data) { mgl_glVertexAttrib3f((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glVertexAttrib3f) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3f, c, 4, NULL, (size_t)(0)); return; } mgl_glVertexAttrib3f((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glVertexAttrib3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib3f, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib3f") }
 static void d_glVertexAttrib3fARB(struct gcall *c, const void *data) { mgl_glVertexAttrib3fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
 BRIDGE(m_glVertexAttrib3fARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3fARB, c, 4, NULL, (size_t)(0)); return; } mgl_glVertexAttrib3fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3)); }
+static uint32_t l_glVertexAttrib3fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib3fARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib3fARB") }
 static void d_glVertexAttrib3fv(struct gcall *c, const void *data) { mgl_glVertexAttrib3fv((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib3fv) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glVertexAttrib3fv((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib3fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glVertexAttrib3fv((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib3fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib3fv, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glVertexAttrib3fv") }
 static void d_glVertexAttrib3fvARB(struct gcall *c, const void *data) { mgl_glVertexAttrib3fvARB((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib3fvARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glVertexAttrib3fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib3fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return; } mgl_glVertexAttrib3fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib3fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib3fvARB, c, 2, gp(A(c, 1)), (size_t)(12)); return 0; } LEAF_ELSE("_glVertexAttrib3fvARB") }
 static void d_glVertexAttrib3sARB(struct gcall *c, const void *data) { mgl_glVertexAttrib3sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
 BRIDGE(m_glVertexAttrib3sARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib3sARB, c, 4, NULL, (size_t)(0)); return; } mgl_glVertexAttrib3sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3)); }
+static uint32_t l_glVertexAttrib3sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib3sARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib3sARB") }
 BRIDGE(m_glVertexAttrib3svARB) { mgl_glVertexAttrib3svARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4NbvARB) { mgl_imm_sync(); mgl_glVertexAttrib4NbvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4NivARB) { mgl_imm_sync(); mgl_glVertexAttrib4NivARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4NsvARB) { mgl_imm_sync(); mgl_glVertexAttrib4NsvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib4NubARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttrib4NubARB((GLuint)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2), (GLubyte)A(c, 3), (GLubyte)A(c, 4)); }
 BRIDGE(m_glVertexAttrib4NubARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4NubARB, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttrib4NubARB((GLuint)A(c, 0), (GLubyte)A(c, 1), (GLubyte)A(c, 2), (GLubyte)A(c, 3), (GLubyte)A(c, 4)); }
+static uint32_t l_glVertexAttrib4NubARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib4NubARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib4NubARB") }
 BRIDGE(m_glVertexAttrib4NubvARB) { mgl_imm_sync(); mgl_glVertexAttrib4NubvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4NuivARB) { mgl_imm_sync(); mgl_glVertexAttrib4NuivARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4NusvARB) { mgl_imm_sync(); mgl_glVertexAttrib4NusvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4bvARB) { mgl_glVertexAttrib4bvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib4dARB(struct gcall *c, const void *data) { mgl_glVertexAttrib4dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
 BRIDGE(m_glVertexAttrib4dARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4dARB, c, 9, NULL, (size_t)(0)); return; } mgl_glVertexAttrib4dARB((GLuint)A(c, 0), AD(c, 1), AD(c, 3), AD(c, 5), AD(c, 7)); }
+static uint32_t l_glVertexAttrib4dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib4dARB, c, 9, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib4dARB") }
 BRIDGE(m_glVertexAttrib4dvARB) { mgl_glVertexAttrib4dvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib4f(struct gcall *c, const void *data) { mgl_glVertexAttrib4f((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glVertexAttrib4f) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4f, c, 5, NULL, (size_t)(0)); return; } mgl_glVertexAttrib4f((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glVertexAttrib4f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib4f, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib4f") }
 static void d_glVertexAttrib4fARB(struct gcall *c, const void *data) { mgl_glVertexAttrib4fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glVertexAttrib4fARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4fARB, c, 5, NULL, (size_t)(0)); return; } mgl_glVertexAttrib4fARB((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glVertexAttrib4fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib4fARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib4fARB") }
 static void d_glVertexAttrib4fv(struct gcall *c, const void *data) { mgl_glVertexAttrib4fv((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib4fv) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glVertexAttrib4fv((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib4fv) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glVertexAttrib4fv((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib4fv(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib4fv, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glVertexAttrib4fv") }
 static void d_glVertexAttrib4fvARB(struct gcall *c, const void *data) { mgl_glVertexAttrib4fvARB((GLuint)A(c, 0), (void *)data); }
-BRIDGE(m_glVertexAttrib4fvARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glVertexAttrib4fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+BRIDGE(m_glVertexAttrib4fvARB) { if (mgl_w_on() && A(c, 1)) { mgl_w_put(d_glVertexAttrib4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return; } mgl_glVertexAttrib4fvARB((GLuint)A(c, 0), gp(A(c, 1))); }
+static uint32_t l_glVertexAttrib4fvARB(const uint32_t *a) { LEAF_CALL if (ctx && A(c, 1)) { mgl_w_put_in(ctx, d_glVertexAttrib4fvARB, c, 2, gp(A(c, 1)), (size_t)(16)); return 0; } LEAF_ELSE("_glVertexAttrib4fvARB") }
 BRIDGE(m_glVertexAttrib4ivARB) { mgl_glVertexAttrib4ivARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttrib4sARB(struct gcall *c, const void *data) { mgl_glVertexAttrib4sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
 BRIDGE(m_glVertexAttrib4sARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttrib4sARB, c, 5, NULL, (size_t)(0)); return; } mgl_glVertexAttrib4sARB((GLuint)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2), (GLshort)A(c, 3), (GLshort)A(c, 4)); }
+static uint32_t l_glVertexAttrib4sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttrib4sARB, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttrib4sARB") }
 BRIDGE(m_glVertexAttrib4svARB) { mgl_glVertexAttrib4svARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4ubvARB) { mgl_glVertexAttrib4ubvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4uivARB) { mgl_glVertexAttrib4uivARB((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttrib4usvARB) { mgl_glVertexAttrib4usvARB((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribDivisor(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribDivisor((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glVertexAttribDivisor) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribDivisor, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribDivisor((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glVertexAttribDivisor(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribDivisor, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribDivisor") }
 static void d_glVertexAttribDivisorARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribDivisorARB((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glVertexAttribDivisorARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribDivisorARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribDivisorARB((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glVertexAttribDivisorARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribDivisorARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribDivisorARB") }
 static void d_glVertexAttribI1i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI1i((GLuint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glVertexAttribI1i) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI1i, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI1i((GLuint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glVertexAttribI1i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI1i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI1i") }
 BRIDGE(m_glVertexAttribI1iv) { mgl_imm_sync(); mgl_glVertexAttribI1iv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI1ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI1ui((GLuint)A(c, 0), (GLuint)A(c, 1)); }
 BRIDGE(m_glVertexAttribI1ui) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI1ui, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI1ui((GLuint)A(c, 0), (GLuint)A(c, 1)); }
+static uint32_t l_glVertexAttribI1ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI1ui, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI1ui") }
 BRIDGE(m_glVertexAttribI1uiv) { mgl_imm_sync(); mgl_glVertexAttribI1uiv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI2i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI2i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glVertexAttribI2i) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI2i, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI2i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glVertexAttribI2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI2i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI2i") }
 BRIDGE(m_glVertexAttribI2iv) { mgl_imm_sync(); mgl_glVertexAttribI2iv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI2ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI2ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
 BRIDGE(m_glVertexAttribI2ui) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI2ui, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI2ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2)); }
+static uint32_t l_glVertexAttribI2ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI2ui, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI2ui") }
 BRIDGE(m_glVertexAttribI2uiv) { mgl_imm_sync(); mgl_glVertexAttribI2uiv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI3i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI3i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
 BRIDGE(m_glVertexAttribI3i) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI3i, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI3i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3)); }
+static uint32_t l_glVertexAttribI3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI3i, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI3i") }
 BRIDGE(m_glVertexAttribI3iv) { mgl_imm_sync(); mgl_glVertexAttribI3iv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI3ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
 BRIDGE(m_glVertexAttribI3ui) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI3ui, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI3ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3)); }
+static uint32_t l_glVertexAttribI3ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI3ui, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI3ui") }
 BRIDGE(m_glVertexAttribI3uiv) { mgl_imm_sync(); mgl_glVertexAttribI3uiv((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttribI4bv) { mgl_imm_sync(); mgl_glVertexAttribI4bv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI4i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI4i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
 BRIDGE(m_glVertexAttribI4i) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI4i, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI4i((GLuint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2), (GLint)A(c, 3), (GLint)A(c, 4)); }
+static uint32_t l_glVertexAttribI4i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI4i, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI4i") }
 BRIDGE(m_glVertexAttribI4iv) { mgl_imm_sync(); mgl_glVertexAttribI4iv((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttribI4sv) { mgl_imm_sync(); mgl_glVertexAttribI4sv((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttribI4ubv) { mgl_imm_sync(); mgl_glVertexAttribI4ubv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribI4ui(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribI4ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
 BRIDGE(m_glVertexAttribI4ui) { if (mgl_w_on()) { mgl_w_put(d_glVertexAttribI4ui, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribI4ui((GLuint)A(c, 0), (GLuint)A(c, 1), (GLuint)A(c, 2), (GLuint)A(c, 3), (GLuint)A(c, 4)); }
+static uint32_t l_glVertexAttribI4ui(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexAttribI4ui, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribI4ui") }
 BRIDGE(m_glVertexAttribI4uiv) { mgl_imm_sync(); mgl_glVertexAttribI4uiv((GLuint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glVertexAttribI4usv) { mgl_imm_sync(); mgl_glVertexAttribI4usv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glVertexAttribIPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribIPointer((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), mgl_array_ptr(A(c, 4))); }
 BRIDGE(m_glVertexAttribIPointer) { if (mgl_w_on() && mgl_w_array_ok(A(c, 0), A(c, 4))) { mgl_w_put(d_glVertexAttribIPointer, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribIPointer((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLsizei)A(c, 3), mgl_array_ptr(A(c, 4))); }
+static uint32_t l_glVertexAttribIPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(A(c, 0), A(c, 4))) { mgl_w_put_in(ctx, d_glVertexAttribIPointer, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribIPointer") }
 static void d_glVertexAttribPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribPointer((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3), (GLsizei)A(c, 4), mgl_array_ptr(A(c, 5))); }
 BRIDGE(m_glVertexAttribPointer) { if (mgl_w_on() && mgl_w_array_ok(A(c, 0), A(c, 5))) { mgl_w_put(d_glVertexAttribPointer, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribPointer((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3), (GLsizei)A(c, 4), mgl_array_ptr(A(c, 5))); }
+static uint32_t l_glVertexAttribPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(A(c, 0), A(c, 5))) { mgl_w_put_in(ctx, d_glVertexAttribPointer, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribPointer") }
 static void d_glVertexAttribPointerARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexAttribPointerARB((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3), (GLsizei)A(c, 4), mgl_array_ptr(A(c, 5))); }
 BRIDGE(m_glVertexAttribPointerARB) { if (mgl_w_on() && mgl_w_array_ok(A(c, 0), A(c, 5))) { mgl_w_put(d_glVertexAttribPointerARB, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexAttribPointerARB((GLuint)A(c, 0), (GLint)A(c, 1), (GLenum)A(c, 2), (GLboolean)A(c, 3), (GLsizei)A(c, 4), mgl_array_ptr(A(c, 5))); }
+static uint32_t l_glVertexAttribPointerARB(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(A(c, 0), A(c, 5))) { mgl_w_put_in(ctx, d_glVertexAttribPointerARB, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexAttribPointerARB") }
 static void d_glVertexBlendARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexBlendARB((GLint)A(c, 0)); }
 BRIDGE(m_glVertexBlendARB) { if (mgl_w_on()) { mgl_w_put(d_glVertexBlendARB, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexBlendARB((GLint)A(c, 0)); }
+static uint32_t l_glVertexBlendARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexBlendARB, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexBlendARB") }
 static void d_glVertexPointSizefAPPLE(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexPointSizefAPPLE(AF(c, 0)); }
 BRIDGE(m_glVertexPointSizefAPPLE) { if (mgl_w_on()) { mgl_w_put(d_glVertexPointSizefAPPLE, c, 1, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexPointSizefAPPLE(AF(c, 0)); }
+static uint32_t l_glVertexPointSizefAPPLE(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glVertexPointSizefAPPLE, c, 1, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexPointSizefAPPLE") }
 static void d_glVertexPointer(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glVertexPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glVertexPointer) { if (mgl_w_on() && mgl_w_array_ok(0, A(c, 3))) { mgl_w_put(d_glVertexPointer, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glVertexPointer((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glVertexPointer(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(0, A(c, 3))) { mgl_w_put_in(ctx, d_glVertexPointer, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glVertexPointer") }
 static void d_glViewport(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glViewport((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
 BRIDGE(m_glViewport) { if (mgl_w_on()) { mgl_w_put(d_glViewport, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glViewport((GLint)A(c, 0), (GLint)A(c, 1), (GLsizei)A(c, 2), (GLsizei)A(c, 3)); }
+static uint32_t l_glViewport(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glViewport, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glViewport") }
 BRIDGE(m_glViewportArrayv) { mgl_imm_sync(); mgl_glViewportArrayv((GLuint)A(c, 0), (GLsizei)A(c, 1), gp(A(c, 2))); }
 static void d_glViewportIndexedf(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glViewportIndexedf((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
 BRIDGE(m_glViewportIndexedf) { if (mgl_w_on()) { mgl_w_put(d_glViewportIndexedf, c, 5, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glViewportIndexedf((GLuint)A(c, 0), AF(c, 1), AF(c, 2), AF(c, 3), AF(c, 4)); }
+static uint32_t l_glViewportIndexedf(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glViewportIndexedf, c, 5, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glViewportIndexedf") }
 BRIDGE(m_glViewportIndexedfv) { mgl_imm_sync(); mgl_glViewportIndexedfv((GLuint)A(c, 0), gp(A(c, 1))); }
 static void d_glWeightPointerARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWeightPointerARB((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
 BRIDGE(m_glWeightPointerARB) { if (mgl_w_on() && mgl_w_array_ok(~0u, A(c, 3))) { mgl_w_put(d_glWeightPointerARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWeightPointerARB((GLint)A(c, 0), (GLenum)A(c, 1), (GLsizei)A(c, 2), mgl_array_ptr(A(c, 3))); }
+static uint32_t l_glWeightPointerARB(const uint32_t *a) { LEAF_CALL if (ctx && mgl_w_array_ok(~0u, A(c, 3))) { mgl_w_put_in(ctx, d_glWeightPointerARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWeightPointerARB") }
 BRIDGE(m_glWeightbvARB) { mgl_imm_sync(); mgl_glWeightbvARB((GLint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glWeightdvARB) { mgl_imm_sync(); mgl_glWeightdvARB((GLint)A(c, 0), gp(A(c, 1))); }
 BRIDGE(m_glWeightfvARB) { mgl_imm_sync(); mgl_glWeightfvARB((GLint)A(c, 0), gp(A(c, 1))); }
@@ -1536,1046 +2112,1062 @@ BRIDGE(m_glWeightuivARB) { mgl_imm_sync(); mgl_glWeightuivARB((GLint)A(c, 0), gp
 BRIDGE(m_glWeightusvARB) { mgl_imm_sync(); mgl_glWeightusvARB((GLint)A(c, 0), gp(A(c, 1))); }
 static void d_glWindowPos2d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2d(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glWindowPos2d) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2d, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2d(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glWindowPos2d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2d, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2d") }
 static void d_glWindowPos2dARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2dARB(AD(c, 0), AD(c, 2)); }
 BRIDGE(m_glWindowPos2dARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2dARB, c, 4, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2dARB(AD(c, 0), AD(c, 2)); }
+static uint32_t l_glWindowPos2dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2dARB, c, 4, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2dARB") }
 BRIDGE(m_glWindowPos2dv) { mgl_imm_sync(); mgl_glWindowPos2dv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos2dvARB) { mgl_imm_sync(); mgl_glWindowPos2dvARB(gp(A(c, 0))); }
 static void d_glWindowPos2f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2f(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glWindowPos2f) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2f, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2f(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glWindowPos2f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2f, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2f") }
 static void d_glWindowPos2fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2fARB(AF(c, 0), AF(c, 1)); }
 BRIDGE(m_glWindowPos2fARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2fARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2fARB(AF(c, 0), AF(c, 1)); }
+static uint32_t l_glWindowPos2fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2fARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2fARB") }
 BRIDGE(m_glWindowPos2fv) { mgl_imm_sync(); mgl_glWindowPos2fv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos2fvARB) { mgl_imm_sync(); mgl_glWindowPos2fvARB(gp(A(c, 0))); }
 static void d_glWindowPos2i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2i((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glWindowPos2i) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2i, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2i((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glWindowPos2i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2i, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2i") }
 static void d_glWindowPos2iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2iARB((GLint)A(c, 0), (GLint)A(c, 1)); }
 BRIDGE(m_glWindowPos2iARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2iARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2iARB((GLint)A(c, 0), (GLint)A(c, 1)); }
+static uint32_t l_glWindowPos2iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2iARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2iARB") }
 BRIDGE(m_glWindowPos2iv) { mgl_imm_sync(); mgl_glWindowPos2iv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos2ivARB) { mgl_imm_sync(); mgl_glWindowPos2ivARB(gp(A(c, 0))); }
 static void d_glWindowPos2s(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glWindowPos2s) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2s, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2s((GLshort)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glWindowPos2s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2s, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2s") }
 static void d_glWindowPos2sARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos2sARB((GLshort)A(c, 0), (GLshort)A(c, 1)); }
 BRIDGE(m_glWindowPos2sARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos2sARB, c, 2, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos2sARB((GLshort)A(c, 0), (GLshort)A(c, 1)); }
+static uint32_t l_glWindowPos2sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos2sARB, c, 2, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos2sARB") }
 BRIDGE(m_glWindowPos2sv) { mgl_imm_sync(); mgl_glWindowPos2sv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos2svARB) { mgl_imm_sync(); mgl_glWindowPos2svARB(gp(A(c, 0))); }
 static void d_glWindowPos3d(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glWindowPos3d) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3d, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3d(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glWindowPos3d(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3d, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3d") }
 static void d_glWindowPos3dARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3dARB(AD(c, 0), AD(c, 2), AD(c, 4)); }
 BRIDGE(m_glWindowPos3dARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3dARB, c, 6, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3dARB(AD(c, 0), AD(c, 2), AD(c, 4)); }
+static uint32_t l_glWindowPos3dARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3dARB, c, 6, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3dARB") }
 BRIDGE(m_glWindowPos3dv) { mgl_imm_sync(); mgl_glWindowPos3dv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos3dvARB) { mgl_imm_sync(); mgl_glWindowPos3dvARB(gp(A(c, 0))); }
 static void d_glWindowPos3f(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glWindowPos3f) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3f, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3f(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glWindowPos3f(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3f, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3f") }
 static void d_glWindowPos3fARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3fARB(AF(c, 0), AF(c, 1), AF(c, 2)); }
 BRIDGE(m_glWindowPos3fARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3fARB, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3fARB(AF(c, 0), AF(c, 1), AF(c, 2)); }
+static uint32_t l_glWindowPos3fARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3fARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3fARB") }
 BRIDGE(m_glWindowPos3fv) { mgl_imm_sync(); mgl_glWindowPos3fv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos3fvARB) { mgl_imm_sync(); mgl_glWindowPos3fvARB(gp(A(c, 0))); }
 static void d_glWindowPos3i(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glWindowPos3i) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3i, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3i((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glWindowPos3i(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3i, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3i") }
 static void d_glWindowPos3iARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
 BRIDGE(m_glWindowPos3iARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3iARB, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3iARB((GLint)A(c, 0), (GLint)A(c, 1), (GLint)A(c, 2)); }
+static uint32_t l_glWindowPos3iARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3iARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3iARB") }
 BRIDGE(m_glWindowPos3iv) { mgl_imm_sync(); mgl_glWindowPos3iv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos3ivARB) { mgl_imm_sync(); mgl_glWindowPos3ivARB(gp(A(c, 0))); }
 static void d_glWindowPos3s(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glWindowPos3s) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3s, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3s((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glWindowPos3s(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3s, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3s") }
 static void d_glWindowPos3sARB(struct gcall *c, const void *data) { mgl_imm_sync(); mgl_glWindowPos3sARB((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
 BRIDGE(m_glWindowPos3sARB) { if (mgl_w_on()) { mgl_w_put(d_glWindowPos3sARB, c, 3, NULL, (size_t)(0)); return; } mgl_imm_sync(); mgl_glWindowPos3sARB((GLshort)A(c, 0), (GLshort)A(c, 1), (GLshort)A(c, 2)); }
+static uint32_t l_glWindowPos3sARB(const uint32_t *a) { LEAF_CALL if (ctx) { mgl_w_put_in(ctx, d_glWindowPos3sARB, c, 3, NULL, (size_t)(0)); return 0; } LEAF_ELSE("_glWindowPos3sARB") }
 BRIDGE(m_glWindowPos3sv) { mgl_imm_sync(); mgl_glWindowPos3sv(gp(A(c, 0))); }
 BRIDGE(m_glWindowPos3svARB) { mgl_imm_sync(); mgl_glWindowPos3svARB(gp(A(c, 0))); }
 
 static const struct mgl_bridge mgl_generated[] = {
-    {"_glAccum", m_glAccum, 1},
-    {"_glActiveShaderProgram", m_glActiveShaderProgram, 1},
-    {"_glActiveStencilFaceEXT", m_glActiveStencilFaceEXT, 1},
-    {"_glActiveTexture", m_glActiveTexture, 1},
-    {"_glActiveTextureARB", m_glActiveTextureARB, 1},
-    {"_glAlphaFunc", m_glAlphaFunc, 1},
-    {"_glAreTexturesResident", m_glAreTexturesResident, 0},
-    {"_glArrayElement", m_glArrayElement, 1},
-    {"_glAttachObjectARB", m_glAttachObjectARB, 1},
-    {"_glAttachShader", m_glAttachShader, 1},
-    {"_glBegin", m_glBegin, 1},
-    {"_glBeginConditionalRender", m_glBeginConditionalRender, 1},
-    {"_glBeginConditionalRenderNV", m_glBeginConditionalRenderNV, 1},
-    {"_glBeginQuery", m_glBeginQuery, 1},
-    {"_glBeginQueryARB", m_glBeginQueryARB, 1},
-    {"_glBeginTransformFeedback", m_glBeginTransformFeedback, 1},
-    {"_glBindAttribLocation", m_glBindAttribLocation, 0},
-    {"_glBindAttribLocationARB", m_glBindAttribLocationARB, 0},
-    {"_glBindBuffer", m_glBindBuffer, 1},
-    {"_glBindBufferARB", m_glBindBufferARB, 1},
-    {"_glBindBufferBase", m_glBindBufferBase, 1},
-    {"_glBindBufferBaseEXT", m_glBindBufferBaseEXT, 1},
-    {"_glBindBufferOffsetEXT", m_glBindBufferOffsetEXT, 1},
-    {"_glBindBufferRange", m_glBindBufferRange, 1},
-    {"_glBindFragDataLocation", m_glBindFragDataLocation, 0},
-    {"_glBindFragDataLocationEXT", m_glBindFragDataLocationEXT, 0},
-    {"_glBindFramebuffer", m_glBindFramebuffer, 1},
-    {"_glBindFramebufferEXT", m_glBindFramebufferEXT, 1},
-    {"_glBindProgramARB", m_glBindProgramARB, 1},
-    {"_glBindProgramPipeline", m_glBindProgramPipeline, 1},
-    {"_glBindRenderbuffer", m_glBindRenderbuffer, 1},
-    {"_glBindRenderbufferEXT", m_glBindRenderbufferEXT, 1},
-    {"_glBindSampler", m_glBindSampler, 1},
-    {"_glBindTexture", m_glBindTexture, 1},
-    {"_glBindVertexArray", m_glBindVertexArray, 1},
-    {"_glBitmap", m_glBitmap, 0},
-    {"_glBlendColor", m_glBlendColor, 1},
-    {"_glBlendEquation", m_glBlendEquation, 1},
-    {"_glBlendEquationSeparate", m_glBlendEquationSeparate, 1},
-    {"_glBlendEquationSeparateEXT", m_glBlendEquationSeparateEXT, 1},
-    {"_glBlendEquationSeparatei", m_glBlendEquationSeparatei, 1},
-    {"_glBlendEquationi", m_glBlendEquationi, 1},
-    {"_glBlendFunc", m_glBlendFunc, 1},
-    {"_glBlendFuncSeparate", m_glBlendFuncSeparate, 1},
-    {"_glBlendFuncSeparateEXT", m_glBlendFuncSeparateEXT, 1},
-    {"_glBlendFuncSeparatei", m_glBlendFuncSeparatei, 1},
-    {"_glBlendFunci", m_glBlendFunci, 1},
-    {"_glBlitFramebuffer", m_glBlitFramebuffer, 1},
-    {"_glBlitFramebufferEXT", m_glBlitFramebufferEXT, 1},
-    {"_glBufferData", m_glBufferData, 0},
-    {"_glBufferDataARB", m_glBufferDataARB, 0},
-    {"_glBufferParameteriAPPLE", m_glBufferParameteriAPPLE, 1},
-    {"_glBufferSubData", m_glBufferSubData, 0},
-    {"_glBufferSubDataARB", m_glBufferSubDataARB, 0},
-    {"_glCallList", m_glCallList, 1},
-    {"_glCallLists", m_glCallLists, 0},
-    {"_glCheckFramebufferStatus", m_glCheckFramebufferStatus, 0},
-    {"_glCheckFramebufferStatusEXT", m_glCheckFramebufferStatusEXT, 0},
-    {"_glClampColor", m_glClampColor, 1},
-    {"_glClampColorARB", m_glClampColorARB, 1},
-    {"_glClear", m_glClear, 1},
-    {"_glClearAccum", m_glClearAccum, 1},
-    {"_glClearBufferfi", m_glClearBufferfi, 1},
-    {"_glClearBufferfv", m_glClearBufferfv, 0},
-    {"_glClearBufferiv", m_glClearBufferiv, 0},
-    {"_glClearBufferuiv", m_glClearBufferuiv, 0},
-    {"_glClearColor", m_glClearColor, 1},
-    {"_glClearColorIiEXT", m_glClearColorIiEXT, 1},
-    {"_glClearColorIuiEXT", m_glClearColorIuiEXT, 1},
-    {"_glClearDepth", m_glClearDepth, 1},
-    {"_glClearDepthf", m_glClearDepthf, 1},
-    {"_glClearIndex", m_glClearIndex, 1},
-    {"_glClearStencil", m_glClearStencil, 1},
-    {"_glClientActiveTexture", m_glClientActiveTexture, 1},
-    {"_glClientActiveTextureARB", m_glClientActiveTextureARB, 1},
-    {"_glClipPlane", m_glClipPlane, 1},
-    {"_glColor3b", m_glColor3b, 1},
-    {"_glColor3bv", m_glColor3bv, 0},
-    {"_glColor3d", m_glColor3d, 1},
-    {"_glColor3dv", m_glColor3dv, 0},
-    {"_glColor3f", m_glColor3f, 1},
-    {"_glColor3fv", m_glColor3fv, 1},
-    {"_glColor3i", m_glColor3i, 1},
-    {"_glColor3iv", m_glColor3iv, 0},
-    {"_glColor3s", m_glColor3s, 1},
-    {"_glColor3sv", m_glColor3sv, 0},
-    {"_glColor3ub", m_glColor3ub, 1},
-    {"_glColor3ubv", m_glColor3ubv, 1},
-    {"_glColor3ui", m_glColor3ui, 1},
-    {"_glColor3uiv", m_glColor3uiv, 0},
-    {"_glColor3us", m_glColor3us, 1},
-    {"_glColor3usv", m_glColor3usv, 0},
-    {"_glColor4b", m_glColor4b, 1},
-    {"_glColor4bv", m_glColor4bv, 0},
-    {"_glColor4d", m_glColor4d, 1},
-    {"_glColor4dv", m_glColor4dv, 0},
-    {"_glColor4f", m_glColor4f, 1},
-    {"_glColor4fv", m_glColor4fv, 1},
-    {"_glColor4i", m_glColor4i, 1},
-    {"_glColor4iv", m_glColor4iv, 0},
-    {"_glColor4s", m_glColor4s, 1},
-    {"_glColor4sv", m_glColor4sv, 0},
-    {"_glColor4ub", m_glColor4ub, 1},
-    {"_glColor4ubv", m_glColor4ubv, 1},
-    {"_glColor4ui", m_glColor4ui, 1},
-    {"_glColor4uiv", m_glColor4uiv, 0},
-    {"_glColor4us", m_glColor4us, 1},
-    {"_glColor4usv", m_glColor4usv, 0},
-    {"_glColorMask", m_glColorMask, 1},
-    {"_glColorMaskIndexedEXT", m_glColorMaskIndexedEXT, 1},
-    {"_glColorMaski", m_glColorMaski, 1},
-    {"_glColorMaterial", m_glColorMaterial, 1},
-    {"_glColorPointer", m_glColorPointer, 1},
-    {"_glColorSubTable", m_glColorSubTable, 0},
-    {"_glColorTable", m_glColorTable, 0},
-    {"_glColorTableParameterfv", m_glColorTableParameterfv, 0},
-    {"_glColorTableParameteriv", m_glColorTableParameteriv, 0},
-    {"_glCompileShader", m_glCompileShader, 1},
-    {"_glCompileShaderARB", m_glCompileShaderARB, 1},
-    {"_glCompressedTexImage1D", m_glCompressedTexImage1D, 0},
-    {"_glCompressedTexImage2D", m_glCompressedTexImage2D, 0},
-    {"_glCompressedTexImage2DARB", m_glCompressedTexImage2DARB, 0},
-    {"_glCompressedTexImage3D", m_glCompressedTexImage3D, 0},
-    {"_glCompressedTexImage3DARB", m_glCompressedTexImage3DARB, 0},
-    {"_glCompressedTexSubImage1D", m_glCompressedTexSubImage1D, 0},
-    {"_glCompressedTexSubImage2D", m_glCompressedTexSubImage2D, 0},
-    {"_glCompressedTexSubImage3D", m_glCompressedTexSubImage3D, 0},
-    {"_glConvolutionFilter1D", m_glConvolutionFilter1D, 0},
-    {"_glConvolutionFilter2D", m_glConvolutionFilter2D, 0},
-    {"_glConvolutionParameterf", m_glConvolutionParameterf, 1},
-    {"_glConvolutionParameterfv", m_glConvolutionParameterfv, 0},
-    {"_glConvolutionParameteri", m_glConvolutionParameteri, 1},
-    {"_glConvolutionParameteriv", m_glConvolutionParameteriv, 0},
-    {"_glCopyBufferSubData", m_glCopyBufferSubData, 1},
-    {"_glCopyColorSubTable", m_glCopyColorSubTable, 1},
-    {"_glCopyColorTable", m_glCopyColorTable, 1},
-    {"_glCopyConvolutionFilter1D", m_glCopyConvolutionFilter1D, 1},
-    {"_glCopyConvolutionFilter2D", m_glCopyConvolutionFilter2D, 1},
-    {"_glCopyPixels", m_glCopyPixels, 1},
-    {"_glCopyTexImage1D", m_glCopyTexImage1D, 1},
-    {"_glCopyTexImage2D", m_glCopyTexImage2D, 1},
-    {"_glCopyTexSubImage1D", m_glCopyTexSubImage1D, 1},
-    {"_glCopyTexSubImage2D", m_glCopyTexSubImage2D, 1},
-    {"_glCopyTexSubImage3D", m_glCopyTexSubImage3D, 1},
-    {"_glCreateProgram", m_glCreateProgram, 0},
-    {"_glCreateProgramObjectARB", m_glCreateProgramObjectARB, 0},
-    {"_glCreateShader", m_glCreateShader, 0},
-    {"_glCreateShaderObjectARB", m_glCreateShaderObjectARB, 0},
-    {"_glCullFace", m_glCullFace, 1},
-    {"_glDeleteBuffers", m_glDeleteBuffers, 0},
-    {"_glDeleteBuffersARB", m_glDeleteBuffersARB, 0},
-    {"_glDeleteFramebuffers", m_glDeleteFramebuffers, 0},
-    {"_glDeleteFramebuffersEXT", m_glDeleteFramebuffersEXT, 0},
-    {"_glDeleteLists", m_glDeleteLists, 1},
-    {"_glDeleteObjectARB", m_glDeleteObjectARB, 1},
-    {"_glDeleteProgram", m_glDeleteProgram, 1},
-    {"_glDeleteProgramPipelines", m_glDeleteProgramPipelines, 0},
-    {"_glDeleteProgramsARB", m_glDeleteProgramsARB, 0},
-    {"_glDeleteQueries", m_glDeleteQueries, 0},
-    {"_glDeleteQueriesARB", m_glDeleteQueriesARB, 0},
-    {"_glDeleteRenderbuffers", m_glDeleteRenderbuffers, 0},
-    {"_glDeleteRenderbuffersEXT", m_glDeleteRenderbuffersEXT, 0},
-    {"_glDeleteSamplers", m_glDeleteSamplers, 0},
-    {"_glDeleteShader", m_glDeleteShader, 1},
-    {"_glDeleteTextures", m_glDeleteTextures, 0},
-    {"_glDeleteVertexArrays", m_glDeleteVertexArrays, 0},
-    {"_glDepthBoundsEXT", m_glDepthBoundsEXT, 1},
-    {"_glDepthFunc", m_glDepthFunc, 1},
-    {"_glDepthMask", m_glDepthMask, 1},
-    {"_glDepthRange", m_glDepthRange, 1},
-    {"_glDepthRangeArrayv", m_glDepthRangeArrayv, 0},
-    {"_glDepthRangeIndexed", m_glDepthRangeIndexed, 1},
-    {"_glDepthRangef", m_glDepthRangef, 1},
-    {"_glDetachObjectARB", m_glDetachObjectARB, 1},
-    {"_glDetachShader", m_glDetachShader, 1},
-    {"_glDisable", m_glDisable, 1},
-    {"_glDisableClientState", m_glDisableClientState, 1},
-    {"_glDisableIndexedEXT", m_glDisableIndexedEXT, 1},
-    {"_glDisableVertexAttribAPPLE", m_glDisableVertexAttribAPPLE, 1},
-    {"_glDisableVertexAttribArray", m_glDisableVertexAttribArray, 1},
-    {"_glDisableVertexAttribArrayARB", m_glDisableVertexAttribArrayARB, 1},
-    {"_glDisablei", m_glDisablei, 1},
-    {"_glDrawArrays", m_glDrawArrays, 1},
-    {"_glDrawArraysInstanced", m_glDrawArraysInstanced, 1},
-    {"_glDrawArraysInstancedARB", m_glDrawArraysInstancedARB, 1},
-    {"_glDrawBuffer", m_glDrawBuffer, 1},
-    {"_glDrawBuffers", m_glDrawBuffers, 1},
-    {"_glDrawBuffersARB", m_glDrawBuffersARB, 1},
-    {"_glDrawElements", m_glDrawElements, 1},
-    {"_glDrawElementsBaseVertex", m_glDrawElementsBaseVertex, 1},
-    {"_glDrawElementsInstanced", m_glDrawElementsInstanced, 1},
-    {"_glDrawElementsInstancedARB", m_glDrawElementsInstancedARB, 1},
-    {"_glDrawElementsInstancedBaseVertex", m_glDrawElementsInstancedBaseVertex, 1},
-    {"_glDrawPixels", m_glDrawPixels, 0},
-    {"_glDrawRangeElements", m_glDrawRangeElements, 1},
-    {"_glDrawRangeElementsBaseVertex", m_glDrawRangeElementsBaseVertex, 1},
-    {"_glEdgeFlag", m_glEdgeFlag, 1},
-    {"_glEdgeFlagPointer", m_glEdgeFlagPointer, 1},
-    {"_glEdgeFlagv", m_glEdgeFlagv, 0},
-    {"_glEnable", m_glEnable, 1},
-    {"_glEnableClientState", m_glEnableClientState, 1},
-    {"_glEnableIndexedEXT", m_glEnableIndexedEXT, 1},
-    {"_glEnableVertexAttribAPPLE", m_glEnableVertexAttribAPPLE, 1},
-    {"_glEnableVertexAttribArray", m_glEnableVertexAttribArray, 1},
-    {"_glEnableVertexAttribArrayARB", m_glEnableVertexAttribArrayARB, 1},
-    {"_glEnablei", m_glEnablei, 1},
-    {"_glEnd", m_glEnd, 1},
-    {"_glEndConditionalRender", m_glEndConditionalRender, 1},
-    {"_glEndConditionalRenderNV", m_glEndConditionalRenderNV, 1},
-    {"_glEndList", m_glEndList, 1},
-    {"_glEndQuery", m_glEndQuery, 1},
-    {"_glEndQueryARB", m_glEndQueryARB, 1},
-    {"_glEndTransformFeedback", m_glEndTransformFeedback, 1},
-    {"_glEvalCoord1d", m_glEvalCoord1d, 1},
-    {"_glEvalCoord1dv", m_glEvalCoord1dv, 0},
-    {"_glEvalCoord1f", m_glEvalCoord1f, 1},
-    {"_glEvalCoord1fv", m_glEvalCoord1fv, 0},
-    {"_glEvalCoord2d", m_glEvalCoord2d, 1},
-    {"_glEvalCoord2dv", m_glEvalCoord2dv, 0},
-    {"_glEvalCoord2f", m_glEvalCoord2f, 1},
-    {"_glEvalCoord2fv", m_glEvalCoord2fv, 0},
-    {"_glEvalMesh1", m_glEvalMesh1, 1},
-    {"_glEvalMesh2", m_glEvalMesh2, 1},
-    {"_glEvalPoint1", m_glEvalPoint1, 1},
-    {"_glEvalPoint2", m_glEvalPoint2, 1},
-    {"_glFeedbackBuffer", m_glFeedbackBuffer, 0},
-    {"_glFinish", m_glFinish, 0},
-    {"_glFinishRenderAPPLE", m_glFinishRenderAPPLE, 0},
-    {"_glFlush", m_glFlush, 0},
-    {"_glFlushMappedBufferRange", m_glFlushMappedBufferRange, 1},
-    {"_glFlushMappedBufferRangeAPPLE", m_glFlushMappedBufferRangeAPPLE, 1},
-    {"_glFlushRenderAPPLE", m_glFlushRenderAPPLE, 0},
-    {"_glFlushVertexArrayRangeAPPLE", m_glFlushVertexArrayRangeAPPLE, 0},
-    {"_glFogCoordPointer", m_glFogCoordPointer, 1},
-    {"_glFogCoordPointerEXT", m_glFogCoordPointerEXT, 1},
-    {"_glFogCoordd", m_glFogCoordd, 1},
-    {"_glFogCoorddEXT", m_glFogCoorddEXT, 1},
-    {"_glFogCoorddv", m_glFogCoorddv, 0},
-    {"_glFogCoorddvEXT", m_glFogCoorddvEXT, 0},
-    {"_glFogCoordf", m_glFogCoordf, 1},
-    {"_glFogCoordfEXT", m_glFogCoordfEXT, 1},
-    {"_glFogCoordfv", m_glFogCoordfv, 1},
-    {"_glFogCoordfvEXT", m_glFogCoordfvEXT, 0},
-    {"_glFogf", m_glFogf, 1},
-    {"_glFogfv", m_glFogfv, 1},
-    {"_glFogi", m_glFogi, 1},
-    {"_glFogiv", m_glFogiv, 1},
-    {"_glFramebufferRenderbuffer", m_glFramebufferRenderbuffer, 1},
-    {"_glFramebufferRenderbufferEXT", m_glFramebufferRenderbufferEXT, 1},
-    {"_glFramebufferTexture", m_glFramebufferTexture, 1},
-    {"_glFramebufferTexture1D", m_glFramebufferTexture1D, 1},
-    {"_glFramebufferTexture2D", m_glFramebufferTexture2D, 1},
-    {"_glFramebufferTexture2DEXT", m_glFramebufferTexture2DEXT, 1},
-    {"_glFramebufferTexture3D", m_glFramebufferTexture3D, 1},
-    {"_glFramebufferTextureFaceEXT", m_glFramebufferTextureFaceEXT, 1},
-    {"_glFramebufferTextureLayer", m_glFramebufferTextureLayer, 1},
-    {"_glFrontFace", m_glFrontFace, 1},
-    {"_glFrustum", m_glFrustum, 1},
-    {"_glGenBuffers", m_glGenBuffers, 0},
-    {"_glGenBuffersARB", m_glGenBuffersARB, 0},
-    {"_glGenFramebuffers", m_glGenFramebuffers, 0},
-    {"_glGenFramebuffersEXT", m_glGenFramebuffersEXT, 0},
-    {"_glGenLists", m_glGenLists, 0},
-    {"_glGenProgramPipelines", m_glGenProgramPipelines, 0},
-    {"_glGenProgramsARB", m_glGenProgramsARB, 0},
-    {"_glGenQueries", m_glGenQueries, 0},
-    {"_glGenQueriesARB", m_glGenQueriesARB, 0},
-    {"_glGenRenderbuffers", m_glGenRenderbuffers, 0},
-    {"_glGenRenderbuffersEXT", m_glGenRenderbuffersEXT, 0},
-    {"_glGenSamplers", m_glGenSamplers, 0},
-    {"_glGenTextures", m_glGenTextures, 0},
-    {"_glGenVertexArrays", m_glGenVertexArrays, 0},
-    {"_glGenerateMipmap", m_glGenerateMipmap, 1},
-    {"_glGenerateMipmapEXT", m_glGenerateMipmapEXT, 1},
-    {"_glGetActiveAttrib", m_glGetActiveAttrib, 0},
-    {"_glGetActiveAttribARB", m_glGetActiveAttribARB, 0},
-    {"_glGetActiveUniform", m_glGetActiveUniform, 0},
-    {"_glGetActiveUniformARB", m_glGetActiveUniformARB, 0},
-    {"_glGetActiveUniformBlockName", m_glGetActiveUniformBlockName, 0},
-    {"_glGetActiveUniformBlockiv", m_glGetActiveUniformBlockiv, 0},
-    {"_glGetActiveUniformName", m_glGetActiveUniformName, 0},
-    {"_glGetActiveUniformsiv", m_glGetActiveUniformsiv, 0},
-    {"_glGetAttachedShaders", m_glGetAttachedShaders, 0},
-    {"_glGetAttribLocation", m_glGetAttribLocation, 0},
-    {"_glGetAttribLocationARB", m_glGetAttribLocationARB, 0},
-    {"_glGetBooleanIndexedvEXT", m_glGetBooleanIndexedvEXT, 0},
-    {"_glGetBooleani_v", m_glGetBooleani_v, 0},
-    {"_glGetBooleanv", m_glGetBooleanv, 0},
-    {"_glGetBufferParameteriv", m_glGetBufferParameteriv, 0},
-    {"_glGetBufferSubData", m_glGetBufferSubData, 0},
-    {"_glGetClipPlane", m_glGetClipPlane, 0},
-    {"_glGetColorTable", m_glGetColorTable, 0},
-    {"_glGetColorTableParameterfv", m_glGetColorTableParameterfv, 0},
-    {"_glGetColorTableParameteriv", m_glGetColorTableParameteriv, 0},
-    {"_glGetCompressedTexImage", m_glGetCompressedTexImage, 0},
-    {"_glGetConvolutionFilter", m_glGetConvolutionFilter, 0},
-    {"_glGetConvolutionParameterfv", m_glGetConvolutionParameterfv, 0},
-    {"_glGetConvolutionParameteriv", m_glGetConvolutionParameteriv, 0},
-    {"_glGetDoublei_v", m_glGetDoublei_v, 0},
-    {"_glGetDoublev", m_glGetDoublev, 0},
-    {"_glGetError", m_glGetError, 0},
-    {"_glGetFloati_v", m_glGetFloati_v, 0},
-    {"_glGetFloatv", m_glGetFloatv, 0},
-    {"_glGetFragDataLocation", m_glGetFragDataLocation, 0},
-    {"_glGetFramebufferAttachmentParameteriv", m_glGetFramebufferAttachmentParameteriv, 0},
-    {"_glGetHandleARB", m_glGetHandleARB, 0},
-    {"_glGetHistogram", m_glGetHistogram, 0},
-    {"_glGetHistogramParameterfv", m_glGetHistogramParameterfv, 0},
-    {"_glGetHistogramParameteriv", m_glGetHistogramParameteriv, 0},
-    {"_glGetInfoLogARB", m_glGetInfoLogARB, 0},
-    {"_glGetInteger64i_v", m_glGetInteger64i_v, 0},
-    {"_glGetInteger64v", m_glGetInteger64v, 0},
-    {"_glGetIntegerIndexedvEXT", m_glGetIntegerIndexedvEXT, 0},
-    {"_glGetIntegeri_v", m_glGetIntegeri_v, 0},
-    {"_glGetIntegerv", m_glGetIntegerv, 0},
-    {"_glGetLightfv", m_glGetLightfv, 0},
-    {"_glGetLightiv", m_glGetLightiv, 0},
-    {"_glGetMapdv", m_glGetMapdv, 0},
-    {"_glGetMapfv", m_glGetMapfv, 0},
-    {"_glGetMapiv", m_glGetMapiv, 0},
-    {"_glGetMaterialfv", m_glGetMaterialfv, 0},
-    {"_glGetMaterialiv", m_glGetMaterialiv, 0},
-    {"_glGetMinmax", m_glGetMinmax, 0},
-    {"_glGetMinmaxParameterfv", m_glGetMinmaxParameterfv, 0},
-    {"_glGetMinmaxParameteriv", m_glGetMinmaxParameteriv, 0},
-    {"_glGetObjectParameterfvARB", m_glGetObjectParameterfvARB, 0},
-    {"_glGetObjectParameterivAPPLE", m_glGetObjectParameterivAPPLE, 0},
-    {"_glGetObjectParameterivARB", m_glGetObjectParameterivARB, 0},
-    {"_glGetPixelMapfv", m_glGetPixelMapfv, 0},
-    {"_glGetPixelMapuiv", m_glGetPixelMapuiv, 0},
-    {"_glGetPixelMapusv", m_glGetPixelMapusv, 0},
-    {"_glGetPolygonStipple", m_glGetPolygonStipple, 0},
-    {"_glGetProgramEnvParameterdvARB", m_glGetProgramEnvParameterdvARB, 0},
-    {"_glGetProgramEnvParameterfvARB", m_glGetProgramEnvParameterfvARB, 0},
-    {"_glGetProgramInfoLog", m_glGetProgramInfoLog, 0},
-    {"_glGetProgramLocalParameterdvARB", m_glGetProgramLocalParameterdvARB, 0},
-    {"_glGetProgramLocalParameterfvARB", m_glGetProgramLocalParameterfvARB, 0},
-    {"_glGetProgramPipelineInfoLog", m_glGetProgramPipelineInfoLog, 0},
-    {"_glGetProgramPipelineiv", m_glGetProgramPipelineiv, 0},
-    {"_glGetProgramStringARB", m_glGetProgramStringARB, 0},
-    {"_glGetProgramiv", m_glGetProgramiv, 0},
-    {"_glGetProgramivARB", m_glGetProgramivARB, 0},
-    {"_glGetQueryObjecti64v", m_glGetQueryObjecti64v, 0},
-    {"_glGetQueryObjectiv", m_glGetQueryObjectiv, 0},
-    {"_glGetQueryObjectivARB", m_glGetQueryObjectivARB, 0},
-    {"_glGetQueryObjectui64v", m_glGetQueryObjectui64v, 0},
-    {"_glGetQueryObjectuiv", m_glGetQueryObjectuiv, 0},
-    {"_glGetQueryObjectuivARB", m_glGetQueryObjectuivARB, 0},
-    {"_glGetQueryiv", m_glGetQueryiv, 0},
-    {"_glGetQueryivARB", m_glGetQueryivARB, 0},
-    {"_glGetRenderbufferParameteriv", m_glGetRenderbufferParameteriv, 0},
-    {"_glGetSamplerParameterfv", m_glGetSamplerParameterfv, 0},
-    {"_glGetSamplerParameteriv", m_glGetSamplerParameteriv, 0},
-    {"_glGetSeparableFilter", m_glGetSeparableFilter, 0},
-    {"_glGetShaderInfoLog", m_glGetShaderInfoLog, 0},
-    {"_glGetShaderSource", m_glGetShaderSource, 0},
-    {"_glGetShaderSourceARB", m_glGetShaderSourceARB, 0},
-    {"_glGetShaderiv", m_glGetShaderiv, 0},
-    {"_glGetTexEnvfv", m_glGetTexEnvfv, 0},
-    {"_glGetTexEnviv", m_glGetTexEnviv, 0},
-    {"_glGetTexGendv", m_glGetTexGendv, 0},
-    {"_glGetTexGenfv", m_glGetTexGenfv, 0},
-    {"_glGetTexGeniv", m_glGetTexGeniv, 0},
-    {"_glGetTexImage", m_glGetTexImage, 0},
-    {"_glGetTexLevelParameterfv", m_glGetTexLevelParameterfv, 0},
-    {"_glGetTexLevelParameteriv", m_glGetTexLevelParameteriv, 0},
-    {"_glGetTexParameterIiv", m_glGetTexParameterIiv, 0},
-    {"_glGetTexParameterIuiv", m_glGetTexParameterIuiv, 0},
-    {"_glGetTexParameterfv", m_glGetTexParameterfv, 0},
-    {"_glGetTexParameteriv", m_glGetTexParameteriv, 0},
-    {"_glGetTransformFeedbackVarying", m_glGetTransformFeedbackVarying, 0},
-    {"_glGetUniformBlockIndex", m_glGetUniformBlockIndex, 0},
-    {"_glGetUniformBufferSizeEXT", m_glGetUniformBufferSizeEXT, 0},
-    {"_glGetUniformLocation", m_glGetUniformLocation, 0},
-    {"_glGetUniformLocationARB", m_glGetUniformLocationARB, 0},
-    {"_glGetUniformOffsetEXT", m_glGetUniformOffsetEXT, 0},
-    {"_glGetUniformfv", m_glGetUniformfv, 0},
-    {"_glGetUniformfvARB", m_glGetUniformfvARB, 0},
-    {"_glGetUniformiv", m_glGetUniformiv, 0},
-    {"_glGetUniformivARB", m_glGetUniformivARB, 0},
-    {"_glGetUniformuiv", m_glGetUniformuiv, 0},
-    {"_glGetVertexAttribIiv", m_glGetVertexAttribIiv, 0},
-    {"_glGetVertexAttribIuiv", m_glGetVertexAttribIuiv, 0},
-    {"_glGetVertexAttribdvARB", m_glGetVertexAttribdvARB, 0},
-    {"_glGetVertexAttribfv", m_glGetVertexAttribfv, 0},
-    {"_glGetVertexAttribfvARB", m_glGetVertexAttribfvARB, 0},
-    {"_glGetVertexAttribiv", m_glGetVertexAttribiv, 0},
-    {"_glGetVertexAttribivARB", m_glGetVertexAttribivARB, 0},
-    {"_glHint", m_glHint, 1},
-    {"_glHistogram", m_glHistogram, 1},
-    {"_glIndexMask", m_glIndexMask, 1},
-    {"_glIndexPointer", m_glIndexPointer, 1},
-    {"_glIndexd", m_glIndexd, 1},
-    {"_glIndexdv", m_glIndexdv, 0},
-    {"_glIndexf", m_glIndexf, 1},
-    {"_glIndexfv", m_glIndexfv, 0},
-    {"_glIndexi", m_glIndexi, 1},
-    {"_glIndexiv", m_glIndexiv, 0},
-    {"_glIndexs", m_glIndexs, 1},
-    {"_glIndexsv", m_glIndexsv, 0},
-    {"_glIndexub", m_glIndexub, 1},
-    {"_glIndexubv", m_glIndexubv, 0},
-    {"_glInitNames", m_glInitNames, 1},
-    {"_glInterleavedArrays", m_glInterleavedArrays, 1},
-    {"_glIsBuffer", m_glIsBuffer, 0},
-    {"_glIsEnabled", m_glIsEnabled, 0},
-    {"_glIsEnabledIndexedEXT", m_glIsEnabledIndexedEXT, 0},
-    {"_glIsEnabledi", m_glIsEnabledi, 0},
-    {"_glIsFramebuffer", m_glIsFramebuffer, 0},
-    {"_glIsList", m_glIsList, 0},
-    {"_glIsProgram", m_glIsProgram, 0},
-    {"_glIsProgramARB", m_glIsProgramARB, 0},
-    {"_glIsProgramPipeline", m_glIsProgramPipeline, 0},
-    {"_glIsQuery", m_glIsQuery, 0},
-    {"_glIsRenderbuffer", m_glIsRenderbuffer, 0},
-    {"_glIsSampler", m_glIsSampler, 0},
-    {"_glIsShader", m_glIsShader, 0},
-    {"_glIsTexture", m_glIsTexture, 0},
-    {"_glIsVertexArray", m_glIsVertexArray, 0},
-    {"_glIsVertexAttribEnabledAPPLE", m_glIsVertexAttribEnabledAPPLE, 0},
-    {"_glLightModelf", m_glLightModelf, 1},
-    {"_glLightModelfv", m_glLightModelfv, 1},
-    {"_glLightModeli", m_glLightModeli, 1},
-    {"_glLightModeliv", m_glLightModeliv, 1},
-    {"_glLightf", m_glLightf, 1},
-    {"_glLightfv", m_glLightfv, 1},
-    {"_glLighti", m_glLighti, 1},
-    {"_glLightiv", m_glLightiv, 1},
-    {"_glLineStipple", m_glLineStipple, 1},
-    {"_glLineWidth", m_glLineWidth, 1},
-    {"_glLinkProgram", m_glLinkProgram, 1},
-    {"_glLinkProgramARB", m_glLinkProgramARB, 1},
-    {"_glListBase", m_glListBase, 1},
-    {"_glLoadIdentity", m_glLoadIdentity, 1},
-    {"_glLoadMatrixd", m_glLoadMatrixd, 1},
-    {"_glLoadMatrixf", m_glLoadMatrixf, 1},
-    {"_glLoadName", m_glLoadName, 1},
-    {"_glLoadTransposeMatrixd", m_glLoadTransposeMatrixd, 0},
-    {"_glLoadTransposeMatrixdARB", m_glLoadTransposeMatrixdARB, 0},
-    {"_glLoadTransposeMatrixf", m_glLoadTransposeMatrixf, 1},
-    {"_glLoadTransposeMatrixfARB", m_glLoadTransposeMatrixfARB, 0},
-    {"_glLogicOp", m_glLogicOp, 1},
-    {"_glMap1d", m_glMap1d, 0},
-    {"_glMap1f", m_glMap1f, 0},
-    {"_glMap2d", m_glMap2d, 0},
-    {"_glMap2f", m_glMap2f, 0},
-    {"_glMapGrid1d", m_glMapGrid1d, 1},
-    {"_glMapGrid1f", m_glMapGrid1f, 1},
-    {"_glMapGrid2d", m_glMapGrid2d, 1},
-    {"_glMapGrid2f", m_glMapGrid2f, 1},
-    {"_glMapVertexAttrib1dAPPLE", m_glMapVertexAttrib1dAPPLE, 0},
-    {"_glMapVertexAttrib1fAPPLE", m_glMapVertexAttrib1fAPPLE, 0},
-    {"_glMapVertexAttrib2dAPPLE", m_glMapVertexAttrib2dAPPLE, 0},
-    {"_glMapVertexAttrib2fAPPLE", m_glMapVertexAttrib2fAPPLE, 0},
-    {"_glMaterialf", m_glMaterialf, 1},
-    {"_glMaterialfv", m_glMaterialfv, 1},
-    {"_glMateriali", m_glMateriali, 1},
-    {"_glMaterialiv", m_glMaterialiv, 1},
-    {"_glMatrixMode", m_glMatrixMode, 1},
-    {"_glMinmax", m_glMinmax, 1},
-    {"_glMultMatrixd", m_glMultMatrixd, 1},
-    {"_glMultMatrixf", m_glMultMatrixf, 1},
-    {"_glMultTransposeMatrixd", m_glMultTransposeMatrixd, 0},
-    {"_glMultTransposeMatrixdARB", m_glMultTransposeMatrixdARB, 0},
-    {"_glMultTransposeMatrixf", m_glMultTransposeMatrixf, 1},
-    {"_glMultTransposeMatrixfARB", m_glMultTransposeMatrixfARB, 0},
-    {"_glMultiDrawArrays", m_glMultiDrawArrays, 0},
-    {"_glMultiTexCoord1d", m_glMultiTexCoord1d, 1},
-    {"_glMultiTexCoord1dARB", m_glMultiTexCoord1dARB, 1},
-    {"_glMultiTexCoord1dv", m_glMultiTexCoord1dv, 0},
-    {"_glMultiTexCoord1dvARB", m_glMultiTexCoord1dvARB, 0},
-    {"_glMultiTexCoord1f", m_glMultiTexCoord1f, 1},
-    {"_glMultiTexCoord1fARB", m_glMultiTexCoord1fARB, 1},
-    {"_glMultiTexCoord1fv", m_glMultiTexCoord1fv, 1},
-    {"_glMultiTexCoord1fvARB", m_glMultiTexCoord1fvARB, 1},
-    {"_glMultiTexCoord1i", m_glMultiTexCoord1i, 1},
-    {"_glMultiTexCoord1iARB", m_glMultiTexCoord1iARB, 1},
-    {"_glMultiTexCoord1iv", m_glMultiTexCoord1iv, 0},
-    {"_glMultiTexCoord1ivARB", m_glMultiTexCoord1ivARB, 0},
-    {"_glMultiTexCoord1s", m_glMultiTexCoord1s, 1},
-    {"_glMultiTexCoord1sARB", m_glMultiTexCoord1sARB, 1},
-    {"_glMultiTexCoord1sv", m_glMultiTexCoord1sv, 0},
-    {"_glMultiTexCoord1svARB", m_glMultiTexCoord1svARB, 0},
-    {"_glMultiTexCoord2d", m_glMultiTexCoord2d, 1},
-    {"_glMultiTexCoord2dARB", m_glMultiTexCoord2dARB, 1},
-    {"_glMultiTexCoord2dv", m_glMultiTexCoord2dv, 0},
-    {"_glMultiTexCoord2dvARB", m_glMultiTexCoord2dvARB, 0},
-    {"_glMultiTexCoord2f", m_glMultiTexCoord2f, 1},
-    {"_glMultiTexCoord2fARB", m_glMultiTexCoord2fARB, 1},
-    {"_glMultiTexCoord2fv", m_glMultiTexCoord2fv, 1},
-    {"_glMultiTexCoord2fvARB", m_glMultiTexCoord2fvARB, 1},
-    {"_glMultiTexCoord2i", m_glMultiTexCoord2i, 1},
-    {"_glMultiTexCoord2iARB", m_glMultiTexCoord2iARB, 1},
-    {"_glMultiTexCoord2iv", m_glMultiTexCoord2iv, 0},
-    {"_glMultiTexCoord2ivARB", m_glMultiTexCoord2ivARB, 0},
-    {"_glMultiTexCoord2s", m_glMultiTexCoord2s, 1},
-    {"_glMultiTexCoord2sARB", m_glMultiTexCoord2sARB, 1},
-    {"_glMultiTexCoord2sv", m_glMultiTexCoord2sv, 0},
-    {"_glMultiTexCoord2svARB", m_glMultiTexCoord2svARB, 0},
-    {"_glMultiTexCoord3d", m_glMultiTexCoord3d, 1},
-    {"_glMultiTexCoord3dARB", m_glMultiTexCoord3dARB, 1},
-    {"_glMultiTexCoord3dv", m_glMultiTexCoord3dv, 0},
-    {"_glMultiTexCoord3dvARB", m_glMultiTexCoord3dvARB, 0},
-    {"_glMultiTexCoord3f", m_glMultiTexCoord3f, 1},
-    {"_glMultiTexCoord3fARB", m_glMultiTexCoord3fARB, 1},
-    {"_glMultiTexCoord3fv", m_glMultiTexCoord3fv, 1},
-    {"_glMultiTexCoord3fvARB", m_glMultiTexCoord3fvARB, 1},
-    {"_glMultiTexCoord3i", m_glMultiTexCoord3i, 1},
-    {"_glMultiTexCoord3iARB", m_glMultiTexCoord3iARB, 1},
-    {"_glMultiTexCoord3iv", m_glMultiTexCoord3iv, 0},
-    {"_glMultiTexCoord3ivARB", m_glMultiTexCoord3ivARB, 0},
-    {"_glMultiTexCoord3s", m_glMultiTexCoord3s, 1},
-    {"_glMultiTexCoord3sARB", m_glMultiTexCoord3sARB, 1},
-    {"_glMultiTexCoord3sv", m_glMultiTexCoord3sv, 0},
-    {"_glMultiTexCoord3svARB", m_glMultiTexCoord3svARB, 0},
-    {"_glMultiTexCoord4d", m_glMultiTexCoord4d, 1},
-    {"_glMultiTexCoord4dARB", m_glMultiTexCoord4dARB, 1},
-    {"_glMultiTexCoord4dv", m_glMultiTexCoord4dv, 0},
-    {"_glMultiTexCoord4dvARB", m_glMultiTexCoord4dvARB, 0},
-    {"_glMultiTexCoord4f", m_glMultiTexCoord4f, 1},
-    {"_glMultiTexCoord4fARB", m_glMultiTexCoord4fARB, 1},
-    {"_glMultiTexCoord4fv", m_glMultiTexCoord4fv, 1},
-    {"_glMultiTexCoord4fvARB", m_glMultiTexCoord4fvARB, 1},
-    {"_glMultiTexCoord4i", m_glMultiTexCoord4i, 1},
-    {"_glMultiTexCoord4iARB", m_glMultiTexCoord4iARB, 1},
-    {"_glMultiTexCoord4iv", m_glMultiTexCoord4iv, 0},
-    {"_glMultiTexCoord4ivARB", m_glMultiTexCoord4ivARB, 0},
-    {"_glMultiTexCoord4s", m_glMultiTexCoord4s, 1},
-    {"_glMultiTexCoord4sARB", m_glMultiTexCoord4sARB, 1},
-    {"_glMultiTexCoord4sv", m_glMultiTexCoord4sv, 0},
-    {"_glMultiTexCoord4svARB", m_glMultiTexCoord4svARB, 0},
-    {"_glNewList", m_glNewList, 1},
-    {"_glNormal3b", m_glNormal3b, 1},
-    {"_glNormal3bv", m_glNormal3bv, 0},
-    {"_glNormal3d", m_glNormal3d, 1},
-    {"_glNormal3dv", m_glNormal3dv, 0},
-    {"_glNormal3f", m_glNormal3f, 1},
-    {"_glNormal3fv", m_glNormal3fv, 1},
-    {"_glNormal3i", m_glNormal3i, 1},
-    {"_glNormal3iv", m_glNormal3iv, 0},
-    {"_glNormal3s", m_glNormal3s, 1},
-    {"_glNormal3sv", m_glNormal3sv, 0},
-    {"_glNormalPointer", m_glNormalPointer, 1},
-    {"_glObjectPurgeableAPPLE", m_glObjectPurgeableAPPLE, 0},
-    {"_glObjectUnpurgeableAPPLE", m_glObjectUnpurgeableAPPLE, 0},
-    {"_glOrtho", m_glOrtho, 1},
-    {"_glPassThrough", m_glPassThrough, 1},
-    {"_glPixelMapfv", m_glPixelMapfv, 0},
-    {"_glPixelMapuiv", m_glPixelMapuiv, 0},
-    {"_glPixelMapusv", m_glPixelMapusv, 0},
-    {"_glPixelStoref", m_glPixelStoref, 1},
-    {"_glPixelStorei", m_glPixelStorei, 1},
-    {"_glPixelTransferf", m_glPixelTransferf, 1},
-    {"_glPixelTransferi", m_glPixelTransferi, 1},
-    {"_glPixelZoom", m_glPixelZoom, 1},
-    {"_glPointParameterf", m_glPointParameterf, 1},
-    {"_glPointParameterfARB", m_glPointParameterfARB, 1},
-    {"_glPointParameterfv", m_glPointParameterfv, 1},
-    {"_glPointParameterfvARB", m_glPointParameterfvARB, 0},
-    {"_glPointParameteri", m_glPointParameteri, 1},
-    {"_glPointParameteriNV", m_glPointParameteriNV, 1},
-    {"_glPointParameteriv", m_glPointParameteriv, 1},
-    {"_glPointParameterivNV", m_glPointParameterivNV, 0},
-    {"_glPointSize", m_glPointSize, 1},
-    {"_glPointSizePointerAPPLE", m_glPointSizePointerAPPLE, 1},
-    {"_glPolygonMode", m_glPolygonMode, 1},
-    {"_glPolygonOffset", m_glPolygonOffset, 1},
-    {"_glPolygonStipple", m_glPolygonStipple, 0},
-    {"_glPopAttrib", m_glPopAttrib, 1},
-    {"_glPopClientAttrib", m_glPopClientAttrib, 1},
-    {"_glPopMatrix", m_glPopMatrix, 1},
-    {"_glPopName", m_glPopName, 1},
-    {"_glPrimitiveRestartIndex", m_glPrimitiveRestartIndex, 1},
-    {"_glPrioritizeTextures", m_glPrioritizeTextures, 0},
-    {"_glProgramEnvParameter4dARB", m_glProgramEnvParameter4dARB, 1},
-    {"_glProgramEnvParameter4dvARB", m_glProgramEnvParameter4dvARB, 1},
-    {"_glProgramEnvParameter4fARB", m_glProgramEnvParameter4fARB, 1},
-    {"_glProgramEnvParameter4fvARB", m_glProgramEnvParameter4fvARB, 1},
-    {"_glProgramEnvParameters4fvEXT", m_glProgramEnvParameters4fvEXT, 1},
-    {"_glProgramLocalParameter4dARB", m_glProgramLocalParameter4dARB, 1},
-    {"_glProgramLocalParameter4dvARB", m_glProgramLocalParameter4dvARB, 1},
-    {"_glProgramLocalParameter4fARB", m_glProgramLocalParameter4fARB, 1},
-    {"_glProgramLocalParameter4fvARB", m_glProgramLocalParameter4fvARB, 1},
-    {"_glProgramLocalParameters4fvEXT", m_glProgramLocalParameters4fvEXT, 1},
-    {"_glProgramParameteri", m_glProgramParameteri, 1},
-    {"_glProgramStringARB", m_glProgramStringARB, 0},
-    {"_glProgramUniform1f", m_glProgramUniform1f, 1},
-    {"_glProgramUniform1fv", m_glProgramUniform1fv, 1},
-    {"_glProgramUniform1i", m_glProgramUniform1i, 1},
-    {"_glProgramUniform1iv", m_glProgramUniform1iv, 1},
-    {"_glProgramUniform1ui", m_glProgramUniform1ui, 1},
-    {"_glProgramUniform1uiv", m_glProgramUniform1uiv, 1},
-    {"_glProgramUniform2f", m_glProgramUniform2f, 1},
-    {"_glProgramUniform2fv", m_glProgramUniform2fv, 1},
-    {"_glProgramUniform2i", m_glProgramUniform2i, 1},
-    {"_glProgramUniform2iv", m_glProgramUniform2iv, 1},
-    {"_glProgramUniform2ui", m_glProgramUniform2ui, 1},
-    {"_glProgramUniform2uiv", m_glProgramUniform2uiv, 1},
-    {"_glProgramUniform3f", m_glProgramUniform3f, 1},
-    {"_glProgramUniform3fv", m_glProgramUniform3fv, 1},
-    {"_glProgramUniform3i", m_glProgramUniform3i, 1},
-    {"_glProgramUniform3iv", m_glProgramUniform3iv, 1},
-    {"_glProgramUniform3ui", m_glProgramUniform3ui, 1},
-    {"_glProgramUniform3uiv", m_glProgramUniform3uiv, 1},
-    {"_glProgramUniform4f", m_glProgramUniform4f, 1},
-    {"_glProgramUniform4fv", m_glProgramUniform4fv, 1},
-    {"_glProgramUniform4i", m_glProgramUniform4i, 1},
-    {"_glProgramUniform4iv", m_glProgramUniform4iv, 1},
-    {"_glProgramUniform4ui", m_glProgramUniform4ui, 1},
-    {"_glProgramUniform4uiv", m_glProgramUniform4uiv, 1},
-    {"_glProgramUniformMatrix2fv", m_glProgramUniformMatrix2fv, 1},
-    {"_glProgramUniformMatrix2x3fv", m_glProgramUniformMatrix2x3fv, 1},
-    {"_glProgramUniformMatrix2x4fv", m_glProgramUniformMatrix2x4fv, 1},
-    {"_glProgramUniformMatrix3fv", m_glProgramUniformMatrix3fv, 1},
-    {"_glProgramUniformMatrix3x2fv", m_glProgramUniformMatrix3x2fv, 1},
-    {"_glProgramUniformMatrix3x4fv", m_glProgramUniformMatrix3x4fv, 1},
-    {"_glProgramUniformMatrix4fv", m_glProgramUniformMatrix4fv, 1},
-    {"_glProgramUniformMatrix4x2fv", m_glProgramUniformMatrix4x2fv, 1},
-    {"_glProgramUniformMatrix4x3fv", m_glProgramUniformMatrix4x3fv, 1},
-    {"_glProvokingVertex", m_glProvokingVertex, 1},
-    {"_glProvokingVertexEXT", m_glProvokingVertexEXT, 1},
-    {"_glPushAttrib", m_glPushAttrib, 1},
-    {"_glPushClientAttrib", m_glPushClientAttrib, 1},
-    {"_glPushMatrix", m_glPushMatrix, 1},
-    {"_glPushName", m_glPushName, 1},
-    {"_glRasterPos2d", m_glRasterPos2d, 1},
-    {"_glRasterPos2dv", m_glRasterPos2dv, 0},
-    {"_glRasterPos2f", m_glRasterPos2f, 1},
-    {"_glRasterPos2fv", m_glRasterPos2fv, 0},
-    {"_glRasterPos2i", m_glRasterPos2i, 1},
-    {"_glRasterPos2iv", m_glRasterPos2iv, 0},
-    {"_glRasterPos2s", m_glRasterPos2s, 1},
-    {"_glRasterPos2sv", m_glRasterPos2sv, 0},
-    {"_glRasterPos3d", m_glRasterPos3d, 1},
-    {"_glRasterPos3dv", m_glRasterPos3dv, 0},
-    {"_glRasterPos3f", m_glRasterPos3f, 1},
-    {"_glRasterPos3fv", m_glRasterPos3fv, 0},
-    {"_glRasterPos3i", m_glRasterPos3i, 1},
-    {"_glRasterPos3iv", m_glRasterPos3iv, 0},
-    {"_glRasterPos3s", m_glRasterPos3s, 1},
-    {"_glRasterPos3sv", m_glRasterPos3sv, 0},
-    {"_glRasterPos4d", m_glRasterPos4d, 1},
-    {"_glRasterPos4dv", m_glRasterPos4dv, 0},
-    {"_glRasterPos4f", m_glRasterPos4f, 1},
-    {"_glRasterPos4fv", m_glRasterPos4fv, 0},
-    {"_glRasterPos4i", m_glRasterPos4i, 1},
-    {"_glRasterPos4iv", m_glRasterPos4iv, 0},
-    {"_glRasterPos4s", m_glRasterPos4s, 1},
-    {"_glRasterPos4sv", m_glRasterPos4sv, 0},
-    {"_glReadBuffer", m_glReadBuffer, 1},
-    {"_glReadPixels", m_glReadPixels, 0},
-    {"_glRectd", m_glRectd, 1},
-    {"_glRectdv", m_glRectdv, 0},
-    {"_glRectf", m_glRectf, 1},
-    {"_glRectfv", m_glRectfv, 0},
-    {"_glRecti", m_glRecti, 1},
-    {"_glRectiv", m_glRectiv, 0},
-    {"_glRects", m_glRects, 1},
-    {"_glRectsv", m_glRectsv, 0},
-    {"_glRenderMode", m_glRenderMode, 0},
-    {"_glRenderbufferStorage", m_glRenderbufferStorage, 1},
-    {"_glRenderbufferStorageEXT", m_glRenderbufferStorageEXT, 1},
-    {"_glRenderbufferStorageMultisample", m_glRenderbufferStorageMultisample, 1},
-    {"_glRenderbufferStorageMultisampleEXT", m_glRenderbufferStorageMultisampleEXT, 1},
-    {"_glResetHistogram", m_glResetHistogram, 1},
-    {"_glResetMinmax", m_glResetMinmax, 1},
-    {"_glRotated", m_glRotated, 1},
-    {"_glRotatef", m_glRotatef, 1},
-    {"_glSampleCoverage", m_glSampleCoverage, 1},
-    {"_glSampleMaski", m_glSampleMaski, 1},
-    {"_glSamplerParameterf", m_glSamplerParameterf, 1},
-    {"_glSamplerParameterfv", m_glSamplerParameterfv, 1},
-    {"_glSamplerParameteri", m_glSamplerParameteri, 1},
-    {"_glSamplerParameteriv", m_glSamplerParameteriv, 1},
-    {"_glScaled", m_glScaled, 1},
-    {"_glScalef", m_glScalef, 1},
-    {"_glScissor", m_glScissor, 1},
-    {"_glScissorArrayv", m_glScissorArrayv, 0},
-    {"_glScissorIndexed", m_glScissorIndexed, 1},
-    {"_glScissorIndexedv", m_glScissorIndexedv, 0},
-    {"_glSecondaryColor3b", m_glSecondaryColor3b, 1},
-    {"_glSecondaryColor3bEXT", m_glSecondaryColor3bEXT, 1},
-    {"_glSecondaryColor3bv", m_glSecondaryColor3bv, 0},
-    {"_glSecondaryColor3bvEXT", m_glSecondaryColor3bvEXT, 0},
-    {"_glSecondaryColor3d", m_glSecondaryColor3d, 1},
-    {"_glSecondaryColor3dEXT", m_glSecondaryColor3dEXT, 1},
-    {"_glSecondaryColor3dv", m_glSecondaryColor3dv, 0},
-    {"_glSecondaryColor3dvEXT", m_glSecondaryColor3dvEXT, 0},
-    {"_glSecondaryColor3f", m_glSecondaryColor3f, 1},
-    {"_glSecondaryColor3fEXT", m_glSecondaryColor3fEXT, 1},
-    {"_glSecondaryColor3fv", m_glSecondaryColor3fv, 1},
-    {"_glSecondaryColor3fvEXT", m_glSecondaryColor3fvEXT, 0},
-    {"_glSecondaryColor3i", m_glSecondaryColor3i, 1},
-    {"_glSecondaryColor3iEXT", m_glSecondaryColor3iEXT, 1},
-    {"_glSecondaryColor3iv", m_glSecondaryColor3iv, 0},
-    {"_glSecondaryColor3ivEXT", m_glSecondaryColor3ivEXT, 0},
-    {"_glSecondaryColor3s", m_glSecondaryColor3s, 1},
-    {"_glSecondaryColor3sEXT", m_glSecondaryColor3sEXT, 1},
-    {"_glSecondaryColor3sv", m_glSecondaryColor3sv, 0},
-    {"_glSecondaryColor3svEXT", m_glSecondaryColor3svEXT, 0},
-    {"_glSecondaryColor3ub", m_glSecondaryColor3ub, 1},
-    {"_glSecondaryColor3ubEXT", m_glSecondaryColor3ubEXT, 1},
-    {"_glSecondaryColor3ubv", m_glSecondaryColor3ubv, 0},
-    {"_glSecondaryColor3ubvEXT", m_glSecondaryColor3ubvEXT, 0},
-    {"_glSecondaryColor3ui", m_glSecondaryColor3ui, 1},
-    {"_glSecondaryColor3uiEXT", m_glSecondaryColor3uiEXT, 1},
-    {"_glSecondaryColor3uiv", m_glSecondaryColor3uiv, 0},
-    {"_glSecondaryColor3uivEXT", m_glSecondaryColor3uivEXT, 0},
-    {"_glSecondaryColor3us", m_glSecondaryColor3us, 1},
-    {"_glSecondaryColor3usEXT", m_glSecondaryColor3usEXT, 1},
-    {"_glSecondaryColor3usv", m_glSecondaryColor3usv, 0},
-    {"_glSecondaryColor3usvEXT", m_glSecondaryColor3usvEXT, 0},
-    {"_glSecondaryColorPointer", m_glSecondaryColorPointer, 1},
-    {"_glSecondaryColorPointerEXT", m_glSecondaryColorPointerEXT, 1},
-    {"_glSelectBuffer", m_glSelectBuffer, 0},
-    {"_glSeparableFilter2D", m_glSeparableFilter2D, 0},
-    {"_glShadeModel", m_glShadeModel, 1},
-    {"_glStencilFunc", m_glStencilFunc, 1},
-    {"_glStencilFuncSeparate", m_glStencilFuncSeparate, 1},
-    {"_glStencilFuncSeparateATI", m_glStencilFuncSeparateATI, 1},
-    {"_glStencilMask", m_glStencilMask, 1},
-    {"_glStencilMaskSeparate", m_glStencilMaskSeparate, 1},
-    {"_glStencilOp", m_glStencilOp, 1},
-    {"_glStencilOpSeparate", m_glStencilOpSeparate, 1},
-    {"_glStencilOpSeparateATI", m_glStencilOpSeparateATI, 1},
-    {"_glTexBuffer", m_glTexBuffer, 1},
-    {"_glTexCoord1d", m_glTexCoord1d, 1},
-    {"_glTexCoord1dv", m_glTexCoord1dv, 0},
-    {"_glTexCoord1f", m_glTexCoord1f, 1},
-    {"_glTexCoord1fv", m_glTexCoord1fv, 1},
-    {"_glTexCoord1i", m_glTexCoord1i, 1},
-    {"_glTexCoord1iv", m_glTexCoord1iv, 0},
-    {"_glTexCoord1s", m_glTexCoord1s, 1},
-    {"_glTexCoord1sv", m_glTexCoord1sv, 0},
-    {"_glTexCoord2d", m_glTexCoord2d, 1},
-    {"_glTexCoord2dv", m_glTexCoord2dv, 0},
-    {"_glTexCoord2f", m_glTexCoord2f, 1},
-    {"_glTexCoord2fv", m_glTexCoord2fv, 1},
-    {"_glTexCoord2i", m_glTexCoord2i, 1},
-    {"_glTexCoord2iv", m_glTexCoord2iv, 0},
-    {"_glTexCoord2s", m_glTexCoord2s, 1},
-    {"_glTexCoord2sv", m_glTexCoord2sv, 0},
-    {"_glTexCoord3d", m_glTexCoord3d, 1},
-    {"_glTexCoord3dv", m_glTexCoord3dv, 0},
-    {"_glTexCoord3f", m_glTexCoord3f, 1},
-    {"_glTexCoord3fv", m_glTexCoord3fv, 1},
-    {"_glTexCoord3i", m_glTexCoord3i, 1},
-    {"_glTexCoord3iv", m_glTexCoord3iv, 0},
-    {"_glTexCoord3s", m_glTexCoord3s, 1},
-    {"_glTexCoord3sv", m_glTexCoord3sv, 0},
-    {"_glTexCoord4d", m_glTexCoord4d, 1},
-    {"_glTexCoord4dv", m_glTexCoord4dv, 0},
-    {"_glTexCoord4f", m_glTexCoord4f, 1},
-    {"_glTexCoord4fv", m_glTexCoord4fv, 1},
-    {"_glTexCoord4i", m_glTexCoord4i, 1},
-    {"_glTexCoord4iv", m_glTexCoord4iv, 0},
-    {"_glTexCoord4s", m_glTexCoord4s, 1},
-    {"_glTexCoord4sv", m_glTexCoord4sv, 0},
-    {"_glTexCoordPointer", m_glTexCoordPointer, 1},
-    {"_glTexEnvf", m_glTexEnvf, 1},
-    {"_glTexEnvfv", m_glTexEnvfv, 1},
-    {"_glTexEnvi", m_glTexEnvi, 1},
-    {"_glTexEnviv", m_glTexEnviv, 1},
-    {"_glTexGend", m_glTexGend, 1},
-    {"_glTexGendv", m_glTexGendv, 1},
-    {"_glTexGenf", m_glTexGenf, 1},
-    {"_glTexGenfv", m_glTexGenfv, 1},
-    {"_glTexGeni", m_glTexGeni, 1},
-    {"_glTexGeniv", m_glTexGeniv, 1},
-    {"_glTexImage1D", m_glTexImage1D, 0},
-    {"_glTexImage2D", m_glTexImage2D, 0},
-    {"_glTexImage2DMultisample", m_glTexImage2DMultisample, 1},
-    {"_glTexImage3D", m_glTexImage3D, 0},
-    {"_glTexParameterIiv", m_glTexParameterIiv, 0},
-    {"_glTexParameterIuiv", m_glTexParameterIuiv, 0},
-    {"_glTexParameterf", m_glTexParameterf, 1},
-    {"_glTexParameterfv", m_glTexParameterfv, 1},
-    {"_glTexParameteri", m_glTexParameteri, 1},
-    {"_glTexParameteriv", m_glTexParameteriv, 1},
-    {"_glTexStorage1D", m_glTexStorage1D, 1},
-    {"_glTexStorage2D", m_glTexStorage2D, 1},
-    {"_glTexStorage3D", m_glTexStorage3D, 1},
-    {"_glTexSubImage1D", m_glTexSubImage1D, 0},
-    {"_glTexSubImage2D", m_glTexSubImage2D, 0},
-    {"_glTexSubImage3D", m_glTexSubImage3D, 0},
-    {"_glTextureBarrierNV", m_glTextureBarrierNV, 1},
-    {"_glTextureRangeAPPLE", m_glTextureRangeAPPLE, 0},
-    {"_glTranslated", m_glTranslated, 1},
-    {"_glTranslatef", m_glTranslatef, 1},
-    {"_glUniform1f", m_glUniform1f, 1},
-    {"_glUniform1fARB", m_glUniform1fARB, 1},
-    {"_glUniform1fv", m_glUniform1fv, 1},
-    {"_glUniform1fvARB", m_glUniform1fvARB, 1},
-    {"_glUniform1i", m_glUniform1i, 1},
-    {"_glUniform1iARB", m_glUniform1iARB, 1},
-    {"_glUniform1iv", m_glUniform1iv, 1},
-    {"_glUniform1ivARB", m_glUniform1ivARB, 1},
-    {"_glUniform1ui", m_glUniform1ui, 1},
-    {"_glUniform1uiv", m_glUniform1uiv, 1},
-    {"_glUniform2f", m_glUniform2f, 1},
-    {"_glUniform2fARB", m_glUniform2fARB, 1},
-    {"_glUniform2fv", m_glUniform2fv, 1},
-    {"_glUniform2fvARB", m_glUniform2fvARB, 1},
-    {"_glUniform2i", m_glUniform2i, 1},
-    {"_glUniform2iARB", m_glUniform2iARB, 1},
-    {"_glUniform2iv", m_glUniform2iv, 1},
-    {"_glUniform2ivARB", m_glUniform2ivARB, 1},
-    {"_glUniform2ui", m_glUniform2ui, 1},
-    {"_glUniform2uiv", m_glUniform2uiv, 1},
-    {"_glUniform3f", m_glUniform3f, 1},
-    {"_glUniform3fARB", m_glUniform3fARB, 1},
-    {"_glUniform3fv", m_glUniform3fv, 1},
-    {"_glUniform3fvARB", m_glUniform3fvARB, 1},
-    {"_glUniform3i", m_glUniform3i, 1},
-    {"_glUniform3iARB", m_glUniform3iARB, 1},
-    {"_glUniform3iv", m_glUniform3iv, 1},
-    {"_glUniform3ivARB", m_glUniform3ivARB, 1},
-    {"_glUniform3ui", m_glUniform3ui, 1},
-    {"_glUniform3uiv", m_glUniform3uiv, 1},
-    {"_glUniform4f", m_glUniform4f, 1},
-    {"_glUniform4fARB", m_glUniform4fARB, 1},
-    {"_glUniform4fv", m_glUniform4fv, 1},
-    {"_glUniform4fvARB", m_glUniform4fvARB, 1},
-    {"_glUniform4i", m_glUniform4i, 1},
-    {"_glUniform4iARB", m_glUniform4iARB, 1},
-    {"_glUniform4iv", m_glUniform4iv, 1},
-    {"_glUniform4ivARB", m_glUniform4ivARB, 1},
-    {"_glUniform4ui", m_glUniform4ui, 1},
-    {"_glUniform4uiv", m_glUniform4uiv, 1},
-    {"_glUniformBlockBinding", m_glUniformBlockBinding, 1},
-    {"_glUniformBufferEXT", m_glUniformBufferEXT, 1},
-    {"_glUniformMatrix2fv", m_glUniformMatrix2fv, 1},
-    {"_glUniformMatrix2fvARB", m_glUniformMatrix2fvARB, 1},
-    {"_glUniformMatrix2x3fv", m_glUniformMatrix2x3fv, 1},
-    {"_glUniformMatrix2x4fv", m_glUniformMatrix2x4fv, 1},
-    {"_glUniformMatrix3fv", m_glUniformMatrix3fv, 1},
-    {"_glUniformMatrix3fvARB", m_glUniformMatrix3fvARB, 1},
-    {"_glUniformMatrix3x2fv", m_glUniformMatrix3x2fv, 1},
-    {"_glUniformMatrix3x4fv", m_glUniformMatrix3x4fv, 1},
-    {"_glUniformMatrix4fv", m_glUniformMatrix4fv, 1},
-    {"_glUniformMatrix4fvARB", m_glUniformMatrix4fvARB, 1},
-    {"_glUniformMatrix4x2fv", m_glUniformMatrix4x2fv, 1},
-    {"_glUniformMatrix4x3fv", m_glUniformMatrix4x3fv, 1},
-    {"_glUnmapBuffer", m_glUnmapBuffer, 0},
-    {"_glUnmapBufferARB", m_glUnmapBufferARB, 0},
-    {"_glUseProgram", m_glUseProgram, 1},
-    {"_glUseProgramObjectARB", m_glUseProgramObjectARB, 1},
-    {"_glUseProgramStages", m_glUseProgramStages, 1},
-    {"_glValidateProgram", m_glValidateProgram, 1},
-    {"_glValidateProgramARB", m_glValidateProgramARB, 1},
-    {"_glValidateProgramPipeline", m_glValidateProgramPipeline, 1},
-    {"_glVertex2d", m_glVertex2d, 1},
-    {"_glVertex2dv", m_glVertex2dv, 0},
-    {"_glVertex2f", m_glVertex2f, 1},
-    {"_glVertex2fv", m_glVertex2fv, 1},
-    {"_glVertex2i", m_glVertex2i, 1},
-    {"_glVertex2iv", m_glVertex2iv, 0},
-    {"_glVertex2s", m_glVertex2s, 1},
-    {"_glVertex2sv", m_glVertex2sv, 0},
-    {"_glVertex3d", m_glVertex3d, 1},
-    {"_glVertex3dv", m_glVertex3dv, 0},
-    {"_glVertex3f", m_glVertex3f, 1},
-    {"_glVertex3fv", m_glVertex3fv, 1},
-    {"_glVertex3i", m_glVertex3i, 1},
-    {"_glVertex3iv", m_glVertex3iv, 0},
-    {"_glVertex3s", m_glVertex3s, 1},
-    {"_glVertex3sv", m_glVertex3sv, 0},
-    {"_glVertex4d", m_glVertex4d, 1},
-    {"_glVertex4dv", m_glVertex4dv, 0},
-    {"_glVertex4f", m_glVertex4f, 1},
-    {"_glVertex4fv", m_glVertex4fv, 1},
-    {"_glVertex4i", m_glVertex4i, 1},
-    {"_glVertex4iv", m_glVertex4iv, 0},
-    {"_glVertex4s", m_glVertex4s, 1},
-    {"_glVertex4sv", m_glVertex4sv, 0},
-    {"_glVertexArrayParameteriAPPLE", m_glVertexArrayParameteriAPPLE, 1},
-    {"_glVertexArrayRangeAPPLE", m_glVertexArrayRangeAPPLE, 0},
-    {"_glVertexAttrib1dARB", m_glVertexAttrib1dARB, 1},
-    {"_glVertexAttrib1dvARB", m_glVertexAttrib1dvARB, 0},
-    {"_glVertexAttrib1f", m_glVertexAttrib1f, 1},
-    {"_glVertexAttrib1fARB", m_glVertexAttrib1fARB, 1},
-    {"_glVertexAttrib1fv", m_glVertexAttrib1fv, 1},
-    {"_glVertexAttrib1fvARB", m_glVertexAttrib1fvARB, 1},
-    {"_glVertexAttrib1sARB", m_glVertexAttrib1sARB, 1},
-    {"_glVertexAttrib1svARB", m_glVertexAttrib1svARB, 0},
-    {"_glVertexAttrib2dARB", m_glVertexAttrib2dARB, 1},
-    {"_glVertexAttrib2dvARB", m_glVertexAttrib2dvARB, 0},
-    {"_glVertexAttrib2f", m_glVertexAttrib2f, 1},
-    {"_glVertexAttrib2fARB", m_glVertexAttrib2fARB, 1},
-    {"_glVertexAttrib2fv", m_glVertexAttrib2fv, 1},
-    {"_glVertexAttrib2fvARB", m_glVertexAttrib2fvARB, 1},
-    {"_glVertexAttrib2sARB", m_glVertexAttrib2sARB, 1},
-    {"_glVertexAttrib2svARB", m_glVertexAttrib2svARB, 0},
-    {"_glVertexAttrib3dARB", m_glVertexAttrib3dARB, 1},
-    {"_glVertexAttrib3dvARB", m_glVertexAttrib3dvARB, 0},
-    {"_glVertexAttrib3f", m_glVertexAttrib3f, 1},
-    {"_glVertexAttrib3fARB", m_glVertexAttrib3fARB, 1},
-    {"_glVertexAttrib3fv", m_glVertexAttrib3fv, 1},
-    {"_glVertexAttrib3fvARB", m_glVertexAttrib3fvARB, 1},
-    {"_glVertexAttrib3sARB", m_glVertexAttrib3sARB, 1},
-    {"_glVertexAttrib3svARB", m_glVertexAttrib3svARB, 0},
-    {"_glVertexAttrib4NbvARB", m_glVertexAttrib4NbvARB, 0},
-    {"_glVertexAttrib4NivARB", m_glVertexAttrib4NivARB, 0},
-    {"_glVertexAttrib4NsvARB", m_glVertexAttrib4NsvARB, 0},
-    {"_glVertexAttrib4NubARB", m_glVertexAttrib4NubARB, 1},
-    {"_glVertexAttrib4NubvARB", m_glVertexAttrib4NubvARB, 0},
-    {"_glVertexAttrib4NuivARB", m_glVertexAttrib4NuivARB, 0},
-    {"_glVertexAttrib4NusvARB", m_glVertexAttrib4NusvARB, 0},
-    {"_glVertexAttrib4bvARB", m_glVertexAttrib4bvARB, 0},
-    {"_glVertexAttrib4dARB", m_glVertexAttrib4dARB, 1},
-    {"_glVertexAttrib4dvARB", m_glVertexAttrib4dvARB, 0},
-    {"_glVertexAttrib4f", m_glVertexAttrib4f, 1},
-    {"_glVertexAttrib4fARB", m_glVertexAttrib4fARB, 1},
-    {"_glVertexAttrib4fv", m_glVertexAttrib4fv, 1},
-    {"_glVertexAttrib4fvARB", m_glVertexAttrib4fvARB, 1},
-    {"_glVertexAttrib4ivARB", m_glVertexAttrib4ivARB, 0},
-    {"_glVertexAttrib4sARB", m_glVertexAttrib4sARB, 1},
-    {"_glVertexAttrib4svARB", m_glVertexAttrib4svARB, 0},
-    {"_glVertexAttrib4ubvARB", m_glVertexAttrib4ubvARB, 0},
-    {"_glVertexAttrib4uivARB", m_glVertexAttrib4uivARB, 0},
-    {"_glVertexAttrib4usvARB", m_glVertexAttrib4usvARB, 0},
-    {"_glVertexAttribDivisor", m_glVertexAttribDivisor, 1},
-    {"_glVertexAttribDivisorARB", m_glVertexAttribDivisorARB, 1},
-    {"_glVertexAttribI1i", m_glVertexAttribI1i, 1},
-    {"_glVertexAttribI1iv", m_glVertexAttribI1iv, 0},
-    {"_glVertexAttribI1ui", m_glVertexAttribI1ui, 1},
-    {"_glVertexAttribI1uiv", m_glVertexAttribI1uiv, 0},
-    {"_glVertexAttribI2i", m_glVertexAttribI2i, 1},
-    {"_glVertexAttribI2iv", m_glVertexAttribI2iv, 0},
-    {"_glVertexAttribI2ui", m_glVertexAttribI2ui, 1},
-    {"_glVertexAttribI2uiv", m_glVertexAttribI2uiv, 0},
-    {"_glVertexAttribI3i", m_glVertexAttribI3i, 1},
-    {"_glVertexAttribI3iv", m_glVertexAttribI3iv, 0},
-    {"_glVertexAttribI3ui", m_glVertexAttribI3ui, 1},
-    {"_glVertexAttribI3uiv", m_glVertexAttribI3uiv, 0},
-    {"_glVertexAttribI4bv", m_glVertexAttribI4bv, 0},
-    {"_glVertexAttribI4i", m_glVertexAttribI4i, 1},
-    {"_glVertexAttribI4iv", m_glVertexAttribI4iv, 0},
-    {"_glVertexAttribI4sv", m_glVertexAttribI4sv, 0},
-    {"_glVertexAttribI4ubv", m_glVertexAttribI4ubv, 0},
-    {"_glVertexAttribI4ui", m_glVertexAttribI4ui, 1},
-    {"_glVertexAttribI4uiv", m_glVertexAttribI4uiv, 0},
-    {"_glVertexAttribI4usv", m_glVertexAttribI4usv, 0},
-    {"_glVertexAttribIPointer", m_glVertexAttribIPointer, 1},
-    {"_glVertexAttribPointer", m_glVertexAttribPointer, 1},
-    {"_glVertexAttribPointerARB", m_glVertexAttribPointerARB, 1},
-    {"_glVertexBlendARB", m_glVertexBlendARB, 1},
-    {"_glVertexPointSizefAPPLE", m_glVertexPointSizefAPPLE, 1},
-    {"_glVertexPointer", m_glVertexPointer, 1},
-    {"_glViewport", m_glViewport, 1},
-    {"_glViewportArrayv", m_glViewportArrayv, 0},
-    {"_glViewportIndexedf", m_glViewportIndexedf, 1},
-    {"_glViewportIndexedfv", m_glViewportIndexedfv, 0},
-    {"_glWeightPointerARB", m_glWeightPointerARB, 1},
-    {"_glWeightbvARB", m_glWeightbvARB, 0},
-    {"_glWeightdvARB", m_glWeightdvARB, 0},
-    {"_glWeightfvARB", m_glWeightfvARB, 0},
-    {"_glWeightivARB", m_glWeightivARB, 0},
-    {"_glWeightsvARB", m_glWeightsvARB, 0},
-    {"_glWeightubvARB", m_glWeightubvARB, 0},
-    {"_glWeightuivARB", m_glWeightuivARB, 0},
-    {"_glWeightusvARB", m_glWeightusvARB, 0},
-    {"_glWindowPos2d", m_glWindowPos2d, 1},
-    {"_glWindowPos2dARB", m_glWindowPos2dARB, 1},
-    {"_glWindowPos2dv", m_glWindowPos2dv, 0},
-    {"_glWindowPos2dvARB", m_glWindowPos2dvARB, 0},
-    {"_glWindowPos2f", m_glWindowPos2f, 1},
-    {"_glWindowPos2fARB", m_glWindowPos2fARB, 1},
-    {"_glWindowPos2fv", m_glWindowPos2fv, 0},
-    {"_glWindowPos2fvARB", m_glWindowPos2fvARB, 0},
-    {"_glWindowPos2i", m_glWindowPos2i, 1},
-    {"_glWindowPos2iARB", m_glWindowPos2iARB, 1},
-    {"_glWindowPos2iv", m_glWindowPos2iv, 0},
-    {"_glWindowPos2ivARB", m_glWindowPos2ivARB, 0},
-    {"_glWindowPos2s", m_glWindowPos2s, 1},
-    {"_glWindowPos2sARB", m_glWindowPos2sARB, 1},
-    {"_glWindowPos2sv", m_glWindowPos2sv, 0},
-    {"_glWindowPos2svARB", m_glWindowPos2svARB, 0},
-    {"_glWindowPos3d", m_glWindowPos3d, 1},
-    {"_glWindowPos3dARB", m_glWindowPos3dARB, 1},
-    {"_glWindowPos3dv", m_glWindowPos3dv, 0},
-    {"_glWindowPos3dvARB", m_glWindowPos3dvARB, 0},
-    {"_glWindowPos3f", m_glWindowPos3f, 1},
-    {"_glWindowPos3fARB", m_glWindowPos3fARB, 1},
-    {"_glWindowPos3fv", m_glWindowPos3fv, 0},
-    {"_glWindowPos3fvARB", m_glWindowPos3fvARB, 0},
-    {"_glWindowPos3i", m_glWindowPos3i, 1},
-    {"_glWindowPos3iARB", m_glWindowPos3iARB, 1},
-    {"_glWindowPos3iv", m_glWindowPos3iv, 0},
-    {"_glWindowPos3ivARB", m_glWindowPos3ivARB, 0},
-    {"_glWindowPos3s", m_glWindowPos3s, 1},
-    {"_glWindowPos3sARB", m_glWindowPos3sARB, 1},
-    {"_glWindowPos3sv", m_glWindowPos3sv, 0},
-    {"_glWindowPos3svARB", m_glWindowPos3svARB, 0},
+    {"_glAccum", m_glAccum, 1, l_glAccum},
+    {"_glActiveShaderProgram", m_glActiveShaderProgram, 1, l_glActiveShaderProgram},
+    {"_glActiveStencilFaceEXT", m_glActiveStencilFaceEXT, 1, l_glActiveStencilFaceEXT},
+    {"_glActiveTexture", m_glActiveTexture, 1, l_glActiveTexture},
+    {"_glActiveTextureARB", m_glActiveTextureARB, 1, l_glActiveTextureARB},
+    {"_glAlphaFunc", m_glAlphaFunc, 1, l_glAlphaFunc},
+    {"_glAreTexturesResident", m_glAreTexturesResident, 0, NULL},
+    {"_glArrayElement", m_glArrayElement, 1, l_glArrayElement},
+    {"_glAttachObjectARB", m_glAttachObjectARB, 1, l_glAttachObjectARB},
+    {"_glAttachShader", m_glAttachShader, 1, l_glAttachShader},
+    {"_glBegin", m_glBegin, 1, l_glBegin},
+    {"_glBeginConditionalRender", m_glBeginConditionalRender, 1, l_glBeginConditionalRender},
+    {"_glBeginConditionalRenderNV", m_glBeginConditionalRenderNV, 1, l_glBeginConditionalRenderNV},
+    {"_glBeginQuery", m_glBeginQuery, 1, l_glBeginQuery},
+    {"_glBeginQueryARB", m_glBeginQueryARB, 1, l_glBeginQueryARB},
+    {"_glBeginTransformFeedback", m_glBeginTransformFeedback, 1, l_glBeginTransformFeedback},
+    {"_glBindAttribLocation", m_glBindAttribLocation, 0, NULL},
+    {"_glBindAttribLocationARB", m_glBindAttribLocationARB, 0, NULL},
+    {"_glBindBuffer", m_glBindBuffer, 1, l_glBindBuffer},
+    {"_glBindBufferARB", m_glBindBufferARB, 1, l_glBindBufferARB},
+    {"_glBindBufferBase", m_glBindBufferBase, 1, l_glBindBufferBase},
+    {"_glBindBufferBaseEXT", m_glBindBufferBaseEXT, 1, l_glBindBufferBaseEXT},
+    {"_glBindBufferOffsetEXT", m_glBindBufferOffsetEXT, 1, l_glBindBufferOffsetEXT},
+    {"_glBindBufferRange", m_glBindBufferRange, 1, l_glBindBufferRange},
+    {"_glBindFragDataLocation", m_glBindFragDataLocation, 0, NULL},
+    {"_glBindFragDataLocationEXT", m_glBindFragDataLocationEXT, 0, NULL},
+    {"_glBindFramebuffer", m_glBindFramebuffer, 1, l_glBindFramebuffer},
+    {"_glBindFramebufferEXT", m_glBindFramebufferEXT, 1, l_glBindFramebufferEXT},
+    {"_glBindProgramARB", m_glBindProgramARB, 1, l_glBindProgramARB},
+    {"_glBindProgramPipeline", m_glBindProgramPipeline, 1, l_glBindProgramPipeline},
+    {"_glBindRenderbuffer", m_glBindRenderbuffer, 1, l_glBindRenderbuffer},
+    {"_glBindRenderbufferEXT", m_glBindRenderbufferEXT, 1, l_glBindRenderbufferEXT},
+    {"_glBindSampler", m_glBindSampler, 1, l_glBindSampler},
+    {"_glBindTexture", m_glBindTexture, 1, l_glBindTexture},
+    {"_glBindVertexArray", m_glBindVertexArray, 1, l_glBindVertexArray},
+    {"_glBitmap", m_glBitmap, 0, NULL},
+    {"_glBlendColor", m_glBlendColor, 1, l_glBlendColor},
+    {"_glBlendEquation", m_glBlendEquation, 1, l_glBlendEquation},
+    {"_glBlendEquationSeparate", m_glBlendEquationSeparate, 1, l_glBlendEquationSeparate},
+    {"_glBlendEquationSeparateEXT", m_glBlendEquationSeparateEXT, 1, l_glBlendEquationSeparateEXT},
+    {"_glBlendEquationSeparatei", m_glBlendEquationSeparatei, 1, l_glBlendEquationSeparatei},
+    {"_glBlendEquationi", m_glBlendEquationi, 1, l_glBlendEquationi},
+    {"_glBlendFunc", m_glBlendFunc, 1, l_glBlendFunc},
+    {"_glBlendFuncSeparate", m_glBlendFuncSeparate, 1, l_glBlendFuncSeparate},
+    {"_glBlendFuncSeparateEXT", m_glBlendFuncSeparateEXT, 1, l_glBlendFuncSeparateEXT},
+    {"_glBlendFuncSeparatei", m_glBlendFuncSeparatei, 1, l_glBlendFuncSeparatei},
+    {"_glBlendFunci", m_glBlendFunci, 1, l_glBlendFunci},
+    {"_glBlitFramebuffer", m_glBlitFramebuffer, 1, l_glBlitFramebuffer},
+    {"_glBlitFramebufferEXT", m_glBlitFramebufferEXT, 1, l_glBlitFramebufferEXT},
+    {"_glBufferData", m_glBufferData, 0, NULL},
+    {"_glBufferDataARB", m_glBufferDataARB, 0, NULL},
+    {"_glBufferParameteriAPPLE", m_glBufferParameteriAPPLE, 1, l_glBufferParameteriAPPLE},
+    {"_glBufferSubData", m_glBufferSubData, 1, l_glBufferSubData},
+    {"_glBufferSubDataARB", m_glBufferSubDataARB, 1, l_glBufferSubDataARB},
+    {"_glCallList", m_glCallList, 1, l_glCallList},
+    {"_glCallLists", m_glCallLists, 0, NULL},
+    {"_glCheckFramebufferStatus", m_glCheckFramebufferStatus, 0, NULL},
+    {"_glCheckFramebufferStatusEXT", m_glCheckFramebufferStatusEXT, 0, NULL},
+    {"_glClampColor", m_glClampColor, 1, l_glClampColor},
+    {"_glClampColorARB", m_glClampColorARB, 1, l_glClampColorARB},
+    {"_glClear", m_glClear, 1, l_glClear},
+    {"_glClearAccum", m_glClearAccum, 1, l_glClearAccum},
+    {"_glClearBufferfi", m_glClearBufferfi, 1, l_glClearBufferfi},
+    {"_glClearBufferfv", m_glClearBufferfv, 0, NULL},
+    {"_glClearBufferiv", m_glClearBufferiv, 0, NULL},
+    {"_glClearBufferuiv", m_glClearBufferuiv, 0, NULL},
+    {"_glClearColor", m_glClearColor, 1, l_glClearColor},
+    {"_glClearColorIiEXT", m_glClearColorIiEXT, 1, l_glClearColorIiEXT},
+    {"_glClearColorIuiEXT", m_glClearColorIuiEXT, 1, l_glClearColorIuiEXT},
+    {"_glClearDepth", m_glClearDepth, 1, l_glClearDepth},
+    {"_glClearDepthf", m_glClearDepthf, 1, l_glClearDepthf},
+    {"_glClearIndex", m_glClearIndex, 1, l_glClearIndex},
+    {"_glClearStencil", m_glClearStencil, 1, l_glClearStencil},
+    {"_glClientActiveTexture", m_glClientActiveTexture, 1, l_glClientActiveTexture},
+    {"_glClientActiveTextureARB", m_glClientActiveTextureARB, 1, l_glClientActiveTextureARB},
+    {"_glClipPlane", m_glClipPlane, 1, l_glClipPlane},
+    {"_glColor3b", m_glColor3b, 1, l_glColor3b},
+    {"_glColor3bv", m_glColor3bv, 0, NULL},
+    {"_glColor3d", m_glColor3d, 1, l_glColor3d},
+    {"_glColor3dv", m_glColor3dv, 0, NULL},
+    {"_glColor3f", m_glColor3f, 1, l_glColor3f},
+    {"_glColor3fv", m_glColor3fv, 1, l_glColor3fv},
+    {"_glColor3i", m_glColor3i, 1, l_glColor3i},
+    {"_glColor3iv", m_glColor3iv, 0, NULL},
+    {"_glColor3s", m_glColor3s, 1, l_glColor3s},
+    {"_glColor3sv", m_glColor3sv, 0, NULL},
+    {"_glColor3ub", m_glColor3ub, 1, l_glColor3ub},
+    {"_glColor3ubv", m_glColor3ubv, 1, l_glColor3ubv},
+    {"_glColor3ui", m_glColor3ui, 1, l_glColor3ui},
+    {"_glColor3uiv", m_glColor3uiv, 0, NULL},
+    {"_glColor3us", m_glColor3us, 1, l_glColor3us},
+    {"_glColor3usv", m_glColor3usv, 0, NULL},
+    {"_glColor4b", m_glColor4b, 1, l_glColor4b},
+    {"_glColor4bv", m_glColor4bv, 0, NULL},
+    {"_glColor4d", m_glColor4d, 1, l_glColor4d},
+    {"_glColor4dv", m_glColor4dv, 0, NULL},
+    {"_glColor4f", m_glColor4f, 1, l_glColor4f},
+    {"_glColor4fv", m_glColor4fv, 1, l_glColor4fv},
+    {"_glColor4i", m_glColor4i, 1, l_glColor4i},
+    {"_glColor4iv", m_glColor4iv, 0, NULL},
+    {"_glColor4s", m_glColor4s, 1, l_glColor4s},
+    {"_glColor4sv", m_glColor4sv, 0, NULL},
+    {"_glColor4ub", m_glColor4ub, 1, l_glColor4ub},
+    {"_glColor4ubv", m_glColor4ubv, 1, l_glColor4ubv},
+    {"_glColor4ui", m_glColor4ui, 1, l_glColor4ui},
+    {"_glColor4uiv", m_glColor4uiv, 0, NULL},
+    {"_glColor4us", m_glColor4us, 1, l_glColor4us},
+    {"_glColor4usv", m_glColor4usv, 0, NULL},
+    {"_glColorMask", m_glColorMask, 1, l_glColorMask},
+    {"_glColorMaskIndexedEXT", m_glColorMaskIndexedEXT, 1, l_glColorMaskIndexedEXT},
+    {"_glColorMaski", m_glColorMaski, 1, l_glColorMaski},
+    {"_glColorMaterial", m_glColorMaterial, 1, l_glColorMaterial},
+    {"_glColorPointer", m_glColorPointer, 1, l_glColorPointer},
+    {"_glColorSubTable", m_glColorSubTable, 0, NULL},
+    {"_glColorTable", m_glColorTable, 0, NULL},
+    {"_glColorTableParameterfv", m_glColorTableParameterfv, 0, NULL},
+    {"_glColorTableParameteriv", m_glColorTableParameteriv, 0, NULL},
+    {"_glCompileShader", m_glCompileShader, 1, l_glCompileShader},
+    {"_glCompileShaderARB", m_glCompileShaderARB, 1, l_glCompileShaderARB},
+    {"_glCompressedTexImage1D", m_glCompressedTexImage1D, 0, NULL},
+    {"_glCompressedTexImage2D", m_glCompressedTexImage2D, 0, NULL},
+    {"_glCompressedTexImage2DARB", m_glCompressedTexImage2DARB, 0, NULL},
+    {"_glCompressedTexImage3D", m_glCompressedTexImage3D, 0, NULL},
+    {"_glCompressedTexImage3DARB", m_glCompressedTexImage3DARB, 0, NULL},
+    {"_glCompressedTexSubImage1D", m_glCompressedTexSubImage1D, 0, NULL},
+    {"_glCompressedTexSubImage2D", m_glCompressedTexSubImage2D, 0, NULL},
+    {"_glCompressedTexSubImage3D", m_glCompressedTexSubImage3D, 0, NULL},
+    {"_glConvolutionFilter1D", m_glConvolutionFilter1D, 0, NULL},
+    {"_glConvolutionFilter2D", m_glConvolutionFilter2D, 0, NULL},
+    {"_glConvolutionParameterf", m_glConvolutionParameterf, 1, l_glConvolutionParameterf},
+    {"_glConvolutionParameterfv", m_glConvolutionParameterfv, 0, NULL},
+    {"_glConvolutionParameteri", m_glConvolutionParameteri, 1, l_glConvolutionParameteri},
+    {"_glConvolutionParameteriv", m_glConvolutionParameteriv, 0, NULL},
+    {"_glCopyBufferSubData", m_glCopyBufferSubData, 1, l_glCopyBufferSubData},
+    {"_glCopyColorSubTable", m_glCopyColorSubTable, 1, l_glCopyColorSubTable},
+    {"_glCopyColorTable", m_glCopyColorTable, 1, l_glCopyColorTable},
+    {"_glCopyConvolutionFilter1D", m_glCopyConvolutionFilter1D, 1, l_glCopyConvolutionFilter1D},
+    {"_glCopyConvolutionFilter2D", m_glCopyConvolutionFilter2D, 1, l_glCopyConvolutionFilter2D},
+    {"_glCopyPixels", m_glCopyPixels, 1, l_glCopyPixels},
+    {"_glCopyTexImage1D", m_glCopyTexImage1D, 1, l_glCopyTexImage1D},
+    {"_glCopyTexImage2D", m_glCopyTexImage2D, 1, l_glCopyTexImage2D},
+    {"_glCopyTexSubImage1D", m_glCopyTexSubImage1D, 1, l_glCopyTexSubImage1D},
+    {"_glCopyTexSubImage2D", m_glCopyTexSubImage2D, 1, l_glCopyTexSubImage2D},
+    {"_glCopyTexSubImage3D", m_glCopyTexSubImage3D, 1, l_glCopyTexSubImage3D},
+    {"_glCreateProgram", m_glCreateProgram, 0, NULL},
+    {"_glCreateProgramObjectARB", m_glCreateProgramObjectARB, 0, NULL},
+    {"_glCreateShader", m_glCreateShader, 0, NULL},
+    {"_glCreateShaderObjectARB", m_glCreateShaderObjectARB, 0, NULL},
+    {"_glCullFace", m_glCullFace, 1, l_glCullFace},
+    {"_glDeleteBuffers", m_glDeleteBuffers, 0, NULL},
+    {"_glDeleteBuffersARB", m_glDeleteBuffersARB, 0, NULL},
+    {"_glDeleteFramebuffers", m_glDeleteFramebuffers, 0, NULL},
+    {"_glDeleteFramebuffersEXT", m_glDeleteFramebuffersEXT, 0, NULL},
+    {"_glDeleteLists", m_glDeleteLists, 1, l_glDeleteLists},
+    {"_glDeleteObjectARB", m_glDeleteObjectARB, 1, l_glDeleteObjectARB},
+    {"_glDeleteProgram", m_glDeleteProgram, 1, l_glDeleteProgram},
+    {"_glDeleteProgramPipelines", m_glDeleteProgramPipelines, 0, NULL},
+    {"_glDeleteProgramsARB", m_glDeleteProgramsARB, 0, NULL},
+    {"_glDeleteQueries", m_glDeleteQueries, 0, NULL},
+    {"_glDeleteQueriesARB", m_glDeleteQueriesARB, 0, NULL},
+    {"_glDeleteRenderbuffers", m_glDeleteRenderbuffers, 0, NULL},
+    {"_glDeleteRenderbuffersEXT", m_glDeleteRenderbuffersEXT, 0, NULL},
+    {"_glDeleteSamplers", m_glDeleteSamplers, 0, NULL},
+    {"_glDeleteShader", m_glDeleteShader, 1, l_glDeleteShader},
+    {"_glDeleteTextures", m_glDeleteTextures, 0, NULL},
+    {"_glDeleteVertexArrays", m_glDeleteVertexArrays, 0, NULL},
+    {"_glDepthBoundsEXT", m_glDepthBoundsEXT, 1, l_glDepthBoundsEXT},
+    {"_glDepthFunc", m_glDepthFunc, 1, l_glDepthFunc},
+    {"_glDepthMask", m_glDepthMask, 1, l_glDepthMask},
+    {"_glDepthRange", m_glDepthRange, 1, l_glDepthRange},
+    {"_glDepthRangeArrayv", m_glDepthRangeArrayv, 0, NULL},
+    {"_glDepthRangeIndexed", m_glDepthRangeIndexed, 1, l_glDepthRangeIndexed},
+    {"_glDepthRangef", m_glDepthRangef, 1, l_glDepthRangef},
+    {"_glDetachObjectARB", m_glDetachObjectARB, 1, l_glDetachObjectARB},
+    {"_glDetachShader", m_glDetachShader, 1, l_glDetachShader},
+    {"_glDisable", m_glDisable, 1, l_glDisable},
+    {"_glDisableClientState", m_glDisableClientState, 1, l_glDisableClientState},
+    {"_glDisableIndexedEXT", m_glDisableIndexedEXT, 1, l_glDisableIndexedEXT},
+    {"_glDisableVertexAttribAPPLE", m_glDisableVertexAttribAPPLE, 1, l_glDisableVertexAttribAPPLE},
+    {"_glDisableVertexAttribArray", m_glDisableVertexAttribArray, 1, l_glDisableVertexAttribArray},
+    {"_glDisableVertexAttribArrayARB", m_glDisableVertexAttribArrayARB, 1, l_glDisableVertexAttribArrayARB},
+    {"_glDisablei", m_glDisablei, 1, l_glDisablei},
+    {"_glDrawArrays", m_glDrawArrays, 1, l_glDrawArrays},
+    {"_glDrawArraysInstanced", m_glDrawArraysInstanced, 1, l_glDrawArraysInstanced},
+    {"_glDrawArraysInstancedARB", m_glDrawArraysInstancedARB, 1, l_glDrawArraysInstancedARB},
+    {"_glDrawBuffer", m_glDrawBuffer, 1, l_glDrawBuffer},
+    {"_glDrawBuffers", m_glDrawBuffers, 1, l_glDrawBuffers},
+    {"_glDrawBuffersARB", m_glDrawBuffersARB, 1, l_glDrawBuffersARB},
+    {"_glDrawElements", m_glDrawElements, 1, l_glDrawElements},
+    {"_glDrawElementsBaseVertex", m_glDrawElementsBaseVertex, 1, l_glDrawElementsBaseVertex},
+    {"_glDrawElementsInstanced", m_glDrawElementsInstanced, 1, l_glDrawElementsInstanced},
+    {"_glDrawElementsInstancedARB", m_glDrawElementsInstancedARB, 1, l_glDrawElementsInstancedARB},
+    {"_glDrawElementsInstancedBaseVertex", m_glDrawElementsInstancedBaseVertex, 1, l_glDrawElementsInstancedBaseVertex},
+    {"_glDrawPixels", m_glDrawPixels, 0, NULL},
+    {"_glDrawRangeElements", m_glDrawRangeElements, 1, l_glDrawRangeElements},
+    {"_glDrawRangeElementsBaseVertex", m_glDrawRangeElementsBaseVertex, 1, l_glDrawRangeElementsBaseVertex},
+    {"_glEdgeFlag", m_glEdgeFlag, 1, l_glEdgeFlag},
+    {"_glEdgeFlagPointer", m_glEdgeFlagPointer, 1, l_glEdgeFlagPointer},
+    {"_glEdgeFlagv", m_glEdgeFlagv, 0, NULL},
+    {"_glEnable", m_glEnable, 1, l_glEnable},
+    {"_glEnableClientState", m_glEnableClientState, 1, l_glEnableClientState},
+    {"_glEnableIndexedEXT", m_glEnableIndexedEXT, 1, l_glEnableIndexedEXT},
+    {"_glEnableVertexAttribAPPLE", m_glEnableVertexAttribAPPLE, 1, l_glEnableVertexAttribAPPLE},
+    {"_glEnableVertexAttribArray", m_glEnableVertexAttribArray, 1, l_glEnableVertexAttribArray},
+    {"_glEnableVertexAttribArrayARB", m_glEnableVertexAttribArrayARB, 1, l_glEnableVertexAttribArrayARB},
+    {"_glEnablei", m_glEnablei, 1, l_glEnablei},
+    {"_glEnd", m_glEnd, 1, l_glEnd},
+    {"_glEndConditionalRender", m_glEndConditionalRender, 1, l_glEndConditionalRender},
+    {"_glEndConditionalRenderNV", m_glEndConditionalRenderNV, 1, l_glEndConditionalRenderNV},
+    {"_glEndList", m_glEndList, 1, l_glEndList},
+    {"_glEndQuery", m_glEndQuery, 1, l_glEndQuery},
+    {"_glEndQueryARB", m_glEndQueryARB, 1, l_glEndQueryARB},
+    {"_glEndTransformFeedback", m_glEndTransformFeedback, 1, l_glEndTransformFeedback},
+    {"_glEvalCoord1d", m_glEvalCoord1d, 1, l_glEvalCoord1d},
+    {"_glEvalCoord1dv", m_glEvalCoord1dv, 0, NULL},
+    {"_glEvalCoord1f", m_glEvalCoord1f, 1, l_glEvalCoord1f},
+    {"_glEvalCoord1fv", m_glEvalCoord1fv, 0, NULL},
+    {"_glEvalCoord2d", m_glEvalCoord2d, 1, l_glEvalCoord2d},
+    {"_glEvalCoord2dv", m_glEvalCoord2dv, 0, NULL},
+    {"_glEvalCoord2f", m_glEvalCoord2f, 1, l_glEvalCoord2f},
+    {"_glEvalCoord2fv", m_glEvalCoord2fv, 0, NULL},
+    {"_glEvalMesh1", m_glEvalMesh1, 1, l_glEvalMesh1},
+    {"_glEvalMesh2", m_glEvalMesh2, 1, l_glEvalMesh2},
+    {"_glEvalPoint1", m_glEvalPoint1, 1, l_glEvalPoint1},
+    {"_glEvalPoint2", m_glEvalPoint2, 1, l_glEvalPoint2},
+    {"_glFeedbackBuffer", m_glFeedbackBuffer, 0, NULL},
+    {"_glFinish", m_glFinish, 0, NULL},
+    {"_glFinishRenderAPPLE", m_glFinishRenderAPPLE, 0, NULL},
+    {"_glFlush", m_glFlush, 0, NULL},
+    {"_glFlushMappedBufferRange", m_glFlushMappedBufferRange, 1, l_glFlushMappedBufferRange},
+    {"_glFlushMappedBufferRangeAPPLE", m_glFlushMappedBufferRangeAPPLE, 1, l_glFlushMappedBufferRangeAPPLE},
+    {"_glFlushRenderAPPLE", m_glFlushRenderAPPLE, 0, NULL},
+    {"_glFlushVertexArrayRangeAPPLE", m_glFlushVertexArrayRangeAPPLE, 0, NULL},
+    {"_glFogCoordPointer", m_glFogCoordPointer, 1, l_glFogCoordPointer},
+    {"_glFogCoordPointerEXT", m_glFogCoordPointerEXT, 1, l_glFogCoordPointerEXT},
+    {"_glFogCoordd", m_glFogCoordd, 1, l_glFogCoordd},
+    {"_glFogCoorddEXT", m_glFogCoorddEXT, 1, l_glFogCoorddEXT},
+    {"_glFogCoorddv", m_glFogCoorddv, 0, NULL},
+    {"_glFogCoorddvEXT", m_glFogCoorddvEXT, 0, NULL},
+    {"_glFogCoordf", m_glFogCoordf, 1, l_glFogCoordf},
+    {"_glFogCoordfEXT", m_glFogCoordfEXT, 1, l_glFogCoordfEXT},
+    {"_glFogCoordfv", m_glFogCoordfv, 1, l_glFogCoordfv},
+    {"_glFogCoordfvEXT", m_glFogCoordfvEXT, 0, NULL},
+    {"_glFogf", m_glFogf, 1, l_glFogf},
+    {"_glFogfv", m_glFogfv, 1, l_glFogfv},
+    {"_glFogi", m_glFogi, 1, l_glFogi},
+    {"_glFogiv", m_glFogiv, 1, l_glFogiv},
+    {"_glFramebufferRenderbuffer", m_glFramebufferRenderbuffer, 1, l_glFramebufferRenderbuffer},
+    {"_glFramebufferRenderbufferEXT", m_glFramebufferRenderbufferEXT, 1, l_glFramebufferRenderbufferEXT},
+    {"_glFramebufferTexture", m_glFramebufferTexture, 1, l_glFramebufferTexture},
+    {"_glFramebufferTexture1D", m_glFramebufferTexture1D, 1, l_glFramebufferTexture1D},
+    {"_glFramebufferTexture2D", m_glFramebufferTexture2D, 1, l_glFramebufferTexture2D},
+    {"_glFramebufferTexture2DEXT", m_glFramebufferTexture2DEXT, 1, l_glFramebufferTexture2DEXT},
+    {"_glFramebufferTexture3D", m_glFramebufferTexture3D, 1, l_glFramebufferTexture3D},
+    {"_glFramebufferTextureFaceEXT", m_glFramebufferTextureFaceEXT, 1, l_glFramebufferTextureFaceEXT},
+    {"_glFramebufferTextureLayer", m_glFramebufferTextureLayer, 1, l_glFramebufferTextureLayer},
+    {"_glFrontFace", m_glFrontFace, 1, l_glFrontFace},
+    {"_glFrustum", m_glFrustum, 1, l_glFrustum},
+    {"_glGenBuffers", m_glGenBuffers, 0, NULL},
+    {"_glGenBuffersARB", m_glGenBuffersARB, 0, NULL},
+    {"_glGenFramebuffers", m_glGenFramebuffers, 0, NULL},
+    {"_glGenFramebuffersEXT", m_glGenFramebuffersEXT, 0, NULL},
+    {"_glGenLists", m_glGenLists, 0, NULL},
+    {"_glGenProgramPipelines", m_glGenProgramPipelines, 0, NULL},
+    {"_glGenProgramsARB", m_glGenProgramsARB, 0, NULL},
+    {"_glGenQueries", m_glGenQueries, 0, NULL},
+    {"_glGenQueriesARB", m_glGenQueriesARB, 0, NULL},
+    {"_glGenRenderbuffers", m_glGenRenderbuffers, 0, NULL},
+    {"_glGenRenderbuffersEXT", m_glGenRenderbuffersEXT, 0, NULL},
+    {"_glGenSamplers", m_glGenSamplers, 0, NULL},
+    {"_glGenTextures", m_glGenTextures, 0, NULL},
+    {"_glGenVertexArrays", m_glGenVertexArrays, 0, NULL},
+    {"_glGenerateMipmap", m_glGenerateMipmap, 1, l_glGenerateMipmap},
+    {"_glGenerateMipmapEXT", m_glGenerateMipmapEXT, 1, l_glGenerateMipmapEXT},
+    {"_glGetActiveAttrib", m_glGetActiveAttrib, 0, NULL},
+    {"_glGetActiveAttribARB", m_glGetActiveAttribARB, 0, NULL},
+    {"_glGetActiveUniform", m_glGetActiveUniform, 0, NULL},
+    {"_glGetActiveUniformARB", m_glGetActiveUniformARB, 0, NULL},
+    {"_glGetActiveUniformBlockName", m_glGetActiveUniformBlockName, 0, NULL},
+    {"_glGetActiveUniformBlockiv", m_glGetActiveUniformBlockiv, 0, NULL},
+    {"_glGetActiveUniformName", m_glGetActiveUniformName, 0, NULL},
+    {"_glGetActiveUniformsiv", m_glGetActiveUniformsiv, 0, NULL},
+    {"_glGetAttachedShaders", m_glGetAttachedShaders, 0, NULL},
+    {"_glGetAttribLocation", m_glGetAttribLocation, 0, NULL},
+    {"_glGetAttribLocationARB", m_glGetAttribLocationARB, 0, NULL},
+    {"_glGetBooleanIndexedvEXT", m_glGetBooleanIndexedvEXT, 0, NULL},
+    {"_glGetBooleani_v", m_glGetBooleani_v, 0, NULL},
+    {"_glGetBooleanv", m_glGetBooleanv, 0, NULL},
+    {"_glGetBufferParameteriv", m_glGetBufferParameteriv, 0, NULL},
+    {"_glGetBufferSubData", m_glGetBufferSubData, 0, NULL},
+    {"_glGetClipPlane", m_glGetClipPlane, 0, NULL},
+    {"_glGetColorTable", m_glGetColorTable, 0, NULL},
+    {"_glGetColorTableParameterfv", m_glGetColorTableParameterfv, 0, NULL},
+    {"_glGetColorTableParameteriv", m_glGetColorTableParameteriv, 0, NULL},
+    {"_glGetCompressedTexImage", m_glGetCompressedTexImage, 0, NULL},
+    {"_glGetConvolutionFilter", m_glGetConvolutionFilter, 0, NULL},
+    {"_glGetConvolutionParameterfv", m_glGetConvolutionParameterfv, 0, NULL},
+    {"_glGetConvolutionParameteriv", m_glGetConvolutionParameteriv, 0, NULL},
+    {"_glGetDoublei_v", m_glGetDoublei_v, 0, NULL},
+    {"_glGetDoublev", m_glGetDoublev, 0, NULL},
+    {"_glGetError", m_glGetError, 0, NULL},
+    {"_glGetFloati_v", m_glGetFloati_v, 0, NULL},
+    {"_glGetFloatv", m_glGetFloatv, 0, NULL},
+    {"_glGetFragDataLocation", m_glGetFragDataLocation, 0, NULL},
+    {"_glGetFramebufferAttachmentParameteriv", m_glGetFramebufferAttachmentParameteriv, 0, NULL},
+    {"_glGetHandleARB", m_glGetHandleARB, 0, NULL},
+    {"_glGetHistogram", m_glGetHistogram, 0, NULL},
+    {"_glGetHistogramParameterfv", m_glGetHistogramParameterfv, 0, NULL},
+    {"_glGetHistogramParameteriv", m_glGetHistogramParameteriv, 0, NULL},
+    {"_glGetInfoLogARB", m_glGetInfoLogARB, 0, NULL},
+    {"_glGetInteger64i_v", m_glGetInteger64i_v, 0, NULL},
+    {"_glGetInteger64v", m_glGetInteger64v, 0, NULL},
+    {"_glGetIntegerIndexedvEXT", m_glGetIntegerIndexedvEXT, 0, NULL},
+    {"_glGetIntegeri_v", m_glGetIntegeri_v, 0, NULL},
+    {"_glGetIntegerv", m_glGetIntegerv, 0, NULL},
+    {"_glGetLightfv", m_glGetLightfv, 0, NULL},
+    {"_glGetLightiv", m_glGetLightiv, 0, NULL},
+    {"_glGetMapdv", m_glGetMapdv, 0, NULL},
+    {"_glGetMapfv", m_glGetMapfv, 0, NULL},
+    {"_glGetMapiv", m_glGetMapiv, 0, NULL},
+    {"_glGetMaterialfv", m_glGetMaterialfv, 0, NULL},
+    {"_glGetMaterialiv", m_glGetMaterialiv, 0, NULL},
+    {"_glGetMinmax", m_glGetMinmax, 0, NULL},
+    {"_glGetMinmaxParameterfv", m_glGetMinmaxParameterfv, 0, NULL},
+    {"_glGetMinmaxParameteriv", m_glGetMinmaxParameteriv, 0, NULL},
+    {"_glGetObjectParameterfvARB", m_glGetObjectParameterfvARB, 0, NULL},
+    {"_glGetObjectParameterivAPPLE", m_glGetObjectParameterivAPPLE, 0, NULL},
+    {"_glGetObjectParameterivARB", m_glGetObjectParameterivARB, 0, NULL},
+    {"_glGetPixelMapfv", m_glGetPixelMapfv, 0, NULL},
+    {"_glGetPixelMapuiv", m_glGetPixelMapuiv, 0, NULL},
+    {"_glGetPixelMapusv", m_glGetPixelMapusv, 0, NULL},
+    {"_glGetPolygonStipple", m_glGetPolygonStipple, 0, NULL},
+    {"_glGetProgramEnvParameterdvARB", m_glGetProgramEnvParameterdvARB, 0, NULL},
+    {"_glGetProgramEnvParameterfvARB", m_glGetProgramEnvParameterfvARB, 0, NULL},
+    {"_glGetProgramInfoLog", m_glGetProgramInfoLog, 0, NULL},
+    {"_glGetProgramLocalParameterdvARB", m_glGetProgramLocalParameterdvARB, 0, NULL},
+    {"_glGetProgramLocalParameterfvARB", m_glGetProgramLocalParameterfvARB, 0, NULL},
+    {"_glGetProgramPipelineInfoLog", m_glGetProgramPipelineInfoLog, 0, NULL},
+    {"_glGetProgramPipelineiv", m_glGetProgramPipelineiv, 0, NULL},
+    {"_glGetProgramStringARB", m_glGetProgramStringARB, 0, NULL},
+    {"_glGetProgramiv", m_glGetProgramiv, 0, NULL},
+    {"_glGetProgramivARB", m_glGetProgramivARB, 0, NULL},
+    {"_glGetQueryObjecti64v", m_glGetQueryObjecti64v, 0, NULL},
+    {"_glGetQueryObjectiv", m_glGetQueryObjectiv, 0, NULL},
+    {"_glGetQueryObjectivARB", m_glGetQueryObjectivARB, 0, NULL},
+    {"_glGetQueryObjectui64v", m_glGetQueryObjectui64v, 0, NULL},
+    {"_glGetQueryObjectuiv", m_glGetQueryObjectuiv, 0, NULL},
+    {"_glGetQueryObjectuivARB", m_glGetQueryObjectuivARB, 0, NULL},
+    {"_glGetQueryiv", m_glGetQueryiv, 0, NULL},
+    {"_glGetQueryivARB", m_glGetQueryivARB, 0, NULL},
+    {"_glGetRenderbufferParameteriv", m_glGetRenderbufferParameteriv, 0, NULL},
+    {"_glGetSamplerParameterfv", m_glGetSamplerParameterfv, 0, NULL},
+    {"_glGetSamplerParameteriv", m_glGetSamplerParameteriv, 0, NULL},
+    {"_glGetSeparableFilter", m_glGetSeparableFilter, 0, NULL},
+    {"_glGetShaderInfoLog", m_glGetShaderInfoLog, 0, NULL},
+    {"_glGetShaderSource", m_glGetShaderSource, 0, NULL},
+    {"_glGetShaderSourceARB", m_glGetShaderSourceARB, 0, NULL},
+    {"_glGetShaderiv", m_glGetShaderiv, 0, NULL},
+    {"_glGetTexEnvfv", m_glGetTexEnvfv, 0, NULL},
+    {"_glGetTexEnviv", m_glGetTexEnviv, 0, NULL},
+    {"_glGetTexGendv", m_glGetTexGendv, 0, NULL},
+    {"_glGetTexGenfv", m_glGetTexGenfv, 0, NULL},
+    {"_glGetTexGeniv", m_glGetTexGeniv, 0, NULL},
+    {"_glGetTexImage", m_glGetTexImage, 0, NULL},
+    {"_glGetTexLevelParameterfv", m_glGetTexLevelParameterfv, 0, NULL},
+    {"_glGetTexLevelParameteriv", m_glGetTexLevelParameteriv, 0, NULL},
+    {"_glGetTexParameterIiv", m_glGetTexParameterIiv, 0, NULL},
+    {"_glGetTexParameterIuiv", m_glGetTexParameterIuiv, 0, NULL},
+    {"_glGetTexParameterfv", m_glGetTexParameterfv, 0, NULL},
+    {"_glGetTexParameteriv", m_glGetTexParameteriv, 0, NULL},
+    {"_glGetTransformFeedbackVarying", m_glGetTransformFeedbackVarying, 0, NULL},
+    {"_glGetUniformBlockIndex", m_glGetUniformBlockIndex, 0, NULL},
+    {"_glGetUniformBufferSizeEXT", m_glGetUniformBufferSizeEXT, 0, NULL},
+    {"_glGetUniformLocation", m_glGetUniformLocation, 0, NULL},
+    {"_glGetUniformLocationARB", m_glGetUniformLocationARB, 0, NULL},
+    {"_glGetUniformOffsetEXT", m_glGetUniformOffsetEXT, 0, NULL},
+    {"_glGetUniformfv", m_glGetUniformfv, 0, NULL},
+    {"_glGetUniformfvARB", m_glGetUniformfvARB, 0, NULL},
+    {"_glGetUniformiv", m_glGetUniformiv, 0, NULL},
+    {"_glGetUniformivARB", m_glGetUniformivARB, 0, NULL},
+    {"_glGetUniformuiv", m_glGetUniformuiv, 0, NULL},
+    {"_glGetVertexAttribIiv", m_glGetVertexAttribIiv, 0, NULL},
+    {"_glGetVertexAttribIuiv", m_glGetVertexAttribIuiv, 0, NULL},
+    {"_glGetVertexAttribdvARB", m_glGetVertexAttribdvARB, 0, NULL},
+    {"_glGetVertexAttribfv", m_glGetVertexAttribfv, 0, NULL},
+    {"_glGetVertexAttribfvARB", m_glGetVertexAttribfvARB, 0, NULL},
+    {"_glGetVertexAttribiv", m_glGetVertexAttribiv, 0, NULL},
+    {"_glGetVertexAttribivARB", m_glGetVertexAttribivARB, 0, NULL},
+    {"_glHint", m_glHint, 1, l_glHint},
+    {"_glHistogram", m_glHistogram, 1, l_glHistogram},
+    {"_glIndexMask", m_glIndexMask, 1, l_glIndexMask},
+    {"_glIndexPointer", m_glIndexPointer, 1, l_glIndexPointer},
+    {"_glIndexd", m_glIndexd, 1, l_glIndexd},
+    {"_glIndexdv", m_glIndexdv, 0, NULL},
+    {"_glIndexf", m_glIndexf, 1, l_glIndexf},
+    {"_glIndexfv", m_glIndexfv, 0, NULL},
+    {"_glIndexi", m_glIndexi, 1, l_glIndexi},
+    {"_glIndexiv", m_glIndexiv, 0, NULL},
+    {"_glIndexs", m_glIndexs, 1, l_glIndexs},
+    {"_glIndexsv", m_glIndexsv, 0, NULL},
+    {"_glIndexub", m_glIndexub, 1, l_glIndexub},
+    {"_glIndexubv", m_glIndexubv, 0, NULL},
+    {"_glInitNames", m_glInitNames, 1, l_glInitNames},
+    {"_glInterleavedArrays", m_glInterleavedArrays, 1, l_glInterleavedArrays},
+    {"_glIsBuffer", m_glIsBuffer, 0, NULL},
+    {"_glIsEnabled", m_glIsEnabled, 0, NULL},
+    {"_glIsEnabledIndexedEXT", m_glIsEnabledIndexedEXT, 0, NULL},
+    {"_glIsEnabledi", m_glIsEnabledi, 0, NULL},
+    {"_glIsFramebuffer", m_glIsFramebuffer, 0, NULL},
+    {"_glIsList", m_glIsList, 0, NULL},
+    {"_glIsProgram", m_glIsProgram, 0, NULL},
+    {"_glIsProgramARB", m_glIsProgramARB, 0, NULL},
+    {"_glIsProgramPipeline", m_glIsProgramPipeline, 0, NULL},
+    {"_glIsQuery", m_glIsQuery, 0, NULL},
+    {"_glIsRenderbuffer", m_glIsRenderbuffer, 0, NULL},
+    {"_glIsSampler", m_glIsSampler, 0, NULL},
+    {"_glIsShader", m_glIsShader, 0, NULL},
+    {"_glIsTexture", m_glIsTexture, 0, NULL},
+    {"_glIsVertexArray", m_glIsVertexArray, 0, NULL},
+    {"_glIsVertexAttribEnabledAPPLE", m_glIsVertexAttribEnabledAPPLE, 0, NULL},
+    {"_glLightModelf", m_glLightModelf, 1, l_glLightModelf},
+    {"_glLightModelfv", m_glLightModelfv, 1, l_glLightModelfv},
+    {"_glLightModeli", m_glLightModeli, 1, l_glLightModeli},
+    {"_glLightModeliv", m_glLightModeliv, 1, l_glLightModeliv},
+    {"_glLightf", m_glLightf, 1, l_glLightf},
+    {"_glLightfv", m_glLightfv, 1, l_glLightfv},
+    {"_glLighti", m_glLighti, 1, l_glLighti},
+    {"_glLightiv", m_glLightiv, 1, l_glLightiv},
+    {"_glLineStipple", m_glLineStipple, 1, l_glLineStipple},
+    {"_glLineWidth", m_glLineWidth, 1, l_glLineWidth},
+    {"_glLinkProgram", m_glLinkProgram, 1, l_glLinkProgram},
+    {"_glLinkProgramARB", m_glLinkProgramARB, 1, l_glLinkProgramARB},
+    {"_glListBase", m_glListBase, 1, l_glListBase},
+    {"_glLoadIdentity", m_glLoadIdentity, 1, l_glLoadIdentity},
+    {"_glLoadMatrixd", m_glLoadMatrixd, 1, l_glLoadMatrixd},
+    {"_glLoadMatrixf", m_glLoadMatrixf, 1, l_glLoadMatrixf},
+    {"_glLoadName", m_glLoadName, 1, l_glLoadName},
+    {"_glLoadTransposeMatrixd", m_glLoadTransposeMatrixd, 0, NULL},
+    {"_glLoadTransposeMatrixdARB", m_glLoadTransposeMatrixdARB, 0, NULL},
+    {"_glLoadTransposeMatrixf", m_glLoadTransposeMatrixf, 1, l_glLoadTransposeMatrixf},
+    {"_glLoadTransposeMatrixfARB", m_glLoadTransposeMatrixfARB, 0, NULL},
+    {"_glLogicOp", m_glLogicOp, 1, l_glLogicOp},
+    {"_glMap1d", m_glMap1d, 0, NULL},
+    {"_glMap1f", m_glMap1f, 0, NULL},
+    {"_glMap2d", m_glMap2d, 0, NULL},
+    {"_glMap2f", m_glMap2f, 0, NULL},
+    {"_glMapGrid1d", m_glMapGrid1d, 1, l_glMapGrid1d},
+    {"_glMapGrid1f", m_glMapGrid1f, 1, l_glMapGrid1f},
+    {"_glMapGrid2d", m_glMapGrid2d, 1, l_glMapGrid2d},
+    {"_glMapGrid2f", m_glMapGrid2f, 1, l_glMapGrid2f},
+    {"_glMapVertexAttrib1dAPPLE", m_glMapVertexAttrib1dAPPLE, 0, NULL},
+    {"_glMapVertexAttrib1fAPPLE", m_glMapVertexAttrib1fAPPLE, 0, NULL},
+    {"_glMapVertexAttrib2dAPPLE", m_glMapVertexAttrib2dAPPLE, 0, NULL},
+    {"_glMapVertexAttrib2fAPPLE", m_glMapVertexAttrib2fAPPLE, 0, NULL},
+    {"_glMaterialf", m_glMaterialf, 1, l_glMaterialf},
+    {"_glMaterialfv", m_glMaterialfv, 1, l_glMaterialfv},
+    {"_glMateriali", m_glMateriali, 1, l_glMateriali},
+    {"_glMaterialiv", m_glMaterialiv, 1, l_glMaterialiv},
+    {"_glMatrixMode", m_glMatrixMode, 1, l_glMatrixMode},
+    {"_glMinmax", m_glMinmax, 1, l_glMinmax},
+    {"_glMultMatrixd", m_glMultMatrixd, 1, l_glMultMatrixd},
+    {"_glMultMatrixf", m_glMultMatrixf, 1, l_glMultMatrixf},
+    {"_glMultTransposeMatrixd", m_glMultTransposeMatrixd, 0, NULL},
+    {"_glMultTransposeMatrixdARB", m_glMultTransposeMatrixdARB, 0, NULL},
+    {"_glMultTransposeMatrixf", m_glMultTransposeMatrixf, 1, l_glMultTransposeMatrixf},
+    {"_glMultTransposeMatrixfARB", m_glMultTransposeMatrixfARB, 0, NULL},
+    {"_glMultiDrawArrays", m_glMultiDrawArrays, 0, NULL},
+    {"_glMultiTexCoord1d", m_glMultiTexCoord1d, 1, l_glMultiTexCoord1d},
+    {"_glMultiTexCoord1dARB", m_glMultiTexCoord1dARB, 1, l_glMultiTexCoord1dARB},
+    {"_glMultiTexCoord1dv", m_glMultiTexCoord1dv, 0, NULL},
+    {"_glMultiTexCoord1dvARB", m_glMultiTexCoord1dvARB, 0, NULL},
+    {"_glMultiTexCoord1f", m_glMultiTexCoord1f, 1, l_glMultiTexCoord1f},
+    {"_glMultiTexCoord1fARB", m_glMultiTexCoord1fARB, 1, l_glMultiTexCoord1fARB},
+    {"_glMultiTexCoord1fv", m_glMultiTexCoord1fv, 1, l_glMultiTexCoord1fv},
+    {"_glMultiTexCoord1fvARB", m_glMultiTexCoord1fvARB, 1, l_glMultiTexCoord1fvARB},
+    {"_glMultiTexCoord1i", m_glMultiTexCoord1i, 1, l_glMultiTexCoord1i},
+    {"_glMultiTexCoord1iARB", m_glMultiTexCoord1iARB, 1, l_glMultiTexCoord1iARB},
+    {"_glMultiTexCoord1iv", m_glMultiTexCoord1iv, 0, NULL},
+    {"_glMultiTexCoord1ivARB", m_glMultiTexCoord1ivARB, 0, NULL},
+    {"_glMultiTexCoord1s", m_glMultiTexCoord1s, 1, l_glMultiTexCoord1s},
+    {"_glMultiTexCoord1sARB", m_glMultiTexCoord1sARB, 1, l_glMultiTexCoord1sARB},
+    {"_glMultiTexCoord1sv", m_glMultiTexCoord1sv, 0, NULL},
+    {"_glMultiTexCoord1svARB", m_glMultiTexCoord1svARB, 0, NULL},
+    {"_glMultiTexCoord2d", m_glMultiTexCoord2d, 1, l_glMultiTexCoord2d},
+    {"_glMultiTexCoord2dARB", m_glMultiTexCoord2dARB, 1, l_glMultiTexCoord2dARB},
+    {"_glMultiTexCoord2dv", m_glMultiTexCoord2dv, 0, NULL},
+    {"_glMultiTexCoord2dvARB", m_glMultiTexCoord2dvARB, 0, NULL},
+    {"_glMultiTexCoord2f", m_glMultiTexCoord2f, 1, l_glMultiTexCoord2f},
+    {"_glMultiTexCoord2fARB", m_glMultiTexCoord2fARB, 1, l_glMultiTexCoord2fARB},
+    {"_glMultiTexCoord2fv", m_glMultiTexCoord2fv, 1, l_glMultiTexCoord2fv},
+    {"_glMultiTexCoord2fvARB", m_glMultiTexCoord2fvARB, 1, l_glMultiTexCoord2fvARB},
+    {"_glMultiTexCoord2i", m_glMultiTexCoord2i, 1, l_glMultiTexCoord2i},
+    {"_glMultiTexCoord2iARB", m_glMultiTexCoord2iARB, 1, l_glMultiTexCoord2iARB},
+    {"_glMultiTexCoord2iv", m_glMultiTexCoord2iv, 0, NULL},
+    {"_glMultiTexCoord2ivARB", m_glMultiTexCoord2ivARB, 0, NULL},
+    {"_glMultiTexCoord2s", m_glMultiTexCoord2s, 1, l_glMultiTexCoord2s},
+    {"_glMultiTexCoord2sARB", m_glMultiTexCoord2sARB, 1, l_glMultiTexCoord2sARB},
+    {"_glMultiTexCoord2sv", m_glMultiTexCoord2sv, 0, NULL},
+    {"_glMultiTexCoord2svARB", m_glMultiTexCoord2svARB, 0, NULL},
+    {"_glMultiTexCoord3d", m_glMultiTexCoord3d, 1, l_glMultiTexCoord3d},
+    {"_glMultiTexCoord3dARB", m_glMultiTexCoord3dARB, 1, l_glMultiTexCoord3dARB},
+    {"_glMultiTexCoord3dv", m_glMultiTexCoord3dv, 0, NULL},
+    {"_glMultiTexCoord3dvARB", m_glMultiTexCoord3dvARB, 0, NULL},
+    {"_glMultiTexCoord3f", m_glMultiTexCoord3f, 1, l_glMultiTexCoord3f},
+    {"_glMultiTexCoord3fARB", m_glMultiTexCoord3fARB, 1, l_glMultiTexCoord3fARB},
+    {"_glMultiTexCoord3fv", m_glMultiTexCoord3fv, 1, l_glMultiTexCoord3fv},
+    {"_glMultiTexCoord3fvARB", m_glMultiTexCoord3fvARB, 1, l_glMultiTexCoord3fvARB},
+    {"_glMultiTexCoord3i", m_glMultiTexCoord3i, 1, l_glMultiTexCoord3i},
+    {"_glMultiTexCoord3iARB", m_glMultiTexCoord3iARB, 1, l_glMultiTexCoord3iARB},
+    {"_glMultiTexCoord3iv", m_glMultiTexCoord3iv, 0, NULL},
+    {"_glMultiTexCoord3ivARB", m_glMultiTexCoord3ivARB, 0, NULL},
+    {"_glMultiTexCoord3s", m_glMultiTexCoord3s, 1, l_glMultiTexCoord3s},
+    {"_glMultiTexCoord3sARB", m_glMultiTexCoord3sARB, 1, l_glMultiTexCoord3sARB},
+    {"_glMultiTexCoord3sv", m_glMultiTexCoord3sv, 0, NULL},
+    {"_glMultiTexCoord3svARB", m_glMultiTexCoord3svARB, 0, NULL},
+    {"_glMultiTexCoord4d", m_glMultiTexCoord4d, 1, l_glMultiTexCoord4d},
+    {"_glMultiTexCoord4dARB", m_glMultiTexCoord4dARB, 1, l_glMultiTexCoord4dARB},
+    {"_glMultiTexCoord4dv", m_glMultiTexCoord4dv, 0, NULL},
+    {"_glMultiTexCoord4dvARB", m_glMultiTexCoord4dvARB, 0, NULL},
+    {"_glMultiTexCoord4f", m_glMultiTexCoord4f, 1, l_glMultiTexCoord4f},
+    {"_glMultiTexCoord4fARB", m_glMultiTexCoord4fARB, 1, l_glMultiTexCoord4fARB},
+    {"_glMultiTexCoord4fv", m_glMultiTexCoord4fv, 1, l_glMultiTexCoord4fv},
+    {"_glMultiTexCoord4fvARB", m_glMultiTexCoord4fvARB, 1, l_glMultiTexCoord4fvARB},
+    {"_glMultiTexCoord4i", m_glMultiTexCoord4i, 1, l_glMultiTexCoord4i},
+    {"_glMultiTexCoord4iARB", m_glMultiTexCoord4iARB, 1, l_glMultiTexCoord4iARB},
+    {"_glMultiTexCoord4iv", m_glMultiTexCoord4iv, 0, NULL},
+    {"_glMultiTexCoord4ivARB", m_glMultiTexCoord4ivARB, 0, NULL},
+    {"_glMultiTexCoord4s", m_glMultiTexCoord4s, 1, l_glMultiTexCoord4s},
+    {"_glMultiTexCoord4sARB", m_glMultiTexCoord4sARB, 1, l_glMultiTexCoord4sARB},
+    {"_glMultiTexCoord4sv", m_glMultiTexCoord4sv, 0, NULL},
+    {"_glMultiTexCoord4svARB", m_glMultiTexCoord4svARB, 0, NULL},
+    {"_glNewList", m_glNewList, 1, l_glNewList},
+    {"_glNormal3b", m_glNormal3b, 1, l_glNormal3b},
+    {"_glNormal3bv", m_glNormal3bv, 0, NULL},
+    {"_glNormal3d", m_glNormal3d, 1, l_glNormal3d},
+    {"_glNormal3dv", m_glNormal3dv, 0, NULL},
+    {"_glNormal3f", m_glNormal3f, 1, l_glNormal3f},
+    {"_glNormal3fv", m_glNormal3fv, 1, l_glNormal3fv},
+    {"_glNormal3i", m_glNormal3i, 1, l_glNormal3i},
+    {"_glNormal3iv", m_glNormal3iv, 0, NULL},
+    {"_glNormal3s", m_glNormal3s, 1, l_glNormal3s},
+    {"_glNormal3sv", m_glNormal3sv, 0, NULL},
+    {"_glNormalPointer", m_glNormalPointer, 1, l_glNormalPointer},
+    {"_glObjectPurgeableAPPLE", m_glObjectPurgeableAPPLE, 0, NULL},
+    {"_glObjectUnpurgeableAPPLE", m_glObjectUnpurgeableAPPLE, 0, NULL},
+    {"_glOrtho", m_glOrtho, 1, l_glOrtho},
+    {"_glPassThrough", m_glPassThrough, 1, l_glPassThrough},
+    {"_glPixelMapfv", m_glPixelMapfv, 0, NULL},
+    {"_glPixelMapuiv", m_glPixelMapuiv, 0, NULL},
+    {"_glPixelMapusv", m_glPixelMapusv, 0, NULL},
+    {"_glPixelStoref", m_glPixelStoref, 1, l_glPixelStoref},
+    {"_glPixelStorei", m_glPixelStorei, 1, l_glPixelStorei},
+    {"_glPixelTransferf", m_glPixelTransferf, 1, l_glPixelTransferf},
+    {"_glPixelTransferi", m_glPixelTransferi, 1, l_glPixelTransferi},
+    {"_glPixelZoom", m_glPixelZoom, 1, l_glPixelZoom},
+    {"_glPointParameterf", m_glPointParameterf, 1, l_glPointParameterf},
+    {"_glPointParameterfARB", m_glPointParameterfARB, 1, l_glPointParameterfARB},
+    {"_glPointParameterfv", m_glPointParameterfv, 1, l_glPointParameterfv},
+    {"_glPointParameterfvARB", m_glPointParameterfvARB, 0, NULL},
+    {"_glPointParameteri", m_glPointParameteri, 1, l_glPointParameteri},
+    {"_glPointParameteriNV", m_glPointParameteriNV, 1, l_glPointParameteriNV},
+    {"_glPointParameteriv", m_glPointParameteriv, 1, l_glPointParameteriv},
+    {"_glPointParameterivNV", m_glPointParameterivNV, 0, NULL},
+    {"_glPointSize", m_glPointSize, 1, l_glPointSize},
+    {"_glPointSizePointerAPPLE", m_glPointSizePointerAPPLE, 1, l_glPointSizePointerAPPLE},
+    {"_glPolygonMode", m_glPolygonMode, 1, l_glPolygonMode},
+    {"_glPolygonOffset", m_glPolygonOffset, 1, l_glPolygonOffset},
+    {"_glPolygonStipple", m_glPolygonStipple, 0, NULL},
+    {"_glPopAttrib", m_glPopAttrib, 1, l_glPopAttrib},
+    {"_glPopClientAttrib", m_glPopClientAttrib, 1, l_glPopClientAttrib},
+    {"_glPopMatrix", m_glPopMatrix, 1, l_glPopMatrix},
+    {"_glPopName", m_glPopName, 1, l_glPopName},
+    {"_glPrimitiveRestartIndex", m_glPrimitiveRestartIndex, 1, l_glPrimitiveRestartIndex},
+    {"_glPrioritizeTextures", m_glPrioritizeTextures, 0, NULL},
+    {"_glProgramEnvParameter4dARB", m_glProgramEnvParameter4dARB, 1, l_glProgramEnvParameter4dARB},
+    {"_glProgramEnvParameter4dvARB", m_glProgramEnvParameter4dvARB, 1, l_glProgramEnvParameter4dvARB},
+    {"_glProgramEnvParameter4fARB", m_glProgramEnvParameter4fARB, 1, l_glProgramEnvParameter4fARB},
+    {"_glProgramEnvParameter4fvARB", m_glProgramEnvParameter4fvARB, 1, l_glProgramEnvParameter4fvARB},
+    {"_glProgramEnvParameters4fvEXT", m_glProgramEnvParameters4fvEXT, 1, l_glProgramEnvParameters4fvEXT},
+    {"_glProgramLocalParameter4dARB", m_glProgramLocalParameter4dARB, 1, l_glProgramLocalParameter4dARB},
+    {"_glProgramLocalParameter4dvARB", m_glProgramLocalParameter4dvARB, 1, l_glProgramLocalParameter4dvARB},
+    {"_glProgramLocalParameter4fARB", m_glProgramLocalParameter4fARB, 1, l_glProgramLocalParameter4fARB},
+    {"_glProgramLocalParameter4fvARB", m_glProgramLocalParameter4fvARB, 1, l_glProgramLocalParameter4fvARB},
+    {"_glProgramLocalParameters4fvEXT", m_glProgramLocalParameters4fvEXT, 1, l_glProgramLocalParameters4fvEXT},
+    {"_glProgramParameteri", m_glProgramParameteri, 1, l_glProgramParameteri},
+    {"_glProgramStringARB", m_glProgramStringARB, 0, NULL},
+    {"_glProgramUniform1f", m_glProgramUniform1f, 1, l_glProgramUniform1f},
+    {"_glProgramUniform1fv", m_glProgramUniform1fv, 1, l_glProgramUniform1fv},
+    {"_glProgramUniform1i", m_glProgramUniform1i, 1, l_glProgramUniform1i},
+    {"_glProgramUniform1iv", m_glProgramUniform1iv, 1, l_glProgramUniform1iv},
+    {"_glProgramUniform1ui", m_glProgramUniform1ui, 1, l_glProgramUniform1ui},
+    {"_glProgramUniform1uiv", m_glProgramUniform1uiv, 1, l_glProgramUniform1uiv},
+    {"_glProgramUniform2f", m_glProgramUniform2f, 1, l_glProgramUniform2f},
+    {"_glProgramUniform2fv", m_glProgramUniform2fv, 1, l_glProgramUniform2fv},
+    {"_glProgramUniform2i", m_glProgramUniform2i, 1, l_glProgramUniform2i},
+    {"_glProgramUniform2iv", m_glProgramUniform2iv, 1, l_glProgramUniform2iv},
+    {"_glProgramUniform2ui", m_glProgramUniform2ui, 1, l_glProgramUniform2ui},
+    {"_glProgramUniform2uiv", m_glProgramUniform2uiv, 1, l_glProgramUniform2uiv},
+    {"_glProgramUniform3f", m_glProgramUniform3f, 1, l_glProgramUniform3f},
+    {"_glProgramUniform3fv", m_glProgramUniform3fv, 1, l_glProgramUniform3fv},
+    {"_glProgramUniform3i", m_glProgramUniform3i, 1, l_glProgramUniform3i},
+    {"_glProgramUniform3iv", m_glProgramUniform3iv, 1, l_glProgramUniform3iv},
+    {"_glProgramUniform3ui", m_glProgramUniform3ui, 1, l_glProgramUniform3ui},
+    {"_glProgramUniform3uiv", m_glProgramUniform3uiv, 1, l_glProgramUniform3uiv},
+    {"_glProgramUniform4f", m_glProgramUniform4f, 1, l_glProgramUniform4f},
+    {"_glProgramUniform4fv", m_glProgramUniform4fv, 1, l_glProgramUniform4fv},
+    {"_glProgramUniform4i", m_glProgramUniform4i, 1, l_glProgramUniform4i},
+    {"_glProgramUniform4iv", m_glProgramUniform4iv, 1, l_glProgramUniform4iv},
+    {"_glProgramUniform4ui", m_glProgramUniform4ui, 1, l_glProgramUniform4ui},
+    {"_glProgramUniform4uiv", m_glProgramUniform4uiv, 1, l_glProgramUniform4uiv},
+    {"_glProgramUniformMatrix2fv", m_glProgramUniformMatrix2fv, 1, l_glProgramUniformMatrix2fv},
+    {"_glProgramUniformMatrix2x3fv", m_glProgramUniformMatrix2x3fv, 1, l_glProgramUniformMatrix2x3fv},
+    {"_glProgramUniformMatrix2x4fv", m_glProgramUniformMatrix2x4fv, 1, l_glProgramUniformMatrix2x4fv},
+    {"_glProgramUniformMatrix3fv", m_glProgramUniformMatrix3fv, 1, l_glProgramUniformMatrix3fv},
+    {"_glProgramUniformMatrix3x2fv", m_glProgramUniformMatrix3x2fv, 1, l_glProgramUniformMatrix3x2fv},
+    {"_glProgramUniformMatrix3x4fv", m_glProgramUniformMatrix3x4fv, 1, l_glProgramUniformMatrix3x4fv},
+    {"_glProgramUniformMatrix4fv", m_glProgramUniformMatrix4fv, 1, l_glProgramUniformMatrix4fv},
+    {"_glProgramUniformMatrix4x2fv", m_glProgramUniformMatrix4x2fv, 1, l_glProgramUniformMatrix4x2fv},
+    {"_glProgramUniformMatrix4x3fv", m_glProgramUniformMatrix4x3fv, 1, l_glProgramUniformMatrix4x3fv},
+    {"_glProvokingVertex", m_glProvokingVertex, 1, l_glProvokingVertex},
+    {"_glProvokingVertexEXT", m_glProvokingVertexEXT, 1, l_glProvokingVertexEXT},
+    {"_glPushAttrib", m_glPushAttrib, 1, l_glPushAttrib},
+    {"_glPushClientAttrib", m_glPushClientAttrib, 1, l_glPushClientAttrib},
+    {"_glPushMatrix", m_glPushMatrix, 1, l_glPushMatrix},
+    {"_glPushName", m_glPushName, 1, l_glPushName},
+    {"_glRasterPos2d", m_glRasterPos2d, 1, l_glRasterPos2d},
+    {"_glRasterPos2dv", m_glRasterPos2dv, 0, NULL},
+    {"_glRasterPos2f", m_glRasterPos2f, 1, l_glRasterPos2f},
+    {"_glRasterPos2fv", m_glRasterPos2fv, 0, NULL},
+    {"_glRasterPos2i", m_glRasterPos2i, 1, l_glRasterPos2i},
+    {"_glRasterPos2iv", m_glRasterPos2iv, 0, NULL},
+    {"_glRasterPos2s", m_glRasterPos2s, 1, l_glRasterPos2s},
+    {"_glRasterPos2sv", m_glRasterPos2sv, 0, NULL},
+    {"_glRasterPos3d", m_glRasterPos3d, 1, l_glRasterPos3d},
+    {"_glRasterPos3dv", m_glRasterPos3dv, 0, NULL},
+    {"_glRasterPos3f", m_glRasterPos3f, 1, l_glRasterPos3f},
+    {"_glRasterPos3fv", m_glRasterPos3fv, 0, NULL},
+    {"_glRasterPos3i", m_glRasterPos3i, 1, l_glRasterPos3i},
+    {"_glRasterPos3iv", m_glRasterPos3iv, 0, NULL},
+    {"_glRasterPos3s", m_glRasterPos3s, 1, l_glRasterPos3s},
+    {"_glRasterPos3sv", m_glRasterPos3sv, 0, NULL},
+    {"_glRasterPos4d", m_glRasterPos4d, 1, l_glRasterPos4d},
+    {"_glRasterPos4dv", m_glRasterPos4dv, 0, NULL},
+    {"_glRasterPos4f", m_glRasterPos4f, 1, l_glRasterPos4f},
+    {"_glRasterPos4fv", m_glRasterPos4fv, 0, NULL},
+    {"_glRasterPos4i", m_glRasterPos4i, 1, l_glRasterPos4i},
+    {"_glRasterPos4iv", m_glRasterPos4iv, 0, NULL},
+    {"_glRasterPos4s", m_glRasterPos4s, 1, l_glRasterPos4s},
+    {"_glRasterPos4sv", m_glRasterPos4sv, 0, NULL},
+    {"_glReadBuffer", m_glReadBuffer, 1, l_glReadBuffer},
+    {"_glReadPixels", m_glReadPixels, 0, NULL},
+    {"_glRectd", m_glRectd, 1, l_glRectd},
+    {"_glRectdv", m_glRectdv, 0, NULL},
+    {"_glRectf", m_glRectf, 1, l_glRectf},
+    {"_glRectfv", m_glRectfv, 0, NULL},
+    {"_glRecti", m_glRecti, 1, l_glRecti},
+    {"_glRectiv", m_glRectiv, 0, NULL},
+    {"_glRects", m_glRects, 1, l_glRects},
+    {"_glRectsv", m_glRectsv, 0, NULL},
+    {"_glRenderMode", m_glRenderMode, 0, NULL},
+    {"_glRenderbufferStorage", m_glRenderbufferStorage, 1, l_glRenderbufferStorage},
+    {"_glRenderbufferStorageEXT", m_glRenderbufferStorageEXT, 1, l_glRenderbufferStorageEXT},
+    {"_glRenderbufferStorageMultisample", m_glRenderbufferStorageMultisample, 1, l_glRenderbufferStorageMultisample},
+    {"_glRenderbufferStorageMultisampleEXT", m_glRenderbufferStorageMultisampleEXT, 1, l_glRenderbufferStorageMultisampleEXT},
+    {"_glResetHistogram", m_glResetHistogram, 1, l_glResetHistogram},
+    {"_glResetMinmax", m_glResetMinmax, 1, l_glResetMinmax},
+    {"_glRotated", m_glRotated, 1, l_glRotated},
+    {"_glRotatef", m_glRotatef, 1, l_glRotatef},
+    {"_glSampleCoverage", m_glSampleCoverage, 1, l_glSampleCoverage},
+    {"_glSampleMaski", m_glSampleMaski, 1, l_glSampleMaski},
+    {"_glSamplerParameterf", m_glSamplerParameterf, 1, l_glSamplerParameterf},
+    {"_glSamplerParameterfv", m_glSamplerParameterfv, 1, l_glSamplerParameterfv},
+    {"_glSamplerParameteri", m_glSamplerParameteri, 1, l_glSamplerParameteri},
+    {"_glSamplerParameteriv", m_glSamplerParameteriv, 1, l_glSamplerParameteriv},
+    {"_glScaled", m_glScaled, 1, l_glScaled},
+    {"_glScalef", m_glScalef, 1, l_glScalef},
+    {"_glScissor", m_glScissor, 1, l_glScissor},
+    {"_glScissorArrayv", m_glScissorArrayv, 0, NULL},
+    {"_glScissorIndexed", m_glScissorIndexed, 1, l_glScissorIndexed},
+    {"_glScissorIndexedv", m_glScissorIndexedv, 0, NULL},
+    {"_glSecondaryColor3b", m_glSecondaryColor3b, 1, l_glSecondaryColor3b},
+    {"_glSecondaryColor3bEXT", m_glSecondaryColor3bEXT, 1, l_glSecondaryColor3bEXT},
+    {"_glSecondaryColor3bv", m_glSecondaryColor3bv, 0, NULL},
+    {"_glSecondaryColor3bvEXT", m_glSecondaryColor3bvEXT, 0, NULL},
+    {"_glSecondaryColor3d", m_glSecondaryColor3d, 1, l_glSecondaryColor3d},
+    {"_glSecondaryColor3dEXT", m_glSecondaryColor3dEXT, 1, l_glSecondaryColor3dEXT},
+    {"_glSecondaryColor3dv", m_glSecondaryColor3dv, 0, NULL},
+    {"_glSecondaryColor3dvEXT", m_glSecondaryColor3dvEXT, 0, NULL},
+    {"_glSecondaryColor3f", m_glSecondaryColor3f, 1, l_glSecondaryColor3f},
+    {"_glSecondaryColor3fEXT", m_glSecondaryColor3fEXT, 1, l_glSecondaryColor3fEXT},
+    {"_glSecondaryColor3fv", m_glSecondaryColor3fv, 1, l_glSecondaryColor3fv},
+    {"_glSecondaryColor3fvEXT", m_glSecondaryColor3fvEXT, 0, NULL},
+    {"_glSecondaryColor3i", m_glSecondaryColor3i, 1, l_glSecondaryColor3i},
+    {"_glSecondaryColor3iEXT", m_glSecondaryColor3iEXT, 1, l_glSecondaryColor3iEXT},
+    {"_glSecondaryColor3iv", m_glSecondaryColor3iv, 0, NULL},
+    {"_glSecondaryColor3ivEXT", m_glSecondaryColor3ivEXT, 0, NULL},
+    {"_glSecondaryColor3s", m_glSecondaryColor3s, 1, l_glSecondaryColor3s},
+    {"_glSecondaryColor3sEXT", m_glSecondaryColor3sEXT, 1, l_glSecondaryColor3sEXT},
+    {"_glSecondaryColor3sv", m_glSecondaryColor3sv, 0, NULL},
+    {"_glSecondaryColor3svEXT", m_glSecondaryColor3svEXT, 0, NULL},
+    {"_glSecondaryColor3ub", m_glSecondaryColor3ub, 1, l_glSecondaryColor3ub},
+    {"_glSecondaryColor3ubEXT", m_glSecondaryColor3ubEXT, 1, l_glSecondaryColor3ubEXT},
+    {"_glSecondaryColor3ubv", m_glSecondaryColor3ubv, 0, NULL},
+    {"_glSecondaryColor3ubvEXT", m_glSecondaryColor3ubvEXT, 0, NULL},
+    {"_glSecondaryColor3ui", m_glSecondaryColor3ui, 1, l_glSecondaryColor3ui},
+    {"_glSecondaryColor3uiEXT", m_glSecondaryColor3uiEXT, 1, l_glSecondaryColor3uiEXT},
+    {"_glSecondaryColor3uiv", m_glSecondaryColor3uiv, 0, NULL},
+    {"_glSecondaryColor3uivEXT", m_glSecondaryColor3uivEXT, 0, NULL},
+    {"_glSecondaryColor3us", m_glSecondaryColor3us, 1, l_glSecondaryColor3us},
+    {"_glSecondaryColor3usEXT", m_glSecondaryColor3usEXT, 1, l_glSecondaryColor3usEXT},
+    {"_glSecondaryColor3usv", m_glSecondaryColor3usv, 0, NULL},
+    {"_glSecondaryColor3usvEXT", m_glSecondaryColor3usvEXT, 0, NULL},
+    {"_glSecondaryColorPointer", m_glSecondaryColorPointer, 1, l_glSecondaryColorPointer},
+    {"_glSecondaryColorPointerEXT", m_glSecondaryColorPointerEXT, 1, l_glSecondaryColorPointerEXT},
+    {"_glSelectBuffer", m_glSelectBuffer, 0, NULL},
+    {"_glSeparableFilter2D", m_glSeparableFilter2D, 0, NULL},
+    {"_glShadeModel", m_glShadeModel, 1, l_glShadeModel},
+    {"_glStencilFunc", m_glStencilFunc, 1, l_glStencilFunc},
+    {"_glStencilFuncSeparate", m_glStencilFuncSeparate, 1, l_glStencilFuncSeparate},
+    {"_glStencilFuncSeparateATI", m_glStencilFuncSeparateATI, 1, l_glStencilFuncSeparateATI},
+    {"_glStencilMask", m_glStencilMask, 1, l_glStencilMask},
+    {"_glStencilMaskSeparate", m_glStencilMaskSeparate, 1, l_glStencilMaskSeparate},
+    {"_glStencilOp", m_glStencilOp, 1, l_glStencilOp},
+    {"_glStencilOpSeparate", m_glStencilOpSeparate, 1, l_glStencilOpSeparate},
+    {"_glStencilOpSeparateATI", m_glStencilOpSeparateATI, 1, l_glStencilOpSeparateATI},
+    {"_glTexBuffer", m_glTexBuffer, 1, l_glTexBuffer},
+    {"_glTexCoord1d", m_glTexCoord1d, 1, l_glTexCoord1d},
+    {"_glTexCoord1dv", m_glTexCoord1dv, 0, NULL},
+    {"_glTexCoord1f", m_glTexCoord1f, 1, l_glTexCoord1f},
+    {"_glTexCoord1fv", m_glTexCoord1fv, 1, l_glTexCoord1fv},
+    {"_glTexCoord1i", m_glTexCoord1i, 1, l_glTexCoord1i},
+    {"_glTexCoord1iv", m_glTexCoord1iv, 0, NULL},
+    {"_glTexCoord1s", m_glTexCoord1s, 1, l_glTexCoord1s},
+    {"_glTexCoord1sv", m_glTexCoord1sv, 0, NULL},
+    {"_glTexCoord2d", m_glTexCoord2d, 1, l_glTexCoord2d},
+    {"_glTexCoord2dv", m_glTexCoord2dv, 0, NULL},
+    {"_glTexCoord2f", m_glTexCoord2f, 1, l_glTexCoord2f},
+    {"_glTexCoord2fv", m_glTexCoord2fv, 1, l_glTexCoord2fv},
+    {"_glTexCoord2i", m_glTexCoord2i, 1, l_glTexCoord2i},
+    {"_glTexCoord2iv", m_glTexCoord2iv, 0, NULL},
+    {"_glTexCoord2s", m_glTexCoord2s, 1, l_glTexCoord2s},
+    {"_glTexCoord2sv", m_glTexCoord2sv, 0, NULL},
+    {"_glTexCoord3d", m_glTexCoord3d, 1, l_glTexCoord3d},
+    {"_glTexCoord3dv", m_glTexCoord3dv, 0, NULL},
+    {"_glTexCoord3f", m_glTexCoord3f, 1, l_glTexCoord3f},
+    {"_glTexCoord3fv", m_glTexCoord3fv, 1, l_glTexCoord3fv},
+    {"_glTexCoord3i", m_glTexCoord3i, 1, l_glTexCoord3i},
+    {"_glTexCoord3iv", m_glTexCoord3iv, 0, NULL},
+    {"_glTexCoord3s", m_glTexCoord3s, 1, l_glTexCoord3s},
+    {"_glTexCoord3sv", m_glTexCoord3sv, 0, NULL},
+    {"_glTexCoord4d", m_glTexCoord4d, 1, l_glTexCoord4d},
+    {"_glTexCoord4dv", m_glTexCoord4dv, 0, NULL},
+    {"_glTexCoord4f", m_glTexCoord4f, 1, l_glTexCoord4f},
+    {"_glTexCoord4fv", m_glTexCoord4fv, 1, l_glTexCoord4fv},
+    {"_glTexCoord4i", m_glTexCoord4i, 1, l_glTexCoord4i},
+    {"_glTexCoord4iv", m_glTexCoord4iv, 0, NULL},
+    {"_glTexCoord4s", m_glTexCoord4s, 1, l_glTexCoord4s},
+    {"_glTexCoord4sv", m_glTexCoord4sv, 0, NULL},
+    {"_glTexCoordPointer", m_glTexCoordPointer, 1, l_glTexCoordPointer},
+    {"_glTexEnvf", m_glTexEnvf, 1, l_glTexEnvf},
+    {"_glTexEnvfv", m_glTexEnvfv, 1, l_glTexEnvfv},
+    {"_glTexEnvi", m_glTexEnvi, 1, l_glTexEnvi},
+    {"_glTexEnviv", m_glTexEnviv, 1, l_glTexEnviv},
+    {"_glTexGend", m_glTexGend, 1, l_glTexGend},
+    {"_glTexGendv", m_glTexGendv, 1, l_glTexGendv},
+    {"_glTexGenf", m_glTexGenf, 1, l_glTexGenf},
+    {"_glTexGenfv", m_glTexGenfv, 1, l_glTexGenfv},
+    {"_glTexGeni", m_glTexGeni, 1, l_glTexGeni},
+    {"_glTexGeniv", m_glTexGeniv, 1, l_glTexGeniv},
+    {"_glTexImage1D", m_glTexImage1D, 0, NULL},
+    {"_glTexImage2D", m_glTexImage2D, 0, NULL},
+    {"_glTexImage2DMultisample", m_glTexImage2DMultisample, 1, l_glTexImage2DMultisample},
+    {"_glTexImage3D", m_glTexImage3D, 0, NULL},
+    {"_glTexParameterIiv", m_glTexParameterIiv, 0, NULL},
+    {"_glTexParameterIuiv", m_glTexParameterIuiv, 0, NULL},
+    {"_glTexParameterf", m_glTexParameterf, 1, l_glTexParameterf},
+    {"_glTexParameterfv", m_glTexParameterfv, 1, l_glTexParameterfv},
+    {"_glTexParameteri", m_glTexParameteri, 1, l_glTexParameteri},
+    {"_glTexParameteriv", m_glTexParameteriv, 1, l_glTexParameteriv},
+    {"_glTexStorage1D", m_glTexStorage1D, 1, l_glTexStorage1D},
+    {"_glTexStorage2D", m_glTexStorage2D, 1, l_glTexStorage2D},
+    {"_glTexStorage3D", m_glTexStorage3D, 1, l_glTexStorage3D},
+    {"_glTexSubImage1D", m_glTexSubImage1D, 0, NULL},
+    {"_glTexSubImage2D", m_glTexSubImage2D, 0, NULL},
+    {"_glTexSubImage3D", m_glTexSubImage3D, 0, NULL},
+    {"_glTextureBarrierNV", m_glTextureBarrierNV, 1, l_glTextureBarrierNV},
+    {"_glTextureRangeAPPLE", m_glTextureRangeAPPLE, 0, NULL},
+    {"_glTranslated", m_glTranslated, 1, l_glTranslated},
+    {"_glTranslatef", m_glTranslatef, 1, l_glTranslatef},
+    {"_glUniform1f", m_glUniform1f, 1, l_glUniform1f},
+    {"_glUniform1fARB", m_glUniform1fARB, 1, l_glUniform1fARB},
+    {"_glUniform1fv", m_glUniform1fv, 1, l_glUniform1fv},
+    {"_glUniform1fvARB", m_glUniform1fvARB, 1, l_glUniform1fvARB},
+    {"_glUniform1i", m_glUniform1i, 1, l_glUniform1i},
+    {"_glUniform1iARB", m_glUniform1iARB, 1, l_glUniform1iARB},
+    {"_glUniform1iv", m_glUniform1iv, 1, l_glUniform1iv},
+    {"_glUniform1ivARB", m_glUniform1ivARB, 1, l_glUniform1ivARB},
+    {"_glUniform1ui", m_glUniform1ui, 1, l_glUniform1ui},
+    {"_glUniform1uiv", m_glUniform1uiv, 1, l_glUniform1uiv},
+    {"_glUniform2f", m_glUniform2f, 1, l_glUniform2f},
+    {"_glUniform2fARB", m_glUniform2fARB, 1, l_glUniform2fARB},
+    {"_glUniform2fv", m_glUniform2fv, 1, l_glUniform2fv},
+    {"_glUniform2fvARB", m_glUniform2fvARB, 1, l_glUniform2fvARB},
+    {"_glUniform2i", m_glUniform2i, 1, l_glUniform2i},
+    {"_glUniform2iARB", m_glUniform2iARB, 1, l_glUniform2iARB},
+    {"_glUniform2iv", m_glUniform2iv, 1, l_glUniform2iv},
+    {"_glUniform2ivARB", m_glUniform2ivARB, 1, l_glUniform2ivARB},
+    {"_glUniform2ui", m_glUniform2ui, 1, l_glUniform2ui},
+    {"_glUniform2uiv", m_glUniform2uiv, 1, l_glUniform2uiv},
+    {"_glUniform3f", m_glUniform3f, 1, l_glUniform3f},
+    {"_glUniform3fARB", m_glUniform3fARB, 1, l_glUniform3fARB},
+    {"_glUniform3fv", m_glUniform3fv, 1, l_glUniform3fv},
+    {"_glUniform3fvARB", m_glUniform3fvARB, 1, l_glUniform3fvARB},
+    {"_glUniform3i", m_glUniform3i, 1, l_glUniform3i},
+    {"_glUniform3iARB", m_glUniform3iARB, 1, l_glUniform3iARB},
+    {"_glUniform3iv", m_glUniform3iv, 1, l_glUniform3iv},
+    {"_glUniform3ivARB", m_glUniform3ivARB, 1, l_glUniform3ivARB},
+    {"_glUniform3ui", m_glUniform3ui, 1, l_glUniform3ui},
+    {"_glUniform3uiv", m_glUniform3uiv, 1, l_glUniform3uiv},
+    {"_glUniform4f", m_glUniform4f, 1, l_glUniform4f},
+    {"_glUniform4fARB", m_glUniform4fARB, 1, l_glUniform4fARB},
+    {"_glUniform4fv", m_glUniform4fv, 1, l_glUniform4fv},
+    {"_glUniform4fvARB", m_glUniform4fvARB, 1, l_glUniform4fvARB},
+    {"_glUniform4i", m_glUniform4i, 1, l_glUniform4i},
+    {"_glUniform4iARB", m_glUniform4iARB, 1, l_glUniform4iARB},
+    {"_glUniform4iv", m_glUniform4iv, 1, l_glUniform4iv},
+    {"_glUniform4ivARB", m_glUniform4ivARB, 1, l_glUniform4ivARB},
+    {"_glUniform4ui", m_glUniform4ui, 1, l_glUniform4ui},
+    {"_glUniform4uiv", m_glUniform4uiv, 1, l_glUniform4uiv},
+    {"_glUniformBlockBinding", m_glUniformBlockBinding, 1, l_glUniformBlockBinding},
+    {"_glUniformBufferEXT", m_glUniformBufferEXT, 1, l_glUniformBufferEXT},
+    {"_glUniformMatrix2fv", m_glUniformMatrix2fv, 1, l_glUniformMatrix2fv},
+    {"_glUniformMatrix2fvARB", m_glUniformMatrix2fvARB, 1, l_glUniformMatrix2fvARB},
+    {"_glUniformMatrix2x3fv", m_glUniformMatrix2x3fv, 1, l_glUniformMatrix2x3fv},
+    {"_glUniformMatrix2x4fv", m_glUniformMatrix2x4fv, 1, l_glUniformMatrix2x4fv},
+    {"_glUniformMatrix3fv", m_glUniformMatrix3fv, 1, l_glUniformMatrix3fv},
+    {"_glUniformMatrix3fvARB", m_glUniformMatrix3fvARB, 1, l_glUniformMatrix3fvARB},
+    {"_glUniformMatrix3x2fv", m_glUniformMatrix3x2fv, 1, l_glUniformMatrix3x2fv},
+    {"_glUniformMatrix3x4fv", m_glUniformMatrix3x4fv, 1, l_glUniformMatrix3x4fv},
+    {"_glUniformMatrix4fv", m_glUniformMatrix4fv, 1, l_glUniformMatrix4fv},
+    {"_glUniformMatrix4fvARB", m_glUniformMatrix4fvARB, 1, l_glUniformMatrix4fvARB},
+    {"_glUniformMatrix4x2fv", m_glUniformMatrix4x2fv, 1, l_glUniformMatrix4x2fv},
+    {"_glUniformMatrix4x3fv", m_glUniformMatrix4x3fv, 1, l_glUniformMatrix4x3fv},
+    {"_glUnmapBuffer", m_glUnmapBuffer, 0, NULL},
+    {"_glUnmapBufferARB", m_glUnmapBufferARB, 0, NULL},
+    {"_glUseProgram", m_glUseProgram, 1, l_glUseProgram},
+    {"_glUseProgramObjectARB", m_glUseProgramObjectARB, 1, l_glUseProgramObjectARB},
+    {"_glUseProgramStages", m_glUseProgramStages, 1, l_glUseProgramStages},
+    {"_glValidateProgram", m_glValidateProgram, 1, l_glValidateProgram},
+    {"_glValidateProgramARB", m_glValidateProgramARB, 1, l_glValidateProgramARB},
+    {"_glValidateProgramPipeline", m_glValidateProgramPipeline, 1, l_glValidateProgramPipeline},
+    {"_glVertex2d", m_glVertex2d, 1, l_glVertex2d},
+    {"_glVertex2dv", m_glVertex2dv, 0, NULL},
+    {"_glVertex2f", m_glVertex2f, 1, l_glVertex2f},
+    {"_glVertex2fv", m_glVertex2fv, 1, l_glVertex2fv},
+    {"_glVertex2i", m_glVertex2i, 1, l_glVertex2i},
+    {"_glVertex2iv", m_glVertex2iv, 0, NULL},
+    {"_glVertex2s", m_glVertex2s, 1, l_glVertex2s},
+    {"_glVertex2sv", m_glVertex2sv, 0, NULL},
+    {"_glVertex3d", m_glVertex3d, 1, l_glVertex3d},
+    {"_glVertex3dv", m_glVertex3dv, 0, NULL},
+    {"_glVertex3f", m_glVertex3f, 1, l_glVertex3f},
+    {"_glVertex3fv", m_glVertex3fv, 1, l_glVertex3fv},
+    {"_glVertex3i", m_glVertex3i, 1, l_glVertex3i},
+    {"_glVertex3iv", m_glVertex3iv, 0, NULL},
+    {"_glVertex3s", m_glVertex3s, 1, l_glVertex3s},
+    {"_glVertex3sv", m_glVertex3sv, 0, NULL},
+    {"_glVertex4d", m_glVertex4d, 1, l_glVertex4d},
+    {"_glVertex4dv", m_glVertex4dv, 0, NULL},
+    {"_glVertex4f", m_glVertex4f, 1, l_glVertex4f},
+    {"_glVertex4fv", m_glVertex4fv, 1, l_glVertex4fv},
+    {"_glVertex4i", m_glVertex4i, 1, l_glVertex4i},
+    {"_glVertex4iv", m_glVertex4iv, 0, NULL},
+    {"_glVertex4s", m_glVertex4s, 1, l_glVertex4s},
+    {"_glVertex4sv", m_glVertex4sv, 0, NULL},
+    {"_glVertexArrayParameteriAPPLE", m_glVertexArrayParameteriAPPLE, 1, l_glVertexArrayParameteriAPPLE},
+    {"_glVertexArrayRangeAPPLE", m_glVertexArrayRangeAPPLE, 0, NULL},
+    {"_glVertexAttrib1dARB", m_glVertexAttrib1dARB, 1, l_glVertexAttrib1dARB},
+    {"_glVertexAttrib1dvARB", m_glVertexAttrib1dvARB, 0, NULL},
+    {"_glVertexAttrib1f", m_glVertexAttrib1f, 1, l_glVertexAttrib1f},
+    {"_glVertexAttrib1fARB", m_glVertexAttrib1fARB, 1, l_glVertexAttrib1fARB},
+    {"_glVertexAttrib1fv", m_glVertexAttrib1fv, 1, l_glVertexAttrib1fv},
+    {"_glVertexAttrib1fvARB", m_glVertexAttrib1fvARB, 1, l_glVertexAttrib1fvARB},
+    {"_glVertexAttrib1sARB", m_glVertexAttrib1sARB, 1, l_glVertexAttrib1sARB},
+    {"_glVertexAttrib1svARB", m_glVertexAttrib1svARB, 0, NULL},
+    {"_glVertexAttrib2dARB", m_glVertexAttrib2dARB, 1, l_glVertexAttrib2dARB},
+    {"_glVertexAttrib2dvARB", m_glVertexAttrib2dvARB, 0, NULL},
+    {"_glVertexAttrib2f", m_glVertexAttrib2f, 1, l_glVertexAttrib2f},
+    {"_glVertexAttrib2fARB", m_glVertexAttrib2fARB, 1, l_glVertexAttrib2fARB},
+    {"_glVertexAttrib2fv", m_glVertexAttrib2fv, 1, l_glVertexAttrib2fv},
+    {"_glVertexAttrib2fvARB", m_glVertexAttrib2fvARB, 1, l_glVertexAttrib2fvARB},
+    {"_glVertexAttrib2sARB", m_glVertexAttrib2sARB, 1, l_glVertexAttrib2sARB},
+    {"_glVertexAttrib2svARB", m_glVertexAttrib2svARB, 0, NULL},
+    {"_glVertexAttrib3dARB", m_glVertexAttrib3dARB, 1, l_glVertexAttrib3dARB},
+    {"_glVertexAttrib3dvARB", m_glVertexAttrib3dvARB, 0, NULL},
+    {"_glVertexAttrib3f", m_glVertexAttrib3f, 1, l_glVertexAttrib3f},
+    {"_glVertexAttrib3fARB", m_glVertexAttrib3fARB, 1, l_glVertexAttrib3fARB},
+    {"_glVertexAttrib3fv", m_glVertexAttrib3fv, 1, l_glVertexAttrib3fv},
+    {"_glVertexAttrib3fvARB", m_glVertexAttrib3fvARB, 1, l_glVertexAttrib3fvARB},
+    {"_glVertexAttrib3sARB", m_glVertexAttrib3sARB, 1, l_glVertexAttrib3sARB},
+    {"_glVertexAttrib3svARB", m_glVertexAttrib3svARB, 0, NULL},
+    {"_glVertexAttrib4NbvARB", m_glVertexAttrib4NbvARB, 0, NULL},
+    {"_glVertexAttrib4NivARB", m_glVertexAttrib4NivARB, 0, NULL},
+    {"_glVertexAttrib4NsvARB", m_glVertexAttrib4NsvARB, 0, NULL},
+    {"_glVertexAttrib4NubARB", m_glVertexAttrib4NubARB, 1, l_glVertexAttrib4NubARB},
+    {"_glVertexAttrib4NubvARB", m_glVertexAttrib4NubvARB, 0, NULL},
+    {"_glVertexAttrib4NuivARB", m_glVertexAttrib4NuivARB, 0, NULL},
+    {"_glVertexAttrib4NusvARB", m_glVertexAttrib4NusvARB, 0, NULL},
+    {"_glVertexAttrib4bvARB", m_glVertexAttrib4bvARB, 0, NULL},
+    {"_glVertexAttrib4dARB", m_glVertexAttrib4dARB, 1, l_glVertexAttrib4dARB},
+    {"_glVertexAttrib4dvARB", m_glVertexAttrib4dvARB, 0, NULL},
+    {"_glVertexAttrib4f", m_glVertexAttrib4f, 1, l_glVertexAttrib4f},
+    {"_glVertexAttrib4fARB", m_glVertexAttrib4fARB, 1, l_glVertexAttrib4fARB},
+    {"_glVertexAttrib4fv", m_glVertexAttrib4fv, 1, l_glVertexAttrib4fv},
+    {"_glVertexAttrib4fvARB", m_glVertexAttrib4fvARB, 1, l_glVertexAttrib4fvARB},
+    {"_glVertexAttrib4ivARB", m_glVertexAttrib4ivARB, 0, NULL},
+    {"_glVertexAttrib4sARB", m_glVertexAttrib4sARB, 1, l_glVertexAttrib4sARB},
+    {"_glVertexAttrib4svARB", m_glVertexAttrib4svARB, 0, NULL},
+    {"_glVertexAttrib4ubvARB", m_glVertexAttrib4ubvARB, 0, NULL},
+    {"_glVertexAttrib4uivARB", m_glVertexAttrib4uivARB, 0, NULL},
+    {"_glVertexAttrib4usvARB", m_glVertexAttrib4usvARB, 0, NULL},
+    {"_glVertexAttribDivisor", m_glVertexAttribDivisor, 1, l_glVertexAttribDivisor},
+    {"_glVertexAttribDivisorARB", m_glVertexAttribDivisorARB, 1, l_glVertexAttribDivisorARB},
+    {"_glVertexAttribI1i", m_glVertexAttribI1i, 1, l_glVertexAttribI1i},
+    {"_glVertexAttribI1iv", m_glVertexAttribI1iv, 0, NULL},
+    {"_glVertexAttribI1ui", m_glVertexAttribI1ui, 1, l_glVertexAttribI1ui},
+    {"_glVertexAttribI1uiv", m_glVertexAttribI1uiv, 0, NULL},
+    {"_glVertexAttribI2i", m_glVertexAttribI2i, 1, l_glVertexAttribI2i},
+    {"_glVertexAttribI2iv", m_glVertexAttribI2iv, 0, NULL},
+    {"_glVertexAttribI2ui", m_glVertexAttribI2ui, 1, l_glVertexAttribI2ui},
+    {"_glVertexAttribI2uiv", m_glVertexAttribI2uiv, 0, NULL},
+    {"_glVertexAttribI3i", m_glVertexAttribI3i, 1, l_glVertexAttribI3i},
+    {"_glVertexAttribI3iv", m_glVertexAttribI3iv, 0, NULL},
+    {"_glVertexAttribI3ui", m_glVertexAttribI3ui, 1, l_glVertexAttribI3ui},
+    {"_glVertexAttribI3uiv", m_glVertexAttribI3uiv, 0, NULL},
+    {"_glVertexAttribI4bv", m_glVertexAttribI4bv, 0, NULL},
+    {"_glVertexAttribI4i", m_glVertexAttribI4i, 1, l_glVertexAttribI4i},
+    {"_glVertexAttribI4iv", m_glVertexAttribI4iv, 0, NULL},
+    {"_glVertexAttribI4sv", m_glVertexAttribI4sv, 0, NULL},
+    {"_glVertexAttribI4ubv", m_glVertexAttribI4ubv, 0, NULL},
+    {"_glVertexAttribI4ui", m_glVertexAttribI4ui, 1, l_glVertexAttribI4ui},
+    {"_glVertexAttribI4uiv", m_glVertexAttribI4uiv, 0, NULL},
+    {"_glVertexAttribI4usv", m_glVertexAttribI4usv, 0, NULL},
+    {"_glVertexAttribIPointer", m_glVertexAttribIPointer, 1, l_glVertexAttribIPointer},
+    {"_glVertexAttribPointer", m_glVertexAttribPointer, 1, l_glVertexAttribPointer},
+    {"_glVertexAttribPointerARB", m_glVertexAttribPointerARB, 1, l_glVertexAttribPointerARB},
+    {"_glVertexBlendARB", m_glVertexBlendARB, 1, l_glVertexBlendARB},
+    {"_glVertexPointSizefAPPLE", m_glVertexPointSizefAPPLE, 1, l_glVertexPointSizefAPPLE},
+    {"_glVertexPointer", m_glVertexPointer, 1, l_glVertexPointer},
+    {"_glViewport", m_glViewport, 1, l_glViewport},
+    {"_glViewportArrayv", m_glViewportArrayv, 0, NULL},
+    {"_glViewportIndexedf", m_glViewportIndexedf, 1, l_glViewportIndexedf},
+    {"_glViewportIndexedfv", m_glViewportIndexedfv, 0, NULL},
+    {"_glWeightPointerARB", m_glWeightPointerARB, 1, l_glWeightPointerARB},
+    {"_glWeightbvARB", m_glWeightbvARB, 0, NULL},
+    {"_glWeightdvARB", m_glWeightdvARB, 0, NULL},
+    {"_glWeightfvARB", m_glWeightfvARB, 0, NULL},
+    {"_glWeightivARB", m_glWeightivARB, 0, NULL},
+    {"_glWeightsvARB", m_glWeightsvARB, 0, NULL},
+    {"_glWeightubvARB", m_glWeightubvARB, 0, NULL},
+    {"_glWeightuivARB", m_glWeightuivARB, 0, NULL},
+    {"_glWeightusvARB", m_glWeightusvARB, 0, NULL},
+    {"_glWindowPos2d", m_glWindowPos2d, 1, l_glWindowPos2d},
+    {"_glWindowPos2dARB", m_glWindowPos2dARB, 1, l_glWindowPos2dARB},
+    {"_glWindowPos2dv", m_glWindowPos2dv, 0, NULL},
+    {"_glWindowPos2dvARB", m_glWindowPos2dvARB, 0, NULL},
+    {"_glWindowPos2f", m_glWindowPos2f, 1, l_glWindowPos2f},
+    {"_glWindowPos2fARB", m_glWindowPos2fARB, 1, l_glWindowPos2fARB},
+    {"_glWindowPos2fv", m_glWindowPos2fv, 0, NULL},
+    {"_glWindowPos2fvARB", m_glWindowPos2fvARB, 0, NULL},
+    {"_glWindowPos2i", m_glWindowPos2i, 1, l_glWindowPos2i},
+    {"_glWindowPos2iARB", m_glWindowPos2iARB, 1, l_glWindowPos2iARB},
+    {"_glWindowPos2iv", m_glWindowPos2iv, 0, NULL},
+    {"_glWindowPos2ivARB", m_glWindowPos2ivARB, 0, NULL},
+    {"_glWindowPos2s", m_glWindowPos2s, 1, l_glWindowPos2s},
+    {"_glWindowPos2sARB", m_glWindowPos2sARB, 1, l_glWindowPos2sARB},
+    {"_glWindowPos2sv", m_glWindowPos2sv, 0, NULL},
+    {"_glWindowPos2svARB", m_glWindowPos2svARB, 0, NULL},
+    {"_glWindowPos3d", m_glWindowPos3d, 1, l_glWindowPos3d},
+    {"_glWindowPos3dARB", m_glWindowPos3dARB, 1, l_glWindowPos3dARB},
+    {"_glWindowPos3dv", m_glWindowPos3dv, 0, NULL},
+    {"_glWindowPos3dvARB", m_glWindowPos3dvARB, 0, NULL},
+    {"_glWindowPos3f", m_glWindowPos3f, 1, l_glWindowPos3f},
+    {"_glWindowPos3fARB", m_glWindowPos3fARB, 1, l_glWindowPos3fARB},
+    {"_glWindowPos3fv", m_glWindowPos3fv, 0, NULL},
+    {"_glWindowPos3fvARB", m_glWindowPos3fvARB, 0, NULL},
+    {"_glWindowPos3i", m_glWindowPos3i, 1, l_glWindowPos3i},
+    {"_glWindowPos3iARB", m_glWindowPos3iARB, 1, l_glWindowPos3iARB},
+    {"_glWindowPos3iv", m_glWindowPos3iv, 0, NULL},
+    {"_glWindowPos3ivARB", m_glWindowPos3ivARB, 0, NULL},
+    {"_glWindowPos3s", m_glWindowPos3s, 1, l_glWindowPos3s},
+    {"_glWindowPos3sARB", m_glWindowPos3sARB, 1, l_glWindowPos3sARB},
+    {"_glWindowPos3sv", m_glWindowPos3sv, 0, NULL},
+    {"_glWindowPos3svARB", m_glWindowPos3svARB, 0, NULL},
 };

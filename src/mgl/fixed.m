@@ -1903,6 +1903,8 @@ void s32_mgl_copy_state(void *source, void *target, unsigned mask)
 {
     struct mgl_ctx *from = source, *to = target, *current = mgl_current;
     if (!from || !to || from == to || !from->ffp || !to->ffp) return;
+    mgl_w_drain(from);
+    mgl_w_drain(to);
     mgl_imm_sync();
     mgl_current = from;
     struct mgl_list *compiling = mgl_list_pause(from);
