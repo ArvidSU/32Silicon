@@ -2446,8 +2446,40 @@ unsigned long s32_unlocked_presentation(unsigned long options)
     return options & ~locks;
 }
 
+static char floated_key;
+
+/* A game that turns app switching off never expects to be left, and keeps its full screen window above every other program's. */
+static void step_aside(void)
+{
+    if (!(asked_locks & NSApplicationPresentationDisableProcessSwitching)) return;
+    for (NSWindow *w in [NSApp windows]) {
+        NSInteger level = [w level];
+        if (![w isVisible] || level <= NSNormalWindowLevel || [w hidesOnDeactivate]) continue;
+        if (![w screen] || !NSContainsRect([w frame], [[w screen] frame])) continue;
+        objc_setAssociatedObject(w, &floated_key, [NSNumber numberWithInteger:level], OBJC_ASSOCIATION_RETAIN);
+        [w setLevel:NSNormalWindowLevel];
+        [w orderBack:nil];
+    }
+}
+
+static void come_back(void)
+{
+    for (NSWindow *w in [NSApp windows]) {
+        NSNumber *level = objc_getAssociatedObject(w, &floated_key);
+        if (!level) continue;
+        if ([w level] == NSNormalWindowLevel) [w setLevel:[level integerValue]];
+        objc_setAssociatedObject(w, &floated_key, nil, OBJC_ASSOCIATION_RETAIN);
+    }
+}
+
 static void set_presentation(id self, SEL _cmd, NSApplicationPresentationOptions options)
 {
+    static dispatch_once_t once;
+    if (options & NSApplicationPresentationDisableProcessSwitching) dispatch_once(&once, ^{
+        NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+        [center addObserverForName:NSApplicationDidResignActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { (void)n; step_aside(); }];
+        [center addObserverForName:NSApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { (void)n; come_back(); }];
+    });
     ((void (*)(id, SEL, NSApplicationPresentationOptions))original_set_presentation)(self, _cmd,
                                                                                      s32_unlocked_presentation(options));
     asked_locks = options & locks;
