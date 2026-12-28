@@ -1,5 +1,6 @@
 #include "bridge.h"
 #include "carbon_files.h"
+#include "shown_folder.h"
 #include "cf.h"
 #include "directories.h"
 #include "handles.h"
@@ -185,6 +186,7 @@ void s32_canonical(const char *in, char *out, size_t size)
     }
     size_t length = strlen(out);
     while (length > 1 && out[length - 1] == '/') out[--length] = '\0';
+    s32_show_folder(out, size);
 }
 
 void s32_parent_path(const char *path, char *out, size_t size)

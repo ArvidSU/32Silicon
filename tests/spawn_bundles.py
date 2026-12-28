@@ -65,6 +65,70 @@ int main(int argc, char **argv)
 }
 '''
 
+FOLDERS = r'''// sdk: 10.6
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#include <Carbon/Carbon.h>
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+static void judge(const char *how, const char *name, int *bad)
+{
+    if (!strpbrk(name, "./\\:")) return;
+    ++*bad;
+    printf("%s: \"%s\" is not allowed\n", how, name);
+}
+
+int main(int argc, char **argv)
+{
+    ProcessSerialNumber self = {0, kCurrentProcess};
+    FSRef at, up;
+    HFSUniStr255 wide;
+    FSCatalogInfo info;
+    FSSpec spec, inside;
+    int bad = 0, levels = 0, steps = 0;
+    char name[1024], path[PATH_MAX], real[PATH_MAX], folder[PATH_MAX];
+
+    if (GetProcessBundleLocation(&self, &at)) return 1;
+    while (!FSGetCatalogInfo(&at, kFSCatInfoNodeID, &info, &wide, NULL, &up) && info.nodeID != fsRtDirID) {
+        CFStringRef s = CFStringCreateWithCharacters(NULL, wide.unicode, wide.length);
+        CFStringGetCString(s, name, sizeof(name), kCFStringEncodingUTF8);
+        CFRelease(s);
+        if (levels++) judge("FSRef", name, &bad);
+        else printf("%s\n", name);
+        at = up;
+    }
+
+    GetProcessBundleLocation(&self, &at);
+    FSGetCatalogInfo(&at, kFSCatInfoNone, NULL, NULL, &spec, NULL);
+    long directory = spec.parID;
+    while (directory != fsRtDirID) {
+        Str255 text = {0};
+        CInfoPBRec pb;
+        memset(&pb, 0, sizeof(pb));
+        pb.dirInfo.ioNamePtr = text;
+        pb.dirInfo.ioVRefNum = spec.vRefNum;
+        pb.dirInfo.ioDrDirID = directory;
+        pb.dirInfo.ioFDirIndex = -1;
+        if (PBGetCatInfoSync(&pb) || ++steps > 40) return 2;
+        snprintf(name, sizeof(name), "%.*s", text[0], text + 1);
+        judge("FSSpec", name, &bad);
+        directory = pb.dirInfo.ioDrParID;
+    }
+    printf("same depth %d, bad names %d\n", steps == levels - 1, bad);
+    printf("found inside %d\n", FSMakeFSSpec(spec.vRefNum, spec.parID, (ConstStr255Param)"\x1e:Guest.app:Contents:Info.plist", &inside));
+
+    if (FSRefMakePath(&at, (UInt8 *)path, sizeof(path)) || !realpath(path, real)) return 3;
+    if (chdir(path) || !getcwd(folder, sizeof(folder))) return 4;
+    printf("one path %d %d, no other app %d\n", !strcmp(path, real), !strcmp(path, folder), strstr(path, ".app/") == NULL);
+    FSRef again;
+    printf("same again %d\n", !FSPathMakeRef((const UInt8 *)argv[0], &up, NULL) && !FSPathMakeRef((const UInt8 *)path, &again, NULL) &&
+                               !FSCompareFSRefs(&at, &again) && !strncmp(argv[0], path, strlen(path)));
+    return 0;
+}
+'''
+
 
 def main():
     with tempfile.TemporaryDirectory(prefix='spawn bundles ') as work:
@@ -105,6 +169,10 @@ def main():
 
         shutil.copy2(ROOT / 'build/guest/spawn.classic', mac / 'Driver')
         check_export('Plain export', 'Driver', (ROOT / 'tests/guest/spawn.expected').read_text())
+
+        compile_guest('folders', FOLDERS, mac / 'Driver')
+        check_export('Halo export', 'Driver', 'Guest.app\nsame depth 1, bad names 0\nfound inside 0\n'
+                     'one path 1 1, no other app 1\nsame again 1\n')
 
         compile_guest('driver', DRIVER, mac / 'Driver')
         compile_guest('helper', HELPER, root / 'i386')

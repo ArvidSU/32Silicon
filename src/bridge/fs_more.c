@@ -1,3 +1,4 @@
+#include "shown_folder.h"
 #include "bridge.h"
 #include "carbon_files.h"
 #include "cf.h"
@@ -316,6 +317,7 @@ BRIDGE(b_FSPathMakeRefWithOptions)
         s32_parent_path(path, parent, sizeof(parent));
         if (!realpath(parent, real)) FAIL(c, fnfErr);
         s32_join(canonical, sizeof(canonical), real, s32_base_name(path));
+        s32_show_folder(canonical, sizeof(canonical));
     }
     if (follow) s32_fsref_store(A(c, 2), canonical);
     else s32_fsref_store_exact(A(c, 2), canonical);

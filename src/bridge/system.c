@@ -1,3 +1,4 @@
+#include "shown_folder.h"
 #include "bridge.h"
 #include "longtail.h"
 #include "format.h"
@@ -1563,6 +1564,7 @@ BRIDGE(b_getcwd)
         R32(c, 0);
         return;
     }
+    s32_show_folder(buffer, sizeof(buffer));
     size_t needed = strlen(buffer) + 1;
     if (!A(c, 0)) {
         R32(c, gstrdup(buffer));
@@ -1585,6 +1587,7 @@ BRIDGE(b_realpath)
         R32(c, 0);
         return;
     }
+    s32_show_folder(buffer, sizeof(buffer));
     if (!A(c, 1)) {
         R32(c, gstrdup(buffer));
         return;

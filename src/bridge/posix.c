@@ -1,3 +1,4 @@
+#include "shown_folder.h"
 #include "bridge.h"
 #include "directories.h"
 #include "format.h"
@@ -1036,6 +1037,7 @@ BRIDGE(b_getwd)
         R32(c, 0);
         return;
     }
+    s32_show_folder(path, sizeof(path));
     strlcpy(g2h(A(c, 0)), path, 1024);
     R32(c, A(c, 0));
 }

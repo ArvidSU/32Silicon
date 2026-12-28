@@ -2,7 +2,6 @@
 #include "log.h"
 
 #include <CoreFoundation/CoreFoundation.h>
-#include <dirent.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
 #include <stdio.h>
@@ -106,29 +105,25 @@ static CFStringRef wrapped_image(CFDictionaryRef info, char *name, size_t size)
     return image && CFGetTypeID(image) == CFStringGetTypeID() ? image : NULL;
 }
 
-/* An exported app that brought files along sits inside another .app, and programs that cut their own path at the first
-   ".app" would look for those files beside the outer one. A link gives it a path with only its own. */
-static char *path_beside_companions(char *program)
+/* An exported app sits inside another .app. Some programs cut their own path at the first ".app", and Halo refuses to start in
+   a folder with a dot in its path. A link gives each a path with only its own; carbon_files.c shows it to old file functions. */
+static char *path_without_wrapper(char *program)
 {
     const char *home = getenv("HOME"), *name = strrchr(program, '/');
     if (!home || !name) return program;
-    char folder[PATH_MAX], link_path[PATH_MAX], now[PATH_MAX];
+    char folder[PATH_MAX], real[PATH_MAX], base[PATH_MAX], link_path[PATH_MAX], now[PATH_MAX];
     snprintf(folder, sizeof(folder), "%.*s", (int)(name - program), program);
-    DIR *directory = opendir(folder);
-    int others = 0;
-    for (struct dirent *e; directory && (e = readdir(directory));) others += e->d_name[0] != '.' && strcmp(e->d_name, name + 1);
-    if (directory) closedir(directory);
-    if (!others) return program;
-    uint32_t hash = 2166136261u;
-    for (const char *p = folder; *p; ++p) hash = (hash ^ (uint8_t)*p) * 16777619u;
-    const char *parts[] = {"/Library", "/Library/Application Support", "/Library/Application Support/32Silicon",
-                           "/Library/Application Support/32Silicon/Apps"};
+    if (!strchr(home, '.') || !confstr(_CS_DARWIN_USER_DIR, base, sizeof(base))) snprintf(base, sizeof(base), "%s", home);
+    static const char *const parts[] = {"/Library", "/Library/Application Support", "/Library/Application Support/32Silicon",
+                                        "/Library/Application Support/32Silicon/Apps"};
     for (size_t k = 0; k < sizeof(parts) / sizeof(parts[0]); ++k) {
-        snprintf(link_path, sizeof(link_path), "%s%s", home, parts[k]);
+        snprintf(link_path, sizeof(link_path), "%s%s", base, parts[k]);
         mkdir(link_path, 0755);
     }
-    size_t used = strlen(link_path);
-    snprintf(link_path + used, sizeof(link_path) - used, "/%08x", hash);
+    if (!realpath(link_path, base) || !realpath(folder, real)) return program;
+    uint32_t hash = 2166136261u;
+    for (const char *p = folder; *p; ++p) hash = (hash ^ (uint8_t)*p) * 16777619u;
+    snprintf(link_path, sizeof(link_path), "%s/%08x", base, hash);
     ssize_t n = readlink(link_path, now, sizeof(now) - 1);
     if (n >= 0) now[n] = '\0';
     if (n < 0 || strcmp(now, folder)) {
@@ -136,7 +131,10 @@ static char *path_beside_companions(char *program)
         if (symlink(folder, link_path) != 0) return program;
     }
     char *result = NULL;
-    return asprintf(&result, "%s%s", link_path, name) < 0 ? program : result;
+    if (asprintf(&result, "%s%s", link_path, name) < 0) return program;
+    setenv("S32_GUEST_FOLDER", real, 1);
+    setenv("S32_SHOWN_FOLDER", link_path, 1);
+    return result;
 }
 
 /* -1 when the runtime is not inside an app that was made to start another program */
@@ -184,7 +182,7 @@ int launch_from_bundle(struct launch *out)
         out->bundle = strdup(bundle);
     } else {
         out->program = info_path(info, CFSTR("S32GuestApp"), contents);
-        if (out->program) out->program = path_beside_companions(out->program);
+        if (out->program) out->program = path_without_wrapper(out->program);
     }
     return out->program != NULL;
 }
