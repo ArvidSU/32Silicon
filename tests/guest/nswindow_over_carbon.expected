@@ -1,0 +1,13 @@
+carbon window 0
+cocoa window 1, for the same carbon window 1, borderless 1
+delegate 0, behaviour 0
+start: carbon 120,100 400x300 cocoa 120,100 400x300
+its delegate 1
+carbon hears of it 1, cocoa hears of the move 1 and the size 1
+moved: carbon 200,150 420x310 cocoa 200,150 420x310
+behaviour 128
+entered 1, full screen 1
+left 1, full screen 0
+back: carbon 200,150 420x310 cocoa 200,150 420x310
+no delegate 1
+still a window 1

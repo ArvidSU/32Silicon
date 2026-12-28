@@ -1876,6 +1876,7 @@ static void window_teardown(struct hiobject *o)
     carbon_views_destroy(w);
     if (w->view_context) CGContextRelease(w->view_context);
     w->view_context = NULL;
+    ((S32CarbonWindow *)w->ns).windowRef = 0;
     [w->ns setDelegate:nil];
     [w->ns orderOut:nil];
     [w->ns close];
@@ -5121,7 +5122,72 @@ BRIDGE(b_NMInstall) { R32(c, A(c, 0) && gr16(A(c, 0) + 4) == 8 ? noErr : (uint32
 }
 @end
 
+/* The delegate a program gives the Cocoa window of its Carbon window, beside ours, which keeps the Carbon side working. */
+@interface S32DelegatePair : NSObject {
+@public
+    id theirs;
+}
+@end
+
+@implementation S32DelegatePair
+- (void)dealloc
+{
+    objc_storeWeak(&theirs, nil);
+    [super dealloc];
+}
+- (BOOL)respondsToSelector:(SEL)sel
+{
+    return [super respondsToSelector:sel] || [delegate respondsToSelector:sel] || [objc_loadWeak(&theirs) respondsToSelector:sel];
+}
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
+{
+    id second = objc_loadWeak(&theirs);
+    return [second respondsToSelector:sel] ? [second methodSignatureForSelector:sel] : [delegate methodSignatureForSelector:sel];
+}
+- (void)forwardInvocation:(NSInvocation *)call
+{
+    id second = objc_loadWeak(&theirs);
+    if ([delegate respondsToSelector:[call selector]]) [call invokeWithTarget:delegate];
+    if ([second respondsToSelector:[call selector]]) [call invokeWithTarget:second];
+}
+- (BOOL)windowShouldClose:(NSWindow *)window
+{
+    id second = objc_loadWeak(&theirs);
+    if ([second respondsToSelector:_cmd] && ![second windowShouldClose:window]) return NO;
+    return [delegate windowShouldClose:window];
+}
+@end
+
+static char delegate_pair_key;
+
 @implementation S32CarbonWindow
+- (void)setDelegate:(id<NSWindowDelegate>)given
+{
+    S32DelegatePair *pair = nil;
+    if (given && given != delegate) {
+        pair = [[[S32DelegatePair alloc] init] autorelease];
+        objc_storeWeak(&pair->theirs, given);
+    }
+    [super setDelegate:pair ? (id<NSWindowDelegate>)pair : self.windowRef ? delegate : given];
+    objc_setAssociatedObject(self, &delegate_pair_key, pair, OBJC_ASSOCIATION_RETAIN);
+}
+- (id)s32_guestDelegate
+{
+    S32DelegatePair *pair = objc_getAssociatedObject(self, &delegate_pair_key);
+    return pair ? objc_loadWeak(&pair->theirs) : nil;
+}
+/* "Never full screen" came after these programs: one that adds "full screen" to the window's behaviour means it. */
+- (void)setCollectionBehavior:(NSWindowCollectionBehavior)behaviour
+{
+    if (behaviour & (NSWindowCollectionBehaviorFullScreenPrimary | NSWindowCollectionBehaviorFullScreenAuxiliary))
+        behaviour &= ~NSWindowCollectionBehaviorFullScreenNone;
+    else behaviour |= NSWindowCollectionBehaviorFullScreenNone;
+    [super setCollectionBehavior:behaviour];
+}
+- (NSWindowCollectionBehavior)s32_guestCollectionBehavior
+{
+    return [self collectionBehavior] & ~NSWindowCollectionBehaviorFullScreenNone;
+}
 - (BOOL)canBecomeKeyWindow
 {
     struct cwindow *w = carbon_window_for_ns(self);
@@ -9212,6 +9278,13 @@ static void cocoa_window_changed(struct cocoa_window *w)
 }
 
 @implementation NSWindow (S32GuestWindowRef)
+- (id)s32_guestInitWithWindowRef:(uint32_t)ref
+{
+    NSWindow *window = [self class] == [NSWindow class] ? s32_window_host(ref) : nil;
+    [window retain];
+    [self release];
+    return window;
+}
 - (uint32_t)s32_guestWindowRef
 {
     if ([self isKindOfClass:[S32CarbonWindow class]]) return [(S32CarbonWindow *)self windowRef];
