@@ -42,6 +42,7 @@ build/arm64/32silicon "Some App.app"                          # runs the bundle'
 | `S32_SAMPLE_TRIGGER=file` | Print every guest thread's registers and call stack each time `file` appears (it is deleted); for looking inside a hung program |
 | `S32_OBJC_TRACE=1` | Log every Objective-C message that crosses between guest and host; `2` also logs messages the guest sends to its own classes |
 | `S32_PRESENT_STATS=seconds` | Print frames a second every given interval |
+| `S32_FRAME_LOG=file` | Write the time of every frame the program puts out, in nanoseconds of the Mac's uptime, one a line. Without V-Sync the display shows only some of them |
 | `S32_TRACE_AT=seconds`, `S32_TRACE_FRAME=n`, `S32_TRACE_FRAME_COUNT=n` | Limit `S32_TRACE_CALLS` to the frames starting that many seconds after the first one is shown, or at frame n (default one frame) |
 | `S32_GL_PASS_TIMES=1` | In the traced frames, finish the GPU's work at every framebuffer change and print how long each pass took |
 | `S32_GL_GPU_TIMES=seconds` | Time each render pass (the draws and clears into one set of attachments) and each blit of the first presenting context on the GPU with `GL_TIME_ELAPSED` queries, and print every interval the average GPU time a frame spends in each, by position in the frame. The queries make Apple's GL slower (BioShock Infinite 65 → 50 fps) and leave out store/load and submission costs, so they rank passes rather than add up to the frame |

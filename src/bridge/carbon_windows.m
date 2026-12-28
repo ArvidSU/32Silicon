@@ -1875,9 +1875,9 @@ static void window_teardown(struct hiobject *o)
     w->group = NULL;
     unlink_window(w);
     carbon_views_destroy(w);
+    ((S32CarbonWindow *)w->ns).windowRef = 0;
     if (w->view_context) CGContextRelease(w->view_context);
     w->view_context = NULL;
-    ((S32CarbonWindow *)w->ns).windowRef = 0;
     [w->ns setDelegate:nil];
     [w->ns orderOut:nil];
     [w->ns close];

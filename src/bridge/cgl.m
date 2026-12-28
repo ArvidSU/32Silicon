@@ -1394,8 +1394,20 @@ static void note_window_shot(void)
     dispatch_async(dispatch_get_main_queue(), ^{ shoot_windows(prefix, shot); });
 }
 
+static void log_frame(void)
+{
+    static FILE *log;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        const char *path = getenv("S32_FRAME_LOG");
+        log = path && *path ? fopen(path, "w") : NULL;
+    });
+    if (log) fprintf(log, "%llu\n", clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
+}
+
 static void note_presented(void)
 {
+    log_frame();
     static double interval = -1, window_start;
     static unsigned long frames;
     if (interval < 0) {
