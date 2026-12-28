@@ -864,6 +864,7 @@ void carbon_live_mouse(double *h, double *v)
         *h = now.h;
         *v = now.v;
     } else if (pthread_main_np()) {
+        s32_settle_pointer();
         uint64_t time = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         if (!asked_at || time - asked_at > 2000000) {
             carbon_screen_to_global([NSEvent mouseLocation], &asked_h, &asked_v);

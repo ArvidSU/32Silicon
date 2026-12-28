@@ -190,6 +190,7 @@ static CGEventSourceRef source_arg(struct gcall *c)
 
 BRIDGE(b_CGEventCreate)
 {
+    s32_settle_pointer();
     CGEventRef event = CGEventCreate(source_arg(c));
     if (event && s32_headless()) {
         double h, v;

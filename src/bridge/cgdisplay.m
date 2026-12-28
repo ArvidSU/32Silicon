@@ -706,6 +706,27 @@ BRIDGE(b_CGSetLocalEventsSuppressionInterval)
 #pragma clang diagnostic pop
 }
 
+static void warp_now(CGPoint to)
+{
+    if ([NSApp isActive]) {
+        CGWarpMouseCursorPosition(to);
+        if (warps_without_pause && !pointer_detached) CGAssociateMouseAndMouseCursorPosition(true);
+    }
+    carbon_live_mouse_moved();
+}
+
+static CGPoint corner;
+static int corner_waits;
+
+/* When one of Feral's games comes to the front it puts the pointer in the top left corner and back in one go. The menu bar of a
+   full screen window opens there, and with the mouse detached nothing closes it, so the corner waits for the next move. */
+void s32_settle_pointer(void)
+{
+    if (!corner_waits || !pthread_main_np()) return;
+    corner_waits = 0;
+    warp_now(corner);
+}
+
 static void warp(double x, double y)
 {
     struct mode m = current();
@@ -718,12 +739,16 @@ static void warp(double x, double y)
     }
     double hx, hy;
     s32_display_to_host(x, y, &hx, &hy);
+    int waits = !x && !y && pthread_main_np();
     run_on_main(^{
-        if ([NSApp isActive]) {
-            CGWarpMouseCursorPosition(CGPointMake(hx, hy));
-            if (warps_without_pause && !pointer_detached) CGAssociateMouseAndMouseCursorPosition(true);
+        corner_waits = waits;
+        if (!waits) {
+            warp_now(CGPointMake(hx, hy));
+            return;
         }
-        carbon_live_mouse_moved();
+        corner = CGPointMake(hx, hy);
+        CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{ s32_settle_pointer(); });
+        CFRunLoopWakeUp(CFRunLoopGetMain());
     });
 }
 

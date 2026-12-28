@@ -122,6 +122,7 @@ void s32_input_warp(double h, double v);
 void s32_input_hold_point(double h, double v);
 void carbon_live_mouse(double *h, double *v);
 void carbon_live_mouse_moved(void);
+void s32_settle_pointer(void);
 void s32_input_hold_button(uint32_t button, int down);
 void s32_input_hold_key(uint32_t code, int down);
 int bridge_cancel_point_begin(void);

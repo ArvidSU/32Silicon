@@ -143,6 +143,7 @@ void carbon_screen_to_global(NSPoint p, double *h, double *v)
 @implementation NSEvent (S32Guest)
 + (NSPoint)s32_guestMouseLocation
 {
+    s32_settle_pointer();
     NSPoint host = [NSEvent mouseLocation];
     if (!s32_display_mode_switched()) return host;
     double h, v;
