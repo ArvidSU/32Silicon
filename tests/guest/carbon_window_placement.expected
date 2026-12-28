@@ -1,0 +1,5 @@
+window 0, content at 120,100, inside the structure 1
+window 0, content at 9000,100, inside the structure 1
+window 0, content at -9000,100, inside the structure 1
+window 0, content at 120,5000, inside the structure 1
+window 0, content at 9000,5000, inside the structure 1

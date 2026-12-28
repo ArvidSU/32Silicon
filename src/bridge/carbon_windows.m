@@ -1757,6 +1757,8 @@ static struct cwindow *create_window(uint32_t window_class, uint64_t attributes,
     }
     S32CarbonWindow *ns = [[S32CarbonWindow alloc] initWithContentRect:initial styleMask:style
                                                                backing:NSBackingStoreBuffered defer:NO];
+    /* AppKit moves a new titled window that is not on the screen with the focus: to its x modulo 1120 and y modulo 832. */
+    [ns setFrame:[ns frameRectForContentRect:initial] display:NO];
     w->ns = ns;
     [ns setAppearance:[NSAppearance appearanceNamed:NSAppearanceNameAqua]];
     [w->ns setReleasedWhenClosed:NO];
