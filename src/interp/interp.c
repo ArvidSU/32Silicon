@@ -24,13 +24,13 @@
 
 enum {
     BLOCK_INSNS = 64,
-    HASH_BITS = 16,
+    HASH_BITS = 18,
     HASH_SIZE = 1u << HASH_BITS,
-    ARENA_SIZE = 64u << 20,
+    ARENA_SIZE = 256u << 20,
     ARENA_SPARE = 1 << 20,
     RAS_SIZE = 32,
     JCACHE_SIZE = 1024,
-    JJC_BITS = 14,
+    JJC_BITS = 17,
     JJC_SIZE = 1u << JJC_BITS,
 };
 

@@ -5968,7 +5968,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
                        (fx_uops ? sizeof(struct jfxmap) + sizeof(((struct jfxmap *)0)->e[0]) * ((size_t)n + 8) : 0);
     size_t kept = JIT_SITE_BYTES * ((size_t)t->jit_indexed + 3 * (size_t)n);
     uint8_t *piece = t->jit_top - JIT_PIECE;
-    int next = (size_t)(piece + JIT_PIECE_HOT - t->jit_pos) < code_need + 16 || (size_t)(t->jit_top - t->jit_cold) < code_need;
+    int next = (size_t)(piece + JIT_PIECE_HOT - t->jit_pos) < code_need || (size_t)(t->jit_top - t->jit_cold) < code_need;
     if ((size_t)(t->jit_site - t->jit_top) < kept + (next ? JIT_PIECE : 0) || (size_t)(t->arena_end - t->arena_pos) < data_need) {
         arena_reset(t);
         return (void *)(uintptr_t)JIT_RETRY;
@@ -6006,7 +6006,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
     for (int pass = 0;; ++pass) {
         j->t = t;
         j->b = b;
-        j->base = (uint32_t *)(void *)(((uintptr_t)t->jit_pos + 15) & ~(uintptr_t)15);
+        j->base = (uint32_t *)(void *)t->jit_pos;
         j->p = j->base;
         j->cold_base = (uint32_t *)(void *)t->jit_cold;
         j->limit = (uint32_t *)(void *)((uint8_t *)j->base + code_need - 8 * JIT_MAX_LITS - 64);
@@ -6360,6 +6360,8 @@ static void *jit_compile(struct ithread *t, struct block *b)
     map->need = j->self_loop ? 0 : j->need | map->wide;
     map->tries = j->fx_poly ? JIT_WIDE_TRIES : wide;
     map->poly = (uint8_t)j->fx_poly;
+    if (!map->fx && j->data == (uint8_t *)map + ((sizeof(struct jmap) + sizeof(map->e[0]) * (n + 8) + 15) & ~(size_t)15))
+        j->data = (uint8_t *)(((uintptr_t)&map->e[map->n] + 15) & ~(uintptr_t)15);
     map->miss = j->fx_poly ? map->cold + (uint32_t)(miss - j->cold_base) : 0;
     map->code = j->base;
     map->cold_code = j->cold_base;
