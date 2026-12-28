@@ -1,0 +1,260 @@
+#include "fixes.h"
+
+#include <mach-o/loader.h>
+#include <mach-o/nlist.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "../bridge/bridge.h"
+#include "../cpu/cpu.h"
+#include "../gmem.h"
+#include "../loader/loader.h"
+#include "../log.h"
+
+/* Left 4 Dead, bin/materialsystem.dylib and bin/shaderapidx9.dylib.
+
+   On Windows the game draws on a thread of its own while the main thread prepares the next frame. The Mac version has
+   all of that code, but CMaterialSystem::AllowThreading always says no. The reason is that the main thread still makes
+   and fills buffers and textures while a frame is drawn, which Direct3D's multithreaded mode allows, and the Mac's
+   replacement for Direct3D has no such mode.
+
+   The fix adds it: while a frame is drawn, each call of Direct3D that uses the device has it to itself. The drawing
+   thread marks the calls it is in, which is nearly free, and another thread's call waits for the end of the current
+   one and holds up the next. With that in place AllowThreading does what it does on Windows. */
+
+enum { MAX_CALLS = 96, MAX_ARGS = 12, PAGE = 0x1000, CODE_PAGES = 4, THREADED = 2 };
+
+struct call {
+    uint32_t bridge, original;
+};
+
+/* what the code made here shares with the code below; on a page without code */
+enum { DRAWING = 0, INSIDE = 4, WANTED = 8, RETURN = 12, JOB_RETURN = 16 };
+
+static struct call calls[MAX_CALLS];
+static unsigned call_count;
+static uint32_t data, code, code_end, give_way;
+static uint32_t allow_field, mode_field;
+static int refuses, ready;
+static pthread_mutex_t others = PTHREAD_MUTEX_INITIALIZER;
+static __thread unsigned depth;
+
+static _Atomic uint32_t *shared(uint32_t field) { return (_Atomic uint32_t *)g2h(data + field); }
+
+/* The drawing thread is about to call Direct3D while another thread waits for the device or has it. */
+BRIDGE(b_give_way)
+{
+    (void)c;
+    do {
+        atomic_store(shared(INSIDE), 0);
+        pthread_mutex_lock(&others);
+        pthread_mutex_unlock(&others);
+        atomic_store(shared(INSIDE), 1);
+    } while (atomic_load(shared(WANTED)));
+}
+
+/* Another thread calls Direct3D while a frame is drawn. */
+BRIDGE(b_other_thread)
+{
+    uint32_t address = STUB_BASE + c->id * STUB_SIZE, original = 0, args[MAX_ARGS];
+    for (unsigned k = 0; k < call_count && !original; ++k)
+        if (calls[k].bridge == address) original = calls[k].original;
+    for (unsigned k = 0; k < MAX_ARGS; ++k) args[k] = A(c, k);
+    if (!depth++) {
+        pthread_mutex_lock(&others);
+        atomic_store(shared(WANTED), 1);
+        for (unsigned turns = 0; atomic_load(shared(INSIDE)); ++turns) {
+            if (turns < 2000) __builtin_arm_yield();
+            else usleep(50);
+        }
+    }
+    uint32_t result = (uint32_t)cpu_call(original, args, MAX_ARGS);
+    if (!--depth) {
+        atomic_store(shared(WANTED), 0);
+        pthread_mutex_unlock(&others);
+    }
+    R32(c, result);
+}
+
+BRIDGE(b_allow_threading)
+{
+    uint32_t system = A(c, 0), allow = ready && (A(c, 1) & 0xff), before = gr8(system + allow_field);
+    gw8(system + allow_field, (uint8_t)allow);
+    if (allow && !gr32(system + mode_field)) {
+        gw32(system + mode_field, THREADED);
+        gw32(system + mode_field + 4, A(c, 2));
+    }
+    R32(c, before);
+}
+
+static void put(const void *bytes, uint32_t size)
+{
+    memcpy(g2h(code_end), bytes, size);
+    code_end += size;
+}
+
+static void put_field(const char *opcode, uint32_t size, uint32_t field)
+{
+    uint32_t address = data + field;
+    put(opcode, size);
+    put(&address, 4);
+}
+
+static void put_branch(const char *opcode, uint32_t size, uint32_t to)
+{
+    put(opcode, size);
+    uint32_t relative = to - (code_end + 4);
+    put(&relative, 4);
+}
+
+static void put_compare(uint32_t field)
+{
+    put_field("\x83\x3d", 2, field); /* cmpl $0, field */
+    put("", 1);
+}
+
+static void put_clear(uint32_t field)
+{
+    static const uint32_t zero;
+    put_field("\xc7\x05", 2, field);
+    put(&zero, 4);
+}
+
+/* The length of the plain instructions at the start of a function that a jump can take the place of. */
+static uint32_t prologue(uint32_t function)
+{
+    uint32_t at = function;
+    while (at < function + 5) {
+        uint8_t op = gr8(at), next = gr8(at + 1);
+        if (op >= 0x50 && op <= 0x57) at += 1;
+        else if ((op == 0x89 && next == 0xe5) || (op == 0x31 && next == 0xc0)) at += 2;
+        else if (op == 0x83 && next == 0xec) at += 3;
+        else if (op == 0x81 && next == 0xec) at += 6;
+        else if (op == 0x8b && (next & 0xc7) == 0x45) at += 3;
+        else return 0;
+    }
+    return at - function;
+}
+
+/* Returns a copy of the start of a function that goes on with the rest of it. */
+static uint32_t copy_start(uint32_t function, uint32_t length)
+{
+    uint32_t copy = code_end;
+    put(g2h(function), length);
+    put_branch("\xe9", 1, function + length);
+    return copy;
+}
+
+static int wrap_call(uint32_t function, const char *name)
+{
+    uint32_t length = prologue(function);
+    if (!length || call_count == MAX_CALLS || code_end + 128 > code + CODE_PAGES * PAGE) return -1;
+    struct call *call = &calls[call_count++];
+    call->original = copy_start(function, length);
+    call->bridge = bridge_callback(b_other_thread, name);
+    uint32_t entry = code_end;
+    put_compare(DRAWING);
+    put_branch("\x0f\x84", 2, call->original);
+    put("\x65\xa1\0\0\0\0", 6); /* movl %gs:0, %eax */
+    put_field("\x3b\x05", 2, DRAWING);
+    put_branch("\x0f\x85", 2, call->bridge);
+    put_compare(INSIDE);
+    put_branch("\x0f\x85", 2, call->original);
+    put_field("\x8f\x05", 2, RETURN);
+    put("\xb8\x01\0\0\0", 5); /* movl $1, %eax */
+    put_field("\x87\x05", 2, INSIDE);
+    put_compare(WANTED);
+    put("\x74\x05", 2); /* je over the call */
+    put_branch("\xe8", 1, give_way);
+    put_branch("\xe8", 1, call->original);
+    put_clear(INSIDE);
+    put_field("\xff\x35", 2, RETURN);
+    put("\xc3", 1);
+    return fixes_jump(function, entry);
+}
+
+static int wrap_job(uint32_t function)
+{
+    uint32_t length = prologue(function);
+    if (!length) return -1;
+    uint32_t original = copy_start(function, length), entry = code_end;
+    put_field("\x8f\x05", 2, JOB_RETURN);
+    put("\x65\xa1\0\0\0\0", 6);
+    put_field("\xa3", 1, DRAWING);
+    put_branch("\xe8", 1, original);
+    put_clear(DRAWING);
+    put_field("\xff\x35", 2, JOB_RETURN);
+    put("\xc3", 1);
+    return fixes_jump(function, entry);
+}
+
+/* Whether a function of the replacement for Direct3D uses the device, and not only what is set for the next draw. */
+static int uses_device(const char *name)
+{
+    static const char *const classes[] = {"16IDirect3DDevice9", "17IDirect3DTexture9", "21IDirect3DBaseTexture9",
+                                          "21IDirect3DCubeTexture9", "23IDirect3DVolumeTexture9", "17IDirect3DSurface9",
+                                          "22IDirect3DVertexBuffer9", "21IDirect3DIndexBuffer9", "21IDirect3DPixelShader9",
+                                          "22IDirect3DVertexShader9", "15IDirect3DQuery9"};
+    static const char *const others[] = {"14SetRenderState", "15SetSamplerState", "11SetViewport", "14SetScissorRect",
+                                         "12SetClipPlane", "20SetVertexDeclaration", "23SetPixelShaderConstant",
+                                         "24SetVertexShaderConstant", "11FlushStates", "13FlushSamplers", "19FlushVertexBindings",
+                                         "10BeginScene", "8EndScene", "6Create", "13GetDeviceCaps", "20TestCooperativeLevel",
+                                         "12SetGammaRamp", "10ShowCursor", "21EvictManagedResources", "7GetType", "7GetDesc",
+                                         "12GetLevelDesc", "13GetLevelCount", "15GetSurfaceLevel", "17GetCubeMapSurface",
+                                         "23CreateVertexDeclaration", "15ReleasedSurface", "20ReleasedVertexBuffer"};
+    if (strncmp(name, "__ZN", 4) || !strncmp(name, "__ZN16IDirect3DDevice9D", 23)) return 0;
+    for (unsigned k = 0; k < sizeof(classes) / sizeof(classes[0]); ++k) {
+        size_t length = strlen(classes[k]);
+        if (strncmp(name + 4, classes[k], length)) continue;
+        const char *method = name + 4 + length;
+        for (unsigned n = 0; n < sizeof(others) / sizeof(others[0]); ++n)
+            if (!strncmp(method, others[n], strlen(others[n]))) return 0;
+        return 1;
+    }
+    return 0;
+}
+
+static void apply_device(struct gimage *image)
+{
+    if (!refuses || !image->symtab) return;
+    const struct nlist *symbols = (const void *)(image->file + image->symtab->symoff);
+    const char *names = (const char *)image->file + image->symtab->stroff;
+    int failed = 0;
+    for (uint32_t k = 0; k < image->symtab->nsyms; ++k) {
+        const char *name = names + symbols[k].n_un.n_strx;
+        if ((symbols[k].n_type & N_STAB) || (symbols[k].n_type & N_TYPE) != N_SECT || !uses_device(name)) continue;
+        uint32_t function = symbols[k].n_value + image->slide;
+        /* a destructor that only goes on to another one */
+        if (!memcmp(g2h(function), "\x55\x89\xe5\x5d\xe9", 5)) continue;
+        if (wrap_call(function, name) == 0) continue;
+        s32_debug("game fix: can't wrap %s", name);
+        failed = 1;
+    }
+    cpu_flush_code(code, CODE_PAGES * PAGE);
+    ready = !failed && call_count > 40;
+    s32_debug(ready ? "game fix: the Source engine draws on its own thread" : "game fix: the drawing thread stays off");
+}
+
+static void apply_system(struct gimage *image)
+{
+    /* pushl %ebp; movl %esp, %ebp; movl 8(%ebp), %eax; movb $0, allowed(%eax); xorl %eax, %eax; popl %ebp; ret */
+    static const uint8_t no[] = {0x55, 0x89, 0xe5, 0x8b, 0x45, 0x08, 0xc6, 0x80}, end[] = {0x00, 0x31, 0xc0, 0x5d, 0xc3};
+    uint32_t allow = loader_local_symbol(image, "__ZN15CMaterialSystem14AllowThreadingEbi");
+    uint32_t mode = loader_local_symbol(image, "__ZN15CMaterialSystem13SetThreadModeE20MaterialThreadMode_ti");
+    uint32_t job = loader_local_symbol(image, "__ZN15CMaterialSystem26ThreadExecuteQueuedContextEP23CMatQueuedRenderContext");
+    if (!allow || !mode || !job || memcmp(g2h(allow), no, sizeof(no)) || memcmp(g2h(allow + 12), end, sizeof(end))) return;
+    if (gr8(mode + 12) != 0x89 || gr8(mode + 13) != 0x8a) return; /* movl %ecx, mode(%edx) */
+    data = gmem_map(0, PAGE, GPROT_R | GPROT_W, 0);
+    code = code_end = gmem_map(0, CODE_PAGES * PAGE, GPROT_RWX, 0);
+    if (!data || !code) return;
+    allow_field = gr32(allow + 8);
+    mode_field = gr32(mode + 14);
+    give_way = bridge_callback(b_give_way, "Source engine fix: let another thread use the device");
+    refuses = wrap_job(job) == 0 &&
+              fixes_jump(allow, bridge_callback(b_allow_threading, "Source engine fix: may a thread draw?")) == 0;
+}
+
+const struct game_fix fix_source_drawing_system = {"Left 4 Dead (drawing thread)", "materialsystem.dylib", apply_system};
+const struct game_fix fix_source_drawing_device = {"Left 4 Dead (drawing thread)", "shaderapidx9.dylib", apply_device};
