@@ -1466,6 +1466,7 @@ BRIDGE(b_NSApplicationMain)
     [cls sharedApplication];
     objc_sync_app();
     NSString *nib = [bundle objectForInfoDictionaryKey:@"NSMainNibFile"];
+    if ([[nib pathExtension] isEqualToString:@"nib"]) nib = [nib stringByDeletingPathExtension];
     if ([nib length]) {
         NSArray *objects = nil;
         if ([bundle loadNibNamed:nib owner:NSApp topLevelObjects:&objects]) [objects retain];
