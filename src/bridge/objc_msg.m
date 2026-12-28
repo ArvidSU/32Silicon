@@ -2280,6 +2280,7 @@ static uint32_t l_lookup(const uint32_t *a)
     }
     static uint32_t slow;
     if (!slow) slow = loader_lookup_global("_s32_objc_send_slow");
+    if (!slow) s32_fatal("libs32.dylib comes from another build of 32Silicon than the program: patch the game again");
     return slow;
 }
 

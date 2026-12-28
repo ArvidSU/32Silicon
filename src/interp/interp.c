@@ -120,6 +120,7 @@ struct ithread {
     uintptr_t jit_fxblock;
     uint64_t fx_tmp;
     struct fx_entry { uint8_t top, empty; uint16_t cw; } fx_seen;
+    int jit_rz;                 /* translated x87 code may leave FPCR rounding toward zero */
     struct jmap *fx_chain;
     uint32_t jit_on;
     uint32_t jit_stale;
@@ -723,6 +724,54 @@ static uint32_t page_run(uint32_t src, uint32_t dst, uint32_t n, unsigned sz)
     return k < n ? k : n;
 }
 
+/* how many of the n bytes at a and b are the same before the first that is not */
+static uint32_t equal_run(const uint8_t *a, const uint8_t *b, uint32_t n)
+{
+    uint32_t k = 0;
+    for (; n - k >= 8; k += 8) {
+        uint64_t x, y;
+        memcpy(&x, a + k, 8);
+        memcpy(&y, b + k, 8);
+        if (x != y) return k + (uint32_t)__builtin_ctzll(x ^ y) / 8;
+    }
+    while (k < n && a[k] == b[k]) ++k;
+    return k;
+}
+
+/* the offset of the first element that is (or with equal 0, is not) v, or n */
+static uint32_t scan_run(const uint8_t *at, uint32_t v, uint32_t n, unsigned sz, int equal)
+{
+    if (sz == 1 && equal) {
+        const uint8_t *hit = memchr(at, (int)v, n);
+        return hit ? (uint32_t)(hit - at) : n;
+    }
+    for (uint32_t k = 0; k < n; k += sz) {
+        uint32_t x = 0;
+        memcpy(&x, at + k, sz);
+        if ((x == v) == equal) return k;
+    }
+    return n;
+}
+
+/* repe cmps, repne scas and repe scas forwards */
+static void string_run(struct icpu *c, uint32_t sbase, unsigned kind, unsigned sz, int equal)
+{
+    uint32_t v = kind == 2 ? greg(c, R_EAX, sz) : 0;
+    for (;;) {
+        uint32_t n = c->r[R_ECX] < 0x1000 ? c->r[R_ECX] * sz : 0x1000, src = c->r[R_ESI] + sbase, dst = c->r[R_EDI];
+        uint32_t k = page_run(kind == 1 ? src : dst, dst, n, sz), at;
+        if (kind == 1) at = equal_run(g2h(src), g2h(dst), k) & ~(sz - 1);
+        else at = scan_run(g2h(dst), v, k, sz, equal);
+        int hit = at < k;
+        uint32_t last = hit ? at : k - sz, done = last + sz;
+        if (hit || c->r[R_ECX] == k / sz) alu(c, 7, sz, kind == 1 ? gmem(src + last, sz) : v, gmem(dst + last, sz));
+        if (kind == 1) c->r[R_ESI] += done;
+        c->r[R_EDI] += done;
+        c->r[R_ECX] -= done / sz;
+        if (hit || !c->r[R_ECX]) return;
+    }
+}
+
 static void string_op(struct icpu *c, const struct insn *i, unsigned kind, unsigned sz)
 {
     int rep = (i->pfx & (PFX_F2 | PFX_F3)) != 0;
@@ -732,8 +781,7 @@ static void string_op(struct icpu *c, const struct insn *i, unsigned kind, unsig
     if (rep && kind == 0 && delta > 0) {
         uint32_t n = c->r[R_ECX] * sz;
         uint32_t src = c->r[R_ESI] + sbase, dst = c->r[R_EDI];
-        if ((uint64_t)n == (uint64_t)c->r[R_ECX] * sz &&
-            (dst >= src + n || dst + n <= src) && src + n >= src && dst + n >= dst) {
+        if ((uint64_t)n == (uint64_t)c->r[R_ECX] * sz && (dst >= src + n || dst <= src) && src + n >= src && dst + n >= dst) {
             while (n) {
                 uint32_t k = gmem_enforced ? page_run(src, dst, n, sz) : n;
                 memmove(g2h(dst), g2h(src), k);
@@ -747,20 +795,25 @@ static void string_op(struct icpu *c, const struct insn *i, unsigned kind, unsig
             return;
         }
     }
-    if (rep && kind == 3 && delta > 0 && sz == 1) {
-        uint32_t n = c->r[R_ECX];
-        uint32_t dst = c->r[R_EDI];
-        if (dst + n >= dst) {
+    if (rep && kind == 3 && delta > 0) {
+        uint32_t n = c->r[R_ECX] * sz, dst = c->r[R_EDI], v = greg(c, R_EAX, sz);
+        if ((uint64_t)n == (uint64_t)c->r[R_ECX] * sz && dst + n >= dst) {
+            if (sz == 2) v |= v << 16;
             while (n) {
-                uint32_t k = gmem_enforced ? page_run(dst, dst, n, 1) : n;
-                memset(g2h(dst), (int)(c->r[R_EAX] & 0xff), k);
+                uint32_t k = gmem_enforced ? page_run(dst, dst, n, sz) : n;
+                if (sz == 1 || v == (v & 0xff) * 0x01010101u) memset(g2h(dst), (int)(v & 0xff), k);
+                else memset_pattern4(g2h(dst), &v, k);
                 dst += k;
                 n -= k;
                 c->r[R_EDI] += k;
-                c->r[R_ECX] -= k;
+                c->r[R_ECX] -= k / sz;
             }
             return;
         }
+    }
+    if (delta > 0 && ((kind == 1 && (i->pfx & PFX_F3) && !(i->pfx & PFX_F2)) || (kind == 2 && rep))) {
+        string_run(c, sbase, kind, sz, (i->pfx & PFX_F2) != 0);
+        return;
     }
     for (;;) {
         switch (kind) {
@@ -1767,11 +1820,13 @@ static void undo_apply(struct ithread *t)
     if (!t->cur || t->undo.of != t->cur) return;
     const struct insn *i = &t->cur->in;
     if ((i->pfx & (PFX_F2 | PFX_F3)) && ((i->op >= 0xa4 && i->op <= 0xa7) || (i->op >= 0xaa && i->op <= 0xaf))) {
-        /* the element ecx has come to; the host may have reached the page at another byte */
+        /* the element ecx has come to, with the flags from before the instruction; the host may have reached the page at
+           another byte */
         uint32_t source = c->r[R_ESI] + seg_offset(c, i), target = c->r[R_EDI];
         if (c->exc != EXC_PF) return;
         if (!((c->exc_addr ^ target) >> 12)) c->exc_addr = target;
         else if (!((c->exc_addr ^ source) >> 12)) c->exc_addr = source;
+        memcpy(&c->eflags, t->undo.flags, sizeof(t->undo.flags));
         return;
     }
     memcpy(c->r, t->undo.r, sizeof(t->undo.r));

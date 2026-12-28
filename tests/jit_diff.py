@@ -460,7 +460,7 @@ class Gen:
     def x87_arith(self, avoid=()):
         depth = 0
         if self.r.random() < 0.15:
-            self.emit('pushl $%d' % self.r.choice([0x037f, 0x077f, 0x0b7f, 0x0f7f, 0x027f, 0x007f, 0x0e7f]))
+            self.emit('pushl $%d' % self.r.choice([0x037f, 0x077f, 0x0b7f, 0x0f7f, 0x027f, 0x007f, 0x007f, 0x007f, 0x0e7f]))
             self.emit('fldcw (%esp)')
             self.emit('addl $4, %esp')
         for _ in range(self.r.randrange(1, 4)):
@@ -568,6 +568,37 @@ class Gen:
             self.emit(self.r.choice(['cld', 'cld', 'cld', 'std']))
             self.emit(self.r.choice(['rep movsl', 'rep movsb', 'rep stosl', 'rep stosb', 'rep movsw', 'rep stosw']))
             self.emit('popl %esi')
+        elif r < 0.88 and not avoid:
+            self.emit('pushl %esi')
+            self.emit('leal %d(%%esi), %%edi' % (MEM_BASE + 64 + self.r.randrange(MEM_SIZE - 160)))
+            self.emit('leal %d(%%esi), %%esi' % (MEM_BASE + 64 + self.r.randrange(MEM_SIZE - 160)))
+            self.emit(self.r.choice(['cld', 'cld', 'cld', 'std']))
+            for _ in range(self.r.randrange(1, 4)):
+                self.emit(self.r.choice(['movsl', 'movsb', 'movsw']))
+            self.emit('popl %esi')
+        elif r < 0.91 and not avoid:
+            a, b = self.reg(avoid), self.reg(avoid)
+            self.emit(self.r.choice(['shrl %s' % a, 'addl %s, %s' % (b, a), 'cmpl %s, %s' % (b, a), 'incl %s' % a, 'fwait']))
+            self.emit('%s %s' % (self.r.choice(['rcrl', 'rcll']), b))
+            if self.r.random() < 0.7:
+                self.emit(self.r.choice(['testl %s, %s' % (b, b), 'orl %s, %s' % (a, a), 'shrl %s' % a]))
+            self.consumer()
+        elif r < 0.95 and not avoid:
+            self.emit('pushl %esi')
+            self.emit('leal %d(%%esi), %%edi' % (MEM_BASE + 64 + self.r.randrange(MEM_SIZE - 200)))
+            if self.r.random() < 0.3:
+                self.emit('movl %edi, %esi')
+            else:
+                self.emit('leal %d(%%esi), %%esi' % (MEM_BASE + 64 + self.r.randrange(MEM_SIZE - 200)))
+            self.emit('movl $%d, %%ecx' % self.r.choice([0, 1, 2, 3, 7, 16, 31, 32, 33]))
+            self.emit(self.r.choice(['cld', 'cld', 'cld', 'std']))
+            size = self.r.choice('bwl')
+            what = self.r.choice(['repe cmps', 'repe cmps', 'repne scas', 'repe scas'])
+            if 'scas' in what and self.r.random() < 0.5:
+                self.emit('movl %d(%%edi), %%eax' % self.r.randrange(40))
+            self.emit(what + size)
+            self.emit('popl %esi')
+            self.consumer()
         else:
             self.emit(self.r.choice(['cld', 'std']))
 

@@ -351,6 +351,57 @@ static int j_rep(struct jctx *j, const struct uop *u, uop_fn *fn)
     return 1;
 }
 
+/* repe cmps, repne scas and repe scas forwards. After 32 elements the handler goes on from where the registers are.
+   A fault handler sees the flags from before the instruction, as Intel's manual says.
+   With ecx 0 the flags stay what they were, which only the interpreter can carry on with. */
+static int j_rep_compare(struct jctx *j, const struct uop *u, uop_fn *fn)
+{
+    const struct insn *in = &u->in;
+    unsigned op = in->op, sz = (op & 1) ? ((in->pfx & PFX_66) ? 2 : 4) : 1, msz = sz == 4 ? 2 : sz == 2 ? 1 : 0;
+    int cmps = op <= 0xa7, equal = (in->pfx & PFX_F2) != 0;
+    uint32_t enc = 0;
+    if ((in->pfx & (PFX_LOCK | PFX_67)) || (cmps && equal) || in->seg == S_FS || in->seg == S_GS) return 0;
+    unsigned before = j_cold(j, u, NULL, 3), k = j_cold(j, u, fn, 0);
+    jw(j, a_addi(0, AS_SUBS, JZR, JG(R_ECX), 0, 0));
+    j_cold_br(j, before, CEQ);
+    jw(j, a_ldst(2, 1, 0, JX, COFS(eflags)));
+    bitmask_enc(F_DF, 0, &enc);
+    jw(j, a_logi(0, LG_ANDS, JZR, 0, enc));
+    j_cold_br(j, before, CNE);
+    if (!cmps) {
+        if (sz == 4) {
+            jw(j, a_mov(0, 0, JG(R_EAX)));
+        } else {
+            jw(j, a_bfm(0, BF_UBFM, 0, JG(R_EAX), 0, 8 * sz - 1));
+        }
+    }
+    jw(j, a_movw(0, A_MOVZ, 3, 32, 0));
+    uint32_t *loop = j->p;
+    if (cmps) j_ld_plain(j, msz, 1, 0, JG(R_ESI));
+    j_ld_plain(j, msz, 1, 1, JG(R_EDI));
+    if (cmps) jw(j, a_addi(0, AS_ADD, JG(R_ESI), JG(R_ESI), sz, 0));
+    jw(j, a_addi(0, AS_ADD, JG(R_EDI), JG(R_EDI), sz, 0));
+    jw(j, a_addi(0, AS_SUB, JG(R_ECX), JG(R_ECX), 1, 0));
+    jw(j, a_addr(0, AS_SUBS, JZR, 0, 1, 0, 0));
+    uint32_t *out = j->p;
+    jw(j, a_bcond(0, equal ? CEQ : CNE));
+    uint32_t *end = j->p;
+    jw(j, a_cbz(0, 0, JG(R_ECX)));
+    jw(j, a_addi(0, AS_SUBS, 3, 3, 1, 0));
+    jw(j, a_bcond(jdist(j->p, loop), CNE));
+    j_cold_br(j, k, CEQ);
+    *out = a_bcond(jdist(out, j->p), equal ? CEQ : CNE);
+    *end = a_cbz(0, jdist(end, j->p), JG(R_ECX));
+    jw(j, a_addr(0, AS_SUB, 2, 0, 1, 0, 0));
+    if (sz != 4) jw(j, a_bfm(0, BF_UBFM, 2, 2, 0, 8 * sz - 1));
+    j_lazy(j, LF_SUB, sz, 2, 0);
+    j->fk = FK_SUB;
+    j->fsz = sz;
+    j->nzcv = 0;
+    j_cold_resume(j, k);
+    return 1;
+}
+
 static int j_xchg_mem(struct jctx *j, const struct uop *u, uop_fn *fn)
 {
     const struct insn *in = &u->in;
@@ -369,13 +420,74 @@ static int j_xchg_mem(struct jctx *j, const struct uop *u, uop_fn *fn)
     return 1;
 }
 
+/* moves to and from memory through fs and gs */
+static int j_seg_move(struct jctx *j, const struct insn *in)
+{
+    unsigned op = in->op, sz = (op & 1) ? ((in->pfx & PFX_66) ? 2 : 4) : 1, msz = sz == 4 ? 2 : sz - 1, ea;
+    int moffs = op >= 0xa0 && op <= 0xa3, load = moffs ? op < 0xa2 : op == 0x8a || op == 0x8b, k = moffs ? R_EAX : in->reg;
+    if ((in->seg != S_FS && in->seg != S_GS) || (in->pfx & PFX_67) || (!moffs && in->mod == 3)) return 0;
+    if (!moffs && op != 0x88 && op != 0x89 && op != 0x8a && op != 0x8b && ((op != 0xc6 && op != 0xc7) || in->reg)) return 0;
+    if (moffs) {
+        j_mov32(j, 17, in->imm);
+        ea = 17;
+    } else {
+        ea = j_ea_insn(j, in);
+    }
+    jw(j, a_ldst(2, 1, 1, JX, COFS(seg_base) + 4u * in->seg));
+    jw(j, a_addr(0, AS_ADD, 17, ea, 1, 0, 0));
+    if (load) {
+        j_ld(j, msz, 1, 0, 17);
+        j_sreg(j, (unsigned)k, sz, 0);
+        return 1;
+    }
+    if (op == 0xc6 || op == 0xc7) j_mov32(j, 0, in->imm);
+    else j_greg(j, 0, (unsigned)k, sz);
+    j_st(j, msz, 0, 17);
+    return 1;
+}
+
+/* movs without a prefix, forwards */
+static int j_movs(struct jctx *j, const struct uop *u, uop_fn *fn)
+{
+    const struct insn *in = &u->in;
+    unsigned sz = (in->op & 1) ? ((in->pfx & PFX_66) ? 2 : 4) : 1, msz = sz == 4 ? 2 : sz - 1;
+    uint32_t enc = 0;
+    if ((in->pfx & PFX_67) || in->seg == S_FS || in->seg == S_GS) return 0;
+    unsigned k = j_cold(j, u, fn, 0);
+    jw(j, a_ldst(2, 1, 0, JX, COFS(eflags)));
+    bitmask_enc(F_DF, 0, &enc);
+    jw(j, a_logi(0, LG_ANDS, JZR, 0, enc));
+    j_cold_br(j, k, CNE);
+    j->nzcv = 0;
+    j_ld(j, msz, 1, 0, JG(R_ESI));
+    j_st(j, msz, 0, JG(R_EDI));
+    jw(j, a_addi(0, AS_ADD, JG(R_ESI), JG(R_ESI), sz, 0));
+    jw(j, a_addi(0, AS_ADD, JG(R_EDI), JG(R_EDI), sz, 0));
+    j_cold_resume(j, k);
+    return 1;
+}
+
+/* rcl and rcr of a register by one, where nothing reads the flags they leave: the steps of long shifts and divisions */
+static int j_rotate_carry(struct jctx *j, const struct insn *in)
+{
+    if (in->mod != 3 || (in->pfx & PFX_66) || (j_live_from(j, j->uop_index + 1) & (F_CF | F_OF))) return 0;
+    j_getcf(j, 0);
+    if (in->reg == 3) jw(j, a_extr(JG(in->rm), 0, JG(in->rm), 1));
+    else jw(j, a_logr(0, LG_ORR, 0, JG(in->rm), 0, JG(in->rm), SH_LSL, 1));
+    return 1;
+}
+
 static int j_generic_more(struct jctx *j, const struct uop *u, uop_fn *fn)
 {
     const struct insn *in = &u->in;
     unsigned op = in->op;
     uint32_t enc = 0;
-    (void)fn;
+    if (j_seg_move(j, in)) return 1;
     switch (op) {
+    case 0x9b:
+        return 1;
+    case 0xa4: case 0xa5:
+        return j_movs(j, u, fn);
     case 0x9e:
         j_materialize(j);
         jw(j, a_ldst(2, 1, 0, JX, COFS(eflags)));
@@ -412,6 +524,7 @@ static int j_generic_more(struct jctx *j, const struct uop *u, uop_fn *fn)
     case 0x1a4: case 0x1a5: case 0x1ac: case 0x1ad:
         return j_shld(j, in);
     case 0xc0: case 0xc1: case 0xd0: case 0xd1:
+        if (op == 0xd1 && (in->reg == 2 || in->reg == 3)) return j_rotate_carry(j, in);
         return j_shift_small(j, in);
     case 0xf6: case 0xf7:
         return j_negnot(j, in);

@@ -23,18 +23,23 @@ static inline uint32_t a_vldstr_s(unsigned vsz, int load, unsigned rt, unsigned 
     return a_vldstr(vsz, load, rt, rn, rm) | 0x1000u;
 }
 
-/* The arithmetic fast paths need double or extended precision and round-to-nearest. The block tests the
-   control word once, like MXCSR; when it does not hold, the rest of the block runs on the interpreter. */
+/* the thread has a control word at translation that rounds toward zero, which only jit_fx.h does */
+static int j_fchop(const struct jctx *j) { return j->t->jit_rz && (j->fx_cw & 0xe00) == 0xe00; }
+
+/* The arithmetic fast paths need round-to-nearest, with double or extended precision or, when that is what the thread
+   has at translation, with single; or rounding toward zero. The block tests the control word once, like MXCSR; when it
+   does not hold, the rest of the block runs on the interpreter. */
 static void j_fcwcheck(struct jctx *j)
 {
+    j->fsingle = !(j->fx_cw & 0x300);
     if (j->fcw_ok) return;
     j->fcw_used = 1;
     unsigned k = j_cold(j, &j->b->uops[j->uop_index], NULL, 3);
     uint32_t enc = 0;
     jw(j, a_ldst(1, 1, 0, JX, FOFS(cw)));
-    bitmask_enc(0xe00, 0, &enc);
+    bitmask_enc(j->fsingle ? 0xf00 : 0xe00, 0, &enc);
     jw(j, a_logi(0, LG_AND, 0, 0, enc));
-    jw(j, a_addi(0, AS_SUBS, JZR, 0, 0x200, 0));
+    jw(j, a_addi(0, AS_SUBS, JZR, 0, j->fsingle ? 0 : j_fchop(j) ? 0xe00 : 0x200, 0));
     j_cold_br(j, k, CNE);
     j->nzcv = 0;
     j->fcw_ok = 1;
@@ -66,6 +71,33 @@ static unsigned j_fphys(struct jctx *j, unsigned rd, unsigned i)
 }
 
 /* d(rd) = a op b with x87.c's numbering: 0 add, 1 mul, 4 a-b, 5 b-a, 6 a/b, 7 b/a */
+/* The end of an operation with its result in d(r): NaN results take the slow path, and with single precision the value
+   is rounded to 24 bits as x87.c does it. So do ties, which the bits the double lost decide, and subnormal doubles. */
+static void j_fround(struct jctx *j, unsigned k, unsigned r)
+{
+    if (!j->fsingle) {
+        jw(j, a_fcmp(1, r, r));
+        j_cold_br(j, k, CVS);
+        j->nzcv = 0;
+        return;
+    }
+    uint32_t enc = 0;
+    jw(j, 0x1E260000u | r << 5);
+    bitmask_enc(0x10000000, 0, &enc);
+    jw(j, a_logi(0, LG_EOR, 0, 0, enc));
+    bitmask_enc(0x1fffffff, 0, &enc);
+    jw(j, a_logi(0, LG_AND, 0, 0, enc));
+    jw(j, a_fabs_d(1, r));
+    jw(j, 0x2F02E400u | 2u);
+    jw(j, a_fcmp0(r));
+    jw(j, 0x1E600400u | 2u << 16 | CNE << 12 | 1u << 5);
+    jw(j, a_ccmpi(0, 0, 0, 4, CGE));
+    j_cold_br(j, k, CEQ);
+    jw(j, 0x7F632400u | r << 5 | r);
+    jw(j, 0x5F5D5400u | r << 5 | r);
+    j->nzcv = 0;
+}
+
 static void j_farith(struct jctx *j, unsigned k, unsigned op, unsigned rd, unsigned a, unsigned b)
 {
     switch (op) {
@@ -84,9 +116,7 @@ static void j_farith(struct jctx *j, unsigned k, unsigned op, unsigned rd, unsig
         jw(j, a_farith(1, 1, rd, b, a));
         break;
     }
-    jw(j, a_fcmp(1, rd, rd));
-    j_cold_br(j, k, CVS);
-    j->nzcv = 0;
+    j_fround(j, k, rd);
 }
 
 /* the memory operand of an x87 arithmetic or compare form, as a double in d17 */
@@ -199,6 +229,7 @@ static int j_x87_more(struct jctx *j, const struct uop *u, uop_fn *fn)
         if (in->seg == S_FS || in->seg == S_GS) return 0;
         if ((op == 0xd8 || op == 0xdc || op == 0xda || op == 0xde)) {
             int cmp = reg == 2 || reg == 3;
+            if (!cmp && j_fchop(j)) return 0;
             if (!cmp) j_fcwcheck(j);
             k = j_cold(j, u, fn, 0);
             ea = j_ea_insn(j, in);
@@ -284,6 +315,7 @@ static int j_x87_more(struct jctx *j, const struct uop *u, uop_fn *fn)
             if (op == 0xde && reg == 3 && rm != 1) return 0;
             pops = op == 0xde ? (reg == 3 ? 2 : 1) : reg == 3;
         } else {
+            if (j_fchop(j)) return 0;
             j_fcwcheck(j);
         }
         k = j_cold(j, u, fn, 0);
@@ -372,13 +404,13 @@ static int j_x87_more(struct jctx *j, const struct uop *u, uop_fn *fn)
         return 1;
     }
     if (reg == 7 && rm == 2) {
+        if (j_fchop(j)) return 0;
         j_fcwcheck(j);
         k = j_cold(j, u, fn, 0);
         j_fst_need(j, k, 1);
         jw(j, a_vldstr_s(3, 1, 16, 5, 1));
         jw(j, a_fsqrt(1, 18, 16));
-        jw(j, a_fcmp(1, 18, 18));
-        j_cold_br(j, k, CVS);
+        j_fround(j, k, 18);
         jw(j, a_vldstr_s(3, 0, 18, 5, 1));
         j_fpu_clear_c1(j);
         j->nzcv = 0;

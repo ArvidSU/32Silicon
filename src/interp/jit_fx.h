@@ -373,7 +373,31 @@ static int fx_know(struct jctx *j, unsigned why)
     return 1;
 }
 
-/* round to nearest with double or extended precision, as the arithmetic fast paths need */
+/* The control word as it is known, or as the thread had it at translation, rounds toward zero with double or extended
+   precision; FPCR does that. */
+static int fx_chops(uint32_t cw) { return (cw & 0xe00) == 0xe00; }
+
+/* whether a block has x87 instructions that round to double or single */
+static int fx_rounds(const struct block *b)
+{
+    for (unsigned k = 0; k < b->nuop; ++k) {
+        if ((k ? b->uops[k].fn : b->first) != op_x87) continue;
+        const struct insn *in = &b->uops[k].in;
+        unsigned op = in->op, g = in->reg;
+        if ((!(op & 1) && (in->mod != 3 || op != 0xda) && g != 2 && g != 3) || (op == 0xd9 && in->mod != 3 && (g == 2 || g == 3)) ||
+            (op == 0xd9 && in->mod == 3 && g == 7 && in->rm == 2)) return 1;
+    }
+    return 0;
+}
+
+static void j_fpx(struct jctx *j)
+{
+    if (j->t->jit_rz && fx_chops(j->fx.cwk ? j->fx.cw : j->fx_cw)) j_fprz(j);
+    else j_fpz_x87(j, 16);
+}
+
+/* Round to nearest, or toward zero in double or extended precision, as the arithmetic fast paths need: FPCR is set for
+   it, and fsingle for single precision. */
 static int fx_near(struct jctx *j)
 {
     struct jfx *f = &j->fx;
@@ -381,9 +405,11 @@ static int fx_near(struct jctx *j)
         j->fcw_ok = 0;
         j_fcwcheck(j);
         f->cwk = 2;
-        f->cw = 0x027f;
+        f->cw = j->fsingle ? 0x007f : j_fchop(j) ? 0x0e7f : 0x027f;
     }
-    return (f->cw & 0xe00) == 0x200;
+    j_fpx(j);
+    j->fsingle = !(f->cw & 0xf00);
+    return j->fsingle || (f->cw & 0xe00) == 0x200 || j->fps == JFP_RZ;
 }
 
 static void fx_nan_check(struct jctx *j, unsigned k, unsigned r)
@@ -526,7 +552,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
         if (push ? fx_full(f, 7) : !fx_full(f, 0) && !(op == 0xd9 && g == 7) && !(op == 0xdd && g == 7)) return 0;
         if (!(op & 1)) {
             int cmp = g == 2 || g == 3;
-            j_fpz_x87(j, 16);
+            j_fpx(j);
             if (!cmp && !fx_near(j)) return 0;
             k = j_cold(j, u, fn, 0);
             if (op == 0xd8 || op == 0xdc) {
@@ -553,7 +579,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
         p = next.top;
         if (g == 0) {
             k = j_cold(j, u, fn, 0);
-            if (op == 0xd9) j_fpz_x87(j, 16);
+            if (op == 0xd9) j_fpx(j);
             r = fx_alloc(j, p);
             if (op == 0xdd || op == 0xd9) {
                 e = j_eaf_insn(j, in, op == 0xdd ? 8 : 4, 0);
@@ -587,11 +613,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
         }
         p = f->top;
         if ((op == 0xdd || op == 0xd9) && (g == 2 || g == 3)) {
-            if (op == 0xd9) {
-                j_fpz_x87(j, 16);
-                if (!f->cwk) fx_near(j);
-                if (fx_rc(f)) return 0;
-            }
+            if (op == 0xd9 && !fx_near(j)) return 0;
             k = j_cold(j, u, fn, 0);
             a = fx_st(j, 0);
             if (!(f->quiet >> p & 1)) fx_nan_check(j, k, a);
@@ -602,12 +624,13 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
             } else {
                 jw(j, a_fcvt(0, 1, a));
                 j_vldf(j, e, 2, 0, 1);
-                fx_c1_round(j, C1_F32, a);
+                if (j->fps == JFP_RZ) fx_c1_zero(j);
+                else fx_c1_round(j, C1_F32, a);
             }
             goto done;
         }
         if ((op == 0xdb && g >= 1 && g <= 3) || (op == 0xdf && ((g >= 1 && g <= 3) || g == 7)) || (op == 0xdd && g == 1)) {
-            j_fpz_x87(j, 16);
+            j_fpx(j);
             k = (unsigned)fx_fist(j, u, fn, op == 0xdb ? 4 : op == 0xdf && g != 7 ? 2 : 8, g == 1);
             goto done;
         }
@@ -722,7 +745,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
     }
     if (op == 0xd9) {
         if (g == 4 && rm < 2) {
-            j_fpz_x87(j, 16);
+            j_fpx(j);
             k = j_cold(j, u, fn, 0);
             a = fx_st(j, 0);
             fx_nan_check(j, k, a);
@@ -734,14 +757,14 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
             goto done;
         }
         if (g == 4 && rm == 4) {
-            j_fpz_x87(j, 16);
+            j_fpx(j);
             k = j_cold(j, u, fn, 0);
             jw(j, a_fcmp0(fx_st(j, 0)));
             fx_fcom(j, k);
             goto done;
         }
         if (g == 7 && (rm == 2 || rm == 4)) {
-            j_fpz_x87(j, 16);
+            j_fpx(j);
             if (!f->cwk || rm == 2) {
                 if (!fx_near(j)) return 0;
             }
@@ -751,7 +774,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
             r = fx_alloc(j, p);
             if (rm == 2) {
                 jw(j, a_fsqrt(1, r, a));
-                fx_nan_check(j, k, r);
+                j_fround(j, k, r);
                 fx_c1_zero(j);
             } else {
                 static const uint8_t mode[4] = {FR_N, FR_M, FR_P, FR_Z};
@@ -786,7 +809,7 @@ static int fx_x87(struct jctx *j, const struct uop *u, uop_fn *fn)
         fx_set(j, p, r, quiet);
         return 1;
     }
-    j_fpz_x87(j, 16);
+    j_fpx(j);
     if ((op == 0xdb || op == 0xdf) && (g == 5 || g == 6)) {
         k = j_cold(j, u, fn, 0);
         a = fx_st(j, 0);

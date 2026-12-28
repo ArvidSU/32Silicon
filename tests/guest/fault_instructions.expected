@@ -182,10 +182,10 @@ cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe ed
 cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
 cld; rep; movsl              signal 10 error 6 at 0 address 4000
 cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2 flags 44
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8 flags 44
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2 flags 85
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8 flags 95
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
 std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410
@@ -373,10 +373,10 @@ cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe ed
 cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
 cld; rep; movsl              signal 10 error 6 at 0 address 4000
 cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2 flags 44
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8 flags 44
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2 flags 85
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8 flags 95
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
 std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410
@@ -564,10 +564,10 @@ cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffffe ed
 cld; rep; stosb              signal 10 error 6 at 0 address 4000 ecx fffffff8 edi 8
 cld; rep; movsl              signal 10 error 6 at 0 address 4000
 cld; rep; movsl              signal 10 error 6 at 0 address 4000 ecx fffffffe esi 8 edi 8
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2 flags 44
-cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8 flags 44
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2 flags 85
-cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8 flags 95
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffffe esi 2 edi 2
+cld; repe; cmpsb             signal 10 error 4 at 0 address 4000 ecx fffffff8 esi 8 edi 8
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffffe edi 2
+cld; repne; scasb            signal 10 error 4 at 0 address 4000 ecx fffffff8 edi 8
 std; rep; stosb              signal 10 error 6 at 0 address 7fff ecx fffffffa edi fffffffa
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffffe esi ffff3c00 edi c404
 cld; xchgl %esi,%edi; rep; movsb signal 10 error 4 at 0 address 4000 ecx fffffff8 esi ffff3c00 edi c410

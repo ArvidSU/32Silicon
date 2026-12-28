@@ -59,7 +59,7 @@ struct jfx {
     uint8_t ftags;         /* memory is known to hold ftop and fempty */
     uint8_t ftop, fempty;
     uint8_t c1, c1reg;     /* the C1 status bit: C1_* */
-    uint8_t cwk;           /* the control word is cw (1), or rounds to nearest in at least double precision (2) */
+    uint8_t cwk;           /* the control word is cw (1), or rounds to nearest with cw's precision (2) */
     uint8_t dirty, quiet;  /* held slots newer than memory; never a signalling NaN */
     uint8_t mm, mmd;
     uint8_t marks, fmark;  /* slots an MMX instruction wrote: MMX_MARK is still to be stored, or is in memory */
@@ -426,7 +426,7 @@ struct jctx {
     unsigned from;   /* a register to use for the first operand, which a move just before was to copy */
     int nzcv;
     int mx_ok;
-    int fcw_ok;
+    int fcw_ok, fsingle; /* the control word was tested, and is for single precision */
     int gmode;
     int solo;
     int wp;
@@ -1484,8 +1484,9 @@ static inline int j_ah(const struct jctx *j) { return j->gmode && jit_ah; }
 /* What FPCR holds at this point of the translation. G-mode SSE code runs with jit_fpcr_tab's value for
    the guest's MXCSR, which always has the mark: AH, or without FEAT_AFP FZ16, which only half-precision code minds.
    Host code runs with FPCR zero and x87 code with zero or the mark alone (JFP_X87); elsewhere it may hold either.
-   A nonzero FPCR with the mark is always the value for the current MXCSR. */
-enum { JFP_UNK, JFP_ZERO, JFP_G, JFP_X87 };
+   A nonzero FPCR with the mark is always the value for the current MXCSR. In a thread with jit_rz set, x87 code whose
+   control word rounds toward zero runs with that rounding mode alone (JFP_RZ) and leaves it to whatever comes next. */
+enum { JFP_UNK, JFP_ZERO, JFP_G, JFP_X87, JFP_RZ };
 
 static inline uint32_t a_tbz(int nz, unsigned bit, int32_t off, unsigned rt)
 {
@@ -1542,6 +1543,26 @@ static void j_fpz_x87(struct jctx *j, unsigned rt)
     jw(j, a_cbz(0, 8, rt));
     jw(j, a_msr_fpcr(JZR));
     j->fps = JFP_X87;
+    j->fpz_used = 1;
+}
+
+static void j_fprz_emit(struct jctx *j)
+{
+    uint32_t enc = 0;
+    bitmask_enc(3u << 22, 0, &enc);
+    jw(j, a_mrs_fpcr(16));
+    jw(j, a_logi(0, LG_EOR, 16, 16, enc));
+    jw(j, a_cbz(0, 12, 16));
+    jw(j, a_movw(0, A_MOVZ, 17, 3u << 6, 1));
+    jw(j, a_msr_fpcr(17));
+}
+
+static void j_fprz(struct jctx *j)
+{
+    if (j->fps == JFP_RZ) return;
+    if (j->fxmap) fx_sync_c1(j);
+    j_fprz_emit(j);
+    j->fps = JFP_RZ;
     j->fpz_used = 1;
 }
 
@@ -1696,6 +1717,17 @@ static int j_cond(struct jctx *j, unsigned cc)
     if (j->nzcv && (r = cmap(j->fk, cc)) != JC_NONE) return r;
     if (!j->nzcv && cmap(j->fk, cc) != JC_NONE && j_renzcv(j)) return cmap(j->fk, cc);
     j_lz_use(j);
+    if ((cc >> 1) == 5 && j->fk != FK_UNKNOWN && j->fk != FK_FCMP) {
+        uint32_t enc = 0;
+        bitmask_enc(1, 0, &enc);
+        jw(j, a_ldst(0, 1, 0, JX, COFS(lf_res)));
+        jw(j, a_logr(0, LG_EOR, 0, 0, 0, 0, SH_LSR, 4));
+        jw(j, a_logr(0, LG_EOR, 0, 0, 0, 0, SH_LSR, 2));
+        jw(j, a_logr(0, LG_EOR, 0, 0, 0, 0, SH_LSR, 1));
+        jw(j, a_logi(0, LG_ANDS, JZR, 0, enc));
+        j->nzcv = 0;
+        return (cc & 1) ? CNE : CEQ;
+    }
     if (j->fk == FK_UNKNOWN && cmap_sub[cc] != JC_NONE && cmap_logic[cc] != JC_NONE) return j_cond_lazy(j, cc);
     jw(j, a_movw(0, A_MOVZ, 1, cc, 0));
     j_count_helper(j, 1);
@@ -2284,7 +2316,8 @@ static void j_push_leaf(struct jctx *j, uint32_t next)
     jw(j, a_mov(0, JG(R_ESP), 0));
 }
 
-/* The leaf bridge's fast path, without a gcall. insn_eip says which bridge a fault is in. */
+/* The leaf bridge's fast path, without a gcall. insn_eip says which bridge a fault is in. The x87 unit's rounding toward
+   zero is not for the GL calls that multiply matrices. */
 static void j_leaf_call(struct jctx *j, uint64_t leaf, int wide, uint32_t stub, uint32_t next)
 {
     for (unsigned k = 0; k < 4; ++k) jw(j, a_ldp(0, 0, JG(2 * k), JG(2 * k + 1), JX, (int)(8 * k)));
@@ -2292,6 +2325,15 @@ static void j_leaf_call(struct jctx *j, uint64_t leaf, int wide, uint32_t stub, 
     j_mov32(j, 0, stub);
     jw(j, a_ldst(2, 0, 0, JX, COFS(insn_eip)));
     jw(j, a_addi(1, AS_ADD, 0, 17, 4, 0));
+    if (j->t->jit_rz && (j->fps == JFP_UNK || j->fps == JFP_RZ)) {
+        uint32_t enc = 0;
+        bitmask_enc(3u << 22, 0, &enc);
+        jw(j, a_mrs_fpcr(16));
+        jw(j, a_logi(0, LG_EOR, 16, 16, enc));
+        jw(j, a_cbz(1, 8, 16));
+        jw(j, a_msr_fpcr(JZR));
+        if (j->fps == JFP_RZ) j->fps = JFP_ZERO;
+    }
     j_ldlit(j, 16, leaf);
     jw(j, a_blr(16));
     j_map(j, next);
@@ -3564,6 +3606,7 @@ static void j_mxcheck(struct jctx *j)
         j_fpg(j);
         return;
     }
+    if (j->t->jit_rz) j_fpz_x87(j, 16);
     if (j->mx_ok) return;
     j->mx_used = 1;
     unsigned k = j_cold(j, &j->b->uops[j->uop_index], NULL, 3);
@@ -4440,6 +4483,7 @@ static int j_generic(struct jctx *j, const struct uop *u, uop_fn *fn)
     uint32_t enc = 0;
     if (in->pfx & PFX_LOCK) return j_generic_lock(j, u, fn);
     if ((in->pfx & PFX_F3) && (op == 0xa4 || op == 0xa5 || op == 0xaa || op == 0xab)) return j_rep(j, u, fn);
+    if ((in->pfx & (PFX_F2 | PFX_F3)) && (op == 0xa6 || op == 0xa7 || op == 0xae || op == 0xaf)) return j_rep_compare(j, u, fn);
     if (in->pfx & (PFX_F2 | PFX_F3)) return 0;
     if (j_generic_more(j, u, fn)) return 1;
     if (op == 0xfc || op == 0xfd) {
@@ -5037,6 +5081,11 @@ static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
         t->cur = NULL;
         c->insn_eip = eip;
         const uint32_t *args = g2h(esp + 4);
+        if (__builtin_expect(t->jit_rz, 0)) {
+            uint64_t fpcr;
+            __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr));
+            if (fpcr == 3u << 22) __asm__ volatile("msr fpcr, xzr");
+        }
         uint64_t value = leaf & LEAF_WIDE ? ((uint64_t (*)(const uint32_t *))(leaf & ~(uintptr_t)LEAF_WIDE))(args)
                                           : ((bridge_leaf_fn)leaf)(args);
         c->r[R_EAX] = (uint32_t)value;
@@ -5965,6 +6014,11 @@ static void *jit_compile(struct ithread *t, struct block *b)
         fx_uops += fn == op_x87 || (fn == op_sse && fx_is_mmx(&b->uops[k].in));
     }
     if (b->nsnap + 16 > JIT_MAX_LITS) return (void *)(uintptr_t)JIT_FAIL;
+    if (!t->jit_rz && fx_uops && fx_chops(t->fx_seen.cw) && fx_rounds(b)) {
+        t->jit_rz = 1;
+        arena_reset(t);
+        return (void *)(uintptr_t)JIT_RETRY;
+    }
     size_t code_need = 384 * (size_t)n + 512 * (size_t)fx_uops + 2560 + 16 * (size_t)b->nsnap + 8 * JIT_MAX_LITS;
     size_t data_need = 2 * sizeof(struct uop) * (size_t)n + 16 * (size_t)n + sizeof(struct jmap) +
                        sizeof(((struct jmap *)0)->e[0]) * ((size_t)n + 8) + 320 +
@@ -6244,6 +6298,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
                 j_dep_goto(j, 1, cd->u->br.target);
             } else if (cd->resume) {
                 if (cd->fps_after == JFP_G) j_fpg_emit(j, ~0u);
+                else if (cd->fps_after == JFP_RZ) j_fprz_emit(j);
                 fx_cold_after(j, &cd->fx_at, &cd->fx_after);
                 if (cd->fix) j_nzcv_from_fcomi(j);
                 jx_load(j, cd->xs_after);
