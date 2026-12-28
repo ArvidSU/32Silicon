@@ -732,7 +732,7 @@ static void warp(double x, double y)
     struct mode m = current();
     x = fmin(fmax(x, 0), m.width - 1.0);
     y = fmin(fmax(y, 0), m.height - 1.0);
-    if (s32_headless()) {
+    if (s32_headless() || s32_input_scripted()) {
         s32_input_hold_point(x, y);
         s32_input_warp(x, y);
         return;
@@ -771,7 +771,7 @@ BRIDGE(b_CGDisplayMoveCursorToPoint)
 BRIDGE(b_CGGetLastMouseDelta)
 {
     int32_t dx = 0, dy = 0;
-    if (!s32_headless()) CGGetLastMouseDelta(&dx, &dy);
+    if (!s32_headless() && !s32_input_scripted()) CGGetLastMouseDelta(&dx, &dy);
     else s32_input_script_take_delta(&dx, &dy);
     if (A(c, 0)) gw32(A(c, 0), (uint32_t)dx);
     if (A(c, 1)) gw32(A(c, 1), (uint32_t)dy);

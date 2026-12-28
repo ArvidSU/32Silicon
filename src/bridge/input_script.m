@@ -349,6 +349,8 @@ static struct live_input held;
 static int pointer_owned;
 static pthread_mutex_t held_lock = PTHREAD_MUTEX_INITIALIZER;
 
+int s32_input_scripted(void) { return pointer_owned; }
+
 void s32_input_hold_point(double h, double v)
 {
     pthread_mutex_lock(&held_lock);
