@@ -492,6 +492,45 @@ int main(int argc, char **argv)
 '''
 
 
+SIGNED = r'''#include <CoreFoundation/CoreFoundation.h>
+#include <stdio.h>
+extern int SecCodeCopySelf(uint32_t, CFTypeRef *);
+extern int SecCodeCheckValidity(CFTypeRef, uint32_t, CFTypeRef);
+extern int SecRequirementCreateWithString(CFStringRef, uint32_t, CFTypeRef *);
+int main(void)
+{
+    CFTypeRef code = NULL, mine = NULL, other = NULL;
+    SecCodeCopySelf(0, &code);
+    SecRequirementCreateWithString(CFSTR("identifier example.s32.Signed"), 0, &mine);
+    SecRequirementCreateWithString(CFSTR("identifier example.s32.other"), 0, &other);
+    printf("%d %d %d\n", SecCodeCheckValidity(code, 0, NULL), SecCodeCheckValidity(code, 0, mine), SecCodeCheckValidity(code, 0, other));
+    return 0;
+}
+'''
+
+
+def check_signed(shop):
+    """a program that asks for its own signature hears about the original one, and only as long as nobody changed that"""
+    program = shop.build('signed', SIGNED, room='400')
+    contents = shop.app('Signed', program)
+    subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
+    exported = shop.root / 'Exported signed.app'
+    shop.run(TOOL, '--export', contents.parent, exported)
+    if (said := shop.run(exported / 'Contents/MacOS/Exported signed')) != '0 0 -67050\n':
+        raise SystemExit(f'the exported signed app says {said}')
+    shop.run(TOOL, '--patch', contents.parent)
+    if (said := shop.run(contents / 'MacOS/Game')) != '0 0 -67050\n':
+        raise SystemExit(f'the patched signed app says {said}')
+    image = contents / 'SharedSupport/32Silicon/Game'
+    code = bytearray(image.read_bytes())
+    at = code.index(b'identifier example.s32.other')
+    code[at + 23:at + 28] = b'OTHER'
+    image.write_bytes(code)
+    if not (said := shop.run(contents / 'MacOS/Game')).startswith('-67061 -67061'):
+        raise SystemExit(f'the patched signed app says {said} after its program was changed')
+    print('signed app passed')
+
+
 def check_started_by_another(shop):
     """Age of Wonders III's launcher puts its first option where the name of the program belongs"""
     started = shop.app('Started', shop.build('started', STARTED)).parent
@@ -528,7 +567,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_started_by_another, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

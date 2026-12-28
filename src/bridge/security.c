@@ -92,6 +92,7 @@ void bridge_security_register(void)
     sec_data_register();
     sec_asn1_register();
     sec_messages_register();
+    sec_code_register();
     sec_objects_register();
     sec_auth_register();
     sec_keychain_register();

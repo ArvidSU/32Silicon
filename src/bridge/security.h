@@ -29,5 +29,6 @@ void sec_objects_register(void);
 void sec_data_register(void);
 void sec_asn1_register(void);
 void sec_messages_register(void);
+void sec_code_register(void);
 
 #endif

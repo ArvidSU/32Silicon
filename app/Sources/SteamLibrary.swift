@@ -321,6 +321,7 @@ enum SteamPatcher {
         if treatment != .script {
             let image = contents.appendingPathComponent("SharedSupport/32Silicon/\(executableName)")
             try Guest.writeImage(from: source, treatment: treatment, to: image, progress: progress)
+            try Guest.keepSignedFiles(of: source, in: contents)
 
             progress("Adding the 32Silicon runtime…")
             try Runtime.install(into: contents, executableName: executableName)

@@ -95,6 +95,23 @@ enum Guest {
         }
     }
 
+    /// The program beside what it was signed with, before Info.plist changes: some games ask macOS whether they are still as their maker signed them.
+    static func keepSignedFiles(of source: URL, in contents: URL) throws {
+        let fileManager = FileManager.default
+        let support = contents.appendingPathComponent("SharedSupport/32Silicon"), folder = support.appendingPathComponent("Original")
+        if fileManager.fileExists(atPath: folder.path) { try fileManager.removeItem(at: folder) }
+        let list = source.appendingPathComponent("Contents/_CodeSignature/CodeResources")
+        guard fileManager.fileExists(atPath: list.path), let name = BundleInfo(source)?.executableName,
+              name != "Original", name != "Runtime" else { return }
+        for part in ["_CodeSignature", "MacOS"] {
+            try fileManager.createDirectory(at: folder.appendingPathComponent("Contents/\(part)"), withIntermediateDirectories: true)
+        }
+        try fileManager.copyItem(at: list, to: folder.appendingPathComponent("Contents/_CodeSignature/CodeResources"))
+        try fileManager.copyItem(at: source.appendingPathComponent("Contents/Info.plist"), to: folder.appendingPathComponent("Contents/Info.plist"))
+        try fileManager.createSymbolicLink(atPath: folder.appendingPathComponent("Contents/MacOS/\(name)").path,
+                                           withDestinationPath: "../../../\(name)")
+    }
+
     static func isScript(_ url: URL) -> Bool {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
         defer { handle.closeFile() }
@@ -177,6 +194,7 @@ enum Guest {
         if let machO = MachOFile.inspect(executable), machO.isLegacyIntel, !machO.runsNatively {
             progress("Preparing \(app.lastPathComponent)…")
             let contents = app.appendingPathComponent("Contents")
+            try keepSignedFiles(of: app, in: contents)
             try writeImage(from: app, treatment: .plain, to: contents.appendingPathComponent("SharedSupport/32Silicon/\(name)"),
                            progress: progress)
             try Runtime.install(into: contents, executableName: name)
