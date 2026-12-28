@@ -63,6 +63,9 @@ struct mgl_arb {
     char *error;
     struct arb_combo *combos;
     int ncombos, cap;
+    int *slots; /* where each pair is in combos, plus one; 0 is an empty slot */
+    unsigned nslots;
+    int slots_stale;
     struct arb_combo *current;
     int changed;
 };
@@ -114,6 +117,7 @@ static void forget_combos(struct mgl_ctx *ctx, struct mgl_arb_program *gone)
         }
         if (c->program) mgl_program_release(ctx, c->program);
         a->combos[k] = a->combos[--a->ncombos];
+        a->slots_stale = 1;
     }
     a->current = NULL;
     a->changed = 1;
@@ -129,6 +133,7 @@ void mgl_arb_release(struct mgl_ctx *ctx)
         free(ctx->arb->defaults[s].local);
     }
     free(ctx->arb->combos);
+    free(ctx->arb->slots);
     free(ctx->arb->error);
     free(ctx->arb);
     ctx->arb = NULL;
@@ -530,11 +535,38 @@ static void upload(struct mgl_ctx *ctx, struct arb_combo *c)
     if (changed) ctx->dirty |= MGL_DIRTY_UNIFORMS;
 }
 
+static unsigned combo_slot(const struct mgl_arb *a, const struct mgl_arb_program *vp, const struct mgl_arb_program *fp)
+{
+    uint64_t h = ((uintptr_t)vp >> 4) * 0x9e3779b97f4a7c15ull ^ ((uintptr_t)fp >> 4) * 0xc2b2ae3d27d4eb4full;
+    return (unsigned)(h >> 32) & (a->nslots - 1);
+}
+
+static void put_slot(struct mgl_arb *a, int k)
+{
+    unsigned at = combo_slot(a, a->combos[k].stage[MGL_VERTEX], a->combos[k].stage[MGL_FRAGMENT]);
+    while (a->slots[at]) at = (at + 1) & (a->nslots - 1);
+    a->slots[at] = k + 1;
+}
+
+/* Keeps at least half of the slots empty. */
+static void fill_slots(struct mgl_arb *a)
+{
+    unsigned n = a->nslots ? a->nslots : 64;
+    while (n < 2 * (unsigned)a->ncombos + 2) n *= 2;
+    free(a->slots);
+    a->slots = calloc(n, sizeof(*a->slots));
+    a->nslots = n;
+    for (int k = 0; k < a->ncombos; ++k) put_slot(a, k);
+    a->slots_stale = 0;
+}
+
+/* Games draw with thousands of pairs and change the pair hundreds of times a frame. */
 static struct arb_combo *combo_for(struct mgl_ctx *ctx, struct mgl_arb_program *vp, struct mgl_arb_program *fp)
 {
     struct mgl_arb *a = ctx->arb;
-    for (int k = 0; k < a->ncombos; ++k) {
-        struct arb_combo *c = &a->combos[k];
+    if (a->slots_stale || 2 * (unsigned)a->ncombos + 2 > a->nslots) fill_slots(a);
+    for (unsigned at = combo_slot(a, vp, fp); a->slots[at]; at = (at + 1) & (a->nslots - 1)) {
+        struct arb_combo *c = &a->combos[a->slots[at] - 1];
         if (c->stage[MGL_VERTEX] == vp && c->stage[MGL_FRAGMENT] == fp && (!vp || c->serial[MGL_VERTEX] == vp->serial) &&
             (!fp || c->serial[MGL_FRAGMENT] == fp->serial))
             return c->program ? c : NULL;
@@ -549,6 +581,7 @@ static struct arb_combo *combo_for(struct mgl_ctx *ctx, struct mgl_arb_program *
     c->stage[MGL_FRAGMENT] = fp;
     c->serial[MGL_VERTEX] = vp ? vp->serial : 0;
     c->serial[MGL_FRAGMENT] = fp ? fp->serial : 0;
+    put_slot(a, a->ncombos - 1);
     c->program = build(ctx, c);
     return c->program ? c : NULL;
 }
