@@ -58,6 +58,15 @@ BRIDGE(b_give_way)
     } while (atomic_load(shared(WANTED)));
 }
 
+static inline void relax(void)
+{
+#if defined(__x86_64__)
+    __asm__ volatile("pause");
+#else
+    __asm__ volatile("yield");
+#endif
+}
+
 /* Another thread calls Direct3D while a frame is drawn. */
 BRIDGE(b_other_thread)
 {
@@ -69,7 +78,7 @@ BRIDGE(b_other_thread)
         pthread_mutex_lock(&others);
         atomic_store(shared(WANTED), 1);
         for (unsigned turns = 0; atomic_load(shared(INSIDE)); ++turns) {
-            if (turns < 2000) __builtin_arm_yield();
+            if (turns < 2000) relax();
             else usleep(50);
         }
     }
