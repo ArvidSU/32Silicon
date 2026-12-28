@@ -322,6 +322,26 @@ int carbon_nib_set_image(uint32_t control, CGImageRef image);
 int carbon_nib_is_control(uint32_t control);
 int32_t hiobject_default_handler(struct hiobject *o, uint32_t event);
 int32_t ctl_view_builtin(uint32_t target, uint32_t event, void *data);
+/* What an Interface Builder archive says about a control beyond its place, title and ID. The numbers are Controls.h's own. */
+struct ctl_nib {
+    int32_t value, minimum, maximum;
+    uint32_t menu;
+    int16_t thickness, text_align, text_offset, graphic_align, placement, content_type, content_id;
+    int ticks, title_kind, primary, indeterminate, hidden, disabled;
+    uint32_t icon_creator, icon_type;
+    int direction, ntabs;
+    const struct ctl_nib_tab *tabs;
+};
+struct ctl_nib_tab {
+    CFStringRef name;
+    int enabled;
+    int16_t content_id;
+};
+enum { CTL_NIB_TITLE_TEXT, CTL_NIB_TITLE_CHECK, CTL_NIB_TITLE_POPUP };
+struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSString *cls, const int16_t r[4],
+                              CFStringRef title, uint32_t signature, int32_t id, uint32_t command, int size,
+                              int justification, int default_button, int has_subviews, const struct ctl_nib *more);
+void ctl_nib_configure(struct hiobject *v, const struct ctl_nib *n);
 void ctl_nib_appkit_click(uint32_t control, uint32_t command, uint32_t window);
 struct hiobject *ctl_find_by_id(struct hiobject *start, uint32_t signature, int32_t id);
 int32_t ctl_optimal(struct hiobject *v, int16_t r[4], int16_t *baseline);

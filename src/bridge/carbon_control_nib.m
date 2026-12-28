@@ -6,7 +6,7 @@ void ctl_text_init_model(struct hiobject *v, CFStringRef text, int password, int
 
 struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSString *cls, const int16_t r[4],
                               CFStringRef title, uint32_t signature, int32_t id, uint32_t command, int size,
-                              int justification, int default_button, int has_subviews)
+                              int justification, int default_button, int has_subviews, const struct ctl_nib *more)
 {
     struct cwindow *w = carbon_window(window);
     if (!w || !ctl_view(container)) return NULL;
@@ -16,7 +16,21 @@ struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSStr
     else if ([cls isEqualToString:@"IBCarbonStaticText"]) kind = ctl_kind_for_code(kControlKindStaticText);
     else if ([cls isEqualToString:@"IBCarbonEditText"]) kind = ctl_kind_for_code(kControlKindEditText);
     else if ([cls isEqualToString:@"IBCarbonImageView"]) kind = ctl_kind_for_code(kControlKindHIImageView);
-    else s32_warn("nib: %s becomes a user pane", [cls UTF8String]);
+    else if ([cls isEqualToString:@"IBCarbonCheckBox"]) kind = ctl_kind_for_code(kControlKindCheckBox);
+    else if ([cls isEqualToString:@"IBCarbonRadioButton"]) kind = ctl_kind_for_code(kControlKindRadioButton);
+    else if ([cls isEqualToString:@"IBCarbonBevelButton"]) kind = ctl_kind_for_code(kControlKindBevelButton);
+    else if ([cls isEqualToString:@"IBCarbonPopupButton"]) kind = ctl_kind_for_code(kControlKindPopupButton);
+    else if ([cls isEqualToString:@"IBCarbonSlider"]) kind = ctl_kind_for_code(kControlKindSlider);
+    else if ([cls isEqualToString:@"IBCarbonProgressBar"]) kind = ctl_kind_for_code(kControlKindProgressBar);
+    else if ([cls isEqualToString:@"IBCarbonPicture"]) kind = ctl_kind_for_code(kControlKindPicture);
+    else if ([cls isEqualToString:@"IBCarbonTab"]) kind = ctl_kind_for_code(kControlKindTabs);
+    else if ([cls isEqualToString:@"IBCarbonRadioGroup"]) kind = ctl_kind_for_code(kControlKindRadioGroup);
+    else if ([cls isEqualToString:@"IBCarbonRoundButton"]) kind = ctl_kind_for_code(kControlKindRoundButton);
+    else if ([cls isEqualToString:@"IBCarbonGroupBox"])
+        kind = ctl_kind_for_code(more->title_kind == CTL_NIB_TITLE_CHECK   ? kControlKindCheckGroupBox
+                                 : more->title_kind == CTL_NIB_TITLE_POPUP ? kControlKindPopupGroupBox
+                                                                           : kControlKindGroupBox);
+    else if (![cls isEqualToString:@"IBCarbonUserPane"]) s32_warn("nib: %s becomes a user pane", [cls UTF8String]);
     struct hiobject *v = ctl_new(kind, &frame, 0);
     struct cview *cv = ctl_view(v);
     cv->signature = signature;
@@ -41,8 +55,9 @@ struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSStr
         ctl_text_init_model(v, title ? title : CFSTR(""), 0, 1);
     }
     if (kind == &ctl_kind_user_pane && has_subviews) cv->features |= F_EMBED;
-    if (size == 1 || size == 2) {
-        int16_t s16 = size == 1 ? kControlSizeSmall : kControlSizeMini;
+    ctl_nib_configure(v, more);
+    if (size) {
+        int16_t s16 = (int16_t)size;
         uint32_t buffer = gmemdup(&s16, 2);
         ctl_set_data(v, 0, kControlSizeTag, buffer, 2);
         gfree(buffer);
@@ -54,7 +69,8 @@ struct hiobject *ctl_nib_view(uint32_t window, struct hiobject *container, NSStr
     }
     cv = ctl_view(v);
     if (!cv) return NULL;
-    cv->visible = 1;
+    cv->visible = !more->hidden;
+    if (more->disabled) ctl_set_enabled(v, 0);
     if (default_button && kind->code == kControlKindPushButton) {
         uint8_t on = 1;
         uint32_t buffer = gmemdup(&on, 1);
