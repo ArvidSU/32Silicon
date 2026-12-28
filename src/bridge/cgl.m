@@ -67,6 +67,31 @@ struct cgl_pf {
 @end
 
 #ifdef S32_MGL
+/* Steam's overlay remembers the layers it has drawn on without keeping them, and looks at one of them again when a game makes
+   its window anew. So a layer is never freed: it waits here for the next window. */
+static NSMutableArray *spare_layers;
+static pthread_mutex_t spare_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void give_layer_back(CAMetalLayer *layer)
+{
+    [layer removeFromSuperlayer];
+    layer.drawableSize = CGSizeMake(1, 1);
+    pthread_mutex_lock(&spare_lock);
+    if (!spare_layers) spare_layers = [[NSMutableArray alloc] init];
+    [spare_layers addObject:layer];
+    pthread_mutex_unlock(&spare_lock);
+    [layer release];
+}
+
+static CAMetalLayer *take_layer(void)
+{
+    pthread_mutex_lock(&spare_lock);
+    CAMetalLayer *layer = [[spare_layers lastObject] retain];
+    if (layer) [spare_layers removeLastObject];
+    pthread_mutex_unlock(&spare_lock);
+    return layer ? layer : [[CAMetalLayer alloc] init];
+}
+
 @interface S32MetalView : NSView {
     CAMetalLayer *metal;
 }
@@ -85,8 +110,9 @@ struct cgl_pf {
 }
 - (void)dealloc
 {
-    [metal release];
+    CAMetalLayer *layer = metal;
     [super dealloc];
+    give_layer_back(layer);
 }
 - (NSView *)hitTest:(NSPoint)point
 {
@@ -717,7 +743,7 @@ static void metal_attach(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int 
     S32MetalSurface *surface = ctx->metal_surface;
     if (!surface) {
         surface = [[S32MetalSurface alloc] init];
-        CAMetalLayer *layer = [[CAMetalLayer alloc] init];
+        CAMetalLayer *layer = take_layer();
         layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
         layer.framebufferOnly = YES;
         layer.opaque = YES;
