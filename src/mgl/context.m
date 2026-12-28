@@ -657,16 +657,16 @@ static void commit_layer(void)
     if (!pthread_main_np()) [CATransaction flush];
 }
 
-/* the newest frame that the GPU has finished, or the newest of all when that isn't newer than what is on the screen */
+/* the newest frame that the GPU has finished; when that is on the screen already, the next one that it will finish */
 static int next_shown(struct mgl_presenter *p)
 {
     int best = p->newest;
     uint64_t done = p->event.signaledValue;
     if (p->frames[best].serial <= done) return best;
     for (int k = 0; k < SHOWN_FRAMES; ++k) {
-        uint64_t serial = p->frames[k].serial;
-        if (p->frames[k].drawing || !p->frames[k].picture || serial > done || serial <= p->shown) continue;
-        if (best == p->newest || serial > p->frames[best].serial) best = k;
+        uint64_t serial = p->frames[k].serial, other = p->frames[best].serial;
+        if (p->frames[k].drawing || !p->frames[k].picture || serial <= p->shown) continue;
+        if (serial <= done ? other > done || serial > other : other > done && serial < other) best = k;
     }
     return best;
 }

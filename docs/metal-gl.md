@@ -88,6 +88,10 @@ Without V-Sync the game draws as fast as it can and a queue of its own copies th
 newest frame that the GPU has finished to the screen, once per refresh. In the
 game's own queue that copy waited behind the frames drawn since, and a busy GPU
 missed up to a third of the refreshes (Deus Ex: 82 to 112 of 144 a second shown).
+When the newest finished frame is on the screen already, the copy waits for the next one
+that the GPU will finish. It must not wait for the newest: that one is up to two frames
+behind, so a game that the GPU limits lost every frame in between (68 a second drawn, 23
+shown; now 64 and 64).
 `S32_MGL_GPU_TIME` and
 `S32_MGL_GPU_PASSES=seconds` log GPU time; `S32_MGL_PASS_DUMP` and
 `S32_MGL_DUMP_FRAME` (with `S32_MGL_DUMP_EVERY` and `S32_MGL_DUMP_COUNT` for
