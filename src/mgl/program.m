@@ -419,7 +419,10 @@ static void clear_link(struct mgl_program *p)
 {
     mgl_transform_unlink(p);
     forget_index(p);
+    p->building = 0;
     for (int s = 0; s < MGL_STAGES; ++s) {
+        if (p->builds[s]) mgl_build_drop(p->builds[s]);
+        p->builds[s] = NULL;
         [p->functions[s] release];
         p->functions[s] = nil;
         free(p->defaults[s]);
@@ -475,8 +478,6 @@ static id<MTLFunction> specialized(id<MTLLibrary> library, int alpha_test, char 
     return f;
 }
 
-static id<MTLLibrary> library_of(struct mgl_ctx *ctx, const char *msl, char **log);
-
 void mgl_dump_failed(const char *text, const char *kind, const char *error)
 {
     static const char *dir;
@@ -518,7 +519,7 @@ static id<MTLFunction> broadcast_function(struct mgl_ctx *ctx, struct mgl_progra
     if (msl) {
         @autoreleasepool {
             char *log = NULL;
-            id<MTLLibrary> library = library_of(ctx, msl, &log);
+            id<MTLLibrary> library = mgl_library(ctx->device, msl, &log);
             if (log) mgl_log("program %u broadcasting its colour: %s", p->name, log);
             free(log);
             if (library) f = p->sl.alpha_test ? specialized(library, alpha_test, NULL) : [library newFunctionWithName:@"main0"];
@@ -550,7 +551,7 @@ id<MTLFunction> mgl_program_fragment(struct mgl_ctx *ctx, struct mgl_program *p,
         if (!*f) {
             @autoreleasepool {
                 char *log = NULL;
-                if (!p->no_depth_library) p->no_depth_library = library_of(ctx, p->sl.msl_no_depth, &log);
+                if (!p->no_depth_library) p->no_depth_library = mgl_library(ctx->device, p->sl.msl_no_depth, &log);
                 if (log) mgl_log("program %u without depth output: %s", p->name, log);
                 free(log);
                 if (p->no_depth_library)
@@ -569,56 +570,42 @@ id<MTLFunction> mgl_program_fragment(struct mgl_ctx *ctx, struct mgl_program *p,
     return p->alpha_function ? p->alpha_function : p->functions[MGL_FRAGMENT];
 }
 
-static id<MTLLibrary> library_of(struct mgl_ctx *ctx, const char *msl, char **log)
+id<MTLFunction> mgl_compile_msl(struct mgl_ctx *ctx, const char *msl)
 {
-    MTLCompileOptions *options = [MTLCompileOptions new];
-    options.languageVersion = MTLLanguageVersion2_3;
-    if (@available(macOS 11.0, *)) options.preserveInvariance = YES;
-    NSError *error = nil;
-    NSString *source = [[NSString alloc] initWithUTF8String:msl];
-    id<MTLLibrary> library = [ctx->device newLibraryWithSource:source options:options error:&error];
-    [source release];
-    [options release];
-    if (!library) mgl_dump_failed(msl, "metal", error.localizedDescription.UTF8String);
-    if (!library && log) {
-        const char *text = error.localizedDescription.UTF8String;
-        *log = strdup(text ? text : "Metal compile failed");
-    }
-    return library;
-}
-
-static id<MTLFunction> compile(struct mgl_ctx *ctx, const char *msl, int alpha_test, id<MTLLibrary> *keep, char **log)
-{
-    MTLCompileOptions *options = [MTLCompileOptions new];
-    options.languageVersion = MTLLanguageVersion2_3;
-    if (@available(macOS 11.0, *)) options.preserveInvariance = YES;
-    NSError *error = nil;
-    NSString *source = [[NSString alloc] initWithUTF8String:msl];
-    id<MTLLibrary> library = [ctx->device newLibraryWithSource:source options:options error:&error];
-    [source release];
-    [options release];
-    if (!library) mgl_dump_failed(msl, "metal", error.localizedDescription.UTF8String);
-    if (!library) {
-        const char *text = error.localizedDescription.UTF8String;
-        *log = strdup(text ? text : "Metal compile failed");
-        return nil;
-    }
-    if (alpha_test) {
-        id<MTLFunction> f = specialized(library, 0, log);
-        *keep = library;
-        return f;
-    }
+    id<MTLLibrary> library = mgl_library(ctx->device, msl, NULL);
     id<MTLFunction> f = [library newFunctionWithName:@"main0"];
     [library release];
     return f;
 }
 
-id<MTLFunction> mgl_compile_msl(struct mgl_ctx *ctx, const char *msl)
+/* waits for the functions of a program that was linked a short while ago */
+void mgl_program_finish(struct mgl_program *p)
 {
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&lock);
     char *log = NULL;
-    id<MTLFunction> f = compile(ctx, msl, 0, NULL, &log);
+    for (int s = 0; p->building && s < MGL_STAGES; ++s) {
+        if (!p->builds[s]) continue;
+        id<MTLLibrary> library = mgl_build_finish(p->builds[s], &log);
+        p->builds[s] = NULL;
+        if (s == MGL_FRAGMENT && p->sl.alpha_test && library) {
+            p->functions[s] = specialized(library, 0, &log);
+            p->fragment_library = [library retain];
+        } else {
+            p->functions[s] = [library newFunctionWithName:@"main0"];
+        }
+        [library release];
+        if (!p->functions[s]) p->linked = 0;
+    }
+    p->building = 0;
+    if (!p->linked && log) {
+        mgl_log("program %u did not compile: %s", p->name, log);
+        free(p->log);
+        p->log = log;
+        log = NULL;
+    }
     free(log);
-    return f;
+    pthread_mutex_unlock(&lock);
 }
 
 unsigned mgl_next_program_serial(void)
@@ -651,16 +638,8 @@ int mgl_program_link_sources(struct mgl_ctx *ctx, struct mgl_program *p, const c
             mgl_sl_free(&p->sl);
             goto done;
         }
-        for (int s = 0; s < MGL_STAGES; ++s) {
-            if (!p->sl.msl[s]) continue;
-            char *log = NULL;
-            p->functions[s] = compile(ctx, p->sl.msl[s], s == MGL_FRAGMENT && p->sl.alpha_test, &p->fragment_library, &log);
-            if (!p->functions[s]) {
-                clear_link(p);
-                p->log = log;
-                goto done;
-            }
-        }
+        for (int s = 0; s < MGL_STAGES; ++s)
+            if (p->sl.msl[s]) p->builds[s] = mgl_build_begin(ctx->device, p->sl.msl[s]), p->building = 1;
     }
     for (int s = 0; s < MGL_STAGES; ++s) {
         if (p->sl.default_size[s] > 0) {

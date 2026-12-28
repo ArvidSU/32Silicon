@@ -645,25 +645,6 @@ static const struct mgl_sl_binding attribute_bindings[] = {
 
 char *s32_gl_invariant_position(const char *text);
 
-static id<MTLFunction> compile_msl(struct mgl_ctx *ctx, const char *msl)
-{
-    MTLCompileOptions *options = [MTLCompileOptions new];
-    options.languageVersion = MTLLanguageVersion2_3;
-    options.preserveInvariance = YES;
-    NSError *error = nil;
-    NSString *source = [[NSString alloc] initWithUTF8String:msl];
-    id<MTLLibrary> library = [ctx->device newLibraryWithSource:source options:options error:&error];
-    [source release];
-    [options release];
-    if (!library) {
-        mgl_log("fixed-function shader: %s", error.localizedDescription.UTF8String);
-        return nil;
-    }
-    id<MTLFunction> f = [library newFunctionWithName:@"main0"];
-    [library release];
-    return f;
-}
-
 static struct mgl_program *link_sources(struct mgl_ctx *ctx, const char *vs, const char *fs, const uint8_t *rect_units)
 {
     struct mgl_program *p = calloc(1, sizeof(*p));
@@ -680,10 +661,11 @@ static struct mgl_program *link_sources(struct mgl_ctx *ctx, const char *vs, con
             free(invariant);
             return NULL;
         }
-        for (int s = 0; s < MGL_STAGES; ++s) {
-            p->functions[s] = p->sl.msl[s] ? compile_msl(ctx, p->sl.msl[s]) : nil;
-            if (p->sl.msl[s] && !p->functions[s]) ok = 0;
-        }
+        p->linked = 1;
+        for (int s = 0; s < MGL_STAGES; ++s)
+            if (p->sl.msl[s]) p->builds[s] = mgl_build_begin(ctx->device, p->sl.msl[s]), p->building = 1;
+        mgl_program_finish(p);
+        ok = p->linked;
     }
     free(invariant);
     if (!ok) {

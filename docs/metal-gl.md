@@ -108,6 +108,15 @@ CPU copy that is bound with `setVertexBytes`/`setFragmentBytes` or a ring
 buffer at draw time. ARB programs (`arb_program.cpp`) and the fixed function
 (`ffpgen.m`) are written as GLSL and take the same way.
 
+Metal needs 10 to 50 ms for a shader it has never seen, and games link hundreds of
+programs before their first picture. `builds.m` hands every stage to a few threads at
+the moment the program is linked, and the first draw that needs one waits for it, or
+compiles it itself if no thread has begun. The first picture of Surgeon Simulator's
+first start comes after 13 instead of 46 seconds; later starts find everything in
+macOS's own cache. A program that Metal refuses therefore counts as linked, and the log
+says so at its first draw. `S32_MGL_BUILDERS` sets the number of threads (default: two
+fewer than the Mac has cores, `0`: compile while linking).
+
 Vertex outputs and fragment inputs meet by name: the Metal attribute of a
 varying is made of its name and size, never of a number given out while the
 process runs. Stages of different programs, and those that the cache keeps from

@@ -259,6 +259,8 @@ struct mgl_program {
     int nfrag_binds;
     struct mgl_sl_program sl;
     id<MTLFunction> functions[MGL_STAGES];
+    struct mgl_build *builds[MGL_STAGES]; /* what makes the functions that are still missing */
+    _Atomic int building;
     id<MTLLibrary> fragment_library, no_depth_library;
     id<MTLFunction> alpha_function, no_depth_functions[2];
     struct {
@@ -784,6 +786,11 @@ void mgl_transform_bind(struct mgl_ctx *ctx, GLuint index, struct mgl_buffer *b,
 int mgl_transform_get(struct mgl_ctx *ctx, GLenum pname, GLuint index, int indexed, GLint *out);
 int mgl_transform_draw(struct mgl_ctx *ctx, GLenum mode, GLint first, GLsizei count, GLenum type, const void *indices, GLsizei instances);
 id<MTLFunction> mgl_compile_msl(struct mgl_ctx *ctx, const char *msl);
+struct mgl_build *mgl_build_begin(id<MTLDevice> device, const char *msl);
+id<MTLLibrary> mgl_build_finish(struct mgl_build *b, char **log);
+void mgl_build_drop(struct mgl_build *b);
+id<MTLLibrary> mgl_library(id<MTLDevice> device, const char *msl, char **log);
+void mgl_program_finish(struct mgl_program *p);
 uint8_t *mgl_read_texels(struct mgl_ctx *ctx, id<MTLTexture> src, int level, int slice, GLint x, GLint y, GLsizei w, GLsizei h, size_t *row);
 int mgl_texel_bytes(MTLPixelFormat f);
 int mgl_format_compressed(MTLPixelFormat f);

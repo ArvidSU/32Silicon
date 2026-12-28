@@ -1275,6 +1275,12 @@ static int scissor_of(struct mgl_ctx *ctx, MTLScissorRect *r)
     return 1;
 }
 
+static inline int usable(struct mgl_program *p)
+{
+    if (p && __builtin_expect(p->building, 0)) mgl_program_finish(p);
+    return p && p->linked;
+}
+
 static inline __attribute__((always_inline)) int draw_programs(struct mgl_ctx *ctx, struct mgl_program *out[MGL_STAGES])
 {
     out[MGL_VERTEX] = out[MGL_FRAGMENT] = NULL;
@@ -1282,18 +1288,18 @@ static inline __attribute__((always_inline)) int draw_programs(struct mgl_ctx *c
     if (!ctx->program && po) {
         out[MGL_VERTEX] = po->stages[MGL_VERTEX];
         out[MGL_FRAGMENT] = po->stages[MGL_FRAGMENT];
-        if (!out[MGL_VERTEX] || !out[MGL_VERTEX]->linked || !out[MGL_VERTEX]->functions[MGL_VERTEX]) return 0;
-        if (out[MGL_FRAGMENT] && (!out[MGL_FRAGMENT]->linked || !out[MGL_FRAGMENT]->functions[MGL_FRAGMENT]))
+        if (!usable(out[MGL_VERTEX]) || !out[MGL_VERTEX]->functions[MGL_VERTEX]) return 0;
+        if (!usable(out[MGL_FRAGMENT]) || !out[MGL_FRAGMENT]->functions[MGL_FRAGMENT])
             out[MGL_FRAGMENT] = NULL;
         return 1;
     }
     struct mgl_program *p = mgl_draw_program(ctx);
-    if (!p || !p->linked) return 0;
+    if (!usable(p)) return 0;
     out[MGL_VERTEX] = out[MGL_FRAGMENT] = p;
     if (p->made[MGL_VERTEX] | p->made[MGL_FRAGMENT]) {
         int s = p->made[MGL_FRAGMENT] ? MGL_FRAGMENT : MGL_VERTEX;
         struct mgl_program *other = p == ctx->program ? mgl_arb_stage_program(ctx, s) : NULL;
-        if (!other || !other->linked || !other->functions[s]) other = mgl_ffp_partner(ctx, s, p->varyings);
+        if (!usable(other) || !other->functions[s]) other = mgl_ffp_partner(ctx, s, p->varyings);
         if (other) out[s] = other;
     }
     if (out[MGL_VERTEX] != ctx->last_stages[MGL_VERTEX] || out[MGL_FRAGMENT] != ctx->last_stages[MGL_FRAGMENT]) {
