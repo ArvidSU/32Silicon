@@ -796,6 +796,17 @@ void s32_cgl_set_backing_size(CGLContextObj host, int width, int height)
     if (ctx->metal_surface) metal_push_surface(ctx);
 }
 
+/* S32_SWAP_INTERVAL: for measuring games that always wait for the display. */
+static int swap_interval(const struct cgl_ctx *ctx)
+{
+    static int forced = -2;
+    if (forced == -2) {
+        const char *text = getenv("S32_SWAP_INTERVAL");
+        forced = text && *text ? atoi(text) : -1;
+    }
+    return forced >= 0 ? forced : ctx->swap_interval;
+}
+
 void s32_cgl_set_swap_interval(CGLContextObj host, int interval)
 {
     struct cgl_ctx *ctx = s32_cgl_from_host(host);
@@ -1495,7 +1506,7 @@ static void present_mgl(struct cgl_ctx *ctx)
         }
     }
     if (ctx->kind == DRAWABLE_VIEW && ctx->metal_surface) {
-        int sw, sh, dw, dh, sync = ctx->swap_interval;
+        int sw, sh, dw, dh, sync = swap_interval(ctx);
         id layer = nil;
         metal_surface(ctx, &sw, &sh, &dw, &dh, &layer);
         if (!layer) return;

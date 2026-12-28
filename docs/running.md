@@ -37,6 +37,7 @@ build/arm64/32silicon "Some App.app"                          # runs the bundle'
 | `S32_JIT_DUMP=file` | Write every translated block, with its guest bytes, the offset of each guest instruction's code and its arm64 code in hex, to `file` |
 | `S32_FLAGS_ABI=0` | Keep the arithmetic flags live across calls and returns. By default they are taken as dead there, as compiled code leaves them (except across a call to the next instruction or to a `mov (%esp), reg; ret` thunk, which only read the program counter), so the flags of an instruction before a call or a return are not computed or stored; `call` or `ret` limits it to that side |
 | `S32_TRACE_CALLS=name,name` | Log every call into a bridged function whose name contains one of the texts, with its first five arguments, its caller and its result |
+| `S32_SWAP_INTERVAL=0` | Show frames without waiting for the display, whatever the program asks for (`1`: always wait) |
 | `S32_BACKTRACE_AFTER=seconds`, `S32_BACKTRACE_COUNT=n` | Print every guest thread's registers and call stack after the given time, then once a second, n times |
 | `S32_SAMPLE_TRIGGER=file` | Print every guest thread's registers and call stack each time `file` appears (it is deleted); for looking inside a hung program |
 | `S32_OBJC_TRACE=1` | Log every Objective-C message that crosses between guest and host; `2` also logs messages the guest sends to its own classes |
