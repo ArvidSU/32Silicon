@@ -489,8 +489,7 @@ BRIDGE(b_DSpContext_SwapBuffers)
     if (!(x->options & DONT_SYNC) && !s32_headless()) {
         double now = (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9, next = x->swapped + 1 / 60.0;
         if (next > now && next - now < 1 / 30.0) {
-            struct timespec wait = {0, (long)((next - now) * 1e9)};
-            nanosleep(&wait, NULL);
+            s32_sleep((uint64_t)((next - now) * 1e9), NULL);
             now = next;
         }
         x->swapped = now;

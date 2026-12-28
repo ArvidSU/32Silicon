@@ -308,6 +308,22 @@ static void cf_epoch_deadline(struct timespec *t)
     if (behind > -86400 && behind < 86400) t->tv_sec += 978307200L;
 }
 
+/* waits until the time that clock says, see sleep.c; a wait that ended too early goes on, with the mutex held in between */
+static int timed_wait(pthread_cond_t *cond, pthread_mutex_t *mutex, uint64_t left)
+{
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), until = now + left;
+    for (;;) {
+        uint64_t rest = until > now ? until - now : 0, ask = rest < 50000 ? rest : s32_sleep_ask(rest);
+        struct timespec t = {(time_t)(ask / 1000000000), (long)(ask % 1000000000)};
+        int r = pthread_cond_timedwait_relative_np(cond, mutex, &t);
+        if (r != ETIMEDOUT) return r;
+        uint64_t then = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+        s32_sleep_took(ask, then - now);
+        now = then;
+        if (now >= until) return r;
+    }
+}
+
 BRIDGE(b_cond_timedwait)
 {
     struct g_timespec g;
@@ -325,7 +341,10 @@ BRIDGE(b_cond_timedwait)
         return;
     }
     int point = bridge_cancel_point_begin();
-    int r = pthread_cond_timedwait(cond, mutex, &t);
+    struct timespec now;
+    clock_gettime(CLOCK_REALTIME, &now);
+    int64_t left = t.tv_sec < 0 ? 0 : ((int64_t)t.tv_sec - now.tv_sec) * 1000000000 + t.tv_nsec - now.tv_nsec;
+    int r = left > 0 && left < 10000000000 ? timed_wait(cond, mutex, (uint64_t)left) : pthread_cond_timedwait(cond, mutex, &t);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)r);
 }
@@ -341,7 +360,9 @@ BRIDGE(b_cond_timedwait_relative)
         return;
     }
     int point = bridge_cancel_point_begin();
-    int r = pthread_cond_timedwait_relative_np(cond, mutex, &t);
+    int exact = t.tv_sec >= 0 && t.tv_sec < 10 && t.tv_nsec >= 0 && t.tv_nsec < 1000000000 && (t.tv_sec || t.tv_nsec);
+    int r = exact ? timed_wait(cond, mutex, (uint64_t)t.tv_sec * 1000000000 + (uint64_t)t.tv_nsec)
+                  : pthread_cond_timedwait_relative_np(cond, mutex, &t);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)r);
 }

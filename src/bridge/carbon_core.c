@@ -80,8 +80,7 @@ BRIDGE(b_TickCount)
 BRIDGE(b_Delay)
 {
     uint32_t ticks = A(c, 0);
-    struct timespec t = {ticks / 60, (long)(ticks % 60) * 1000000000L / 60};
-    nanosleep(&t, NULL);
+    s32_sleep((uint64_t)ticks * 1000000000 / 60, NULL);
     if (A(c, 1)) gw32(A(c, 1), (uint32_t)(host_nanoseconds() * 60 / 1000000000u));
 }
 

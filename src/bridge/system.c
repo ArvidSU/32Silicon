@@ -1083,14 +1083,15 @@ BRIDGE(b_mach_timebase_info)
 BRIDGE(b_mach_wait_until)
 {
     int point = bridge_cancel_point_begin();
-    kern_return_t r = mach_wait_until(s32_time_to_host((uint64_t)AQ(c, 0)));
+    uint64_t until = s32_time_to_host((uint64_t)AQ(c, 0)), now = mach_absolute_time();
+    int r = until > now ? s32_sleep((uint64_t)((unsigned __int128)(until - now) * host_timebase.numer / host_timebase.denom), NULL) : 0;
     bridge_cancel_point_end(point);
-    R32(c, (uint32_t)r);
+    R32(c, r ? KERN_ABORTED : KERN_SUCCESS);
 }
 BRIDGE(b_usleep)
 {
     int point = bridge_cancel_point_begin();
-    int r = usleep(A(c, 0));
+    int r = s32_sleep((uint64_t)A(c, 0) * 1000, NULL);
     bridge_cancel_point_end(point);
     fail_errno(c, r);
 }
@@ -1105,12 +1106,17 @@ BRIDGE(b_nanosleep)
 {
     struct g_timespec g;
     memcpy(&g, AP(c, 0), sizeof(g));
-    struct timespec req = {g.tv_sec, g.tv_nsec}, rem = {0, 0};
+    if (g.tv_sec < 0 || (uint32_t)g.tv_nsec >= 1000000000u) {
+        errno = EINVAL;
+        fail_errno(c, -1);
+        return;
+    }
+    uint64_t left;
     int point = bridge_cancel_point_begin();
-    int r = nanosleep(&req, &rem);
+    int r = s32_sleep((uint64_t)g.tv_sec * 1000000000 + (uint64_t)g.tv_nsec, &left);
     bridge_cancel_point_end(point);
     if (r && A(c, 1)) {
-        struct g_timespec out = {(int32_t)rem.tv_sec, (int32_t)rem.tv_nsec};
+        struct g_timespec out = {(int32_t)(left / 1000000000), (int32_t)(left % 1000000000)};
         memcpy(AP(c, 1), &out, sizeof(out));
     }
     fail_errno(c, r);
@@ -1648,6 +1654,10 @@ BRIDGE(b_select)
         tv.tv_sec = g.tv_sec;
         tv.tv_usec = g.tv_usec;
         timeout = &tv;
+    }
+    if (timeout && !A(c, 1) && !A(c, 2) && !A(c, 3) && tv.tv_sec >= 0 && (uint32_t)tv.tv_usec < 1000000) {
+        fail_errno(c, s32_sleep((uint64_t)tv.tv_sec * 1000000000 + (uint64_t)tv.tv_usec * 1000, NULL));
+        return;
     }
     int r = select((int)A(c, 0), AP(c, 1), AP(c, 2), AP(c, 3), timeout);
     if (timeout) {

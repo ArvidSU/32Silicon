@@ -1,0 +1,23 @@
+usleep 300: not before its time, soon after
+usleep 2000: not before its time, soon after
+usleep 16000: not before its time, soon after
+nanosleep 300: not before its time, soon after
+nanosleep 2000: not before its time, soon after
+nanosleep 16000: not before its time, soon after
+select 300: not before its time, soon after
+select 2000: not before its time, soon after
+select 16000: not before its time, soon after
+mach_wait_until 300: not before its time, soon after
+mach_wait_until 2000: not before its time, soon after
+mach_wait_until 16000: not before its time, soon after
+MPDelayUntil 300: not before its time, soon after
+MPDelayUntil 2000: not before its time, soon after
+MPDelayUntil 16000: not before its time, soon after
+cond relative 300: not before its time, soon after
+cond relative 2000: not before its time, soon after
+cond relative 16000: not before its time, soon after
+cond until 300: not before its time, soon after
+cond until 2000: not before its time, soon after
+cond until 16000: not before its time, soon after
+a signal ends it: -1 1, left 1
+no such time: -1 1

@@ -497,10 +497,7 @@ BRIDGE(b_MPDelayUntil)
 {
     uint64_t target = gr64(A(c, 0)), now = now_ns();
     int point = bridge_cancel_point_begin();
-    if (target > now) {
-        struct timespec t = {(time_t)((target - now) / 1000000000u), (long)((target - now) % 1000000000u)};
-        nanosleep(&t, NULL);
-    }
+    if (target > now) s32_sleep(target - now, NULL);
     bridge_cancel_point_end(point);
     R32(c, noErr);
 }
