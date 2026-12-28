@@ -124,6 +124,7 @@ static void matrix_changed(struct mgl_ctx *ctx)
         return;
     }
     f->mvp_valid = 0;
+    ++f->matrix_serial;
     if (f->s.matrix_mode == GL_MODELVIEW) f->normal_valid = 0;
     if (f->s.matrix_mode == GL_TEXTURE) {
         GLuint u = ctx->active_unit < MGL_FFP_UNITS ? ctx->active_unit : MGL_FFP_UNITS - 1;
@@ -134,6 +135,9 @@ static void matrix_changed(struct mgl_ctx *ctx)
         if (was != (f->texture_identity & bit)) f->key_valid = 0;
     }
 }
+
+/* Which matrices there are: no other context's are the same. */
+uint64_t mgl_matrix_serial(const struct mgl_ctx *ctx) { return ctx->ffp ? ctx->ffp->matrix_serial : 1; }
 
 const float *mgl_ffp_modelview(struct mgl_ctx *ctx)
 {
@@ -390,6 +394,8 @@ void mgl_ffp_create(struct mgl_ctx *ctx)
     ctx->ffp = f;
     struct mgl_fixed_state *s = &f->s;
     s->matrix_mode = GL_MODELVIEW;
+    static uint64_t contexts;
+    f->matrix_serial = __atomic_add_fetch(&contexts, 1, __ATOMIC_RELAXED) << 40;
     identity(f->modelview[0]);
     identity(f->projection[0]);
     identity(f->color_matrix[0]);
@@ -2390,6 +2396,30 @@ static void matrix_value(struct mgl_ffp *f, int base, int index, float *out)
     }
     }
     memcpy(out, m, sizeof(float) * 16);
+}
+
+/* Where in the fixed state the value of a built-in is, or -1 if it has to be computed. */
+int mgl_legacy_source(int which, int index)
+{
+#define AT(field) (int)__builtin_offsetof(struct mgl_fixed_state, field)
+    int light = index >= 0 && index < 8 ? index : 0, face = index == 1;
+    switch (which) {
+    case MGL_B_FOG_COLOR: return AT(fog_color);
+    case MGL_B_LIGHT_MODEL_AMBIENT: return AT(model_ambient);
+    case MGL_B_LIGHT_AMBIENT: return AT(light[light].ambient);
+    case MGL_B_LIGHT_DIFFUSE: return AT(light[light].diffuse);
+    case MGL_B_LIGHT_SPECULAR: return AT(light[light].specular);
+    case MGL_B_LIGHT_POSITION: return AT(light[light].position);
+    case MGL_B_LIGHT_SPOT_DIRECTION: return AT(light[light].spot_direction);
+    case MGL_B_MATERIAL_AMBIENT: return AT(material[face].ambient);
+    case MGL_B_MATERIAL_DIFFUSE: return AT(material[face].diffuse);
+    case MGL_B_MATERIAL_SPECULAR: return AT(material[face].specular);
+    case MGL_B_MATERIAL_EMISSION: return AT(material[face].emission);
+    case MGL_B_TEXENV_COLOR: return AT(env[index >= 0 && index < MGL_FFP_UNITS ? index : 0].color);
+    case MGL_B_CLIP_PLANE: return AT(clip[light]);
+    default: return -1;
+    }
+#undef AT
 }
 
 int mgl_legacy_value(struct mgl_ctx *ctx, enum mgl_builtin which, int index, float out[16])

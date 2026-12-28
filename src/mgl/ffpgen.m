@@ -664,13 +664,6 @@ static id<MTLFunction> compile_msl(struct mgl_ctx *ctx, const char *msl)
     return f;
 }
 
-static int uniform_index(struct mgl_program *p, const char *name)
-{
-    for (int k = 0; k < p->sl.nuniforms; ++k)
-        if (!strcmp(p->sl.uniforms[k].name, name)) return k;
-    return -1;
-}
-
 static struct mgl_program *link_sources(struct mgl_ctx *ctx, const char *vs, const char *fs, const uint8_t *rect_units)
 {
     struct mgl_program *p = calloc(1, sizeof(*p));
@@ -703,9 +696,10 @@ static struct mgl_program *link_sources(struct mgl_ctx *ctx, const char *vs, con
             p->defaults_dirty[s] = 1;
         }
     p->sampler_units = calloc((size_t)(p->sl.nsamplers + 1), sizeof(GLint));
-    for (int k = 0; k < p->sl.nuniforms; ++k) {
-        struct mgl_sl_uniform *u = &p->sl.uniforms[k];
-        if (!u->sampled || strncmp(u->name, "mgl_Texture", 11)) continue;
+    mgl_program_index(p);
+    for (int k = 0; k < p->nsampled; ++k) {
+        struct mgl_sl_uniform *u = &p->sl.uniforms[p->sampled[k]];
+        if (strncmp(u->name, "mgl_Texture", 11)) continue;
         int unit = atoi(u->name + 11);
         p->sampler_units[u->slot] = unit;
         if (u->shadow) p->shadows = 1;
@@ -731,8 +725,8 @@ static struct mgl_ffp_entry *generate(struct mgl_ctx *ctx, const struct ffp_key 
     free(vs);
     free(fs);
     if (e->program) {
-        e->texgen = uniform_index(e->program, "mgl_ffp_TexGen");
-        e->atten = uniform_index(e->program, "mgl_ffp_PointAttenuation");
+        e->texgen = mgl_program_uniform(e->program, "mgl_ffp_TexGen");
+        e->atten = mgl_program_uniform(e->program, "mgl_ffp_PointAttenuation");
     }
     return e;
 }

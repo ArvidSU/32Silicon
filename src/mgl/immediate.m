@@ -902,6 +902,13 @@ static int copy_structure(struct mgl_ctx *ctx, struct mgl_attrib *attribs, uint8
     return 1;
 }
 
+static void use_shadow(struct mgl_ctx *ctx)
+{
+    ctx->vao = &ctx->ffp->shadow;
+    ctx->ffp->shadowed = 1;
+    ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_PIPELINE;
+}
+
 int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi)
 {
     struct mgl_ffp *f = ctx->ffp;
@@ -956,9 +963,12 @@ int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi)
         a->buffer = b;
         a->offset = off;
     }
-    ctx->vao = &f->shadow;
-    f->shadowed = 1;
-    ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_PIPELINE;
+    for (int k = 0; lo && k < MGL_ATTRIBS; ++k) {
+        struct mgl_attrib *a = &f->shadow.attribs[k];
+        if (a->enabled && a->buffer && a->buffer == v->attribs[k].buffer && !a->divisor)
+            a->offset += (uintptr_t)lo * (uintptr_t)(a->stride ? a->stride : mgl_attrib_bytes(a));
+    }
+    use_shadow(ctx);
     return 1;
 }
 
@@ -971,15 +981,93 @@ void mgl_client_arrays_done(struct mgl_ctx *ctx)
     ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_PIPELINE;
 }
 
+/* draws that use few of the vertices between their lowest and highest index */
+
+int mgl_scattered(struct mgl_ctx *ctx, int64_t lo, int64_t hi, GLsizei count)
+{
+    if (hi - lo < 4 * (int64_t)count + 64 || mgl_draw_counts(ctx)) return 0;
+    for (int k = 0; k < MGL_ATTRIBS; ++k)
+        if (ctx->vao->attribs[k].enabled && ctx->vao->attribs[k].divisor) return 0;
+    return 1;
+}
+
+/* Lists the different vertices in picks and turns every index, except UINT32_MAX, into a place in that list. */
+GLsizei mgl_pick_vertices(uint32_t *indices, GLsizei count, uint32_t *picks)
+{
+    unsigned size = 64;
+    while (size < 2 * (unsigned)count) size *= 2;
+    GLsizei n = 0, *table = calloc(size, sizeof(*table));
+    for (GLsizei k = 0; k < count; ++k) {
+        uint32_t index = indices[k];
+        if (index == UINT32_MAX) continue;
+        unsigned at = index * 0x9e3779b1u >> 7 & (size - 1);
+        while (table[at] && picks[table[at] - 1] != index) at = (at + 1) & (size - 1);
+        if (!table[at]) {
+            picks[n] = index;
+            table[at] = ++n;
+        }
+        indices[k] = (uint32_t)table[at] - 1;
+    }
+    free(table);
+    return n;
+}
+
+static void copy_vertex(uint8_t *to, const uint8_t *from, int size)
+{
+    if (size == 4) memcpy(to, from, 4);
+    else if (size == 8) memcpy(to, from, 8);
+    else if (size == 12) memcpy(to, from, 12);
+    else memcpy(to, from, (size_t)size);
+}
+
+/* The enabled arrays with only these vertices, whether they lie in buffers or not. */
+int mgl_picked_arrays(struct mgl_ctx *ctx, GLint base, const uint32_t *picks, GLsizei count)
+{
+    struct mgl_ffp *f = ctx->ffp;
+    if (!f || f->shadowed || count <= 0) return 0;
+    mgl_arrays_readable(ctx);
+    f->shadow = *ctx->vao;
+    f->shadow_saved = ctx->vao;
+    for (int k = 0; k < MGL_ATTRIBS; ++k) {
+        struct mgl_attrib *a = &f->shadow.attribs[k];
+        if (!a->enabled) continue;
+        int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, doubles = a->type == GL_DOUBLE;
+        size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((doubles ? 4 * n : size) + 3) & ~(size_t)3, off;
+        const uint8_t *from = element(a, 0);
+        if (!from) {
+            a->enabled = 0;
+            continue;
+        }
+        struct mgl_buffer *b;
+        uint8_t *to = mgl_stream_alloc(ctx, (size_t)count * out, &b, &off);
+        if (!to) return 0;
+        for (GLsizei i = 0; i < count; ++i) {
+            size_t at = (size_t)((int64_t)picks[i] + base) * stride;
+            uint8_t *dst = to + (size_t)i * out;
+            if (a->buffer && a->offset + at + (size_t)size > (size_t)a->buffer->size) memset(dst, 0, out);
+            else if (!doubles) copy_vertex(dst, from + at, size);
+            else for (int c = 0; c < n; ++c) ((float *)dst)[c] = component(from + at, GL_DOUBLE, 0, c);
+        }
+        if (doubles) a->type = GL_FLOAT;
+        a->buffer = b;
+        a->offset = off;
+        a->stride = (GLsizei)out;
+    }
+    use_shadow(ctx);
+    return 1;
+}
+
 /* draws in display lists */
 
-static int keep_array(struct mgl_attrib *a, GLint lo, size_t count, uint8_t **data, size_t *used)
+static int keep_array(struct mgl_attrib *a, GLint lo, size_t count, const uint32_t *picks, uint8_t **data, size_t *used)
 {
     if (!a->enabled) return 1;
     int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, doubles = a->type == GL_DOUBLE;
     size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((doubles ? 4 * n : size) + 3) & ~(size_t)3;
     const uint8_t *from = element(a, lo);
-    if (!from || (a->buffer && a->offset + ((size_t)lo + count - 1) * stride + (size_t)size > (size_t)a->buffer->size)) {
+    size_t last = count - 1;
+    for (size_t k = 0; picks && k < count; ++k) last = MAX(k ? last : 0, picks[k]);
+    if (!from || (a->buffer && a->offset + ((size_t)lo + last) * stride + (size_t)size > (size_t)a->buffer->size)) {
         a->enabled = 0;
         return 1;
     }
@@ -987,8 +1075,9 @@ static int keep_array(struct mgl_attrib *a, GLint lo, size_t count, uint8_t **da
     if (!*data) return 0;
     for (size_t k = 0; k < count; ++k) {
         uint8_t *to = *data + *used + k * out;
-        if (!doubles) memcpy(to, from + k * stride, (size_t)size);
-        else for (int c = 0; c < n; ++c) ((float *)to)[c] = component(from + k * stride, GL_DOUBLE, 0, c);
+        size_t at = (picks ? picks[k] : k) * stride;
+        if (!doubles) memcpy(to, from + at, (size_t)size);
+        else for (int c = 0; c < n; ++c) ((float *)to)[c] = component(from + at, GL_DOUBLE, 0, c);
     }
     if (doubles) a->type = GL_FLOAT;
     a->offset = *used;
@@ -1012,7 +1101,9 @@ struct mgl_kept_draw *mgl_keep_draw(struct mgl_ctx *ctx, GLint first, GLsizei co
     d->vao.elements = NULL;
     d->edge_flags = ctx->ffp->edge_flags;
     d->count = count;
-    GLint lo = first, hi = first + count - 1;
+    GLint lo = first;
+    uint32_t *picks = NULL;
+    size_t n = (size_t)count;
     if (indices) {
         uint32_t *all = malloc(sizeof(uint32_t) * (size_t)count), least = UINT32_MAX, most = 0;
         for (GLsizei k = 0; k < count; ++k) {
@@ -1021,18 +1112,23 @@ struct mgl_kept_draw *mgl_keep_draw(struct mgl_ctx *ctx, GLint first, GLsizei co
             most = MAX(most, all[k]);
         }
         for (GLsizei k = 0; k < count; ++k) all[k] -= least;
+        n = (size_t)(most - least) + 1;
+        if (!ctx->primitive_restart && mgl_scattered(ctx, least, most, count)) {
+            picks = malloc(sizeof(uint32_t) * (size_t)count);
+            n = (size_t)mgl_pick_vertices(all, count, picks);
+        }
         keep_bytes(ctx, &d->indices, all, sizeof(uint32_t) * (size_t)count);
         free(all);
         lo = first + (GLint)least;
-        hi = first + (GLint)most;
         d->indexed = 1;
         d->vao.elements = &d->indices;
     }
     uint8_t *data = NULL;
-    size_t used = 0, n = (size_t)(hi - lo) + 1;
+    size_t used = 0;
     d->nverts = (GLsizei)n;
-    for (int k = 0; k < MGL_ATTRIBS; ++k) keep_array(&d->vao.attribs[k], lo, n, &data, &used);
-    keep_array(&d->edge_flags, lo, n, &data, &used);
+    for (int k = 0; k < MGL_ATTRIBS; ++k) keep_array(&d->vao.attribs[k], lo, n, picks, &data, &used);
+    keep_array(&d->edge_flags, lo, n, picks, &data, &used);
+    free(picks);
     keep_bytes(ctx, &d->vertices, data, used);
     free(data);
     for (int k = 0; k < MGL_ATTRIBS; ++k) d->vao.attribs[k].buffer = &d->vertices;

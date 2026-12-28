@@ -230,6 +230,56 @@ static void order_uniforms(struct mgl_program *p)
     free(sorted);
 }
 
+static unsigned hash_name(const char *name, size_t length)
+{
+    unsigned h = 2166136261u;
+    for (size_t k = 0; k < length; ++k) h = (h ^ (uint8_t)name[k]) * 16777619u;
+    return h ^ h >> 15;
+}
+
+static void forget_index(struct mgl_program *p)
+{
+    free(p->sampled);
+    free(p->first_location);
+    free(p->names);
+    p->sampled = p->first_location = p->names = NULL;
+    p->nsampled = 0;
+    p->names_size = 0;
+}
+
+/* What draws and lookups would otherwise search all uniforms for. */
+void mgl_program_index(struct mgl_program *p)
+{
+    int n = p->sl.nuniforms, location = 0;
+    forget_index(p);
+    p->sampled = malloc(((size_t)n + 1) * sizeof(int));
+    p->first_location = malloc(((size_t)n + 1) * sizeof(int));
+    p->names_size = 4;
+    while (p->names_size < 2 * (unsigned)n) p->names_size *= 2;
+    p->names = calloc(p->names_size, sizeof(int));
+    for (int k = 0; k < n; ++k) {
+        const struct mgl_sl_uniform *u = &p->sl.uniforms[k];
+        if (u->sampled) p->sampled[p->nsampled++] = k;
+        p->first_location[k] = location;
+        location += u->array;
+        unsigned at = hash_name(u->name, strlen(u->name)) & (p->names_size - 1);
+        while (p->names[at]) at = (at + 1) & (p->names_size - 1);
+        p->names[at] = k + 1;
+    }
+}
+
+static int uniform_named(const struct mgl_program *p, const char *name, size_t length)
+{
+    if (!p->names) return -1;
+    for (unsigned at = hash_name(name, length) & (p->names_size - 1); p->names[at]; at = (at + 1) & (p->names_size - 1)) {
+        const char *own = p->sl.uniforms[p->names[at] - 1].name;
+        if (!strncmp(own, name, length) && !own[length]) return p->names[at] - 1;
+    }
+    return -1;
+}
+
+int mgl_program_uniform(const struct mgl_program *p, const char *name) { return uniform_named(p, name, strlen(name)); }
+
 /* The blocks of bindable uniforms come last. */
 static int visible_blocks(const struct mgl_program *p)
 {
@@ -368,6 +418,7 @@ void mgl_glBindFragDataLocationEXT(GLuint program, GLuint color, const GLchar *n
 static void clear_link(struct mgl_program *p)
 {
     mgl_transform_unlink(p);
+    forget_index(p);
     for (int s = 0; s < MGL_STAGES; ++s) {
         [p->functions[s] release];
         p->functions[s] = nil;
@@ -400,7 +451,9 @@ static void clear_link(struct mgl_program *p)
     p->locations = NULL;
     p->nlocations = 0;
     free(p->builtins);
+    free(p->copies);
     p->builtins = NULL;
+    p->copies = NULL;
     p->nbuiltins = 0;
     free(p->bindables);
     p->bindables = NULL;
@@ -617,6 +670,7 @@ int mgl_program_link_sources(struct mgl_ctx *ctx, struct mgl_program *p, const c
     }
     p->sampler_units = calloc((size_t)(p->sl.nsamplers + 1), sizeof(GLint));
     order_uniforms(p);
+    mgl_program_index(p);
     int n = 0;
     for (int k = 0; k < p->nlocated; ++k) n += p->sl.uniforms[k].array;
     p->locations = calloc((size_t)(n + 1), sizeof(*p->locations));
@@ -840,14 +894,11 @@ GLint mgl_glGetUniformLocation(GLuint program, const GLchar *name)
     }
     size_t base_len;
     int element = parse_index(name, &base_len);
-    GLint location = 0;
-    for (int k = 0; k < p->nlocated; ++k) {
-        struct mgl_sl_uniform *u = &p->sl.uniforms[k];
-        if (!strcmp(u->name, name)) return location;
-        if (base_len != strlen(name) && strlen(u->name) == base_len && !strncmp(u->name, name, base_len) && element < u->array)
-            return location + element;
-        location += u->array;
-    }
+    size_t length = strlen(name);
+    int k = uniform_named(p, name, length);
+    if (k >= 0 && k < p->nlocated) return p->first_location[k];
+    if (base_len != length) k = uniform_named(p, name, base_len);
+    if (base_len != length && k >= 0 && k < p->nlocated && element < p->sl.uniforms[k].array) return p->first_location[k] + element;
     return p->bindables ? structure_location(p, name) : -1;
 }
 
@@ -948,9 +999,7 @@ void mgl_uniform_indices(GLuint program, GLsizei n, const GLchar *const *names, 
     struct mgl_program *p = program_named(ctx, program);
     if (no_program(ctx, p)) return;
     for (GLsizei k = 0; k < n; ++k) {
-        out[k] = GL_INVALID_INDEX;
-        for (int u = 0; names && names[k] && u < p->sl.nuniforms; ++u)
-            if (!strcmp(p->sl.uniforms[u].name, names[k])) out[k] = (GLuint)u;
+        out[k] = names && names[k] ? (GLuint)mgl_program_uniform(p, names[k]) : GL_INVALID_INDEX;
     }
 }
 

@@ -228,6 +228,7 @@ struct mgl_ffp {
     int modelview_depth, projection_depth, texture_depth[MGL_FFP_UNITS], color_depth;
     float mvp[16], normal[9];
     int mvp_valid, normal_valid;
+    uint64_t matrix_serial;
     unsigned texture_identity;
     GLuint client_unit;
     int elements_on;
@@ -295,6 +296,9 @@ void mgl_imm_left(void);
 void mgl_imm_vertex(struct mgl_ctx *ctx, float x, float y, float z, float w);
 int mgl_client_arrays_needed(struct mgl_ctx *ctx);
 int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi);
+int mgl_scattered(struct mgl_ctx *ctx, int64_t lo, int64_t hi, GLsizei count);
+GLsizei mgl_pick_vertices(uint32_t *indices, GLsizei count, uint32_t *picks);
+int mgl_picked_arrays(struct mgl_ctx *ctx, GLint base, const uint32_t *picks, GLsizei count);
 void mgl_client_arrays_done(struct mgl_ctx *ctx);
 MTLPrimitiveType mgl_joined_primitive(GLenum mode, int flat);
 size_t mgl_joined_room(GLenum mode, GLsizei n);

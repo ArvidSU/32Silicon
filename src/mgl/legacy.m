@@ -1,5 +1,6 @@
-#include "mgl.h"
+#include "fixed.h"
 #include "legacy.h"
+#include "mgl.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -72,7 +73,7 @@ int mgl_legacy_builtin(const char *name, int *index)
 
 static int is_matrix(int which)
 {
-    return which <= MGL_B_TEXTURE_INVERSE_TRANSPOSE;
+    return which <= MGL_B_TEXTURE_INVERSE_TRANSPOSE || (which >= MGL_B_BLEND && which <= MGL_B_PROGRAM_MATRIX_INVERSE_TRANSPOSE);
 }
 
 __attribute__((weak)) int mgl_legacy_value(struct mgl_ctx *ctx, enum mgl_builtin which, int index, float out[16])
@@ -110,27 +111,68 @@ __attribute__((weak)) int mgl_legacy_value(struct mgl_ctx *ctx, enum mgl_builtin
     return 4;
 }
 
+static size_t vector_bytes(const struct mgl_sl_uniform *u)
+{
+    return sizeof(float) * (u->type == GL_FLOAT ? 1 : u->type == GL_FLOAT_VEC2 ? 2 : u->type == GL_FLOAT_VEC3 ? 3 : 4);
+}
+
+static void add_copies(struct mgl_program *p, const struct mgl_sl_uniform *u, int which, int index)
+{
+    int count = index < 0 ? u->array : 1, stride = u->stride ? u->stride : 64;
+    p->copies = realloc(p->copies, sizeof(*p->copies) * (size_t)(p->ncopies + count * MGL_STAGES));
+    for (int e = 0; e < count; ++e)
+        for (int s = 0; s < MGL_STAGES; ++s) {
+            if (u->offset[s] < 0 || !p->defaults[s]) continue;
+            struct mgl_builtin_copy *c = &p->copies[p->ncopies++];
+            c->from = (uint32_t)mgl_legacy_source(which, index < 0 ? e : index);
+            c->to = (uint32_t)(u->offset[s] + e * stride);
+            c->stage = (uint8_t)s;
+            c->size = (uint8_t)vector_bytes(u);
+        }
+}
+
 void mgl_legacy_link(struct mgl_program *p)
 {
     free(p->builtins);
+    free(p->copies);
     p->builtins = NULL;
-    p->nbuiltins = 0;
-    for (int k = 0; k < p->sl.nuniforms; ++k) {
-        int index;
-        int which = mgl_legacy_builtin(p->sl.uniforms[k].name, &index);
-        if (which < 0) continue;
-        p->builtins = realloc(p->builtins, sizeof(*p->builtins) * (size_t)(p->nbuiltins + 1));
-        p->builtins[p->nbuiltins].uniform = k;
-        p->builtins[p->nbuiltins].builtin = which;
-        p->builtins[p->nbuiltins].index = index;
-        ++p->nbuiltins;
+    p->copies = NULL;
+    p->nbuiltins = p->nmatrices = p->ncomputed = p->ncopies = 0;
+    p->matrices_filled = 0;
+    for (int kind = 0; kind < 3; ++kind) {
+        for (int k = 0; k < p->sl.nuniforms; ++k) {
+            int index;
+            int which = mgl_legacy_builtin(p->sl.uniforms[k].name, &index);
+            if (which < 0 || kind != (is_matrix(which) ? 0 : mgl_legacy_source(which, 0) < 0 ? 1 : 2)) continue;
+            p->builtins = realloc(p->builtins, sizeof(*p->builtins) * (size_t)(p->nbuiltins + 1));
+            p->builtins[p->nbuiltins].uniform = k;
+            p->builtins[p->nbuiltins].builtin = which;
+            p->builtins[p->nbuiltins].index = index;
+            ++p->nbuiltins;
+            if (kind == 2) add_copies(p, &p->sl.uniforms[k], which, index);
+        }
+        if (kind == 0) p->nmatrices = p->nbuiltins;
+        if (kind == 1) p->ncomputed = p->nbuiltins;
     }
 }
 
 void mgl_legacy_fill(struct mgl_ctx *ctx, struct mgl_program *p)
 {
     int changed = 0;
-    for (int b = 0; b < p->nbuiltins; ++b) {
+    uint64_t matrices = mgl_matrix_serial(ctx);
+    int b = matrices == p->matrices_filled ? p->nmatrices : 0;
+    p->matrices_filled = matrices;
+    const uint8_t *state = ctx->ffp ? (const uint8_t *)&ctx->ffp->s : NULL;
+    for (int k = 0; state && k < p->ncopies; ++k) {
+        const struct mgl_builtin_copy *c = &p->copies[k];
+        const uint8_t *from = state + c->from;
+        uint8_t *to = p->defaults[c->stage] + c->to;
+        if (c->size == 16 ? !memcmp(to, from, 16) : !memcmp(to, from, c->size)) continue;
+        memcpy(to, from, c->size);
+        p->defaults_dirty[c->stage] = 1;
+        changed = 1;
+    }
+    for (int end = state ? p->ncomputed : p->nbuiltins; b < end; ++b) {
         struct mgl_sl_uniform *u = &p->sl.uniforms[p->builtins[b].uniform];
         int count = p->builtins[b].index < 0 ? u->array : 1;
         for (int e = 0; e < count; ++e) {
@@ -150,9 +192,8 @@ void mgl_legacy_fill(struct mgl_ctx *ctx, struct mgl_program *p)
                     for (int c = 0; c < cols; ++c) memcpy(packed + c * mstride, v + c * cols, sizeof(float) * (size_t)cols);
                     size = (size_t)(cols - 1) * (size_t)mstride + sizeof(float) * (size_t)cols;
                 } else {
-                    size_t comps = u->type == GL_FLOAT ? 1 : u->type == GL_FLOAT_VEC2 ? 2 : u->type == GL_FLOAT_VEC3 ? 3 : 4;
-                    memcpy(packed, v, sizeof(float) * comps);
-                    size = sizeof(float) * comps;
+                    size = vector_bytes(u);
+                    memcpy(packed, v, size);
                 }
                 if (memcmp(dst, packed, size)) {
                     memcpy(dst, packed, size);

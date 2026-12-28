@@ -123,6 +123,7 @@ static struct mgl_list *replace_list(struct mgl_ctx *ctx, GLuint name, struct mg
     pthread_mutex_lock(&ctx->share->lock);
     struct mgl_list *old = l ? mgl_names_get(&ctx->share->lists, name) : mgl_names_remove(&ctx->share->lists, name);
     if (l) mgl_names_put(&ctx->share->lists, name, l);
+    if (l && name >= ctx->share->lists_end) ctx->share->lists_end = name + 1;
     pthread_mutex_unlock(&ctx->share->lock);
     return old;
 }
@@ -148,12 +149,21 @@ GLuint mgl_glGenLists(GLsizei range)
     if (range <= 0) return 0;
     struct mgl_names *all = &ctx->share->lists;
     pthread_mutex_lock(&ctx->share->lock);
-    GLuint base = all->next ? all->next : 1;
-    for (GLsizei k = 0; k < range; ++k)
+    /* no name below all->next is free, and none from lists_end on is taken */
+    GLuint base = all->next ? all->next : 1, end = ctx->share->lists_end;
+    while (mgl_names_get(all, base)) ++base;
+    all->next = base;
+    for (GLsizei k = 1; k < range; ++k)
         if (mgl_names_get(all, base + (GLuint)k)) {
+            if (end > base && end + (GLuint)range > end) {
+                base = end;
+                break;
+            }
             base += (GLuint)k + 1;
             k = -1;
         }
+    if (base == all->next) all->next = base + (GLuint)range;
+    if (base + (GLuint)range > end) ctx->share->lists_end = base + (GLuint)range;
     for (GLsizei k = 0; k < range; ++k) mgl_names_put(all, base + (GLuint)k, calloc(1, sizeof(struct mgl_list)));
     pthread_mutex_unlock(&ctx->share->lock);
     return base;

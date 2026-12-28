@@ -583,10 +583,30 @@ uint32_t mgl_index_at(const void *from, GLenum type, GLsizei k)
     return src[k];
 }
 
-static struct corner *program_vertices(struct mgl_ctx *ctx, struct mgl_program *p, GLint lo, GLint hi, GLsizei instances)
+/* Turns the indices in at into places among the vertices it returns, of which there are *each for an instance. */
+static struct corner *program_vertices(struct mgl_ctx *ctx, struct mgl_program *p, GLint first, uint32_t *at, GLsizei n, GLsizei instances, GLsizei *each)
 {
-    int shadow = mgl_client_arrays(ctx, lo, hi);
-    GLsizei count = hi - lo + 1;
+    uint32_t least = UINT32_MAX, most = 0;
+    for (GLsizei k = 0; k < n; ++k) {
+        if (at[k] == UINT32_MAX) continue;
+        least = MIN(least, at[k]);
+        most = MAX(most, at[k]);
+    }
+    if (most < least) return NULL;
+    GLint lo = (GLint)least + first;
+    GLsizei count = (GLsizei)(most - least) + 1;
+    uint32_t *picks = mgl_scattered(ctx, least, most, n) ? malloc(sizeof(uint32_t) * (size_t)n) : NULL;
+    int shadow;
+    if (picks) {
+        count = mgl_pick_vertices(at, n, picks);
+        shadow = mgl_picked_arrays(ctx, first, picks, count);
+        free(picks);
+    } else {
+        for (GLsizei k = 0; k < n; ++k)
+            if (at[k] != UINT32_MAX) at[k] -= least;
+        shadow = mgl_client_arrays(ctx, lo, lo + count - 1);
+    }
+    *each = count;
     struct corner *v = calloc((size_t)count * (size_t)instances, sizeof(*v));
     if (!run_program(ctx, p, shadow ? 0 : lo, count, instances, &v[0].v, sizeof(*v))) {
         free(v);
@@ -600,21 +620,19 @@ void mgl_feedback_draw(struct mgl_ctx *ctx, GLenum mode, GLint first, GLsizei co
 {
     struct mgl_program *p;
     struct corner *made = NULL;
-    GLint lo = 0, hi = count - 1;
+    uint32_t *at = NULL;
+    GLsizei each = 0;
     if (mgl_vertex_program(ctx, &p)) {
-        if (indices) {
-            lo = INT32_MAX;
-            hi = INT32_MIN;
-            for (GLsizei k = 0; k < count; ++k) {
-                uint32_t index = mgl_index_at(indices, type, k);
-                if (ctx->primitive_restart && index == ctx->primitive_restart_index) continue;
-                if ((GLint)index < lo) lo = (GLint)index;
-                if ((GLint)index > hi) hi = (GLint)index;
-            }
+        at = malloc(sizeof(uint32_t) * (size_t)count);
+        for (GLsizei k = 0; k < count; ++k) {
+            at[k] = indices ? mgl_index_at(indices, type, k) : (uint32_t)k;
+            if (indices && ctx->primitive_restart && at[k] == ctx->primitive_restart_index) at[k] = UINT32_MAX;
         }
-        if (hi < lo) return;
-        made = program_vertices(ctx, p, lo + first, hi + first, instances);
-        if (!made) return;
+        made = program_vertices(ctx, p, first, at, count, instances, &each);
+        if (!made) {
+            free(at);
+            return;
+        }
     } else if (!ctx->vao->attribs[MGL_ATTRIB_VERTEX].enabled) {
         return;
     }
@@ -635,7 +653,7 @@ void mgl_feedback_draw(struct mgl_ctx *ctx, GLenum mode, GLint first, GLsizei co
                 continue;
             }
             mgl_fetch_vertex(ctx, (GLint)index + first, raw);
-            if (made) v[n].v = made[(size_t)i * (size_t)(hi - lo + 1) + (size_t)((GLint)index - lo)].v;
+            if (made) v[n].v = made[(size_t)i * (size_t)each + at[k]].v;
             else mgl_shade(ctx, &g, raw, colors, &v[n].v);
             v[n].added = 0;
             v[n++].edge = raw[MGL_ATTRIB_EDGE_FLAG][0];
@@ -643,6 +661,7 @@ void mgl_feedback_draw(struct mgl_ctx *ctx, GLenum mode, GLint first, GLsizei co
         assemble(ctx, mode, v, n);
     }
     free(v);
+    free(at);
     free(made);
 }
 

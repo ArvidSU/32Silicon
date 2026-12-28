@@ -245,9 +245,6 @@ void mgl_glProgramStringARB(GLenum target, GLenum format, GLsizei length, const 
     if (!glsl) {
         set_error(a, info.error_position >= 0 ? info.error_position : 0, error);
         mgl_log("ARB %s program %u did not load: %s", s == MGL_VERTEX ? "vertex" : "fragment", p->name, error ? error : "");
-        char *text = strndup(string, (size_t)length);
-        mgl_dump_failed(text, "arb", error);
-        free(text);
         free(error);
         mgl_error(ctx, GL_INVALID_OPERATION);
         return;
@@ -261,7 +258,7 @@ void mgl_glProgramStringARB(GLenum target, GLenum format, GLsizei length, const 
     p->length = length;
     p->glsl = glsl;
     p->info = info;
-    ++p->serial;
+    p->serial = mgl_next_program_serial();
     forget_combos(ctx, p);
     ctx->dirty |= MGL_DIRTY_PIPELINE | MGL_DIRTY_UNIFORMS | MGL_DIRTY_TEXTURES | MGL_DIRTY_VERTEX;
 }
@@ -448,13 +445,6 @@ void mgl_glGetProgramLocalParameterdvARB(GLenum target, GLuint index, GLdouble *
     for (int k = 0; k < 4; ++k) out[k] = v[k];
 }
 
-static int uniform_named(struct mgl_program *p, const char *name)
-{
-    for (int k = 0; k < p->sl.nuniforms; ++k)
-        if (!strcmp(p->sl.uniforms[k].name, name)) return k;
-    return -1;
-}
-
 static struct mgl_program *build(struct mgl_ctx *ctx, struct arb_combo *c)
 {
     const char *glsl[MGL_STAGES] = {NULL, NULL};
@@ -469,17 +459,16 @@ static struct mgl_program *build(struct mgl_ctx *ctx, struct arb_combo *c)
         mgl_program_release(ctx, p);
         return NULL;
     }
-    for (int k = 0; k < p->sl.nuniforms; ++k) {
-        struct mgl_sl_uniform *u = &p->sl.uniforms[k];
-        if (!u->sampled) continue;
+    for (int k = 0; k < p->nsampled; ++k) {
+        struct mgl_sl_uniform *u = &p->sl.uniforms[p->sampled[k]];
         if (!strncmp(u->name, "mgl_Texture", 11)) p->sampler_units[u->slot] = atoi(u->name + 11);
         else if (!strncmp(u->name, "mgl_Shadow", 10)) p->sampler_units[u->slot] = atoi(u->name + 10);
     }
-    c->env_uniform[MGL_VERTEX] = uniform_named(p, "mgl_VertexEnv");
-    c->local_uniform[MGL_VERTEX] = uniform_named(p, "mgl_VertexLocal");
-    c->env_uniform[MGL_FRAGMENT] = uniform_named(p, "mgl_FragmentEnv");
-    c->local_uniform[MGL_FRAGMENT] = uniform_named(p, "mgl_FragmentLocal");
-    c->compare_uniform = uniform_named(p, "mgl_ShadowCompare");
+    c->env_uniform[MGL_VERTEX] = mgl_program_uniform(p, "mgl_VertexEnv");
+    c->local_uniform[MGL_VERTEX] = mgl_program_uniform(p, "mgl_VertexLocal");
+    c->env_uniform[MGL_FRAGMENT] = mgl_program_uniform(p, "mgl_FragmentEnv");
+    c->local_uniform[MGL_FRAGMENT] = mgl_program_uniform(p, "mgl_FragmentLocal");
+    c->compare_uniform = mgl_program_uniform(p, "mgl_ShadowCompare");
     for (int s = 0; s < MGL_STAGES; ++s) c->env_seen[s] = c->local_seen[s] = ~0u;
     return p;
 }
@@ -575,8 +564,10 @@ static struct arb_combo *combo_for(struct mgl_ctx *ctx, struct mgl_arb_program *
             return c->program ? c : NULL;
     }
     if (a->ncombos == a->cap) {
+        ptrdiff_t current = a->current ? a->current - a->combos : -1;
         a->cap = a->cap ? a->cap * 2 : 16;
         a->combos = realloc(a->combos, sizeof(*a->combos) * (size_t)a->cap);
+        a->current = current < 0 ? NULL : &a->combos[current];
     }
     struct arb_combo *c = &a->combos[a->ncombos++];
     memset(c, 0, sizeof(*c));

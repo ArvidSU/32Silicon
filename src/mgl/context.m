@@ -237,9 +237,6 @@ void mgl_context_destroy(struct mgl_ctx *ctx)
     [ctx->visibility release];
     [ctx->event release];
     for (int k = 0; k < 8; ++k) [ctx->clear_pipelines[k] release];
-    [ctx->transient release];
-    for (int k = 0; k < ctx->nspare; ++k) [ctx->spare[k].buffer release];
-    free(ctx->spare);
     free(ctx->pending_queries);
     free(ctx->scratch);
     free(ctx->targets);
@@ -771,35 +768,6 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
     frames_ahead(ctx);
     ++ctx->frames;
     mgl_queries_frame(ctx);
-}
-
-id<MTLBuffer> mgl_transient(struct mgl_ctx *ctx, const void *bytes, NSUInteger size, NSUInteger *offset)
-{
-    NSUInteger aligned = (size + 255) & ~(NSUInteger)255;
-    if (!ctx->transient || ctx->transient_used + aligned > ctx->transient.length) {
-        if (ctx->transient) {
-            ctx->spare = realloc(ctx->spare, sizeof(*ctx->spare) * (size_t)(ctx->nspare + 1));
-            ctx->spare[ctx->nspare].buffer = ctx->transient;
-            ctx->spare[ctx->nspare].serial = ctx->serial;
-            ++ctx->nspare;
-            ctx->transient = nil;
-        }
-        for (int k = 0; k < ctx->nspare; ++k) {
-            if (ctx->spare[k].buffer.length < aligned || !mgl_serial_done(ctx, ctx->spare[k].serial)) continue;
-            ctx->transient = ctx->spare[k].buffer;
-            ctx->spare[k] = ctx->spare[--ctx->nspare];
-            break;
-        }
-        if (!ctx->transient) {
-            NSUInteger length = aligned > (4u << 20) ? aligned : (4u << 20);
-            ctx->transient = [ctx->device newBufferWithLength:length options:MTLResourceStorageModeShared];
-        }
-        ctx->transient_used = 0;
-    }
-    *offset = ctx->transient_used;
-    if (bytes) memcpy((uint8_t *)ctx->transient.contents + ctx->transient_used, bytes, size);
-    ctx->transient_used += aligned;
-    return ctx->transient;
 }
 
 struct mgl_cache_entry {

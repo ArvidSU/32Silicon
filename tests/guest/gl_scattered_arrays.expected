@@ -1,0 +1,15 @@
+a quad .... .... 11.. 11..
+triangles .... .... 11.. 11..
+two quads ..22 ..22 11.. 11..
+a fan .... .... 11.. 11..
+a polygon .... .... 11.. 11..
+with its range .... .... 11.. 11..
+one structure ..22 ..22 11.. 11..
+doubles ..11 ..11 .... ....
+many of the same .... .... 11.. 11..
+colours in a buffer ..22 ..22 11.. 11..
+glDrawArrays from 10, colours in a buffer ..44 ..44 .... ....
+glDrawElements from 10, colours in a buffer ..44 ..44 .... ....
+a display list ..22 ..22 11.. 11..
+a program ..44 ..44 22.. 22..
+feedback of a program 28: 1795 4 32 16 0.5 32 32 0.5 16 32 0.5 16 16 0.5 1795 4 16 0 0.5 16 16 0.5 0 16 0.5 0 0 0.5

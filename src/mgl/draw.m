@@ -132,6 +132,11 @@ static void pass_size(struct mgl_ctx *ctx, const struct targets *t, int *w, int 
 static void begin_encoder(struct mgl_ctx *ctx);
 static void mark_all_written(struct mgl_ctx *ctx);
 
+/* Counts the clears that were put off until something reads the texture, in all contexts. */
+static unsigned put_off_clears;
+
+static void note_clear_put_off(void) { __atomic_fetch_add(&put_off_clears, 1, __ATOMIC_RELEASE); }
+
 static int defer_clears(struct mgl_ctx *ctx, struct targets *t)
 {
     if (t->fb0_color || t->fb0_depth) return 0;
@@ -175,6 +180,7 @@ static int defer_clears(struct mgl_ctx *ctx, struct targets *t)
     ctx->load.pending = 0;
     ctx->load.color_mask = 0;
     ctx->load.has_depth = ctx->load.has_stencil = 0;
+    note_clear_put_off();
     return 1;
 }
 
@@ -197,6 +203,7 @@ static void settle_targets(struct mgl_ctx *ctx)
         mgl_end_pass(ctx);
     }
     *old = fresh;
+    ++ctx->targets_serial;
     pass_size(ctx, old, &ctx->pass_width, &ctx->pass_height);
 }
 
@@ -980,12 +987,17 @@ static struct mgl_texture *sampled_texture(struct mgl_ctx *ctx, struct mgl_progr
 
 static void refresh_twins(struct mgl_ctx *ctx, struct mgl_program *p)
 {
+    if (!p->nsampled) return;
+    unsigned clears = __atomic_load_n(&put_off_clears, __ATOMIC_ACQUIRE);
+    if (!(ctx->dirty & (MGL_DIRTY_TEXTURES | MGL_DIRTY_PIPELINE)) && ctx->untwinned.program == p && ctx->untwinned.serial == p->serial &&
+        ctx->untwinned.targets == ctx->targets_serial && ctx->untwinned.clears == clears) return;
+    int untwinned = 1;
     struct targets *t = ctx_targets(ctx);
-    for (int k = 0; k < p->sl.nuniforms; ++k) {
-        struct mgl_sl_uniform *u = &p->sl.uniforms[k];
-        if (!u->sampled) continue;
+    for (int k = 0; k < p->nsampled; ++k) {
+        struct mgl_sl_uniform *u = &p->sl.uniforms[p->sampled[k]];
         for (int e = 0; e < u->array; ++e) {
             struct mgl_texture *tex = sampled_texture(ctx, p, u, e);
+            if (tex && is_target(t, tex)) untwinned = 0;
             if (tex && (tex->clear.color || tex->clear.depth || tex->clear.stencil)) mgl_texture_flush_clear(ctx, tex);
             /* what is still to be copied goes before the pass that draws with it */
             if (tex && !tex->view && ctx->dirty & (MGL_DIRTY_TEXTURES | MGL_DIRTY_PIPELINE)) {
@@ -1019,6 +1031,10 @@ static void refresh_twins(struct mgl_ctx *ctx, struct mgl_program *p)
             tex->twin_fresh = 1;
         }
     }
+    ctx->untwinned.program = untwinned ? p : NULL;
+    ctx->untwinned.serial = p->serial;
+    ctx->untwinned.targets = ctx->targets_serial;
+    ctx->untwinned.clears = clears;
 }
 
 static void mark_written(struct mgl_ctx *ctx)
@@ -1043,9 +1059,8 @@ static void mark_all_written(struct mgl_ctx *ctx)
 static void bind_textures(struct mgl_ctx *ctx, struct mgl_program *p, unsigned stages)
 {
     struct targets *targets = ctx_targets(ctx);
-    for (int k = 0; k < p->sl.nuniforms; ++k) {
-        struct mgl_sl_uniform *u = &p->sl.uniforms[k];
-        if (!u->sampled) continue;
+    for (int k = 0; k < p->nsampled; ++k) {
+        struct mgl_sl_uniform *u = &p->sl.uniforms[p->sampled[k]];
         for (int e = 0; e < u->array; ++e) {
             int index = u->slot + e;
             GLint unit = p->sampler_units[index];
@@ -1267,9 +1282,9 @@ static void note_depth_use(struct mgl_ctx *ctx, const struct targets *t)
 static void compare_depths(struct mgl_ctx *ctx, struct mgl_program *fp)
 {
     unsigned v = 0;
-    for (int k = 0; k < fp->sl.nuniforms; ++k) {
-        const struct mgl_sl_uniform *u = &fp->sl.uniforms[k];
-        if (!u->shadow || !u->sampled || !u->used[MGL_FRAGMENT]) continue;
+    for (int k = 0; k < fp->nsampled; ++k) {
+        const struct mgl_sl_uniform *u = &fp->sl.uniforms[fp->sampled[k]];
+        if (!u->shadow || !u->used[MGL_FRAGMENT]) continue;
         for (int e = 0; e < u->array; ++e) {
             const struct mgl_texture *t = sampled_texture(ctx, fp, u, e);
             if (!t || !mgl_format_is_depth(t->format)) continue;
@@ -1685,12 +1700,25 @@ static void draw_elements(GLenum mode, GLsizei count, GLenum type, const GLvoid 
     }
     int64_t bias = base_vertex;
     int shadow = 0;
+    uint32_t *picked = NULL;
     if (client) {
         GLint lo = 0, hi = -1;
         if (range) lo = range[0], hi = range[1];
         if (hi < lo) mgl_index_range(src, type, count, &lo, &hi);
-        shadow = mgl_client_arrays(ctx, lo + base_vertex, hi + base_vertex);
-        if (shadow) bias = -(int64_t)lo;
+        if (!ctx->primitive_restart && mgl_scattered(ctx, lo, hi, count)) {
+            picked = malloc(2 * sizeof(uint32_t) * (size_t)count);
+            for (GLsizei k = 0; k < count; ++k) picked[k] = mgl_index_at(src, type, k);
+            shadow = mgl_picked_arrays(ctx, base_vertex, picked + count, mgl_pick_vertices(picked, count, picked + count));
+            if (shadow) {
+                src = (const uint8_t *)picked;
+                type = GL_UNSIGNED_INT;
+                bias = 0;
+            }
+        }
+        if (!shadow) {
+            shadow = mgl_client_arrays(ctx, lo + base_vertex, hi + base_vertex);
+            if (shadow) bias = -(int64_t)lo;
+        }
     }
     if (convert) {
         draw_converted(ctx, mode, count, type, src, bias, instances, 0);
@@ -1728,6 +1756,7 @@ static void draw_elements(GLenum mode, GLsizei count, GLenum type, const GLvoid 
             }
         }
     }
+    free(picked);
     if (shadow) mgl_client_arrays_done(ctx);
 }
 
@@ -2151,6 +2180,7 @@ void mgl_pass_finish(struct mgl_ctx *ctx)
                 drop_stencil = 1;
             }
             ctx->tail.depth = ctx->tail.stencil = 0;
+            note_clear_put_off();
         } else {
             flush_tail(ctx);
         }

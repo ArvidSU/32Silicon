@@ -256,10 +256,20 @@ struct mgl_program {
     struct mgl_uniform_loc *locations;
     int nlocations;
     int nlocated, nvisible;
+    int *sampled, nsampled; /* the uniforms that are samplers */
+    int *first_location;    /* of each located uniform */
+    int *names;             /* a hash table of the uniforms' names: 1 + uniform, or 0 */
+    unsigned names_size;
     struct {
         int uniform, builtin, index;
     } *builtins;
-    int nbuiltins;
+    int nbuiltins, nmatrices, ncomputed; /* first the matrices, then what is computed, then what is only copied */
+    uint64_t matrices_filled;            /* as mgl_matrix_serial was then */
+    struct mgl_builtin_copy {
+        uint32_t from, to;
+        uint8_t stage, size;
+    } *copies;
+    int ncopies;
     int counts; /* it reads gl_VertexID or gl_PrimitiveID */
     unsigned serial;
     struct mgl_capture *capture;
@@ -300,6 +310,7 @@ struct mgl_share {
     id<MTLDevice> device;
     id<MTLCommandQueue> queue;
     struct mgl_names buffers, textures, samplers, programs, shaders, renderbuffers, arb_programs, lists;
+    uint32_t lists_end;
     uint32_t next_object;
 };
 
@@ -502,16 +513,15 @@ struct mgl_ctx {
     id<MTLTexture> fine; /* the picture as it was before a last blit shrank it to the points of a Retina window */
     int fine_shown, fine_limit[2];
 
-    id<MTLBuffer> transient;
-    NSUInteger transient_used;
-    struct {
-        id<MTLBuffer> buffer;
-        uint64_t serial;
-    } *spare;
-    int nspare;
     struct mgl_buffer *ring;
     struct mgl_ffp *ffp;
-    struct mgl_stream *stream;
+    struct mgl_stream *stream, *transient;
+    struct mgl_storage *storage;
+    unsigned targets_serial;
+    struct {
+        const struct mgl_program *program;
+        unsigned serial, targets, clears;
+    } untwinned; /* the program whose textures were found to need nothing before a draw */
     struct mgl_texture *pixels;
     void *pipeline_memo;
     int imm_pending; /* one of MGL_PENDING_ */
@@ -750,6 +760,10 @@ int mgl_capture_find(const struct mgl_capture *c, const char *name, int element)
 int mgl_vertex_program(struct mgl_ctx *ctx, struct mgl_program **out);
 float *mgl_capture_vertices(struct mgl_ctx *ctx, struct mgl_program *p, GLint first, GLsizei count, GLsizei instances);
 unsigned mgl_next_program_serial(void);
+void mgl_program_index(struct mgl_program *p);
+int mgl_program_uniform(const struct mgl_program *p, const char *name);
+uint64_t mgl_matrix_serial(const struct mgl_ctx *ctx);
+int mgl_legacy_source(int which, int index);
 int mgl_program_link_sources(struct mgl_ctx *ctx, struct mgl_program *p, const char *vs, const char *fs);
 char *mgl_ffp_stage_source(struct mgl_ctx *ctx, int stage, const char *other);
 /* The varyings a program's own stage shares with a fixed-function one; the bits from MGL_VARYING_COORDS are texture coordinates. */

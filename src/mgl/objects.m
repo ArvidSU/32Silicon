@@ -24,15 +24,19 @@ enum { GL_LUMINANCE = 0x1909, GL_TEXTURE_PRIORITY = 0x8066, GL_TEXTURE_RESIDENT 
 struct dead_storage {
     uint64_t serial;
     unsigned frame;
-    struct mgl_ctx *ctx;
     id<MTLBuffer> mtl;
     uint32_t guest, reserved;
     struct dead_storage *next;
 };
 
-static struct dead_storage *dead;
+enum { STORAGE_CLASSES = 18, STORAGE_TRIES = 8 };
+
+/* What buffers had before they got new memory: in the order of that while the GPU may still use it, by size after it. */
+struct mgl_storage {
+    struct dead_storage *oldest, *newest, *ready[STORAGE_CLASSES];
+};
+
 static size_t dead_bytes;
-static pthread_mutex_t dead_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static void free_storage_now(id<MTLBuffer> mtl, uint32_t guest, uint32_t reserved)
 {
@@ -40,79 +44,110 @@ static void free_storage_now(id<MTLBuffer> mtl, uint32_t guest, uint32_t reserve
     if (guest && reserved) gmem_unmap(guest, reserved);
 }
 
+static void free_dead(struct dead_storage *d)
+{
+    __atomic_fetch_sub(&dead_bytes, d->reserved, __ATOMIC_RELAXED);
+    free_storage_now(d->mtl, d->guest, d->reserved);
+    free(d);
+}
+
+static int storage_class(uint32_t reserved)
+{
+    int k = 31 - __builtin_clz(reserved / HOST_PAGE | 1);
+    return MIN(k, STORAGE_CLASSES - 1);
+}
+
+static void storage_ready(struct mgl_storage *s, struct dead_storage *d)
+{
+    struct dead_storage **ready = &s->ready[storage_class(d->reserved)];
+    d->next = *ready;
+    *ready = d;
+}
+
+static void settle_storage(struct mgl_ctx *ctx, struct mgl_storage *s)
+{
+    while (s->oldest && mgl_serial_done(ctx, s->oldest->serial)) {
+        struct dead_storage *d = s->oldest;
+        s->oldest = d->next;
+        if (!s->oldest) s->newest = NULL;
+        storage_ready(s, d);
+    }
+}
+
 void mgl_collect_storage(struct mgl_ctx *ctx)
 {
-    pthread_mutex_lock(&dead_lock);
-    struct dead_storage **p = &dead;
-    while (*p) {
-        struct dead_storage *d = *p;
-        int old = ctx->frames - d->frame > 120 || dead_bytes > (512u << 20);
-        if (d->ctx == ctx && old && mgl_serial_done(ctx, d->serial)) {
-            *p = d->next;
-            dead_bytes -= d->reserved;
-            free_storage_now(d->mtl, d->guest, d->reserved);
-            free(d);
-        } else {
-            p = &d->next;
+    struct mgl_storage *s = ctx->storage;
+    if (!s) return;
+    settle_storage(ctx, s);
+    for (int k = 0; k < STORAGE_CLASSES; ++k)
+        for (struct dead_storage **p = &s->ready[k]; *p;) {
+            struct dead_storage *d = *p;
+            if (ctx->frames - d->frame > 120 || __atomic_load_n(&dead_bytes, __ATOMIC_RELAXED) > (512u << 20)) {
+                *p = d->next;
+                free_dead(d);
+            } else {
+                p = &d->next;
+            }
         }
-    }
-    pthread_mutex_unlock(&dead_lock);
 }
 
 void mgl_drop_storage(struct mgl_ctx *ctx)
 {
-    pthread_mutex_lock(&dead_lock);
-    struct dead_storage **p = &dead;
-    while (*p) {
-        struct dead_storage *d = *p;
-        if (d->ctx == ctx) {
-            *p = d->next;
-            dead_bytes -= d->reserved;
-            free_storage_now(d->mtl, d->guest, d->reserved);
-            free(d);
-        } else {
-            p = &d->next;
+    struct mgl_storage *s = ctx->storage;
+    if (!s) return;
+    for (int k = -1; k < STORAGE_CLASSES; ++k)
+        for (struct dead_storage *d = k < 0 ? s->oldest : s->ready[k], *next; d; d = next) {
+            next = d->next;
+            free_dead(d);
         }
-    }
-    pthread_mutex_unlock(&dead_lock);
+    free(s);
+    ctx->storage = NULL;
 }
 
 static int reuse_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, uint32_t reserved)
 {
-    pthread_mutex_lock(&dead_lock);
-    for (struct dead_storage **p = &dead; *p; p = &(*p)->next) {
-        struct dead_storage *d = *p;
-        if (d->ctx != ctx || d->reserved < reserved || d->reserved > reserved * 2 + 65536) continue;
-        if (!mgl_serial_done(ctx, d->serial)) continue;
-        *p = d->next;
-        dead_bytes -= d->reserved;
-        pthread_mutex_unlock(&dead_lock);
-        b->mtl = d->mtl;
-        b->guest = d->guest;
-        b->reserved = d->reserved;
-        b->data = g2h(d->guest);
-        free(d);
-        return 1;
+    struct mgl_storage *s = ctx->storage;
+    if (!s) return 0;
+    settle_storage(ctx, s);
+    uint64_t most = (uint64_t)reserved * 2 + 65536;
+    int last = storage_class((uint32_t)MIN(most, UINT32_MAX));
+    for (int k = storage_class(reserved); k <= last; ++k) {
+        int tries = STORAGE_TRIES;
+        for (struct dead_storage **p = &s->ready[k]; *p && tries; p = &(*p)->next, --tries) {
+            struct dead_storage *d = *p;
+            if (d->reserved < reserved || d->reserved > most) continue;
+            *p = d->next;
+            __atomic_fetch_sub(&dead_bytes, d->reserved, __ATOMIC_RELAXED);
+            b->mtl = d->mtl;
+            b->guest = d->guest;
+            b->reserved = d->reserved;
+            b->data = g2h(d->guest);
+            free(d);
+            return 1;
+        }
     }
-    pthread_mutex_unlock(&dead_lock);
     return 0;
 }
 
 static void retire_storage(struct mgl_ctx *ctx, struct mgl_buffer *b)
 {
     if (!b->mtl) return;
+    struct mgl_storage *s = ctx->storage;
+    if (!s) s = ctx->storage = calloc(1, sizeof(*s));
     struct dead_storage *d = calloc(1, sizeof(*d));
     d->serial = b->used_serial;
     d->frame = ctx->frames;
-    d->ctx = ctx;
     d->mtl = b->mtl;
     d->guest = b->guest;
     d->reserved = b->reserved;
-    pthread_mutex_lock(&dead_lock);
-    d->next = dead;
-    dead = d;
-    dead_bytes += d->reserved;
-    pthread_mutex_unlock(&dead_lock);
+    __atomic_fetch_add(&dead_bytes, d->reserved, __ATOMIC_RELAXED);
+    if (mgl_serial_done(ctx, d->serial)) {
+        storage_ready(s, d);
+    } else {
+        if (s->newest) s->newest->next = d;
+        else s->oldest = d;
+        s->newest = d;
+    }
     b->mtl = nil;
     b->data = NULL;
     b->guest = b->reserved = 0;

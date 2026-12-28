@@ -423,12 +423,16 @@ int mgl_transform_draw(struct mgl_ctx *ctx, GLenum mode, GLint first, GLsizei co
         free(v);
         return 0;
     }
-    for (GLsizei k = 0; k < count; ++k)
-        if (v[k] != RESTART) v[k] -= lo;
     float *made = NULL;
     GLsizei span = (GLsizei)(hi - lo + 1);
+    uint32_t *picks = t->mode && indices && mgl_scattered(ctx, lo, hi, count) ? malloc(sizeof(uint32_t) * (size_t)count) : NULL;
+    if (picks) span = mgl_pick_vertices(v, count, picks);
+    else
+        for (GLsizei k = 0; k < count; ++k)
+            if (v[k] != RESTART) v[k] -= lo;
     if (t->mode) {
-        int shadow = mgl_client_arrays(ctx, (GLint)lo + first, (GLint)hi + first);
+        int shadow = picks ? mgl_picked_arrays(ctx, first, picks, span) : mgl_client_arrays(ctx, (GLint)lo + first, (GLint)hi + first);
+        free(picks);
         int clamps = ctx->clamp_vertex_color;
         ctx->clamp_vertex_color = 0;
         made = mgl_capture_vertices(ctx, ctx->program, shadow ? 0 : (GLint)lo + first, span, instances);
