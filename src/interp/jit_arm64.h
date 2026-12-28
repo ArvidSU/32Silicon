@@ -5467,9 +5467,15 @@ static void jwp_hook(uint32_t address, uint32_t size, int written)
 
 static void jwp_hold(enum gmem_holding step)
 {
-    if (step == GMEM_HOLD) pthread_mutex_lock(&jwp_lock);
-    else if (step == GMEM_LET_GO) pthread_mutex_unlock(&jwp_lock);
-    else jwp_lock = (pthread_mutex_t)PTHREAD_MUTEX_INITIALIZER;
+    if (step == GMEM_HOLD) {
+        pthread_mutex_lock(&jwp_lock);
+        pthread_mutex_lock(&pv_lock);
+    } else if (step == GMEM_LET_GO) {
+        pthread_mutex_unlock(&pv_lock);
+        pthread_mutex_unlock(&jwp_lock);
+    } else {
+        jwp_lock = pv_lock = (pthread_mutex_t)PTHREAD_MUTEX_INITIALIZER;
+    }
 }
 
 /* A write to a protected host page: it becomes writable, its code is checked from now on, and the store is retried. */
