@@ -281,6 +281,73 @@ void s32_window_surface_view_draws(NSView *view, NSRect dirty)
     if (erased) present(s);
 }
 
+/* What a view draws after giving up the focus or taking it again inside its drawRect: went to the same window until 10.13.
+   Today AppKit's second lockFocus answers with a context that is never shown, so there the view keeps the first one. */
+static __thread struct s32_drawing *drawing;
+static char refocuses_key;
+
+void s32_drawing_begin(struct s32_drawing *d, NSView *view)
+{
+    NSGraphicsContext *context = [NSGraphicsContext currentContext];
+    *d = (struct s32_drawing){view, context, [context CGContext], CGAffineTransformIdentity, 0, 0, 0, 0, drawing};
+    if (d->cg) d->base = CGContextGetCTM(d->cg);
+    d->counts = objc_getAssociatedObject(view, &refocuses_key) != nil;
+    drawing = d;
+}
+
+static void drop_saves(struct s32_drawing *d)
+{
+    for (; d->saves > 0; --d->saves) CGContextRestoreGState(d->cg);
+}
+
+void s32_drawing_end(struct s32_drawing *d)
+{
+    if (d->counts) drop_saves(d);
+    drawing = d->outer;
+}
+
+void s32_drawing_save(CGContextRef context)
+{
+    if (drawing && drawing->cg == context) ++drawing->saves;
+    CGContextSaveGState(context);
+}
+
+void s32_drawing_restore(CGContextRef context)
+{
+    if (drawing && drawing->cg == context) {
+        if (drawing->saves > 0) --drawing->saves;
+        else if (drawing->counts) return;
+    }
+    CGContextRestoreGState(context);
+}
+
+BOOL s32_drawing_focus(id view, SEL sel)
+{
+    struct s32_drawing *d = drawing;
+    if (!d || d->view != view || !d->cg) return NO;
+    if (!d->counts) objc_setAssociatedObject(view, &refocuses_key, @"", OBJC_ASSOCIATION_RETAIN);
+    d->counts = 1;
+    if (sel == @selector(unlockFocus)) {
+        if (d->locks) {
+            --d->locks;
+            s32_drawing_restore(d->cg);
+        } else {
+            drop_saves(d);
+            d->left = 1;
+        }
+        return YES;
+    }
+    if (d->left) {
+        d->left = 0;
+    } else {
+        ++d->locks;
+        s32_drawing_save(d->cg);
+    }
+    [NSGraphicsContext setCurrentContext:d->context];
+    CGContextConcatCTM(d->cg, CGAffineTransformConcat(d->base, CGAffineTransformInvert(CGContextGetCTM(d->cg))));
+    return YES;
+}
+
 @implementation NSGraphicsContext (S32WindowSurface)
 + (id)s32_guestGraphicsContextWithWindow:(NSWindow *)window { return window ? context_for(window) : nil; }
 

@@ -423,8 +423,8 @@ BRIDGE(b_CGBitmapContextCreateImage) { R32(c, created(CGBitmapContextCreateImage
     CGContextRef name = (CGContextRef)obj(c, 0);        \
     if (!name) return
 
-BRIDGE(b_CGContextSaveGState) { CONTEXT_OR_RETURN(g); CGContextSaveGState(g); }
-BRIDGE(b_CGContextRestoreGState) { CONTEXT_OR_RETURN(g); CGContextRestoreGState(g); }
+BRIDGE(b_CGContextSaveGState) { CONTEXT_OR_RETURN(g); s32_drawing_save(g); }
+BRIDGE(b_CGContextRestoreGState) { CONTEXT_OR_RETURN(g); s32_drawing_restore(g); }
 BRIDGE(b_CGContextScaleCTM) { CONTEXT_OR_RETURN(g); CGContextScaleCTM(g, AF(c, 1), AF(c, 2)); }
 BRIDGE(b_CGContextTranslateCTM) { CONTEXT_OR_RETURN(g); CGContextTranslateCTM(g, AF(c, 1), AF(c, 2)); }
 BRIDGE(b_CGContextRotateCTM) { CONTEXT_OR_RETURN(g); CGContextRotateCTM(g, AF(c, 1)); }

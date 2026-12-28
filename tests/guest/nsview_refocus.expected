@@ -1,0 +1,11 @@
+plain: top left r r, low left b, right r
+plain: top left r r, low left b, right r
+leaves and returns: top left r r, low left b, right r
+leaves and returns: top left r r, low left b, right r
+takes it twice: top left r r, low left b, right r
+takes it twice: top left r r, low left b, right r
+returns turned over: top left b r, low left r, right r
+returns turned over: top left b r, low left r, right r
+takes it twice, moved: top left r r, low left b, right r
+takes it twice, moved: top left r r, low left b, right r
+could draw 1

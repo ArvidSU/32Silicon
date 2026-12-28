@@ -3,9 +3,23 @@
 
 void s32_window_surface_flushed(CGContextRef context);
 CGRect s32_window_surface_clip(CGContextRef context, CGRect clip);
+void s32_drawing_save(CGContextRef context);
+void s32_drawing_restore(CGContextRef context);
 #ifdef __OBJC__
 #import <AppKit/AppKit.h>
 BOOL s32_window_has_surface(NSWindow *window);
 void s32_window_surface_redraw(id target, const NSRect *rect);
 void s32_window_surface_view_draws(NSView *view, NSRect dirty);
+
+struct s32_drawing {
+    NSView *view;
+    NSGraphicsContext *context;
+    CGContextRef cg;
+    CGAffineTransform base;
+    int saves, locks, left, counts;
+    struct s32_drawing *outer;
+};
+void s32_drawing_begin(struct s32_drawing *d, NSView *view);
+void s32_drawing_end(struct s32_drawing *d);
+BOOL s32_drawing_focus(id view, SEL sel);
 #endif

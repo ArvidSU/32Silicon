@@ -35,6 +35,7 @@ enum {
     SP_MUTABLE_BYTES,
     SP_BITMAP,
     SP_REPLACE,
+    SP_FOCUS,
     SP_SORT_FUNCTION,
     SP_PIXEL,
     SP_NEXT_EVENT,
@@ -218,10 +219,10 @@ static const struct special specials[] = {
     {"displayRect:", SP_REDRAW, 0, -1, NULL},
     {"flushWindow", SP_REPLACE, 0, -1, "s32_guestFlushWindow"},
     {"windowRef", SP_REPLACE, 0, -1, "s32_guestWindowRef"},
-    {"imageRepWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfFile:"},
     {"initWithWindowRef:", SP_REPLACE, 0, -1, "s32_guestInitWithWindowRef:"},
     {"collectionBehavior", SP_REPLACE, 0, -1, "s32_guestCollectionBehavior"},
     {"delegate", SP_REPLACE, 0, -1, "s32_guestDelegate"},
+    {"imageRepWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfFile:"},
     {"imageRepWithContentsOfURL:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfURL:"},
     {"imageRepsWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepsWithContentsOfFile:"},
     {"imageRepsWithContentsOfURL:", SP_REPLACE, 0, -1, "s32_guestImageRepsWithContentsOfURL:"},
@@ -230,8 +231,9 @@ static const struct special specials[] = {
     {"initWithData:", SP_REPLACE, 0, -1, "s32_guestInitWithData:"},
     {"initWithCGImage:", SP_REPLACE, 0, -1, "s32_guestInitWithCGImage:"},
     {"initWithFocusedViewRect:", SP_REPLACE, 0, -1, "s32_guestInitWithFocusedViewRect:"},
-    {"lockFocus", SP_REPLACE, 0, -1, "s32_guestLockFocus"},
-    {"unlockFocus", SP_REPLACE, 0, -1, "s32_guestUnlockFocus"},
+    {"lockFocus", SP_FOCUS, 0, -1, "s32_guestLockFocus"},
+    {"unlockFocus", SP_FOCUS, 0, -1, "s32_guestUnlockFocus"},
+    {"lockFocusIfCanDraw", SP_FOCUS, 0, -1, NULL},
     {"lockFocusFlipped:", SP_REPLACE, 0, -1, "s32_guestLockFocusFlipped:"},
     {"unarchiveObjectWithData:", SP_REPLACE, 0, -1, "s32_guestUnarchive:"},
     {"initForReadingWithData:", SP_REPLACE, 0, -1, "s32_guestInitForReading:"},
@@ -1945,6 +1947,12 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             s32_window_surface_redraw(target, NULL);
         }
         return 0;
+    case SP_FOCUS:
+        if (s32_drawing_focus(target, sel)) {
+            c->eax = 1;
+            return 1;
+        }
+        /* fall through */
     case SP_REPLACE:
         if (!p->replacement || ![target respondsToSelector:p->replacement]) return 0;
         {
@@ -2857,7 +2865,11 @@ static void shadow_forward_invocation(id self, SEL _cmd, NSInvocation *invocatio
     NSUInteger length = [signature methodReturnLength];
     void *hret = calloc(1, length + 16);
     uint32_t unused = 0;
-    if (sel == @selector(drawRect:) && p->nargs == 1 && [self isKindOfClass:[NSView class]]) s32_window_surface_view_draws(self, *(NSRect *)args[0]);
+    struct s32_drawing draws = {0};
+    if (sel == @selector(drawRect:) && p->nargs == 1 && [self isKindOfClass:[NSView class]]) {
+        s32_window_surface_view_draws(self, *(NSRect *)args[0]);
+        s32_drawing_begin(&draws, self);
+    }
     int bracket = sel == @selector(drawRect:) && focus_bracket != self && [self isKindOfClass:[NSView class]] &&
                   guest_method_for(self, @selector(lockFocus), &unused);
     id outer = focus_bracket;
@@ -2871,7 +2883,15 @@ static void shadow_forward_invocation(id self, SEL _cmd, NSInvocation *invocatio
         focus_bracket = self;
         ((void (*)(id, SEL))objc_msgSend)(self, @selector(lockFocus));
     }
-    call_guest_method(p, m, gself, args, hret);
+    if (draws.view) {
+        @try {
+            call_guest_method(p, m, gself, args, hret);
+        } @finally {
+            s32_drawing_end(&draws);
+        }
+    } else {
+        call_guest_method(p, m, gself, args, hret);
+    }
     if (bracket) {
         if (guest_method_for(self, @selector(unlockFocus), &unused))
             ((void (*)(id, SEL))objc_msgSend)(self, @selector(unlockFocus));
