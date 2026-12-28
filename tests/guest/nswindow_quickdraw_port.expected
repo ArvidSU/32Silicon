@@ -1,0 +1,20 @@
+the view: blue
+port from 0 0, as wide as the window 1
+copied, left: red 
+copied, right: green 
+copied, below: blue
+not flushed, left: red 
+not flushed, right: green 
+the first stays: red 
+painted: green 
+lock 0 pixels 1 depth 32
+written: red 
+context 0
+context: red 
+the view drew again: blue
+larger, first: red 
+larger, last: red 
+port as wide as the window 1
+OpenGL 1
+under OpenGL: blue
+done

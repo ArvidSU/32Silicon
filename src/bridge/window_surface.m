@@ -3,24 +3,29 @@
 #import <objc/runtime.h>
 
 #include "window_surface.h"
+#include "../gmem.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
 
 enum { STALE_MAX = 32 };
 
-/* What a program draws straight into a window, not from drawRect:. It covers what the views drew until a view draws there again. */
+/* What a program draws straight into a window, not from drawRect:, with Quartz or QuickDraw. It covers what the views drew until a view draws there again. */
 @interface S32WindowSurface : NSObject {
 @public
-    NSMutableData *memory;
+    NSData *memory;
     uint32_t *pixels;
+    uint32_t guest; /* the address of the pixels for the program */
     int width, height;
     NSWindow *window;
+    id held; /* the window, weakly */
     NSView *view;
     CALayer *layer;
     NSGraphicsContext *own;
     NSRect stale[STALE_MAX];
     int stale_count;
+    _Atomic int waiting; /* painted, and not presented yet */
+    BOOL under; /* QuickDraw drew beneath an OpenGL surface, so nothing is to show */
 }
 @end
 
@@ -52,7 +57,7 @@ enum { STALE_MAX = 32 };
 struct drawn_context {
     CGContextRef context;
     S32WindowSurface *surface; /* nil once the window is gone */
-    NSMutableData *memory;
+    NSData *memory;
     struct drawn_context *next;
 };
 
@@ -70,6 +75,7 @@ static char surface_key, screen_key;
         if (d->surface == self) d->surface = nil;
     }
     pthread_mutex_unlock(&lock);
+    objc_storeWeak(&held, nil);
     [view removeFromSuperview];
     [view release];
     [layer release];
@@ -94,10 +100,14 @@ static S32WindowSurface *surface_for(NSWindow *window)
         s = [[[S32WindowSurface alloc] init] autorelease];
         s->width = (int)ceil(size.width);
         s->height = (int)ceil(size.height);
-        s->memory = [[NSMutableData alloc] initWithLength:(NSUInteger)s->width * (NSUInteger)s->height * 4];
-        s->pixels = [s->memory mutableBytes];
+        uint32_t guest = gcalloc((size_t)s->height, (size_t)s->width * 4);
+        if (!guest) return nil;
+        s->guest = guest;
+        s->pixels = g2h(guest);
+        s->memory = [[NSData alloc] initWithBytesNoCopy:s->pixels length:(NSUInteger)s->width * (NSUInteger)s->height * 4
+                                            deallocator:^(void *bytes, NSUInteger length) { (void)bytes; (void)length; gfree(guest); }];
         s->window = window;
-        if (!s->pixels) return nil;
+        objc_storeWeak(&s->held, window);
         s->layer = [[CALayer alloc] init];
         [s->layer setMagnificationFilter:kCAFilterNearest];
         [s->layer setContentsGravity:kCAGravityBottomLeft];
@@ -173,6 +183,8 @@ static void release_copy(void *info, const void *data, size_t size)
 
 static void present(S32WindowSurface *s)
 {
+    atomic_store(&s->waiting, 0);
+    if (s->under) return;
     if ([NSThread isMainThread]) place(s);
     else if (!s->view) dispatch_async(dispatch_get_main_queue(), ^{ place(s); });
     NSRect frame = [s->window frame], content = [s->window contentRectForFrameRect:frame];
@@ -183,7 +195,11 @@ static void present(S32WindowSurface *s)
     uint8_t *copy = malloc(row * (size_t)height);
     if (!copy) return;
     const uint32_t *from = s->pixels + (size_t)(s->height - low - height) * (size_t)s->width + left;
-    for (int y = 0; y < height; ++y) memcpy(copy + (size_t)y * row, from + (size_t)y * (size_t)s->width, row);
+    for (int y = 0; y < height; ++y) {
+        const uint32_t *in = from + (size_t)y * (size_t)s->width;
+        uint32_t *out = (uint32_t *)(copy + (size_t)y * row);
+        for (int x = 0; x < width; ++x) out[x] = in[x] && !(in[x] >> 24) ? in[x] | 0xff000000u : in[x]; /* written to the port with the spare byte 0 */
+    }
     CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, copy, row * (size_t)height, release_copy);
     CGColorSpaceRef space = [[s->window colorSpace] CGColorSpace];
     if (space) CGColorSpaceRetain(space);
@@ -197,6 +213,15 @@ static void present(S32WindowSurface *s)
     CGImageRelease(image);
     CGColorSpaceRelease(space);
     CGDataProviderRelease(provider);
+}
+
+/* Until the program flushes, 10.6 showed what was painted when the run loop next went round. */
+static void present_later(S32WindowSurface *s)
+{
+    if (atomic_exchange(&s->waiting, 1)) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (objc_loadWeak(&s->held) && atomic_load(&s->waiting)) present(s);
+    });
 }
 
 static S32WindowSurface *surface_drawn_by(CGContextRef context)
@@ -279,6 +304,35 @@ void s32_window_surface_view_draws(NSView *view, NSRect dirty)
     }
     pthread_mutex_unlock(&lock);
     if (erased) present(s);
+}
+
+/* The pixels a QuickDraw port has: the window's content from its top left corner, with the port's 0,0 there */
+uint32_t s32_window_surface_pixels(NSWindow *window, int32_t *row_bytes, int *width, int *height)
+{
+    S32WindowSurface *s = surface_for(window);
+    if (!s) return 0;
+    NSRect frame = [window frame], content = [window contentRectForFrameRect:frame];
+    int left = (int)(NSMinX(content) - NSMinX(frame)), high = (int)(NSMaxY(content) - NSMinY(frame));
+    int top = MAX(s->height - high, 0); /* a window taller than the screens loses its lowest rows */
+    if (left < 0 || left >= s->width || high <= 0) return 0;
+    *row_bytes = s->width * 4;
+    *width = MIN((int)NSWidth(content), s->width - left);
+    *height = MIN((int)NSHeight(content), s->height - top);
+    if (*width <= 0 || *height <= 0) return 0;
+    return s->guest + ((uint32_t)top * (uint32_t)s->width + (uint32_t)left) * 4;
+}
+
+void s32_window_surface_drawn(NSWindow *window, BOOL flush, BOOL under_opengl)
+{
+    S32WindowSurface *s = surface_of(window);
+    if (!s) return;
+    s->under = under_opengl;
+    if (!flush) {
+        present_later(s);
+        return;
+    }
+    present(s);
+    [CATransaction flush];
 }
 
 @implementation NSGraphicsContext (S32WindowSurface)
