@@ -542,6 +542,15 @@ Measured with `tests/bench/eventbench.m` (`tools/bench.py`), with in-process thr
 - `identity_for_host` no longer takes `objc_lock` to look for a twin when the object's class has no guest class: twins only ever belong to classes that do.
 - `eventbench`, with a category on `NSObject`: a host message 75 → 44 ns, a host class message 107 → 70 ns, a host category method 44 → 19 ns, a pool's alloc, init and release 265 → 192 ns.
 
+### Objective-C messages from side threads
+
+Games that eON or a similar layer brought to the Mac open an autorelease pool, ask `NSOpenGLContext` for the current context and drain the pool around every OpenGL call: about 3,300 times a frame in DiRT Showdown.
+
+- Whether a message changes a window, and so has to go to the main thread, was decided by comparing the selector with some 18 names on every message from a side thread. The message plan now keeps the answer.
+- `_s32_objc_lookup` is a leaf: it answers from the thread's caches. A miss returns the guest's stub `_s32_objc_send_slow`, which asks through an ordinary bridge. A leaf must never run guest code (`+initialize`, here): the translated caller's registers are not saved. The stub is in `libs32.dylib`, so a runtime needs the guest libraries it was built with.
+- Lookups on mirrors of host classes are cached like the others.
+- One such round costs 157 instead of 326 ns on a side thread, a class message 30 instead of 84 ns.
+
 ### What the profiles showed that was not there
 
 - Clearing depth or stencil alone through a framebuffer that holds only the depth and stencil attachments, instead of the game's framebuffer with its colour attached, costs Apple's GL 0.04–0.09 ms instead of 0.55 ms in a probe (RGBA16F colour, 2560x1440). In BioShock Infinite, which does about nine such clears a frame, it was 1.7% slower on screen (63.6 against 64.7 fps, two alternated runs each) and slower headless too, so clears go to the game's framebuffer as asked.

@@ -94,6 +94,7 @@ struct plan {
     char ret_float;
     int ret_cgl;
     int ret_cf;
+    int changes_windows;
     void (*fresh)(id);
     id (*adopt)(id);
 };
@@ -758,6 +759,18 @@ static void own_type(const char *const *parts, int n, int index, const char *hty
     *gtype = dup_type(parts[index]);
 }
 
+static int changes_windows(SEL sel)
+{
+    static const char *const names[] = {"close", "center", "zoom:", "performClose:", "performMiniaturize:", "performZoom:", "miniaturize:",
+                                        "deminiaturize:", "toggleFullScreen:", "addChildWindow:ordered:", "removeChildWindow:",
+                                        "cascadeTopLeftFromPoint:"};
+    const char *name = sel_getName(sel);
+    int changes = !strncmp(name, "init", 4) || !strncmp(name, "set", 3) || !strncmp(name, "makeKey", 7) || !strncmp(name, "makeMain", 8) ||
+                  (!strncmp(name, "order", 5) && strncmp(name, "ordered", 7));
+    for (size_t k = 0; !changes && k < sizeof(names) / sizeof(names[0]); ++k) changes = !strcmp(name, names[k]);
+    return changes;
+}
+
 static struct plan *build_plan(Class cls, SEL sel, const char *types)
 {
     const char *parts[48];
@@ -853,6 +866,7 @@ static struct plan *build_plan(Class cls, SEL sel, const char *types)
     p->adopt = p->ret.htype[0] == '@' ? objc_memory_for(cls, name) : NULL;
     p->simple = simple && !p->fresh && !p->adopt;
     p->guest_bytes = offset;
+    p->changes_windows = changes_windows(sel);
     uint64_t v;
     if (umap_get(&special_by_sel, (uintptr_t)(void *)sel, &v)) {
         const struct special *s = &specials[v - 1];
@@ -1382,17 +1396,15 @@ static void call_host_simple(struct gcall *c, const struct plan *p, id target, C
         otype_leaf_g2h(a->gleaf, g2h(args + a->goff), a->hleaf, h, a->hsize);
         w[i] = (uintptr_t)host_code_word(a->hcode, h);
     }
-    uint64_t hret[8] = {0};
+    uintptr_t r = 0;
     id exception = nil;
     @try {
-        uintptr_t r;
         if (start) {
             struct objc_super sup = {target, start};
             r = ((int_msg)objc_msgSendSuper)(&sup, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
         } else {
             r = ((int_msg)objc_msgSend)(target, sel, w[0], w[1], w[2], w[3], w[4], w[5]);
         }
-        memcpy(hret, &r, sizeof(r));
     } @catch (id e) {
         exception = e;
     }
@@ -1401,6 +1413,13 @@ static void call_host_simple(struct gcall *c, const struct plan *p, id target, C
         return;
     }
     objc_sync_app();
+    if (p->ret_kind == R_VOID && !stret) return;
+    if (p->ret_hleaf == '@' && p->ret_kind == R_INT && !stret && !h_in_guest((void *)r)) {
+        c->eax = objc_to_guest((id)r);
+        c->edx = 0;
+        return;
+    }
+    uint64_t hret[8] = {r};
     return_to_guest(c, p, hret, hidden, stret);
 }
 
@@ -1610,19 +1629,11 @@ static id system_file_argument(id value)
 }
 
 /* AppKit used to let any thread change a window; now it raises or traps */
-static int needs_main_thread(id target, SEL sel)
+static int is_window(id target)
 {
-    static const char *const names[] = {"close", "center", "zoom:", "performClose:", "performMiniaturize:", "performZoom:", "miniaturize:",
-                                        "deminiaturize:", "toggleFullScreen:", "addChildWindow:ordered:", "removeChildWindow:",
-                                        "cascadeTopLeftFromPoint:"};
     static Class window_class;
-    const char *name = sel_getName(sel);
-    int changes = !strncmp(name, "init", 4) || !strncmp(name, "set", 3) || !strncmp(name, "makeKey", 7) || !strncmp(name, "makeMain", 8) ||
-                  (!strncmp(name, "order", 5) && strncmp(name, "ordered", 7));
-    for (size_t k = 0; !changes && k < sizeof(names) / sizeof(names[0]); ++k) changes = !strcmp(name, names[k]);
-    if (!changes || object_isClass(target)) return 0;
     if (!window_class) window_class = [NSWindow class];
-    return [target isKindOfClass:window_class];
+    return !object_isClass(target) && [target isKindOfClass:window_class];
 }
 
 /* The main thread may itself be waiting for this one, so a call without a result stays with it after a while, and sooner
@@ -1920,7 +1931,7 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         if (!other || other->special || other->nargs != p->special_arg) return 0;
         for (int i = 0; i < other->nargs; ++i)
             if (other->args[i].gsize != 4) return 0;
-        if (!pthread_main_np() && needs_main_thread(target, inner)) {
+        if (!pthread_main_np() && changes_windows(inner) && is_window(target)) {
             call_on_main(c, other, target, start, inner, args + 4, hidden, 0);
         } else {
             call_host(c, other, target, start, inner, args + 4, hidden, 0, nil);
@@ -2050,7 +2061,7 @@ static void forward(struct gcall *c, int stret, int super)
     }
     uint32_t args = c->sp + 4 + 4 * (base + 2);
     if (p->special && handle_special(c, p, target, start, sel, self, args, hidden, stret)) return;
-    if (!pthread_main_np() && needs_main_thread(target, sel)) {
+    if (p->changes_windows && !pthread_main_np() && is_window(target)) {
         call_on_main(c, p, target, start, sel, args, hidden, stret);
         return;
     }
@@ -2206,6 +2217,9 @@ uint32_t objc_lookup_imp(uint32_t self, uint32_t gsel, int stret)
         }
         if (m) return m->imp;
     }
+    else if (cached && stable && objc_class_host(isa) && t->generation == generation &&
+             __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE) == generation)
+        t->send[send_slot(isa, raw, SEND_SLOTS)] = (struct send_entry){isa, raw, NULL};
     return forwarders[stret ? 1 : 0];
 }
 
@@ -2248,6 +2262,31 @@ static uint32_t lookup_super(uint32_t super_struct, uint32_t gsel, int stret)
 }
 
 BRIDGE(b_lookup)
+{
+    R32(c, objc_lookup_imp(A(c, 0), A(c, 1), 0));
+}
+
+/* what the caches know already, without leaving translated code */
+static uint32_t l_lookup(const uint32_t *a)
+{
+    uint32_t self = a[0], raw = a[1], generation = __atomic_load_n(&objc_cache_generation, __ATOMIC_ACQUIRE);
+    struct thread_cache *t = objc_trace <= 1 ? thread_cache(generation) : NULL;
+    if (t && self >= HANDLE_BASE && handle_is(self)) {
+        if (!objc_host_categories_exist()) return forwarders[0];
+    } else if (t && !__atomic_load_n(&kvo_observed, __ATOMIC_ACQUIRE) && gmem_is_mapped(self, 4)) {
+        uint32_t isa = gr32(self);
+        struct send_entry *e = &t->send[send_slot(isa, raw, SEND_SLOTS)];
+        if (isa && e->cls == isa && e->sel == raw) return e->method ? e->method->imp : forwarders[0];
+    }
+    static uint32_t slow;
+    if (!slow) slow = loader_lookup_global("_s32_objc_send_slow");
+    return slow;
+}
+
+const struct bridge_leaf bridge_objc_leaves[] = {{b_lookup, l_lookup}};
+const unsigned bridge_objc_leaf_count = sizeof(bridge_objc_leaves) / sizeof(bridge_objc_leaves[0]);
+
+BRIDGE(b_lookup_slow)
 {
     R32(c, objc_lookup_imp(A(c, 0), A(c, 1), 0));
 }
@@ -3461,6 +3500,7 @@ void objc_shadow_install(struct gclass *rec)
 
 static const struct bridge_def objc_msg_bridges[] = {
     BFN("_s32_objc_lookup", b_lookup),
+    BFN("_s32_objc_lookup_slow", b_lookup_slow),
     BFN("_s32_objc_lookup_stret", b_lookup_stret),
     BFN("_s32_objc_lookup_super", b_lookup_super),
     BFN("_s32_objc_lookup_super_stret", b_lookup_super_stret),

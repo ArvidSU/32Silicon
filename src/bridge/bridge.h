@@ -61,6 +61,8 @@ extern const unsigned bridge_thread_leaf_count;
 extern const struct bridge_leaf bridge_gl_leaves[];
 extern const struct bridge_leaf bridge_cgl_leaves[];
 extern const unsigned bridge_cgl_leaf_count;
+extern const struct bridge_leaf bridge_objc_leaves[];
+extern const unsigned bridge_objc_leaf_count;
 extern const struct bridge_leaf bridge_math_leaves[];
 extern const unsigned bridge_math_leaf_count;
 extern const struct bridge_wide_leaf bridge_math_wide_leaves[];

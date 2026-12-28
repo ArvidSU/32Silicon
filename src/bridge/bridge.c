@@ -628,6 +628,7 @@ bridge_leaf_fn bridge_leaf(uint32_t id)
     if (!leaf) leaf = find_leaf(bridge_math_leaves, bridge_math_leaf_count, stubs[id].fn);
     if (!leaf && s32_host) leaf = find_leaf(s32_host->gl_leaves, *s32_host->gl_leaf_count, stubs[id].fn);
     if (!leaf && s32_host) leaf = find_leaf(s32_host->cgl_leaves, *s32_host->cgl_leaf_count, stubs[id].fn);
+    if (!leaf && s32_host) leaf = find_leaf(s32_host->objc_leaves, *s32_host->objc_leaf_count, stubs[id].fn);
     return leaf;
 }
 

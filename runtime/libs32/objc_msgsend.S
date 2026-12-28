@@ -16,6 +16,16 @@ Lnil:
     xorl %edx, %edx
     ret
 
+    /* where a direct _s32_objc_lookup sends a message that its caches do not know */
+    .globl _s32_objc_send_slow
+    .p2align 4, 0x90
+_s32_objc_send_slow:
+    pushl 8(%esp)
+    pushl 8(%esp)
+    call _s32_objc_lookup_slow
+    addl $8, %esp
+    jmp *%eax
+
     .globl _objc_msgSend_fpret
     .p2align 4, 0x90
 _objc_msgSend_fpret:
