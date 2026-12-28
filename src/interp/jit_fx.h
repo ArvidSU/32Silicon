@@ -1029,7 +1029,7 @@ static void fx_note(struct jctx *j)
         j->fail = 1;
         return;
     }
-    m->e[m->n].off = (uint32_t)(j->p - j->base);
+    m->e[m->n].off = j_off(j);
     m->e[m->n].fx = j->fx;
     m->n++;
 }

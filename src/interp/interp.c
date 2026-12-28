@@ -101,7 +101,7 @@ struct jjc_entry {
 };
 
 struct jit_rec {
-    uint8_t *code;
+    uint8_t *code, *cold;
     struct block *b;
 };
 
@@ -127,6 +127,8 @@ struct ithread {
     struct jjc_entry *jjc;
     uint8_t *jit_base;
     uint8_t *jit_pos;
+    uint8_t *jit_cold; /* like jit_pos, for the code that seldom runs */
+    uint8_t *jit_top;  /* the end of the piece both are in */
     uint8_t *jit_site;
     uint8_t *jit_end;
     uint32_t jit_indexed;
