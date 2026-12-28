@@ -4,6 +4,7 @@
 #include <mach-o/nlist.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -13,10 +14,11 @@
 #include "../loader/loader.h"
 #include "../log.h"
 
-/* Left 4 Dead, bin/materialsystem.dylib and bin/shaderapidx9.dylib.
+/* Left 4 Dead, bin/materialsystem.dylib and bin/shaderapidx9.dylib, and Portal 2, bin/osx32/materialsystem.dylib and
+   bin/osx32/libtogl.dylib.
 
-   On Windows the game draws on a thread of its own while the main thread prepares the next frame. The Mac version has
-   all of that code, but CMaterialSystem::AllowThreading always says no. The reason is that the main thread still makes
+   On Windows these games draw on a thread of their own while the main thread prepares the next frame. The Mac versions
+   have all of that code, but CMaterialSystem::AllowThreading always says no. The reason is that the main thread still makes
    and fills buffers and textures while a frame is drawn, which Direct3D's multithreaded mode allows, and the Mac's
    replacement for Direct3D has no such mode.
 
@@ -38,6 +40,7 @@ static unsigned call_count;
 static uint32_t data, code, code_end, give_way;
 static uint32_t allow_field, mode_field;
 static int refuses, ready;
+static struct gimage *device; /* the library that stands in for Direct3D */
 static pthread_mutex_t others = PTHREAD_MUTEX_INITIALIZER;
 static __thread unsigned depth;
 
@@ -193,32 +196,35 @@ static int wrap_job(uint32_t function)
 /* Whether a function of the replacement for Direct3D uses the device, and not only what is set for the next draw. */
 static int uses_device(const char *name)
 {
-    static const char *const classes[] = {"16IDirect3DDevice9", "17IDirect3DTexture9", "21IDirect3DBaseTexture9",
-                                          "21IDirect3DCubeTexture9", "23IDirect3DVolumeTexture9", "17IDirect3DSurface9",
-                                          "22IDirect3DVertexBuffer9", "21IDirect3DIndexBuffer9", "21IDirect3DPixelShader9",
-                                          "22IDirect3DVertexShader9", "15IDirect3DQuery9"};
-    static const char *const others[] = {"14SetRenderState", "15SetSamplerState", "11SetViewport", "14SetScissorRect",
-                                         "12SetClipPlane", "20SetVertexDeclaration", "23SetPixelShaderConstant",
-                                         "24SetVertexShaderConstant", "11FlushStates", "13FlushSamplers", "19FlushVertexBindings",
-                                         "10BeginScene", "8EndScene", "6Create", "13GetDeviceCaps", "20TestCooperativeLevel",
-                                         "12SetGammaRamp", "10ShowCursor", "21EvictManagedResources", "7GetType", "7GetDesc",
-                                         "12GetLevelDesc", "13GetLevelCount", "15GetSurfaceLevel", "17GetCubeMapSurface",
-                                         "23CreateVertexDeclaration", "15ReleasedSurface", "20ReleasedVertexBuffer"};
-    if (strncmp(name, "__ZN", 4) || !strncmp(name, "__ZN16IDirect3DDevice9D", 23)) return 0;
-    for (unsigned k = 0; k < sizeof(classes) / sizeof(classes[0]); ++k) {
-        size_t length = strlen(classes[k]);
-        if (strncmp(name + 4, classes[k], length)) continue;
-        const char *method = name + 4 + length;
-        for (unsigned n = 0; n < sizeof(others) / sizeof(others[0]); ++n)
-            if (!strncmp(method, others[n], strlen(others[n]))) return 0;
-        return 1;
-    }
-    return 0;
+    static const char *const classes[] = {"Device", "Texture", "BaseTexture", "CubeTexture", "VolumeTexture", "Surface",
+                                          "VertexBuffer", "IndexBuffer", "PixelShader", "VertexShader", "Query"};
+    static const char *const others[] = {
+        "SetRenderState", "SetSamplerState", "SetTextureStageState", "SetViewport", "SetScissorRect", "SetClipPlane",
+        "SetVertexDeclaration", "SetPixelShaderConstant", "SetVertexShaderConstant", "SetGammaRamp", "SetFVF", "SetLight",
+        "SetMaterial", "SetTransform", "LightEnable", "Flush", "Released", "BeginScene", "EndScene", "CreateE",
+        "CreateVertexDeclaration", "TestCooperativeLevel", "ValidateDevice", "ShowCursor", "EvictManagedResources",
+        "GetDeviceCaps", "GetFVF", "GetTexture", "GetType", "GetDesc", "GetLevelDesc", "GetLevelCount", "GetSurfaceLevel",
+        "GetCubeMapSurface"};
+    char *end;
+    if (strncmp(name, "__ZN", 4)) return 0;
+    unsigned long length = strtoul(name + 4, &end, 10);
+    if (length < 10 || strncmp(end, "IDirect3D", 9) || strnlen(end, length + 2) < length + 2) return 0;
+    const char *class = end + 9, *method = end + length;
+    int known = 0;
+    for (unsigned k = 0; k < sizeof(classes) / sizeof(classes[0]); ++k)
+        known |= strlen(classes[k]) + 10 == length && !strncmp(class, classes[k], length - 10) && class[length - 10] == '9';
+    if (!known) return 0;
+    if (method[0] == 'D') return strncmp(class, "Device", 6) != 0; /* the destructors, but not the device's own */
+    if (!strtoul(method, &end, 10)) return 0;
+    for (unsigned k = 0; k < sizeof(others) / sizeof(others[0]); ++k)
+        if (!strncmp(end, others[k], strlen(others[k]))) return 0;
+    return 1;
 }
 
 static void apply_device(struct gimage *image)
 {
-    if (!refuses || !image->symtab) return;
+    device = image;
+    if (!refuses || ready || !image->symtab) return;
     const struct nlist *symbols = (const void *)(image->file + image->symtab->symoff);
     const char *names = (const char *)image->file + image->symtab->stroff;
     int failed = 0;
@@ -232,8 +238,10 @@ static void apply_device(struct gimage *image)
         s32_debug("game fix: can't wrap %s", name);
         failed = 1;
     }
+    if (!call_count) return;
     cpu_flush_code(code, CODE_PAGES * PAGE);
     ready = !failed && call_count > 40;
+    refuses = ready;
     s32_debug(ready ? "game fix: the Source engine draws on its own thread" : "game fix: the drawing thread stays off");
 }
 
@@ -254,7 +262,9 @@ static void apply_system(struct gimage *image)
     give_way = bridge_callback(b_give_way, "Source engine fix: let another thread use the device");
     refuses = wrap_job(job) == 0 &&
               fixes_jump(allow, bridge_callback(b_allow_threading, "Source engine fix: may a thread draw?")) == 0;
+    if (device) apply_device(device);
 }
 
-const struct game_fix fix_source_drawing_system = {"Left 4 Dead (drawing thread)", "materialsystem.dylib", apply_system};
+const struct game_fix fix_source_drawing_system = {"Left 4 Dead and Portal 2 (drawing thread)", "materialsystem.dylib", apply_system};
 const struct game_fix fix_source_drawing_device = {"Left 4 Dead (drawing thread)", "shaderapidx9.dylib", apply_device};
+const struct game_fix fix_source_drawing_togl = {"Portal 2 (drawing thread)", "libtogl.dylib", apply_device};
