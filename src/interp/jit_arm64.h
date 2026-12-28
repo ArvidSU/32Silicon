@@ -678,6 +678,7 @@ static void j_bc_watch(struct jctx *j, uint32_t insn)
 }
 
 #include "jit_solo.h"
+#include "jit_private.h"
 
 static inline void jw(struct jctx *j, uint32_t insn)
 {
@@ -891,6 +892,7 @@ struct jea {
     int folded;
     unsigned index, scale, uns;
     struct jbc c;
+    int own; /* a stack slot of this thread alone: a plain access will do (jit_private.h) */
 };
 
 static int jit_fold = 1;
@@ -988,7 +990,7 @@ static void j_bc_put(struct jctx *j, unsigned k, struct jbc c, uint8_t scratch)
 
 static struct jea j_ea_at(struct jctx *j, unsigned k, struct jbc c, uint32_t want)
 {
-    struct jea e = {JBC_FIRST + k, (int32_t)(want - j->bc[k].d), 1, 0, 0, 0, c};
+    struct jea e = {JBC_FIRST + k, (int32_t)(want - j->bc[k].d), 1, 0, 0, 0, c, 0};
     e.c.d = j->bc[k].d;
     j_bc_use(j, k);
     return e;
@@ -1144,7 +1146,9 @@ static struct jea j_ea_near(struct jctx *j, struct jea e, unsigned bytes, int ne
     if (!e.folded || (!e.index && j_fold_fits(e.off, bytes, near_only))) return e;
     uint32_t want = e.c.d + (uint32_t)e.off;
     unsigned k = j_bc_find(j, &e.c, want, bytes, 0, near_only);
-    return k < JBC_COUNT ? j_ea_at(j, k, e.c, want) : j_ea_sum(j, e, bytes, near_only);
+    struct jea near = k < JBC_COUNT ? j_ea_at(j, k, e.c, want) : j_ea_sum(j, e, bytes, near_only);
+    near.own = e.own;
+    return near;
 }
 
 /* base (8: none) + index (8: none) * 2^scale + off as a folded operand, by what the registers hold now: false if it
@@ -1214,6 +1218,12 @@ static int j_ea_indexed(struct jctx *j, const struct uop *u, unsigned bytes, uns
    must be for the operand at hand */
 static int j_aligned(const struct jctx *j) { return j->ga_base != 8 && j->ga[j->ga_base] == j->ga_low; }
 
+/* whether the current instruction's access to that operand is to a stack slot that no other thread can reach */
+static int j_own(const struct jctx *j, const struct uop *u)
+{
+    return u->ix == 8 && (u->bx == R_EBP || u->bx == R_ESP) && pv_own(j->b->uops[j->uop_index].eip, u->bx, u->disp);
+}
+
 /* the memory operand of a uop for accesses of `bytes` (and alignment `align` checked on it, or 0) */
 static struct jea j_eaf_in(struct jctx *j, const struct uop *u, unsigned bytes, unsigned align, int near_only)
 {
@@ -1254,7 +1264,10 @@ static struct jea j_eaf_in(struct jctx *j, const struct uop *u, unsigned bytes, 
 
 static struct jea j_eaf(struct jctx *j, const struct uop *u, unsigned bytes, unsigned align)
 {
-    return j_eaf_in(j, u, bytes, align, jit_order && bytes <= 4);
+    int own = jit_order && j_own(j, u);
+    struct jea e = j_eaf_in(j, u, bytes, align, jit_order && !own && bytes <= 4);
+    e.own = own;
+    return e;
 }
 
 /* the stack slot at register g + off */
@@ -1293,8 +1306,10 @@ static int j_ea_direct(const struct jctx *j, struct jea e, unsigned size)
 
 static void j_ldf(struct jctx *j, struct jea e, unsigned size, unsigned op, unsigned rt)
 {
+    int order = jit_order && !e.own;
     if (!e.folded) {
-        j_ld(j, size, op, rt, e.reg);
+        if (order) j_ld(j, size, op, rt, e.reg);
+        else j_ld_plain(j, size, op, rt, e.reg);
         return;
     }
     if (!op) j->stores = 1;
@@ -1304,9 +1319,9 @@ static void j_ldf(struct jctx *j, struct jea e, unsigned size, unsigned op, unsi
         jw(j, a_ldstr(size, op, rt, e.reg, JG(e.index - 1)) | (e.uns ? 0u : 0x8000u) | (e.scale ? 0x1000u : 0u));
         return;
     }
-    e = j_ea_near(j, e, 1u << size, jit_order);
-    if (op && j->ld_plain[j->uop_index]) jw(j, a_ldur(size, op, rt, e.reg, e.off));
-    else if (jit_order) jw(j, a_ldord(size, op, rt, e.reg, e.off));
+    e = j_ea_near(j, e, 1u << size, order);
+    if (order && op && j->ld_plain[j->uop_index]) jw(j, a_ldur(size, op, rt, e.reg, e.off));
+    else if (order) jw(j, a_ldord(size, op, rt, e.reg, e.off));
     else if (e.off >= 0 && !(e.off & ((1 << size) - 1))) jw(j, a_ldst(size, op, rt, e.reg, (unsigned)e.off));
     else jw(j, a_ldur(size, op, rt, e.reg, e.off));
 }
@@ -1336,7 +1351,7 @@ static void j_vldf(struct jctx *j, struct jea e, unsigned vsz, int load, unsigne
 /* a double moved by a load or a store that keeps x86's order; uses x0 */
 static void j_vldf_ord(struct jctx *j, struct jea e, int load, unsigned vt)
 {
-    if (!jit_order) {
+    if (!jit_order || e.own) {
         j_vldf(j, e, 3, load, vt);
     } else if (load) {
         j_ldf(j, e, 3, 1, 0);
@@ -2911,7 +2926,7 @@ static void j_alu(struct jctx *j, const struct uop *u, unsigned k, unsigned sz, 
     int nc = carry && sz == 4 && j->nzcv && (inv || j->fk == FK_ADD || j->fk == FK_ADC);
     if (carry && (!nc || (fl && !j_lz_skipped(j)))) j_getcf(j, 15);
     if (mem_a || mem_b) e = j_eaf(j, u, sz, 0);
-    if (mem_a && k != 7) e = j_ea_near(j, e, sz, jit_order);
+    if (mem_a && k != 7) e = j_ea_near(j, e, sz, jit_order && !e.own);
 
     if (sz == 1 && !fl && !mem_a && !mem_b && k != 2 && k != 3 && k != 7 && j_alu8_direct(j, u, k, imm_b)) return;
     if (sz == 1) {
@@ -3215,7 +3230,8 @@ static void j_incdec(struct jctx *j, const struct uop *u, int dec, int mem, int 
     if (fl && !j_lz_skipped(j)) j_getcf(j, 15);
     struct jvn sum = {0, 0};
     if (mem) {
-        e = j_ea_near(j, j_eaf(j, u, 4, 0), 4, jit_order);
+        e = j_eaf(j, u, 4, 0);
+        e = j_ea_near(j, e, 4, jit_order && !e.own);
         j_ldf(j, e, 2, 1, 0);
         A = 0;
     } else {
@@ -5349,6 +5365,7 @@ static void jwp_drop(uint32_t first, uint32_t last, int state)
         else if (jwp_state[p] == JWP_CODE || state == JWP_NONE) jwp_state[p] = (uint8_t)state;
     }
     if (!dropped) return;
+    pv_drop(first, last);
     __atomic_fetch_add(&jwp_gen, 1, __ATOMIC_RELEASE);
     jit_wx(1);
     for (size_t k = 0; k < jwp_count;) {
@@ -5934,6 +5951,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
     int poly = wp && fx_uops && !fx_ask && (b->jfx & JFX_POLY);
     uint32_t *miss = NULL;
     if (poly) b->jwide = arriving = 0;
+    if (wp) pv_function(b->start);
     jit_lz_plan(j, b, n);
     j_dep_plan(j, b, n);
     jit_wx(1);
@@ -6927,6 +6945,8 @@ static void jit_init(void)
     sysctlbyname("hw.optional.arm.FEAT_LSE2", &lse2, &length, NULL, 0);
     jit_order = lrcpc2 && lse2 && !(order && !strcmp(order, "0"));
     jit_order_always = order && !strcmp(order, "1");
+    const char *private = getenv("S32_ORDER_PRIVATE");
+    jit_private = !(private && !strcmp(private, "0"));
     const char *th = getenv("S32_JIT_THRESHOLD");
     jit_threshold = th ? (uint32_t)strtoul(th, NULL, 0) : 0;
     const char *dump = getenv("S32_JIT_DUMP");
