@@ -8,16 +8,22 @@
      locals     [ebp - n]: those below the lowest one whose address is taken, since objects extend upwards
      arguments  [ebp + 8 + n], which the caller wrote: all of them, if no address among them is taken
      outgoing   [esp + n]: those below every slot that the function reaches through ebp, or all if no address is taken
-   An address computed with an index, or from esp, gives up its groups. What cannot be followed (a jump through a table
-   that is not understood, ebp put to other use) gives up the function. Accesses with an index stay ordered, and so does
-   code reached in another way, such as an exception's landing pad.
+   An address computed with an index, or from esp, gives up its groups, but for two things that compilers do:
+     a structure passed by value     lea edi, [esp + n]; ...; rep movs
+       Only the copy uses the address, if every way on from there writes edi before anything reads it.
+     a buffer of variable size       mov r, esp; sub r, size; ...; mov esp, r
+       It lies below everything the function had until then, so its address reaches no local. But [esp] may be the
+       buffer now. An outgoing slot is the thread's own only in space that a sub esp, n just before it has made, with no
+       call and no place that is jumped to in between.
+   What cannot be followed (a jump through a table that is not understood, ebp put to other use) gives up the function.
+   Accesses with an index stay ordered, and so does code reached in another way, such as an exception's landing pad.
 
    An address into the middle of an object counts from there, not from the object's start. A program would have to give
    another thread only such an address, wait in the function for that thread to change a part below it, and use no lock
    or system call for that, to see its accesses out of order. */
 
 enum { PV_SEEN = 1, PV_OWN = 2 };
-enum { PV_CODE_MAX = 65536, PV_WORK_MAX = 4096 };
+enum { PV_CODE_MAX = 65536, PV_WORK_MAX = 4096, PV_SPANS = 64, PV_WALK_MAX = 1024 };
 
 struct pv_function {
     uint32_t low, high;
@@ -85,7 +91,20 @@ struct pv_scan {
     unsigned nwork;
     unsigned nseen;
     uint8_t bitmap[2 * PV_CODE_MAX / 8]; /* around the entry */
+    uint8_t target[2 * PV_CODE_MAX / 8]; /* what jumps go to */
+    uint8_t walked[2 * PV_CODE_MAX / 8];
     uint32_t origin;
+    int buffer;             /* it makes one of variable size */
+    uint32_t buffer_end;    /* the mov esp, r of the one at hand */
+    struct {
+        uint32_t from, to;
+    } spans[PV_SPANS];      /* code that was taken to run from its start */
+    unsigned nspans;
+};
+
+/* an instruction; since: the one that began to make the space above esp that it reads or writes, or 0 */
+struct pv_code {
+    uint32_t eip, since;
 };
 
 static int pv_visit(struct pv_scan *s, uint32_t eip)
@@ -143,8 +162,140 @@ static int pv_table(struct pv_scan *s, const struct insn *in)
 }
 
 enum { PV_GO, PV_STOP, PV_FAIL };
+enum { PV_APART, PV_WRITES, PV_READS };
 
-static int pv_step(struct pv_scan *s, const struct insn *in)
+/* what an instruction does with register r (not esp or ebp): nothing, only write all of it, or anything else */
+static int pv_uses(const struct insn *in, unsigned r)
+{
+    unsigned op = in->op;
+    int whole = !(in->pfx & PFX_66);
+    if (in->has_modrm) {
+        int registers = pv_registers(in), memory = in->mod != 3;
+        if (registers < 0 || (memory && (in->base == r || in->index == r))) return PV_READS;
+        int reg = registers & 1 && in->reg == r, rm = registers & 2 && !memory && in->rm == r;
+        if (!reg && !rm) return PV_APART;
+        if (reg && rm) return whole && (op == 0x31 || op == 0x33) ? PV_WRITES : PV_READS;
+        if (reg) return whole && (op == 0x8b || op == 0x8d || op == 0x1b6 || op == 0x1b7 || op == 0x1be || op == 0x1bf) ? PV_WRITES : PV_READS;
+        return whole && (op == 0x89 || op == 0xc7) ? PV_WRITES : PV_READS;
+    }
+    if (op >= 0x40 && op <= 0x5f) return (op & 7) != r ? PV_APART : op >= 0x58 && whole ? PV_WRITES : PV_READS;
+    if (op >= 0x91 && op <= 0x97) return (op & 7) == r || r == R_EAX ? PV_READS : PV_APART;
+    if (op >= 0xb8 && op <= 0xbf) return (op & 7) != r ? PV_APART : whole ? PV_WRITES : PV_READS;
+    if (op >= 0xb0 && op <= 0xb7) return (op & 3) == r ? PV_READS : PV_APART;
+    if (op == 0x90 || op == 0x9b || op == 0xfc || op == 0x68 || op == 0x6a) return PV_APART;
+    /* the rest has registers of its own: strings, eax, ecx and edx */
+    if (r != R_EDI || (op >= 0xa4 && op <= 0xa7) || op == 0xaa || op == 0xab || op == 0xae || op == 0xaf || op == 0x60) return PV_READS;
+    return PV_APART;
+}
+
+static int pv_jumps(unsigned op)
+{
+    return (op >= 0x70 && op <= 0x7f) || (op >= 0x180 && op <= 0x18f) || (op >= 0xe0 && op <= 0xe3) || op == 0xeb || op == 0xe9;
+}
+
+/* whether an instruction neither leaves the straight line nor touches esp */
+static int pv_straight(const struct insn *in)
+{
+    unsigned op = in->op;
+    if (!in->has_modrm) return (op >= 0xb0 && op <= 0xbf) || op == 0x90 || op == 0xfc || (op >= 0x40 && op <= 0x4f && op != 0x44 && op != 0x4c);
+    int registers = pv_registers(in);
+    if (registers < 0 || op == 0xff || op == 0x8f) return 0;
+    return !(registers & 1 && in->reg == R_ESP) && !(registers & 2 && in->mod == 3 && in->rm == R_ESP);
+}
+
+static int pv_span(struct pv_scan *s, uint32_t from, uint32_t to)
+{
+    if (s->nspans == PV_SPANS) return 0;
+    s->spans[s->nspans].from = from;
+    s->spans[s->nspans++].to = to;
+    return 1;
+}
+
+/* whether a jump goes into the code after from, up to the instruction at to */
+static int pv_entered(const struct pv_scan *s, uint32_t from, uint32_t to)
+{
+    for (uint32_t at = from + 1 - s->origin; at <= to - s->origin; ++at)
+        if (at >= 2 * PV_CODE_MAX || s->target[at >> 3] >> (at & 7) & 1) return 1;
+    return 0;
+}
+
+/* whether every way on from eip writes edi before anything reads it */
+static int pv_edi_dead(struct pv_scan *s, uint32_t eip)
+{
+    uint32_t work[64];
+    unsigned nwork = 0, count = 0;
+    memset(s->walked, 0, sizeof(s->walked));
+    work[nwork++] = eip;
+    while (nwork) {
+        eip = work[--nwork];
+        for (;;) {
+            struct insn in;
+            uint32_t at = eip - s->origin;
+            if (at >= 2 * PV_CODE_MAX || ++count > PV_WALK_MAX) return 0;
+            if (s->walked[at >> 3] >> (at & 7) & 1 || pv_entry(eip)) break;
+            s->walked[at >> 3] |= (uint8_t)(1u << (at & 7));
+            if (!pv_readable(eip) || interp_decode(eip, &in) <= 0) return 0;
+            if (in.op == 0xcc || in.op == 0xf4 || in.op == 0x10b) break;
+            if (pv_jumps(in.op)) {
+                int32_t by = in.imm_size == 1 ? (int8_t)in.imm : (int32_t)in.imm;
+                if (in.imm_size == 2 || nwork == 64) return 0;
+                work[nwork++] = in.next + (uint32_t)by;
+                if (in.op == 0xeb || in.op == 0xe9) break;
+            } else if (in.op != 0xe8) {
+                int uses = pv_uses(&in, R_EDI);
+                if (uses == PV_WRITES) break;
+                if (uses == PV_READS || in.op == 0xc2 || in.op == 0xc3 || (in.op == 0xff && (in.reg == 4 || in.reg == 5))) return 0;
+            }
+            eip = in.next;
+        }
+    }
+    return 1;
+}
+
+/* the lea edi, [esp + n] at eip: whether it is for a copy alone */
+static int pv_copy(struct pv_scan *s, uint32_t eip, const struct insn *lea)
+{
+    uint32_t at = lea->next;
+    if (lea->reg != R_EDI || lea->index != 0xff || lea->pfx) return 0;
+    for (unsigned k = 0; k < 16; ++k) {
+        struct insn in;
+        if (!pv_readable(at) || interp_decode(at, &in) <= 0) return 0;
+        if ((in.op == 0xa4 || in.op == 0xa5) && in.pfx & PFX_F3 && !(in.pfx & PFX_67)) return pv_edi_dead(s, in.next) && pv_span(s, eip, at);
+        if (!pv_straight(&in) || pv_uses(&in, R_EDI) != PV_APART) return 0;
+        at = in.next;
+    }
+    return 0;
+}
+
+/* the mov r, esp before next: whether it begins a buffer of variable size */
+static int pv_buffer(struct pv_scan *s, uint32_t eip, uint32_t next, unsigned r)
+{
+    int less = 0;
+    for (unsigned k = 0; k < 16; ++k) {
+        struct insn in;
+        if (!pv_readable(next) || interp_decode(next, &in) <= 0) return 0;
+        unsigned op = in.op;
+        int into = op == 0x29 || op == 0x89 || op == 0x81 || op == 0x83, from = op == 0x2b || op == 0x8b;
+        if (less && !in.pfx && in.mod == 3 && ((op == 0x89 && in.rm == R_ESP && in.reg == r) || (op == 0x8b && in.reg == R_ESP && in.rm == r))) {
+            s->buffer = 1;
+            s->buffer_end = next;
+            return pv_span(s, eip, next);
+        }
+        if (!pv_straight(&in)) return 0;
+        int uses = pv_uses(&in, r);
+        if (uses != PV_APART) {
+            int sub = !in.pfx && ((into && op != 0x89 && in.mod == 3 && in.rm == r && (op == 0x29 ? in.reg != r : in.reg == 5)) ||
+                                  (from && op == 0x2b && in.reg == r && !(in.mod == 3 && in.rm == r) && in.base != r && in.index != r));
+            int kept = op == 0x89 && in.reg == r && in.mod != 3 && in.base != r && in.index != r;
+            if (sub && !less) less = 1;
+            else if (!kept || !less) return 0;
+        }
+        next = in.next;
+    }
+    return 0;
+}
+
+static int pv_step(struct pv_scan *s, uint32_t eip, const struct insn *in)
 {
     unsigned op = in->op;
     if (in->has_modrm) {
@@ -159,7 +310,7 @@ static int pv_step(struct pv_scan *s, const struct insn *in)
             else if (up) s->args = 0;
             if (in->disp < s->lowest) s->lowest = in->disp;
         } else if (memory && in->base == R_ESP) {
-            if (lea && in->reg != R_ESP) s->locals = s->out = 0;
+            if (lea && in->reg != R_ESP && !pv_copy(s, eip, in)) s->locals = s->out = 0;
             if (lea && in->index != 0xff) s->out = 0;
         }
         int reg = registers & 1 && (in->reg == R_ESP || in->reg == R_EBP);
@@ -172,8 +323,10 @@ static int pv_step(struct pv_scan *s, const struct insn *in)
             } else if ((op == 0x89 && !memory && in->rm == R_ESP && in->reg == R_EBP) ||
                        (op == 0x8b && !memory && in->reg == R_ESP && in->rm == R_EBP)) {
                 /* mov esp, ebp */
+            } else if (eip == s->buffer_end) {
+                /* the buffer is there */
             } else if ((op == 0x89 && in->reg == R_ESP && (memory || in->rm != R_EBP)) || (op == 0x8b && !memory && in->rm == R_ESP && in->reg != R_EBP)) {
-                s->locals = s->out = 0;
+                if (memory || in->pfx || !pv_buffer(s, eip, in->next, op == 0x89 ? in->rm : in->reg)) s->locals = s->out = 0;
             } else if (((op == 0x29 || op == 0x89) && !memory && in->rm == R_ESP) || ((op == 0x2b || op == 0x8b) && in->reg == R_ESP)) {
                 s->locals = s->out = 0;                         /* alloca and its end */
             } else {
@@ -184,7 +337,7 @@ static int pv_step(struct pv_scan *s, const struct insn *in)
         if (op == 0xff && in->reg == 5) return PV_FAIL;
         return PV_GO;
     }
-    if ((op >= 0x70 && op <= 0x7f) || (op >= 0x180 && op <= 0x18f) || (op >= 0xe0 && op <= 0xe3) || op == 0xeb || op == 0xe9) {
+    if (pv_jumps(op)) {
         int32_t by = in->imm_size == 1 ? (int8_t)in->imm : in->imm_size == 4 ? (int32_t)in->imm : 0;
         if (!by && in->imm_size == 2) return PV_FAIL;
         if (s->nwork == PV_WORK_MAX) return PV_FAIL;
@@ -228,15 +381,41 @@ static void pv_prologue(struct pv_scan *s, uint32_t eip)
     }
 }
 
-/* whether the instruction reads or writes a stack slot of its own */
-static int pv_private(const struct pv_scan *s, const struct insn *in)
+/* how much space the instruction leaves above esp that was made just before, *since being where that began */
+static int32_t pv_room(const struct insn *in, uint32_t eip, int32_t room, uint32_t *since)
+{
+    unsigned op = in->op;
+    int32_t more = 0;
+    if ((op == 0x81 || op == 0x83) && in->mod == 3 && in->rm == R_ESP && (in->reg == 0 || in->reg == 5)) {
+        more = op == 0x83 ? (int8_t)in->imm : (int32_t)in->imm;
+        if (more < 0 || more > PV_CODE_MAX || in->pfx) return 0;
+        if (in->reg == 0) more = -more;
+    } else if ((op >= 0x50 && op <= 0x57) || op == 0x68 || op == 0x6a || (op == 0xff && in->reg == 6)) {
+        if (in->pfx & PFX_66) return 0;
+        more = 4;
+    } else if (!pv_straight(in) && !pv_jumps(op)) {
+        return 0;
+    }
+    if (more > 0 && !room) *since = eip;
+    return room + more > 0 && room + more <= PV_CODE_MAX ? room + more : 0;
+}
+
+/* the most bytes at its operand that the instruction reads or writes */
+static int32_t pv_size(const struct insn *in)
+{
+    return in->op < 0xd8 || (in->op >= 0xf0 && in->op < 0x110) || (in->op >= 0x140 && in->op < 0x150) || (in->op >= 0x190 && in->op < 0x1c2) ? 4 : 16;
+}
+
+/* whether the instruction, which may be in space made since the one at since (0: none), reads or writes a stack slot of
+   its own */
+static int pv_private(const struct pv_scan *s, const struct insn *in, uint32_t eip, uint32_t since)
 {
     if (!in->has_modrm || in->mod == 3 || in->index != 0xff || in->op == 0x8d) return 0;
-    int32_t size = in->op < 0xd8 || (in->op >= 0xf0 && in->op < 0x110) || (in->op >= 0x140 && in->op < 0x150) ||
-                   (in->op >= 0x190 && in->op < 0x1c2) ? 4 : 16;
+    int32_t size = pv_size(in);
     if (in->base == R_EBP && in->disp >= 8) return s->args;
     if (in->base == R_EBP) return s->locals && in->disp < 0 && (!s->taken || in->disp + size <= s->taken);
     if (in->base != R_ESP || !s->out || in->disp < 0) return 0;
+    if (s->buffer) return since && !pv_entered(s, since, eip);
     /* a callee that pops 4 bytes itself leaves esp higher until the caller takes them back */
     return (s->locals && !s->taken) || in->disp + size + 4 <= s->lowest - s->esp;
 }
@@ -251,7 +430,7 @@ static void pv_function(uint32_t entry)
         if (table != MAP_FAILED) __atomic_store_n(&pv_pages, table, __ATOMIC_RELEASE);
     }
     struct pv_scan *s = pv_pages && !pv_at(entry) ? calloc(1, sizeof(*s)) : NULL;
-    uint32_t *seen = s ? malloc(PV_CODE_MAX * sizeof(*seen)) : NULL;
+    struct pv_code *seen = s ? malloc(PV_CODE_MAX * sizeof(*seen)) : NULL;
     if (!seen) goto out;
     s->locals = s->args = s->out = 1;
     s->low = s->high = entry;
@@ -259,11 +438,12 @@ static void pv_function(uint32_t entry)
     pv_prologue(s, entry + 3);
     int state = PV_GO;
     /* the push and the mov of the prologue are left out, since they are what makes the frame */
-    seen[s->nseen++] = entry;
+    seen[s->nseen++] = (struct pv_code){entry, 0};
     pv_visit(s, entry);
     s->work[s->nwork++] = entry + 3;
     while (s->nwork && state != PV_FAIL) {
-        uint32_t eip = s->work[--s->nwork];
+        uint32_t eip = s->work[--s->nwork], since = 0;
+        int32_t room = 0;
         for (state = PV_GO; state == PV_GO;) {
             struct insn in;
             int first = pv_visit(s, eip);
@@ -272,10 +452,17 @@ static void pv_function(uint32_t entry)
                 state = PV_FAIL;
                 break;
             }
-            seen[s->nseen++] = eip;
+            int made = in.has_modrm && in.mod != 3 && in.base == R_ESP && in.disp >= 0 && in.disp + pv_size(&in) <= room;
+            seen[s->nseen++] = (struct pv_code){eip, made ? since : 0};
+            room = pv_room(&in, eip, room, &since);
             if (eip < s->low) s->low = eip;
             if (eip > s->high) s->high = eip;
-            state = pv_step(s, &in);
+            unsigned before = s->nwork;
+            state = pv_step(s, eip, &in);
+            for (unsigned k = before; k < s->nwork; ++k) {
+                uint32_t at = s->work[k] - s->origin;
+                if (at < 2 * PV_CODE_MAX) s->target[at >> 3] |= (uint8_t)(1u << (at & 7));
+            }
             eip = in.next;
         }
     }
@@ -287,11 +474,14 @@ static void pv_function(uint32_t entry)
         pv_cap = cap;
     }
     pv_functions[pv_count++] = (struct pv_function){s->low, s->high};
+    for (unsigned k = 0; k < s->nspans; ++k)
+        if (pv_entered(s, s->spans[k].from, s->spans[k].to)) s->locals = s->out = 0;
     if (state == PV_FAIL) s->nseen = 1;
     for (unsigned k = 0; k < s->nseen; ++k) {
         struct insn in;
-        unsigned flags = PV_SEEN | (state != PV_FAIL && interp_decode(seen[k], &in) > 0 && pv_private(s, &in) ? PV_OWN : 0), have = pv_at(seen[k]);
-        pv_put(seen[k], have ? flags & have : flags);
+        uint32_t eip = seen[k].eip;
+        unsigned flags = PV_SEEN | (state != PV_FAIL && interp_decode(eip, &in) > 0 && pv_private(s, &in, eip, seen[k].since) ? PV_OWN : 0), have = pv_at(eip);
+        pv_put(eip, have ? flags & have : flags);
     }
 out:
     pthread_mutex_unlock(&pv_lock);

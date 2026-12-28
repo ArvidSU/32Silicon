@@ -1,0 +1,9 @@
+the start of a buffer: 0 stale
+after a jump past the space: 0 stale
+after a call that takes it: 0 stale
+a buffer around a variable: 0 stale
+a variable above a buffer: 0 stale
+a variable above a copy: 0 stale
+a copy used later: 0 stale
+a copy used before: 0 stale
+by value: 711acc88 1
