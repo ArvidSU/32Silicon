@@ -48,6 +48,7 @@ enum {
     SP_CODE_VALUES,
     SP_PERFORM,
     SP_REDRAW,
+    SP_UNCOVER,
 };
 
 struct parg {
@@ -215,6 +216,10 @@ static const struct special specials[] = {
     {"setNeedsDisplayInRect:", SP_REDRAW, 0, -1, NULL},
     {"display", SP_REDRAW, 0, -1, NULL},
     {"displayRect:", SP_REDRAW, 0, -1, NULL},
+    {"setHidden:", SP_UNCOVER, 0, -1, NULL},
+    {"removeFromSuperview", SP_UNCOVER, 0, -1, NULL},
+    {"setContentView:", SP_UNCOVER, 0, -1, NULL},
+    {"subviews", SP_REPLACE, 0, -1, "s32_guestSubviews"},
     {"flushWindow", SP_REPLACE, 0, -1, "s32_guestFlushWindow"},
     {"windowRef", SP_REPLACE, 0, -1, "s32_guestWindowRef"},
     {"imageRepWithContentsOfFile:", SP_REPLACE, 0, -1, "s32_guestImageRepWithContentsOfFile:"},
@@ -227,6 +232,7 @@ static const struct special specials[] = {
     {"initWithCGImage:", SP_REPLACE, 0, -1, "s32_guestInitWithCGImage:"},
     {"initWithFocusedViewRect:", SP_REPLACE, 0, -1, "s32_guestInitWithFocusedViewRect:"},
     {"lockFocus", SP_REPLACE, 0, -1, "s32_guestLockFocus"},
+    {"lockFocusIfCanDraw", SP_REPLACE, 0, -1, "s32_guestLockFocusIfCanDraw"},
     {"unlockFocus", SP_REPLACE, 0, -1, "s32_guestUnlockFocus"},
     {"lockFocusFlipped:", SP_REPLACE, 0, -1, "s32_guestLockFocusFlipped:"},
     {"unarchiveObjectWithData:", SP_REPLACE, 0, -1, "s32_guestUnarchive:"},
@@ -1604,6 +1610,20 @@ static id system_file_argument(id value)
 }
 
 static int needs_main_thread(id target, SEL sel);
+
+static void surface_redraw(id target, const NSRect *rect)
+{
+    if ([target isKindOfClass:[NSView class]] && s32_window_has_surface([target window])) {
+        uint32_t unused = 0;
+        SEL draw = @selector(drawRect:);
+        if (!guest_method_for(target, draw, &unused) && objc_native_imp(target, draw) != [NSView instanceMethodForSelector:draw]) {
+            s32_window_surface_uncover(target, rect);
+            return;
+        }
+    }
+    s32_window_surface_redraw(target, rect);
+}
+
 static int handle_special(struct gcall *c, struct plan *p, id target, Class start, SEL sel, uint32_t self,
                           uint32_t args, uint32_t hidden, int stret)
 {
@@ -1851,10 +1871,15 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             float r[4];
             memcpy(r, g2h(args), sizeof(r));
             NSRect rect = NSMakeRect(r[0], r[1], r[2], r[3]);
-            s32_window_surface_redraw(target, &rect);
+            surface_redraw(target, &rect);
         } else if (sel != @selector(setNeedsDisplay:) || (uint8_t)gr32(args)) {
-            s32_window_surface_redraw(target, NULL);
+            surface_redraw(target, NULL);
         }
+        return 0;
+    case SP_UNCOVER:
+        if ([target isKindOfClass:[NSWindow class]]) s32_window_surface_uncover([target contentView], NULL);
+        else if ([target isKindOfClass:[NSView class]] && (sel != @selector(setHidden:) || (uint8_t)gr32(args)))
+            s32_window_surface_uncover(target, NULL);
         return 0;
     case SP_REPLACE:
         if (!p->replacement || ![target respondsToSelector:p->replacement]) return 0;

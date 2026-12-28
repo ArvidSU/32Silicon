@@ -1,0 +1,16 @@
+before painting: blue
+focus on the view 1, context 1, to the screen 1
+focus after 0
+painted, not flushed: red 
+above the painting: blue
+clipped to the view: blue
+top of a flipped view: green 
+bottom of a flipped view: blue
+read back while painting: green
+painted again: green 
+inner view: red 
+outer view after it: red 
+drawn again: blue
+not drawn again: red 
+subviews 2
+view taken away: blue

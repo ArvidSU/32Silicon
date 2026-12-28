@@ -245,7 +245,10 @@ static BOOL snapshot(NSImageRep *rep)
     BOOL flip = context && objc_getAssociatedObject(context, &upside_down);
     Class class = object_getClass(self);
     NSInteger width = (NSInteger)ceil(rect.size.width), height = (NSInteger)ceil(rect.size.height);
+    NSGraphicsContext *beneath = s32_window_surface_beneath([view window]);
+    if (beneath) [NSGraphicsContext setCurrentContext:beneath];
     NSBitmapImageRep *rep = ((id (*)(id, SEL, NSRect))init)(self, @selector(initWithFocusedViewRect:), rect);
+    if (beneath) [NSGraphicsContext setCurrentContext:context];
     if (class != [NSBitmapImageRep class] || width <= 0 || height <= 0) return rep;
     BOOL covered = s32_window_has_surface([view window]);
     if (rep && !covered && !flip && [rep bitsPerSample] == 8 && [rep pixelsWide] == width && [rep pixelsHigh] == height) return rep;
@@ -259,7 +262,9 @@ static BOOL snapshot(NSImageRep *rep)
         NSBitmapImageRep *shown = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:width pixelsHigh:height
             bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
             bytesPerRow:width * 4 bitsPerPixel:32] autorelease];
-        [view cacheDisplayInRect:rect toBitmapImageRep:shown];
+        NSView *all = covered ? [[view window] contentView] : view; /* the surface is in the content view */
+        if (![view isDescendantOf:all]) all = view;
+        [all cacheDisplayInRect:[view convertRect:rect toView:all] toBitmapImageRep:shown];
         NSColor *behind = [[view window] isOpaque] ? [[view window] backgroundColor] : nil;
         plain = drawn_rep(width, height, NO, ^(NSRect all) {
             if (behind) {

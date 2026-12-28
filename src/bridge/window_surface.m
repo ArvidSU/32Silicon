@@ -3,24 +3,27 @@
 #import <objc/runtime.h>
 
 #include "window_surface.h"
+#include "objc_internal.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
 
 enum { STALE_MAX = 32 };
 
-/* What a program draws straight into a window, not from drawRect:. It covers what the views drew until a view draws there again. */
+/* What a program draws straight into a window, or into a view it locked focus on, not from drawRect:. It covers what the views drew until a view draws there again. */
 @interface S32WindowSurface : NSObject {
 @public
     NSMutableData *memory;
     uint32_t *pixels;
     int width, height;
     NSWindow *window;
+    id held; /* the window, weakly */
     NSView *view;
     CALayer *layer;
     NSGraphicsContext *own;
     NSRect stale[STALE_MAX];
     int stale_count;
+    _Atomic int waiting; /* painted, and not presented yet */
 }
 @end
 
@@ -46,6 +49,12 @@ enum { STALE_MAX = 32 };
     CGImageRef image = (CGImageRef)[shown contents];
     if (image) CGContextDrawImage([[NSGraphicsContext currentContext] CGContext], CGRectMake(0, 0, CGImageGetWidth(image), CGImageGetHeight(image)), image);
 }
+- (void)setFrameSize:(NSSize)size
+{
+    NSSize old = [self frame].size;
+    [super setFrameSize:size];
+    if ([self superview] && !NSEqualSizes(old, size)) s32_window_surface_redraw([self superview], NULL);
+}
 - (BOOL)mouseDownCanMoveWindow { return [[self superview] mouseDownCanMoveWindow]; }
 @end
 
@@ -70,6 +79,7 @@ static char surface_key, screen_key;
         if (d->surface == self) d->surface = nil;
     }
     pthread_mutex_unlock(&lock);
+    objc_storeWeak(&held, nil);
     [view removeFromSuperview];
     [view release];
     [layer release];
@@ -97,6 +107,7 @@ static S32WindowSurface *surface_for(NSWindow *window)
         s->memory = [[NSMutableData alloc] initWithLength:(NSUInteger)s->width * (NSUInteger)s->height * 4];
         s->pixels = [s->memory mutableBytes];
         s->window = window;
+        objc_storeWeak(&s->held, window);
         if (!s->pixels) return nil;
         s->layer = [[CALayer alloc] init];
         [s->layer setMagnificationFilter:kCAFilterNearest];
@@ -122,7 +133,7 @@ static void context_gone(void *info, void *data)
     free(old);
 }
 
-static NSGraphicsContext *context_for(NSWindow *window)
+static NSGraphicsContext *context_for(NSWindow *window, NSView *view)
 {
     S32WindowSurface *s = surface_for(window);
     struct drawn_context *d = s ? calloc(1, sizeof(*d)) : NULL;
@@ -142,7 +153,13 @@ static NSGraphicsContext *context_for(NSWindow *window)
     d->next = contexts;
     contexts = d;
     pthread_mutex_unlock(&lock);
-    NSGraphicsContext *g = [NSGraphicsContext graphicsContextWithCGContext:d->context flipped:NO];
+    if (view) {
+        NSPoint o = [view convertPoint:NSZeroPoint toView:nil], x = [view convertPoint:NSMakePoint(1, 0) toView:nil],
+                y = [view convertPoint:NSMakePoint(0, 1) toView:nil];
+        CGContextConcatCTM(d->context, CGAffineTransformMake(x.x - o.x, x.y - o.y, y.x - o.x, y.y - o.y, o.x, o.y));
+        CGContextClipToRect(d->context, [view visibleRect]);
+    }
+    NSGraphicsContext *g = [NSGraphicsContext graphicsContextWithCGContext:d->context flipped:view && [view isFlipped]];
     CGContextRelease(d->context);
     objc_setAssociatedObject(g, &screen_key, @"", OBJC_ASSOCIATION_RETAIN);
     return g;
@@ -171,8 +188,24 @@ static void release_copy(void *info, const void *data, size_t size)
     free((void *)(uintptr_t)data);
 }
 
+/* A program may lock focus only to set up OpenGL, or to read the view. */
+static BOOL painted(S32WindowSurface *s)
+{
+    if (s->view) return YES;
+    NSSize size = [s->window frame].size;
+    int width = MIN((int)ceil(size.width), s->width), height = MIN((int)ceil(size.height), s->height);
+    for (int y = s->height - height; y < s->height; ++y) {
+        const uint32_t *row = s->pixels + (size_t)y * (size_t)s->width;
+        for (int x = 0; x < width; ++x)
+            if (row[x]) return YES;
+    }
+    return NO;
+}
+
 static void present(S32WindowSurface *s)
 {
+    atomic_store(&s->waiting, 0);
+    if (!painted(s)) return;
     if ([NSThread isMainThread]) place(s);
     else if (!s->view) dispatch_async(dispatch_get_main_queue(), ^{ place(s); });
     NSRect frame = [s->window frame], content = [s->window contentRectForFrameRect:frame];
@@ -197,6 +230,15 @@ static void present(S32WindowSurface *s)
     CGImageRelease(image);
     CGColorSpaceRelease(space);
     CGDataProviderRelease(provider);
+}
+
+/* Until the program flushes, 10.6 showed what was painted when the run loop next went round. */
+static void present_later(S32WindowSurface *s)
+{
+    if (atomic_exchange(&s->waiting, 1)) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (objc_loadWeak(&s->held) && atomic_load(&s->waiting)) present(s);
+    });
 }
 
 static S32WindowSurface *surface_drawn_by(CGContextRef context)
@@ -231,7 +273,8 @@ CGRect s32_window_surface_clip(CGContextRef context, CGRect clip)
 
 BOOL s32_window_has_surface(NSWindow *window)
 {
-    return atomic_load_explicit(&surfaces, memory_order_relaxed) && surface_of(window);
+    S32WindowSurface *s = atomic_load_explicit(&surfaces, memory_order_relaxed) ? surface_of(window) : nil;
+    return s && s->view;
 }
 
 static NSRect in_window(NSView *view, NSRect r)
@@ -261,6 +304,15 @@ static void erase(S32WindowSurface *s, NSRect r)
         memset(s->pixels + (size_t)(s->height - 1 - y) * (size_t)s->width + left, 0, (size_t)(right - left) * 4);
 }
 
+/* The part of a view that goes away, or that AppKit draws and no drawRect: of the program's announces */
+void s32_window_surface_uncover(NSView *view, const NSRect *rect)
+{
+    if (!s32_window_has_surface([view window])) return;
+    S32WindowSurface *s = surface_of([view window]);
+    erase(s, in_window(view, rect ? *rect : [view bounds]));
+    present_later(s);
+}
+
 /* AppKit now redraws views on its own, even for a plain lockFocus, so only what the program asked for goes away. */
 void s32_window_surface_view_draws(NSView *view, NSRect dirty)
 {
@@ -282,7 +334,7 @@ void s32_window_surface_view_draws(NSView *view, NSRect dirty)
 }
 
 @implementation NSGraphicsContext (S32WindowSurface)
-+ (id)s32_guestGraphicsContextWithWindow:(NSWindow *)window { return window ? context_for(window) : nil; }
++ (id)s32_guestGraphicsContextWithWindow:(NSWindow *)window { return window ? context_for(window, nil) : nil; }
 
 - (BOOL)s32_guestIsDrawingToScreen
 {
@@ -296,12 +348,104 @@ void s32_window_surface_view_draws(NSView *view, NSRect dirty)
 }
 @end
 
+struct focus {
+    NSView *view;
+    NSGraphicsContext *context, *beneath; /* no context when AppKit was already drawing */
+    struct focus *next;
+};
+
+static __thread struct focus *focus;
+
+static void end_focus(void)
+{
+    struct focus *f = focus;
+    focus = f->next;
+    [f->context release];
+    [f->beneath release];
+    free(f);
+}
+
+static void begin_focus(NSView *view, BOOL drawing)
+{
+    struct focus *f = calloc(1, sizeof(*f));
+    if (!f) return;
+    f->view = view;
+    f->next = focus;
+    focus = f;
+    if (drawing || ![view window] || [view isKindOfClass:[NSOpenGLView class]]) return;
+    f->context = [context_for([view window], view) retain];
+    if (!f->context) return;
+    f->beneath = [[NSGraphicsContext currentContext] retain];
+    [NSGraphicsContext setCurrentContext:f->context];
+}
+
+/* Whether AppKit has a view drawing, rather than the program having locked focus */
+static BOOL appkit_draws(void)
+{
+    if (![NSView focusView]) {
+        while (focus) end_focus(); /* left by an exception */
+        return NO;
+    }
+    return !focus || !focus->context;
+}
+
+/* The context to read the window with while the program has focus locked, nil otherwise */
+NSGraphicsContext *s32_window_surface_beneath(NSWindow *window)
+{
+    S32WindowSurface *s = atomic_load_explicit(&surfaces, memory_order_relaxed) ? surface_of(window) : nil;
+    if (!s) return nil;
+    BOOL locked = focus && focus->context && [NSGraphicsContext currentContext] == focus->context;
+    if (locked || atomic_load(&s->waiting)) present(s);
+    return locked ? focus->beneath : nil;
+}
+
+@implementation NSView (S32WindowSurface)
+- (void)s32_guestLockFocus
+{
+    BOOL drawing = appkit_draws();
+    ((void (*)(id, SEL))objc_native_imp(self, @selector(lockFocus)))(self, @selector(lockFocus));
+    begin_focus(self, drawing);
+}
+
+- (BOOL)s32_guestLockFocusIfCanDraw
+{
+    BOOL drawing = appkit_draws();
+    if (!((BOOL (*)(id, SEL))objc_native_imp(self, @selector(lockFocusIfCanDraw)))(self, @selector(lockFocusIfCanDraw))) return NO;
+    begin_focus(self, drawing);
+    return YES;
+}
+
+- (void)s32_guestUnlockFocus
+{
+    if (focus && focus->view == self) {
+        if (focus->context) {
+            [NSGraphicsContext setCurrentContext:focus->beneath];
+            S32WindowSurface *s = surface_of([self window]);
+            if (s) present_later(s);
+        }
+        end_focus();
+    }
+    ((void (*)(id, SEL))objc_native_imp(self, @selector(unlockFocus)))(self, @selector(unlockFocus));
+}
+
+- (NSArray *)s32_guestSubviews
+{
+    NSArray *all = ((id (*)(id, SEL))objc_native_imp(self, @selector(subviews)))(self, @selector(subviews));
+    if (!atomic_load_explicit(&surfaces, memory_order_relaxed)) return all;
+    S32WindowSurface *s = surface_of([self window]);
+    if (!s || !s->view || [s->view superview] != self) return all;
+    NSMutableArray *own = [[all mutableCopy] autorelease];
+    [own removeObjectIdenticalTo:s->view];
+    return own;
+}
+@end
+
 @implementation NSWindow (S32WindowSurface)
 - (id)s32_guestGraphicsContext
 {
     S32WindowSurface *s = surface_for(self);
     if (!s) return nil;
-    if (!s->own) s->own = [context_for(self) retain];
+    if (!s->own) s->own = [context_for(self, nil) retain];
     return s->own;
 }
 
