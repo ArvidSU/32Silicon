@@ -307,18 +307,21 @@ void mgl_glGetProgramivARB(GLenum target, GLenum pname, GLint *out)
     }
 }
 
-static int finite4(const GLfloat *v)
+/* Puts n vectors in place and says whether any of them is new: games send most of them unchanged for every draw. */
+static int store(GLfloat (*dst)[4], const GLfloat *v, GLsizei n)
 {
-    return isfinite(v[0]) && isfinite(v[1]) && isfinite(v[2]) && isfinite(v[3]);
-}
-
-static void store(GLfloat dst[4], const GLfloat *v)
-{
-    if (finite4(v)) {
-        memcpy(dst, v, sizeof(GLfloat) * 4);
-        return;
+    int changed = 0;
+    for (GLsizei k = 0; k < n; ++k) {
+        uint32_t from[4], old[4];
+        memcpy(from, v + 4 * k, 16);
+        memcpy(old, dst[k], 16);
+        if (!((from[0] ^ old[0]) | (from[1] ^ old[1]) | (from[2] ^ old[2]) | (from[3] ^ old[3]))) continue;
+        for (int c = 0; c < 4; ++c)
+            if ((from[c] & 0x7f800000u) == 0x7f800000u) from[c] = 0;
+        memcpy(dst[k], from, 16);
+        changed = 1;
     }
-    for (int k = 0; k < 4; ++k) dst[k] = isfinite(v[k]) ? v[k] : 0.0f;
+    return changed;
 }
 
 static GLuint limit(int stage, int local)
@@ -341,8 +344,7 @@ static void env_params(GLenum target, GLuint index, GLsizei count, const GLfloat
         return;
     }
     struct mgl_arb *a = arb_of(ctx);
-    for (GLsizei k = 0; k < count; ++k) store(a->env[s][index + (GLuint)k], v + 4 * k);
-    ++a->env_serial[s];
+    if (store(a->env[s] + index, v, count)) ++a->env_serial[s];
 }
 
 static void local_params(GLenum target, GLuint index, GLsizei count, const GLfloat *v)
@@ -367,8 +369,7 @@ static void local_params(GLenum target, GLuint index, GLsizei count, const GLflo
         memset(p->local + p->nlocal, 0, sizeof(*p->local) * (size_t)(size - p->nlocal));
         p->nlocal = size;
     }
-    for (GLsizei k = 0; k < count; ++k) store(p->local[index + (GLuint)k], v + 4 * k);
-    ++p->local_serial;
+    if (store(p->local + index, v, count)) ++p->local_serial;
 }
 
 void mgl_glProgramEnvParameter4fARB(GLenum t, GLuint i, GLfloat x, GLfloat y, GLfloat z, GLfloat w)
