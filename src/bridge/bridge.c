@@ -605,7 +605,7 @@ const char *bridge_current_name(const struct gcall *c)
     return bridge_name(c->id);
 }
 
-static uint64_t *profile_counts;
+static uint64_t *profile_counts, *wait_counts; /* wait_counts: calls that waited for the gl worker */
 
 static bridge_leaf_fn find_leaf(const struct bridge_leaf *leaves, unsigned count, bridge_fn fn)
 {
@@ -655,40 +655,56 @@ uint64_t (*bridge_wide_leaf(uint32_t id))(const uint32_t *args)
     return NULL;
 }
 
-static int compare_counts(const void *a, const void *b)
+static int compare_counts(void *counts, const void *a, const void *b)
 {
-    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
-    return profile_counts[y] > profile_counts[x] ? 1 : profile_counts[y] < profile_counts[x] ? -1 : 0;
+    uint64_t x = ((uint64_t *)counts)[*(const uint32_t *)a], y = ((uint64_t *)counts)[*(const uint32_t *)b];
+    return y > x ? 1 : y < x ? -1 : 0;
 }
+
+struct profile {
+    uint64_t *counts;
+    double period;
+    const char *title;
+};
 
 static void *profile_main(void *opaque)
 {
-    double period = *(double *)opaque;
+    struct profile profile = *(struct profile *)opaque;
+    uint64_t *counts = profile.counts;
+    double period = profile.period;
     free(opaque);
     for (unsigned round = 1;; ++round) {
         usleep((useconds_t)(period * 1e6));
         uint32_t count = __atomic_load_n(&stub_count, __ATOMIC_ACQUIRE);
         uint32_t *order = malloc(sizeof(uint32_t) * (count ? count : 1));
         for (uint32_t k = 0; k < count; ++k) order[k] = k;
-        qsort(order, count, sizeof(uint32_t), compare_counts);
-        fprintf(stderr, "32silicon: import profile after %.1f s:\n", period * round);
-        for (uint32_t k = 0; k < count && k < 25 && profile_counts[order[k]]; ++k) {
-            fprintf(stderr, "  %10llu  %s\n", (unsigned long long)profile_counts[order[k]], stubs[order[k]].name);
+        qsort_r(order, count, sizeof(uint32_t), counts, compare_counts);
+        fprintf(stderr, "32silicon: %s after %.1f s:\n", profile.title, period * round);
+        for (uint32_t k = 0; k < count && k < 25 && counts[order[k]]; ++k) {
+            fprintf(stderr, "  %10llu  %s\n", (unsigned long long)counts[order[k]], stubs[order[k]].name);
         }
         free(order);
     }
     return NULL;
 }
 
+static uint64_t *start_counting(const char *variable, const char *title)
+{
+    const char *text = getenv(variable);
+    if (!text || atof(text) <= 0) return NULL;
+    struct profile *profile = malloc(sizeof(*profile));
+    uint64_t *counts = profile->counts = calloc(STUB_CAPACITY, sizeof(*counts));
+    profile->period = atof(text);
+    profile->title = title;
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, profile_main, profile) == 0) pthread_detach(thread);
+    return counts;
+}
+
 static void start_profile(void)
 {
-    const char *text = getenv("S32_IMPORT_PROFILE");
-    if (!text || atof(text) <= 0) return;
-    profile_counts = calloc(STUB_CAPACITY, sizeof(*profile_counts));
-    double *period = malloc(sizeof(double));
-    *period = atof(text);
-    pthread_t thread;
-    if (pthread_create(&thread, NULL, profile_main, period) == 0) pthread_detach(thread);
+    profile_counts = start_counting("S32_IMPORT_PROFILE", "import profile");
+    wait_counts = start_counting("S32_MGL_WAITS", "calls that waited for the gl worker");
 }
 
 static void __attribute__((noinline)) dispatch_special(uint32_t id, struct gcall *c)
@@ -712,6 +728,7 @@ static void __attribute__((noinline)) dispatch_special(uint32_t id, struct gcall
         if (stubs[id].gl == GL_DRAWS) s32_host->gl_drawn();
         else s32_gl_changed();
     }
+    if (__builtin_expect(wait_counts != NULL, 0) && post) __atomic_fetch_add(&wait_counts[id], 1, __ATOMIC_RELAXED);
     if (__builtin_expect(profile_counts != NULL, 0)) __atomic_fetch_add(&profile_counts[id], 1, __ATOMIC_RELAXED);
     if (__builtin_expect(stubs[id].traced, 0) && s32_trace_gate) {
         fprintf(stderr, "32silicon: call %s(%08x, %08x, %08x, %08x, %08x) from 0x%08x\n", stubs[id].name, c->args[0],

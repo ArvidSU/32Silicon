@@ -67,7 +67,13 @@ as Apple's multithreaded engine did. The worker gets them in pieces of 128 KB, s
 that it sleeps most of the time and leaves the fast cores to the game. It also
 presents, with the game at most one frame ahead of it. A buffer that is emptied
 and mapped gets new memory on the game's thread, so refilling it waits for nobody.
-A call waits for the worker only if it returns something, or takes data of unknown size. `S32_MGL_THREADED=0` keeps everything on
+The same holds for `glMapBufferRange` with an invalidating or unsynchronized
+mapping, and any number of buffers can be mapped at once.
+A call waits for the worker only if it returns something, or takes data of unknown
+size. A game that waits too often for the worker to be worth it (more than a few
+times a frame, for example while it loads) gets its calls run directly for 32 frames,
+then for twice as long each time, up to 4,096. `S32_MGL_WAITS=5` prints every five
+seconds which calls waited and how often. `S32_MGL_THREADED=0` keeps everything on
 the game's thread, `=1` gives every context a worker that only encodes Metal
 commands, and `=2` runs every context's GL calls on a worker. `S32_MGL_SHADER_CACHE`
 moves (or with `0` turns off) the translation cache in

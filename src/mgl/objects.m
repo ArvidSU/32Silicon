@@ -1,3 +1,4 @@
+#include <stdatomic.h>
 #include "fixed.h"
 
 #include <IOSurface/IOSurface.h>
@@ -198,6 +199,14 @@ static struct dead_storage *find_storage(struct mgl_ctx *ctx, GLsizeiptr size)
     return d;
 }
 
+static void tell(struct mgl_buffer *b)
+{
+    b->told.memory = b->data;
+    b->told.size = b->size;
+    b->told.at = SIZE_MAX;
+    b->told.mapped = b->mapped;
+}
+
 void mgl_buffer_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, GLsizeiptr size)
 {
     mgl_buffer_resolve(ctx, b, 0);
@@ -207,8 +216,10 @@ void mgl_buffer_storage(struct mgl_ctx *ctx, struct mgl_buffer *b, GLsizeiptr si
     struct dead_storage *d = find_storage(ctx, size);
     if (d) {
         put_storage(b, d);
+        tell(b);
         return;
     }
+    tell(b);
     mgl_log("out of guest memory for a %ld-byte buffer", (long)size);
     mgl_error(ctx, GL_OUT_OF_MEMORY);
 }
@@ -240,22 +251,26 @@ void mgl_w_give_storage(struct mgl_ctx *ctx, GLenum target, GLsizeiptr size, GLe
     b->size = size;
     b->mapped = 0;
     ++b->version;
-    b->usage = usage;
+    if (usage) b->usage = usage;
     ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_UNIFORMS;
     if (b->bindable) ctx->dirty |= MGL_DIRTY_PIPELINE;
 }
 
-void mgl_w_map(struct mgl_ctx *ctx, GLenum target, int mapped)
+void mgl_w_map(struct mgl_ctx *ctx, GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access)
 {
     struct mgl_buffer *b = mgl_bound_buffer(ctx, target);
     if (!b) return;
-    if (mapped) {
-        ++b->version;
-        b->map_access = GL_MAP_WRITE_BIT;
-        b->map_offset = 0;
-        b->map_length = b->size;
-    }
-    b->mapped = mapped;
+    ++b->version;
+    b->map_access = access;
+    b->map_offset = offset;
+    b->map_length = length;
+    b->mapped = 1;
+}
+
+void mgl_w_unmap(struct mgl_ctx *ctx, GLenum target)
+{
+    struct mgl_buffer *b = mgl_bound_buffer(ctx, target);
+    if (b) b->mapped = 0;
 }
 
 static int busy(struct mgl_ctx *ctx, struct mgl_buffer *b)
@@ -308,6 +323,7 @@ static struct mgl_buffer *buffer_object(struct mgl_ctx *ctx, GLuint name, int cr
 }
 
 struct mgl_buffer *mgl_buffer_named(struct mgl_ctx *ctx, GLuint name) { return buffer_object(ctx, name, 0); }
+struct mgl_buffer *mgl_buffer_made(struct mgl_ctx *ctx, GLuint name) { return buffer_object(ctx, name, 1); }
 
 void mgl_glGenBuffers(GLsizei n, GLuint *names)
 {
@@ -388,6 +404,7 @@ void mgl_glBufferData(GLenum target, GLsizeiptr size, const GLvoid *data, GLenum
     else
         b->size = size;
     if (data && b->data) memcpy(b->data, data, (size_t)size);
+    tell(b);
     ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_UNIFORMS;
     if (b->bindable) ctx->dirty |= MGL_DIRTY_PIPELINE;
 }
@@ -440,7 +457,7 @@ void mgl_glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const 
         memcpy(b->data + offset, data, (size_t)size);
         return;
     }
-    if (offset == 0 && size == b->size) {
+    if (offset == 0 && size == b->size && (!ctx->worker || ctx->worker_off)) { /* no worker takes away what the program was told */
         mgl_buffer_storage(ctx, b, size);
         memcpy(b->data, data, (size_t)size);
         ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_UNIFORMS;
@@ -492,6 +509,7 @@ void *mgl_glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GL
     b->map_access = access;
     b->map_offset = offset;
     b->map_length = length;
+    tell(b);
     return b->data + offset;
 }
 
@@ -517,7 +535,7 @@ GLboolean mgl_glUnmapBuffer(GLenum target)
         mgl_error(ctx, GL_INVALID_OPERATION);
         return GL_FALSE;
     }
-    b->mapped = 0;
+    b->mapped = b->told.mapped = 0;
     return GL_TRUE;
 }
 
@@ -545,7 +563,7 @@ void mgl_glBufferParameteriAPPLE(GLenum target, GLenum pname, GLint param)
         mgl_error(ctx, GL_INVALID_OPERATION);
         return;
     }
-    if (pname == 0x8A12) b->unserialized = !param;
+    if (pname == GL_BUFFER_SERIALIZED_MODIFY_APPLE) b->unserialized = !param;
     else if (pname != 0x8A13) mgl_error(ctx, GL_INVALID_ENUM);
 }
 
@@ -629,6 +647,7 @@ void mgl_glDeleteBuffers(GLsizei n, const GLuint *names)
         struct mgl_buffer *b = mgl_names_remove(&ctx->share->buffers, names[k]);
         pthread_mutex_unlock(&ctx->share->lock);
         if (!b) continue;
+        atomic_fetch_add(&ctx->share->buffer_deletes, 1);
         unbind_buffer(ctx, b);
         mgl_buffer_resolve(ctx, b, 0);
         retire_storage(ctx, b);

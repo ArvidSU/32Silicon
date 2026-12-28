@@ -62,6 +62,10 @@ uint32_t mgl_names_gen(struct mgl_names *t);
 #define GL_UNIFORM_BUFFER_BINDING_EXT 0x8DEF
 #endif
 
+#ifndef GL_BUFFER_SERIALIZED_MODIFY_APPLE
+#define GL_BUFFER_SERIALIZED_MODIFY_APPLE 0x8A12
+#endif
+
 struct mgl_buffer {
     uint32_t name;
     id<MTLBuffer> mtl;
@@ -81,6 +85,12 @@ struct mgl_buffer {
     int unserialized;
     int bindable, purgeable;
     uint64_t gpu_write_serial;
+    struct { /* as the program's calls so far leave the buffer, which a worker may not have reached yet */
+        uint8_t *memory;
+        GLsizeiptr size;
+        size_t at; /* how far the queue went when the buffer got this memory */
+        int mapped, unserialized;
+    } told;
 };
 
 struct mgl_sampler_params {
@@ -322,6 +332,7 @@ struct mgl_share {
     struct mgl_names buffers, textures, samplers, programs, shaders, renderbuffers, arb_programs, lists;
     uint32_t lists_end;
     uint32_t next_object;
+    _Atomic unsigned buffer_deletes;
 };
 
 struct mgl_blend {
@@ -463,16 +474,15 @@ struct mgl_ctx {
     uint32_t sh_client_unit;
     uint32_t sh_vaos[32][2];
     unsigned sh_nvaos, sh_syncs, sh_heavy;
+    unsigned w_rest, w_rests; /* frames until calls go to the worker again, and how long it was last time */
     void *w_layer;
     int w_size[3];
     _Atomic uint32_t w_presents_done;
     uint32_t w_presents;
-    struct {
-        uint32_t target, name;
-        size_t at; /* how far the queue went when the buffer got its memory */
-        void *memory;
-        int mapped;
-    } w_fresh;
+    uint32_t sh_uniform, sh_pack, sh_unpack, sh_copy_read, sh_copy_write, sh_texture;
+    struct mgl_buffer *w_buffer; /* the last one looked up by name */
+    uint32_t w_buffer_name;
+    unsigned w_buffer_deletes;
     uint64_t serial;
     uint64_t completed;
     id<MTLSharedEvent> event;
@@ -576,6 +586,11 @@ typedef void (*mgl_w_fn)(struct gcall *c, const void *data);
 void mgl_w_put(mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size);
 void mgl_w_put_in(struct mgl_ctx *ctx, mgl_w_fn fn, struct gcall *c, int nargs, const void *data, size_t size);
 void mgl_w_note_buffer(uint32_t target, uint32_t name);
+void mgl_w_note_indexed(uint32_t target, uint32_t index, uint32_t name);
+void mgl_w_note_serial(uint32_t target, uint32_t pname, uint32_t value);
+void mgl_w_note_arrays(struct mgl_ctx *ctx);
+int mgl_w_pack_ok(void);
+int mgl_w_unpack_ok(uint32_t pointer);
 void mgl_w_note_vao(uint32_t name);
 int mgl_w_elements_ok(void);
 int mgl_w_array_ok(uint32_t index, uint32_t pointer);
@@ -590,10 +605,13 @@ void mgl_w_frame(struct mgl_ctx *ctx);
 void mgl_w_kick(struct mgl_ctx *ctx);
 size_t mgl_w_written(struct mgl_ctx *ctx);
 uint32_t mgl_w_bound(struct mgl_ctx *ctx, uint32_t target);
+struct mgl_buffer *mgl_w_buffer(struct mgl_ctx *ctx, uint32_t target);
 void mgl_w_storage(struct mgl_ctx *ctx);
+struct mgl_buffer *mgl_buffer_made(struct mgl_ctx *ctx, GLuint name);
 void *mgl_w_new_storage(struct mgl_ctx *ctx, GLsizeiptr size, void **memory);
 void mgl_w_give_storage(struct mgl_ctx *ctx, GLenum target, GLsizeiptr size, GLenum usage, void *storage);
-void mgl_w_map(struct mgl_ctx *ctx, GLenum target, int mapped);
+void mgl_w_map(struct mgl_ctx *ctx, GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access);
+void mgl_w_unmap(struct mgl_ctx *ctx, GLenum target);
 void mgl_w_wait(struct mgl_ctx *ctx, _Atomic uint32_t *count, uint32_t least);
 int mgl_gpu_passes(void);
 void mgl_gpu_note(struct mgl_ctx *ctx, const char *format, ...) __attribute__((format(printf, 2, 3)));

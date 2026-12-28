@@ -31,7 +31,7 @@ JOINS = ('glDrawArrays', 'glDrawElements', 'glDrawRangeElements', 'glMultiDrawAr
 HELPERS = {'gl_array_ptr(': 'mgl_array_ptr(', 'gl_element_ptr(': 'mgl_element_ptr(',
            'gl_pack_ptr(': 'mgl_pack_ptr(', 'gl_unpack_ptr(': 'mgl_unpack_ptr('}
 NEVER_DEFER = {'glFlush', 'glFinish', 'glFlushRenderAPPLE', 'glFinishRenderAPPLE', 'glFinishFenceAPPLE',
-               'glFinishObjectAPPLE'}
+               'glFinishObjectAPPLE', 'glPopClientAttrib'}
 BIND_HOOKS = {'glBindBuffer': 'mgl_w_note_buffer(A(c, 0), A(c, 1));', 'glBindBufferARB': 'mgl_w_note_buffer(A(c, 0), A(c, 1));',
               'glBindVertexArray': 'mgl_w_note_vao(A(c, 0));', 'glBindVertexArrayAPPLE': 'mgl_w_note_vao(A(c, 0));',
               'glEnableVertexAttribArray': 'mgl_w_note_enable(A(c, 0), 1);',
@@ -40,6 +40,9 @@ BIND_HOOKS = {'glBindBuffer': 'mgl_w_note_buffer(A(c, 0), A(c, 1));', 'glBindBuf
               'glDisableVertexAttribArrayARB': 'mgl_w_note_enable(A(c, 0), 0);'}
 for _f in ('glEnableClientState', 'glDisableClientState'):
     BIND_HOOKS[_f] = 'mgl_w_note_client_state(A(c, 0), %d);' % (_f == 'glEnableClientState')
+for _f in ('glBindBufferBase', 'glBindBufferBaseEXT', 'glBindBufferRange'):
+    BIND_HOOKS[_f] = 'mgl_w_note_indexed(A(c, 0), A(c, 1), A(c, 2));'
+BIND_HOOKS['glBufferParameteriAPPLE'] = 'mgl_w_note_serial(A(c, 0), A(c, 1), A(c, 2));'
 BIND_HOOKS['glClientActiveTexture'] = 'mgl_w_note_client_unit(A(c, 0));'
 BIND_HOOKS['glClientActiveTextureARB'] = 'mgl_w_note_client_unit(A(c, 0));'
 POINTER_INDEX = {'glVertexAttribPointer': 'A(c, 0)', 'glVertexAttribPointerARB': 'A(c, 0)', 'glVertexAttribIPointer': 'A(c, 0)',
@@ -87,6 +90,8 @@ def pointer_sizes():
                  ('glTexGendv', 32), ('glPointParameterfv', 12), ('glPointParameteriv', 12)):
         sizes[f] = str(k)
     sizes['glBufferSubData'] = sizes['glBufferSubDataARB'] = 'A(c, 2)'
+    for t in ('fv', 'iv', 'uiv'):
+        sizes['glClearBuffer' + t] = 'A(c, 0) == 0x1800 ? 16 : 4'
     sizes['glDrawBuffers'] = 'A(c, 0) * 4'
     sizes['glDrawBuffersARB'] = 'A(c, 0) * 4'
     return sizes
@@ -98,8 +103,6 @@ ARG = re.compile(r'\bA(F|D)?\(c, (\d+)\)')
 
 def deferral(name, call):
     if name in NEVER_DEFER or 'R(' in call or 'R32(' in call or 'R64(' in call or 'RF(' in call or 'RD(' in call:
-        return None
-    if 'mgl_unpack_ptr(' in call or 'mgl_pack_ptr(' in call:
         return None
     nargs = 0
     for kind, index in ARG.findall(call):
@@ -115,6 +118,11 @@ def deferral(name, call):
         cond = ' && A(c, %s)' % pointers[0]
     if name.startswith(('glDraw', 'glMultiDraw')):
         cond += ' && mgl_w_draw_ok()'
+    unpack = re.findall(r'mgl_unpack_ptr\(A\(c, (\d+)\)\)', call)
+    if unpack:
+        cond += ' && mgl_w_unpack_ok(%s)' % ' | '.join('A(c, %s)' % k for k in unpack)
+    if 'mgl_pack_ptr(' in call:
+        cond += ' && mgl_w_pack_ok()'
     if 'mgl_element_ptr(' in call:
         cond += ' && mgl_w_elements_ok()'
     arrays = re.findall(r'mgl_array_ptr\(A\(c, (\d+)\)\)', call)

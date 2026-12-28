@@ -1976,7 +1976,9 @@ void mgl_glPopClientAttrib(void)
         f->indices = c->indices;
         f->client_unit = c->client_unit;
         ctx->array_buffer = c->array_buffer;
+        ctx->sh_client_unit = c->client_unit;
         ctx->dirty |= MGL_DIRTY_VERTEX | MGL_DIRTY_PIPELINE;
+        mgl_w_note_arrays(ctx);
     }
     if (c->mask & GL_CLIENT_PIXEL_STORE_BIT) {
         ctx->pack_alignment = c->pack_alignment;

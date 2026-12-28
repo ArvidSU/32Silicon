@@ -2313,8 +2313,17 @@ BRIDGE(b_CGLUnlockContext) { R32(c, l_CGLUnlockContext(c->args)); }
 
 static uint32_t l_CGLSetCurrentContext(const uint32_t *a)
 {
+    CGLContextObj now = CGLGetCurrentContext();
+    int idle = !now || (last.ctx && last.generation == __atomic_load_n(&generation, __ATOMIC_RELAXED) && last.ctx->host == now && last.ctx->mgl);
     struct cgl_ctx *ctx = a[0] ? s32_cgl_from_guest(a[0]) : NULL;
-    if (ctx && ctx->mgl && !ctx->vdf_pending && CGLGetCurrentContext() == ctx->host) return kCGLNoError;
+    if (a[0] ? ctx && ctx->mgl && !ctx->vdf_pending : idle) {
+        CGLContextObj host = ctx ? ctx->host : NULL;
+        if (now == host) return kCGLNoError;
+        if (idle) {
+            s32_gl_forget_thread_bindings();
+            return (uint32_t)CGLSetCurrentContext(host);
+        }
+    }
     static uint32_t id;
     return bridge_leaf_general("_CGLSetCurrentContext", &id, a);
 }

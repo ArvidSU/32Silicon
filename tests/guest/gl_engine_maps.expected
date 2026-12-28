@@ -1,0 +1,10 @@
+engine 0
+cleared to 0 0 0 255
+four open at once: drawn 16
+thrown away each time: drawn 16
+added to: drawn 16
+written where nothing is said about waiting: drawn 16
+read back: 1
+pixels through buffers: 8 of 8
+put aside: 32, drawn 16
+a buffer twice open: 0, error 502, past its end 0, error 501

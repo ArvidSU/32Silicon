@@ -154,63 +154,134 @@ static void d_refill(struct gcall *c, const void *data)
     mgl_w_give_storage(mgl_current, r.target, (GLsizeiptr)r.size, r.usage, r.storage);
 }
 
+static void d_glBufferSubData(struct gcall *c, const void *data)
+{
+    mgl_imm_sync();
+    mgl_glBufferSubData((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), data);
+}
+
+struct mapping {
+    uint32_t target, access;
+    int32_t offset, length;
+};
+
 static void d_map(struct gcall *c, const void *data)
 {
     (void)c;
-    uint32_t v[2];
-    memcpy(v, data, sizeof(v));
-    mgl_w_map(mgl_current, v[0], (int)v[1]);
+    struct mapping m;
+    memcpy(&m, data, sizeof(m));
+    mgl_w_map(mgl_current, m.target, m.offset, m.length, m.access);
+}
+
+static void d_unmap(struct gcall *c, const void *data)
+{
+    (void)data;
+    mgl_w_unmap(mgl_current, A(c, 0));
+}
+
+/* The program's side of a buffer whose calls run on a worker: it gets new memory for new contents, or the address of what it
+   has, without waiting for anyone. usage 0 leaves the buffer's as it is. */
+static int refill(struct mgl_ctx *ctx, struct mgl_buffer *b, uint32_t target, GLsizeiptr size, uint32_t usage)
+{
+    struct refill r = {target, usage, size, NULL};
+    void *memory;
+    if (!(r.storage = mgl_w_new_storage(ctx, size, &memory))) return 0;
+    struct gcall none = {0};
+    mgl_w_put_in(ctx, d_refill, &none, 0, &r, sizeof(r));
+    b->told.memory = memory;
+    b->told.size = size;
+    b->told.at = mgl_w_written(ctx);
+    b->told.mapped = 0;
+    return 1;
+}
+
+static uint32_t map(struct mgl_ctx *ctx, struct mgl_buffer *b, struct mapping m)
+{
+    struct gcall none = {0};
+    mgl_w_put_in(ctx, d_map, &none, 0, &m, sizeof(m));
+    b->told.mapped = 1;
+    return h2g(b->told.memory + m.offset);
 }
 
 static uint32_t l_glBufferData(const uint32_t *a)
 {
     struct mgl_ctx *ctx = leaf_context();
-    uint32_t name = ctx ? mgl_w_bound(ctx, a[0]) : 0;
-    struct refill r = {a[0], a[3], (int32_t)a[1], NULL};
-    void *memory;
-    if (name && r.size > 0 && (r.storage = mgl_w_new_storage(ctx, (GLsizeiptr)r.size, &memory))) {
-        if (a[2]) memcpy(memory, gp(a[2]), (size_t)r.size);
-        struct gcall none = {0};
-        mgl_w_put_in(ctx, d_refill, &none, 0, &r, sizeof(r));
-        ctx->w_fresh.target = r.target;
-        ctx->w_fresh.name = name;
-        ctx->w_fresh.at = mgl_w_written(ctx);
-        ctx->w_fresh.memory = memory;
-        ctx->w_fresh.mapped = 0;
+    int32_t size = (int32_t)a[1];
+    struct mgl_buffer *b = ctx && size > 0 ? mgl_w_buffer(ctx, a[0]) : NULL;
+    if (b && refill(ctx, b, a[0], size, a[3])) {
+        if (a[2]) memcpy(b->told.memory, gp(a[2]), (size_t)size);
         return 0;
     }
     static uint32_t id;
     return bridge_leaf_general("_glBufferData", &id, a);
 }
 
+static uint32_t l_glBufferSubData(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    int32_t offset = (int32_t)a[1], size = (int32_t)a[2];
+    struct mgl_buffer *b = ctx && a[3] && offset >= 0 && size > 0 ? mgl_w_buffer(ctx, a[0]) : NULL;
+    if (b && b->told.memory && !b->told.mapped && (int64_t)offset + size <= b->told.size) {
+        if (b->told.at == mgl_w_written(ctx)) {
+            memcpy(b->told.memory + offset, gp(a[3]), (size_t)size);
+            return 0;
+        }
+        if (size == b->told.size && refill(ctx, b, a[0], size, 0)) {
+            memcpy(b->told.memory, gp(a[3]), (size_t)size);
+            return 0;
+        }
+        struct gcall c = {.args = (uint32_t *)(uintptr_t)a};
+        mgl_w_put_in(ctx, d_glBufferSubData, &c, 4, gp(a[3]), (size_t)size);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glBufferSubData", &id, a);
+}
+
 static uint32_t l_glMapBuffer(const uint32_t *a)
 {
     struct mgl_ctx *ctx = leaf_context();
-    if (ctx && a[1] == GL_WRITE_ONLY && ctx->w_fresh.memory && !ctx->w_fresh.mapped && ctx->w_fresh.target == a[0] && ctx->w_fresh.at == mgl_w_written(ctx) &&
-        ctx->w_fresh.name == mgl_w_bound(ctx, a[0])) {
-        struct gcall none = {0};
-        uint32_t v[2] = {a[0], 1};
-        mgl_w_put_in(ctx, d_map, &none, 0, v, sizeof(v));
-        ctx->w_fresh.mapped = 1;
-        return h2g(ctx->w_fresh.memory);
-    }
+    struct mgl_buffer *b = ctx && a[1] == GL_WRITE_ONLY ? mgl_w_buffer(ctx, a[0]) : NULL;
+    if (b && b->told.memory && !b->told.mapped && (b->told.unserialized || b->told.at == mgl_w_written(ctx)))
+        return map(ctx, b, (struct mapping){a[0], GL_MAP_WRITE_BIT, 0, (int32_t)b->told.size});
     static uint32_t id;
     return bridge_leaf_general("_glMapBuffer", &id, a);
+}
+
+static uint32_t l_glMapBufferRange(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    int32_t offset = (int32_t)a[1], length = (int32_t)a[2];
+    uint32_t access = a[3];
+    struct mgl_buffer *b = ctx && (access & (GL_MAP_WRITE_BIT | GL_MAP_READ_BIT)) == GL_MAP_WRITE_BIT && offset >= 0 && length > 0
+                               ? mgl_w_buffer(ctx, a[0]) : NULL;
+    if (b && b->told.memory && !b->told.mapped && (int64_t)offset + length <= b->told.size) {
+        int whole = (access & GL_MAP_INVALIDATE_BUFFER_BIT) || ((access & GL_MAP_INVALIDATE_RANGE_BIT) && length == b->told.size);
+        if (b->told.at == mgl_w_written(ctx) || (whole ? refill(ctx, b, a[0], b->told.size, 0) : (access & GL_MAP_UNSYNCHRONIZED_BIT) || b->told.unserialized))
+            return map(ctx, b, (struct mapping){a[0], access, offset, length});
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glMapBufferRange", &id, a);
 }
 
 static uint32_t l_glUnmapBuffer(const uint32_t *a)
 {
     struct mgl_ctx *ctx = leaf_context();
-    if (ctx && ctx->w_fresh.mapped && ctx->w_fresh.target == a[0] && ctx->w_fresh.name == mgl_w_bound(ctx, a[0])) {
-        struct gcall none = {0};
-        uint32_t v[2] = {a[0], 0};
-        mgl_w_put_in(ctx, d_map, &none, 0, v, sizeof(v));
-        ctx->w_fresh.mapped = 0;
-        ctx->w_fresh.memory = NULL;
+    struct mgl_buffer *b = ctx ? mgl_w_buffer(ctx, a[0]) : NULL;
+    if (b && b->told.mapped) {
+        struct gcall c = {.args = (uint32_t *)(uintptr_t)a};
+        mgl_w_put_in(ctx, d_unmap, &c, 1, NULL, 0);
+        b->told.mapped = 0;
         return GL_TRUE;
     }
     static uint32_t id;
     return bridge_leaf_general("_glUnmapBuffer", &id, a);
+}
+
+BRIDGE(h_glBufferSubData)
+{
+    mgl_imm_sync();
+    mgl_glBufferSubData((GLenum)A(c, 0), (GLintptr)(int32_t)A(c, 1), (GLsizeiptr)(int32_t)A(c, 2), gp(A(c, 3)));
 }
 
 BRIDGE(h_glMapBuffer)
@@ -548,6 +619,8 @@ static const struct mgl_hand handwritten[] = {
     {"_glMapBuffer", h_glMapBuffer},
     {"_glMapBufferARB", h_glMapBufferARB},
     {"_glMapBufferRange", h_glMapBufferRange},
+    {"_glBufferSubData", h_glBufferSubData},
+    {"_glBufferSubDataARB", h_glBufferSubData},
     {"_glGetBufferPointerv", h_glGetBufferPointerv},
     {"_glGetVertexAttribPointerv", h_glGetVertexAttribPointerv},
     {"_glGetVertexAttribPointervARB", h_glGetVertexAttribPointerv},
@@ -605,6 +678,8 @@ static const struct mgl_hand handwritten[] = {
 bridge_leaf_fn mgl_w_leaf(const char *name)
 {
     if (!strcmp(name, "_glBufferData") || !strcmp(name, "_glBufferDataARB")) return l_glBufferData;
+    if (!strcmp(name, "_glBufferSubData") || !strcmp(name, "_glBufferSubDataARB")) return l_glBufferSubData;
+    if (!strcmp(name, "_glMapBufferRange")) return l_glMapBufferRange;
     if (!strcmp(name, "_glMapBuffer") || !strcmp(name, "_glMapBufferARB")) return l_glMapBuffer;
     if (!strcmp(name, "_glUnmapBuffer") || !strcmp(name, "_glUnmapBufferARB")) return l_glUnmapBuffer;
     for (size_t k = 0; k < sizeof(handwritten) / sizeof(handwritten[0]); ++k)

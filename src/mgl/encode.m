@@ -76,6 +76,7 @@ struct mgl_exec {
     _Atomic int sleeping;
     _Atomic int producer_waiting;
     _Atomic size_t written; /* what the worker hasn't been told of lies between head and this */
+    size_t drains;
     dispatch_semaphore_t wake;
     dispatch_semaphore_t space;
     pthread_t thread;
@@ -721,7 +722,9 @@ struct mgl_exec *mgl_exec_create(id<MTLCommandQueue> queue)
 
 void mgl_exec_drain(struct mgl_exec *x)
 {
-    if (!x || atomic_load(&x->tail) == atomic_load(&x->written)) return;
+    if (!x) return;
+    ++x->drains;
+    if (atomic_load(&x->tail) == atomic_load(&x->written)) return;
     hand_over(x);
     uint64_t start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     while (atomic_load_explicit(&x->tail, memory_order_acquire) != atomic_load(&x->head)) {
@@ -799,14 +802,48 @@ void mgl_w_drain(struct mgl_ctx *ctx)
     if (ctx && ctx->worker) mgl_exec_drain(ctx->worker);
 }
 
-size_t mgl_w_written(struct mgl_ctx *ctx) { return atomic_load_explicit(&ctx->worker->written, memory_order_relaxed); }
+/* grows with every call that is queued and every one that waits for the queue and then runs by itself */
+size_t mgl_w_written(struct mgl_ctx *ctx) { return atomic_load_explicit(&ctx->worker->written, memory_order_relaxed) + ctx->worker->drains; }
 
 /* the name of the buffer that the program has bound there, or 0 where that isn't known */
 uint32_t mgl_w_bound(struct mgl_ctx *ctx, uint32_t target)
 {
-    if (target == GL_ARRAY_BUFFER) return ctx->sh_array;
-    return target == GL_ELEMENT_ARRAY_BUFFER && ctx->sh_element_known ? ctx->sh_element : 0;
+    switch (target) {
+    case GL_ARRAY_BUFFER: return ctx->sh_array;
+    case GL_ELEMENT_ARRAY_BUFFER: return ctx->sh_element_known ? ctx->sh_element : 0;
+    case GL_UNIFORM_BUFFER: return ctx->sh_uniform;
+    case GL_PIXEL_PACK_BUFFER: return ctx->sh_pack;
+    case GL_PIXEL_UNPACK_BUFFER: return ctx->sh_unpack;
+    case GL_COPY_READ_BUFFER: return ctx->sh_copy_read;
+    case GL_COPY_WRITE_BUFFER: return ctx->sh_copy_write;
+    case GL_TEXTURE_BUFFER: return ctx->sh_texture;
+    default: return 0;
+    }
 }
+
+struct mgl_buffer *mgl_w_buffer(struct mgl_ctx *ctx, uint32_t target)
+{
+    uint32_t name = mgl_w_bound(ctx, target);
+    if (!name) return NULL;
+    unsigned deletes = atomic_load(&ctx->share->buffer_deletes);
+    if (name == ctx->w_buffer_name && deletes == ctx->w_buffer_deletes) return ctx->w_buffer;
+    ctx->w_buffer = mgl_buffer_made(ctx, name);
+    ctx->w_buffer_name = name;
+    ctx->w_buffer_deletes = deletes;
+    return ctx->w_buffer;
+}
+
+static int wait_unless(int ok)
+{
+    if (!ok) {
+        mgl_exec_drain(mgl_current->worker);
+        ++mgl_current->sh_syncs;
+    }
+    return ok;
+}
+
+int mgl_w_pack_ok(void) { return wait_unless(mgl_current->sh_pack != 0); }
+int mgl_w_unpack_ok(uint32_t pointer) { return wait_unless(mgl_current->sh_unpack != 0 || !pointer); }
 
 /* the worker starts on what is there, however little */
 void mgl_w_kick(struct mgl_ctx *ctx)
@@ -849,7 +886,25 @@ void mgl_w_refresh(struct mgl_ctx *ctx)
     ctx->sh_vao = ctx->vao ? ctx->vao->name : 0;
     ctx->sh_element = ctx->vao && ctx->vao->elements ? ctx->vao->elements->name : 0;
     ctx->sh_element_known = 1;
+    ctx->sh_uniform = ctx->uniform_buffer ? ctx->uniform_buffer->name : 0;
+    ctx->sh_pack = ctx->pack_buffer ? ctx->pack_buffer->name : 0;
+    ctx->sh_unpack = ctx->unpack_buffer ? ctx->unpack_buffer->name : 0;
+    ctx->sh_copy_read = ctx->copy_read ? ctx->copy_read->name : 0;
+    ctx->sh_copy_write = ctx->copy_write ? ctx->copy_write->name : 0;
+    ctx->sh_texture = ctx->texture_buffer ? ctx->texture_buffer->name : 0;
+    ctx->w_buffer_name = 0;
     shadow_store(ctx);
+}
+
+/* what the program's arrays read, while the worker rests */
+void mgl_w_note_arrays(struct mgl_ctx *ctx)
+{
+    const struct mgl_vao *vaos[] = {ctx->vao, &ctx->default_vao};
+    for (unsigned k = 0; k < 2 * MGL_ATTRIBS; ++k) {
+        const struct mgl_attrib *a = &vaos[k / MGL_ATTRIBS]->attribs[k % MGL_ATTRIBS];
+        if (a->enabled) ctx->sh_enabled |= 1ull << k % MGL_ATTRIBS;
+        if (!a->buffer && a->offset) ctx->sh_client |= 1ull << k % MGL_ATTRIBS;
+    }
 }
 
 /* gl calls run on a worker from here on, whatever the context has been used for before */
@@ -859,11 +914,7 @@ void mgl_w_start(struct mgl_ctx *ctx)
     mgl_w_storage(ctx);
     ctx->sh_enabled = ctx->sh_client = 0;
     ctx->sh_nvaos = 0;
-    for (unsigned k = 0; k < MGL_ATTRIBS; ++k) {
-        const struct mgl_attrib *a = &ctx->vao->attribs[k];
-        if (a->enabled) ctx->sh_enabled |= 1ull << k;
-        if (!a->buffer && a->offset) ctx->sh_client |= 1ull << k;
-    }
+    mgl_w_note_arrays(ctx);
     mgl_w_refresh(ctx);
 }
 
@@ -883,7 +934,28 @@ void mgl_w_note_buffer(uint32_t target, uint32_t name)
         ctx->sh_element = name;
         ctx->sh_element_known = 1;
         shadow_store(ctx);
+    } else {
+        switch (target) {
+        case GL_UNIFORM_BUFFER: ctx->sh_uniform = name; break;
+        case GL_PIXEL_PACK_BUFFER: ctx->sh_pack = name; break;
+        case GL_PIXEL_UNPACK_BUFFER: ctx->sh_unpack = name; break;
+        case GL_COPY_READ_BUFFER: ctx->sh_copy_read = name; break;
+        case GL_COPY_WRITE_BUFFER: ctx->sh_copy_write = name; break;
+        case GL_TEXTURE_BUFFER: ctx->sh_texture = name; break;
+        default: break;
+        }
     }
+}
+
+void mgl_w_note_indexed(uint32_t target, uint32_t index, uint32_t name)
+{
+    if (target == GL_UNIFORM_BUFFER && index < MGL_UNIFORM_BINDINGS) mgl_current->sh_uniform = name;
+}
+
+void mgl_w_note_serial(uint32_t target, uint32_t pname, uint32_t value)
+{
+    struct mgl_buffer *b = pname == GL_BUFFER_SERIALIZED_MODIFY_APPLE ? mgl_w_buffer(mgl_current, target) : NULL;
+    if (b) b->told.unserialized = !value;
 }
 
 void mgl_w_note_vao(uint32_t name)
@@ -985,10 +1057,26 @@ void s32_mgl_postsync(int invalidate)
     mgl_w_refresh(ctx);
 }
 
+/* Loading screens wait for one gl result after another. A context that does so for a few frames makes its calls itself for a
+   while, for longer each time. */
 void mgl_w_frame(struct mgl_ctx *ctx)
 {
-    if (!ctx->worker || ctx->worker_off) return;
+    if (!ctx->worker) return;
+    if (ctx->worker_off) {
+        if (ctx->w_rest && !--ctx->w_rest) {
+            ctx->worker_off = 0;
+            ctx->sh_enabled = ctx->sh_client = 0;
+            ctx->sh_nvaos = 0;
+            mgl_w_note_arrays(ctx);
+            mgl_w_refresh(ctx);
+        }
+        return;
+    }
     ctx->sh_heavy = ctx->sh_syncs > 400 ? ctx->sh_heavy + 1 : 0;
     ctx->sh_syncs = 0;
-    if (ctx->sh_heavy >= 3) demote(ctx, "it waits for gl results too often");
+    if (ctx->sh_heavy < 3) return;
+    ctx->sh_heavy = 0;
+    mgl_exec_drain(ctx->worker);
+    ctx->worker_off = 1;
+    ctx->w_rest = ctx->w_rests = ctx->w_rests ? MIN(ctx->w_rests * 2, 4096u) : 32;
 }
