@@ -102,7 +102,9 @@ BRIDGE(b_LSCopyItemAttributes)
     CFDictionaryRef values = NULL;
     if (!A(c, 3)) FAIL(c, paramErr);
     if (!fsref_of(A(c, 0), &ref)) FAIL(c, fnfErr);
-    OSStatus err = host_LSCopyItemAttributes(&ref, A(c, 1), (CFArrayRef)s32_cf_from_guest(A(c, 2)), &values);
+    CFArrayRef names = cf_array_of_objects(s32_cf_from_guest(A(c, 2)));
+    OSStatus err = host_LSCopyItemAttributes(&ref, A(c, 1), names, &values);
+    if (names) CFRelease(names);
     gw32(A(c, 3), !err && values ? cf_give(values) : 0);
     R32(c, (uint32_t)err);
 }
@@ -230,9 +232,10 @@ BRIDGE(b_LSOpenItemsWithRole)
 
 BRIDGE(b_LSOpenURLsWithRole)
 {
-    CFArrayRef urls = (CFArrayRef)s32_cf_from_guest(A(c, 0));
+    CFArrayRef urls = cf_array_of_objects(s32_cf_from_guest(A(c, 0)));
     if (!urls) FAIL(c, paramErr);
     R32(c, (uint32_t)open_urls(urls, A(c, 1), A(c, 2), A(c, 3), A(c, 4), (int32_t)A(c, 5)));
+    CFRelease(urls);
 }
 
 /* kLSSharedFileListItemBeforeFirst and kLSSharedFileListItemLast are 1 and 2, here and there. */

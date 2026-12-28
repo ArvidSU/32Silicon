@@ -62,8 +62,9 @@ BRIDGE(b_MDItemCopyAttribute)
 BRIDGE(b_MDItemCopyAttributes)
 {
     MDItemRef item = (MDItemRef)CFA(c, 0);
-    CFArrayRef names = CFA(c, 1);
+    CFArrayRef names = cf_array_of_objects(CFA(c, 1));
     RGIVE(c, is_type(item, MDItemGetTypeID()) && names ? MDItemCopyAttributes(item, names) : NULL);
+    if (names) CFRelease(names);
 }
 
 BRIDGE(b_MDItemCopyAttributeNames)
