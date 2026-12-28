@@ -335,6 +335,8 @@ struct mgl_share {
     uint32_t lists_end;
     uint32_t next_object;
     _Atomic unsigned buffer_deletes;
+    uint32_t *leaving; /* buffers that the program has deleted and a worker hasn't yet */
+    _Atomic uint32_t nleaving;
 };
 
 struct mgl_blend {
@@ -603,6 +605,8 @@ uint32_t mgl_w_texcoord_index(void);
 void mgl_w_note_client_state(uint32_t cap, int on);
 void mgl_w_drain(struct mgl_ctx *ctx);
 void mgl_w_refresh(struct mgl_ctx *ctx);
+void mgl_w_forget_buffers(struct mgl_ctx *ctx, uint32_t n, const uint32_t *names);
+void mgl_w_buffers_left(struct mgl_ctx *ctx, uint32_t n, const uint32_t *names);
 void mgl_w_frame(struct mgl_ctx *ctx);
 void mgl_w_kick(struct mgl_ctx *ctx);
 size_t mgl_w_written(struct mgl_ctx *ctx);

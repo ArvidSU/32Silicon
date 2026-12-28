@@ -821,12 +821,23 @@ uint32_t mgl_w_bound(struct mgl_ctx *ctx, uint32_t target)
     }
 }
 
+static int leaving(struct mgl_share *s, uint32_t name)
+{
+    if (!atomic_load(&s->nleaving)) return 0;
+    pthread_mutex_lock(&s->lock);
+    uint32_t n = atomic_load(&s->nleaving), k = 0;
+    while (k < n && s->leaving[k] != name) ++k;
+    pthread_mutex_unlock(&s->lock);
+    return k < n;
+}
+
 struct mgl_buffer *mgl_w_buffer(struct mgl_ctx *ctx, uint32_t target)
 {
     uint32_t name = mgl_w_bound(ctx, target);
     if (!name) return NULL;
     unsigned deletes = atomic_load(&ctx->share->buffer_deletes);
     if (name == ctx->w_buffer_name && deletes == ctx->w_buffer_deletes) return ctx->w_buffer;
+    while (leaving(ctx->share, name)) usleep(20);
     ctx->w_buffer = mgl_buffer_made(ctx, name);
     ctx->w_buffer_name = name;
     ctx->w_buffer_deletes = deletes;
@@ -894,6 +905,44 @@ void mgl_w_refresh(struct mgl_ctx *ctx)
     ctx->sh_texture = ctx->texture_buffer ? ctx->texture_buffer->name : 0;
     ctx->w_buffer_name = 0;
     shadow_store(ctx);
+}
+
+/* the program deletes buffers; the worker does it when it comes to that call, and until then nobody uses their names again */
+void mgl_w_forget_buffers(struct mgl_ctx *ctx, uint32_t n, const uint32_t *names)
+{
+    struct mgl_share *s = ctx->share;
+    pthread_mutex_lock(&s->lock);
+    uint32_t count = atomic_load(&s->nleaving);
+    s->leaving = realloc(s->leaving, (count + n) * sizeof(uint32_t));
+    memcpy(s->leaving + count, names, n * sizeof(uint32_t));
+    atomic_store(&s->nleaving, count + n);
+    pthread_mutex_unlock(&s->lock);
+    uint32_t *bound[] = {&ctx->sh_array, &ctx->sh_uniform, &ctx->sh_pack, &ctx->sh_unpack, &ctx->sh_copy_read, &ctx->sh_copy_write, &ctx->sh_texture};
+    for (uint32_t k = 0; k < n; ++k) {
+        if (!names[k]) continue;
+        for (unsigned b = 0; b < sizeof(bound) / sizeof(bound[0]); ++b)
+            if (*bound[b] == names[k]) *bound[b] = 0;
+        if (ctx->sh_element_known && ctx->sh_element == names[k]) {
+            ctx->sh_element = 0;
+            shadow_store(ctx);
+        }
+        if (ctx->w_buffer_name == names[k]) ctx->w_buffer_name = 0;
+    }
+}
+
+void mgl_w_buffers_left(struct mgl_ctx *ctx, uint32_t n, const uint32_t *names)
+{
+    struct mgl_share *s = ctx->share;
+    pthread_mutex_lock(&s->lock);
+    uint32_t count = atomic_load(&s->nleaving);
+    for (uint32_t k = 0; k < n; ++k)
+        for (uint32_t i = 0; i < count; ++i)
+            if (s->leaving[i] == names[k]) {
+                s->leaving[i] = s->leaving[--count];
+                break;
+            }
+    atomic_store(&s->nleaving, count);
+    pthread_mutex_unlock(&s->lock);
 }
 
 /* what the program's arrays read, while the worker rests */

@@ -203,6 +203,54 @@ static uint32_t map(struct mgl_ctx *ctx, struct mgl_buffer *b, struct mapping m)
     return h2g(b->told.memory + m.offset);
 }
 
+static uint32_t l_glGenBuffers(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx && (int32_t)a[0] > 0 && a[1]) {
+        GLuint *names = gp(a[1]);
+        pthread_mutex_lock(&ctx->share->lock);
+        for (uint32_t k = 0; k < a[0]; ++k) names[k] = mgl_names_gen(&ctx->share->buffers);
+        pthread_mutex_unlock(&ctx->share->lock);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glGenBuffers", &id, a);
+}
+
+static uint32_t l_glGenTextures(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx && (int32_t)a[0] > 0 && a[1]) {
+        GLuint *names = gp(a[1]);
+        pthread_mutex_lock(&ctx->share->lock);
+        for (uint32_t k = 0; k < a[0]; ++k) names[k] = mgl_names_gen(&ctx->share->textures);
+        pthread_mutex_unlock(&ctx->share->lock);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glGenTextures", &id, a);
+}
+
+static void d_glDeleteBuffers(struct gcall *c, const void *data)
+{
+    mgl_glDeleteBuffers((GLsizei)A(c, 0), data);
+    mgl_w_buffers_left(mgl_current, A(c, 0), data);
+}
+
+static uint32_t l_glDeleteBuffers(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx && a[0] - 1 < 65536 && a[1]) {
+        struct gcall c = {.args = (uint32_t *)(uintptr_t)a};
+        mgl_w_forget_buffers(ctx, a[0], gp(a[1]));
+        mgl_w_put_in(ctx, d_glDeleteBuffers, &c, 1, gp(a[1]), a[0] * sizeof(GLuint));
+        mgl_w_kick(ctx);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glDeleteBuffers", &id, a);
+}
+
 static uint32_t l_glBufferData(const uint32_t *a)
 {
     struct mgl_ctx *ctx = leaf_context();
@@ -780,10 +828,12 @@ bridge_leaf_fn mgl_w_leaf(const char *name)
     static const struct {
         const char *name;
         bridge_leaf_fn leaf;
-    } fencing[] = {{"_glFenceSync", l_glFenceSync},         {"_glClientWaitSync", l_glClientWaitSync}, {"_glDeleteSync", l_glDeleteSync},
-                   {"_glSetFenceAPPLE", l_glSetFenceAPPLE}, {"_glTestFenceAPPLE", l_glTestFenceAPPLE}};
-    for (size_t k = 0; k < sizeof(fencing) / sizeof(fencing[0]); ++k)
-        if (!strcmp(name, fencing[k].name)) return fencing[k].leaf;
+    } own[] = {{"_glFenceSync", l_glFenceSync},         {"_glClientWaitSync", l_glClientWaitSync}, {"_glDeleteSync", l_glDeleteSync},
+               {"_glSetFenceAPPLE", l_glSetFenceAPPLE}, {"_glTestFenceAPPLE", l_glTestFenceAPPLE}, {"_glGenBuffers", l_glGenBuffers},
+               {"_glGenBuffersARB", l_glGenBuffers},    {"_glDeleteBuffers", l_glDeleteBuffers},   {"_glDeleteBuffersARB", l_glDeleteBuffers},
+               {"_glGenTextures", l_glGenTextures},     {"_glGenTexturesEXT", l_glGenTextures}};
+    for (size_t k = 0; k < sizeof(own) / sizeof(own[0]); ++k)
+        if (!strcmp(name, own[k].name)) return own[k].leaf;
     if (!strcmp(name, "_glUnmapBuffer") || !strcmp(name, "_glUnmapBufferARB")) return l_glUnmapBuffer;
     for (size_t k = 0; k < sizeof(handwritten) / sizeof(handwritten[0]); ++k)
         if (!strcmp(handwritten[k].name, name)) return NULL;

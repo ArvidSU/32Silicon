@@ -71,6 +71,8 @@ The same holds for `glMapBufferRange` with an invalidating or unsynchronized
 mapping, and any number of buffers can be mapped at once.
 Fences are numbered on the game's thread, so setting, testing and deleting one waits for
 nobody either; waiting for one waits until the worker and then the GPU have reached it.
+Names for new buffers and textures are found on the game's thread as well, and buffers are
+deleted by the worker when it comes to that call. Until then a program that uses the name again waits.
 A call waits for the worker only if it returns something, or takes data of unknown
 size. A game that waits too often for the worker to be worth it (more than a few
 times a frame, for example while it loads) gets its calls run directly for 32 frames,

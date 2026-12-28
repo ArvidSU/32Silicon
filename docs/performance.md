@@ -233,7 +233,7 @@ Measured with `tests/bench/startup.c` and `tests/bench/iobench.c` (`tools/bench.
 ### Guest heap and mappings (`gmem.c`)
 
 - Untagged guest pages are always zero in host memory: the window starts as zero-fill, a host page whose guest pages are all unmapped is replaced by a fresh mapping, and the other unmap paths blank their range. `host_commit` therefore zeroes only guest pages that share a host page with something mapped, and `host_release` replaces each run of unused host pages with one `mmap` and zeroes only the rest. A 200 KB `malloc` and `free` went from 20 µs to 2 µs.
-- The heap's free lists use an `os_unfair_lock`, and `free` checks the header's page in the page table without taking the mapping lock. `calloc` zeroes once.
+- The heap's free lists use an `os_unfair_lock`, and `free` checks the header's page in the page table without taking the mapping lock. The lock is held for a few instructions, so a thread that finds it taken tries again up to 100 times before it sleeps: sleeping and waking cost GRID 2's main thread 3.5% of its time. `calloc` zeroes once.
 
 ### Large blocks (`gmem.c`, `malloc_zone.c`)
 

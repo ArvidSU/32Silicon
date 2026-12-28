@@ -1,0 +1,7 @@
+engine 0
+a buffer for every draw: 16
+the same name again and again: 16
+four at once: 16
+deleted while bound: mapped 0, error 502, filled error 502, bound 0, still a buffer 0
+with indices: 16
+pixels: 8 of 8, error 0

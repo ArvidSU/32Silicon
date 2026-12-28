@@ -21,6 +21,20 @@ static uint32_t mapped_below = GMEM_MMAP_LOW >> 12;
 static os_unfair_lock heap_lock = OS_UNFAIR_LOCK_INIT;
 static os_unfair_lock map_lock = OS_UNFAIR_LOCK_INIT;
 
+/* It is held for a few instructions, much shorter than it takes to sleep and be woken. */
+static inline void take_heap_lock(void)
+{
+    for (unsigned k = 0; k < 100; ++k) {
+        if (__builtin_expect(os_unfair_lock_trylock(&heap_lock), 1)) return;
+#if defined(__arm64__)
+        __asm__ volatile("isb");
+#else
+        __asm__ volatile("pause");
+#endif
+    }
+    os_unfair_lock_lock(&heap_lock);
+}
+
 /* a spare page shares its host page with a block that another program may see, so nothing else goes there;
    a parked page is free to the program, but its memory is kept for the heap to use again */
 enum { PAGE_MAPPED = 0x80, PAGE_SPARE = 0x40, PAGE_PARKED = 0x20 };
@@ -101,7 +115,7 @@ void (*gmem_code_hold)(enum gmem_holding step);
 
 void gmem_hold(void)
 {
-    os_unfair_lock_lock(&heap_lock);
+    take_heap_lock();
     if (gmem_code_hold) gmem_code_hold(GMEM_HOLD);
     os_unfair_lock_lock(&map_lock);
 }
@@ -792,7 +806,7 @@ static void heap_uncount_locked(struct heap_tally *tally, uint32_t good)
 
 void gheap_statistics(uint32_t out[4])
 {
-    os_unfair_lock_lock(&heap_lock);
+    take_heap_lock();
     struct heap_tally small = heap_small;
     os_unfair_lock_unlock(&heap_lock);
     os_unfair_lock_lock(&map_lock);
@@ -896,7 +910,7 @@ static uint32_t heap_alloc(size_t size, size_t alignment, enum heap_content cont
     if (alignment <= 16 && good + HEAP_HEADER <= HEAP_LARGE) {
         uint32_t capacity;
         unsigned cls = heap_class(good, &capacity);
-        os_unfair_lock_lock(&heap_lock);
+        take_heap_lock();
         uint32_t pointer = heap_free_lists[cls];
         int reused = pointer != 0;
         if (pointer) {
@@ -1022,7 +1036,7 @@ void gfree(uint32_t pointer)
     uint32_t capacity;
     unsigned cls = heap_class(header->capacity, &capacity);
     header->magic = HEAP_FREE;
-    os_unfair_lock_lock(&heap_lock);
+    take_heap_lock();
     heap_uncount_locked(&heap_small, good);
     gw32(pointer, heap_free_lists[cls]);
     heap_free_lists[cls] = pointer;
@@ -1046,14 +1060,14 @@ static uint32_t heap_resize(uint32_t pointer, size_t size, enum heap_content con
     if (size <= header->capacity && gmalloc_good_size((uint32_t)size) <= header->capacity) {
         if (size < header->requested) memset(g2h(pointer + (uint32_t)size), 0, header->requested - size);
         struct heap_tally *tally = header->offset ? &heap_large : &heap_small;
-        os_unfair_lock *lock = header->offset ? &map_lock : &heap_lock;
         uint32_t before = gmalloc_good_size(header->requested);
         /* before the lock: the program may have protected this page, and its fault handler needs the lock */
         header->requested = (uint32_t)size;
-        os_unfair_lock_lock(lock);
+        if (header->offset) os_unfair_lock_lock(&map_lock);
+        else take_heap_lock();
         heap_uncount_locked(tally, before);
         heap_count_locked(tally, gmalloc_good_size((uint32_t)size));
-        os_unfair_lock_unlock(lock);
+        os_unfair_lock_unlock(header->offset ? &map_lock : &heap_lock);
         return pointer;
     }
     size_t held = gmalloc_good_size(header->requested), copy = held < size ? held : size;
