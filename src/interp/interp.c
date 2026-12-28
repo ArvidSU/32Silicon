@@ -4110,6 +4110,7 @@ static void fault_handler(int signal_number, siginfo_t *info, void *context)
     }
     (void)context;
     fprintf(stderr, "32silicon: host fault %d at %p\n", signal_number, (void *)address);
+    fflush(stderr);
     void *frames[48];
     int count = backtrace(frames, 48);
     backtrace_symbols_fd(frames, count, 2);
