@@ -1,6 +1,7 @@
 #include "fixed.h"
 
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 
 #include <OpenGL/OpenGL.h>
 #include <stdarg.h>
@@ -644,8 +645,14 @@ struct mgl_presenter {
     id<MTLCommandQueue> commands;
     CAMetalLayer *layer;
     id<MTLTexture> frame;
-    int pending, busy;
+    int pending, busy, changed;
 };
+
+/* A layer's changes wait for the end of the calling thread's transaction, and a game's own thread has no run loop to end it. */
+static void commit_layer(void)
+{
+    if (!pthread_main_np()) [CATransaction flush];
+}
 
 static void presenter_run(void *opaque)
 {
@@ -657,13 +664,15 @@ static void presenter_run(void *opaque)
             pthread_mutex_unlock(&p->lock);
             return;
         }
-        p->pending = 0;
+        int changed = p->changed;
+        p->pending = p->changed = 0;
         CAMetalLayer *layer = [p->layer retain];
         id<MTLTexture> frame = [p->frame retain];
         pthread_mutex_unlock(&p->lock);
         @autoreleasepool {
             id<CAMetalDrawable> drawable = [layer nextDrawable];
             id<MTLTexture> t = drawable.texture;
+            if (changed) commit_layer();
             if (t && t.width == frame.width && t.height == frame.height && t.pixelFormat == frame.pixelFormat) {
                 id<MTLCommandBuffer> cb = [p->commands commandBuffer];
                 id<MTLBlitCommandEncoder> blit = [cb blitCommandEncoder];
@@ -678,7 +687,7 @@ static void presenter_run(void *opaque)
     }
 }
 
-static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height)
+static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int changed)
 {
     struct mgl_presenter *p = ctx->presenter;
     if (!p) {
@@ -687,7 +696,11 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
         p->queue = dispatch_queue_create("mgl.present", DISPATCH_QUEUE_SERIAL);
         p->commands = [ctx->share->queue retain];
     }
-    if (layer.framebufferOnly) layer.framebufferOnly = NO;
+    if (layer.framebufferOnly) {
+        layer.framebufferOnly = NO;
+        changed = 1;
+    }
+    if (changed) commit_layer();
     id<MTLTexture> frame = ctx->present_frame;
     if (!frame || (int)frame.width != width || (int)frame.height != height || frame.pixelFormat != layer.pixelFormat) {
         MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:layer.pixelFormat width:(NSUInteger)width
@@ -705,6 +718,7 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
     [p->layer release];
     p->layer = [layer retain];
     p->pending = 1;
+    p->changed |= changed;
     int start = !p->busy;
     p->busy = 1;
     pthread_mutex_unlock(&p->lock);
@@ -721,22 +735,31 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
         height = (int)ctx->fine.height;
     }
     @autoreleasepool {
+        int changed = ctx->presented_layer != layer;
+        ctx->presented_layer = layer;
         if (layer.device != ctx->device) layer.device = ctx->device;
         CGSize size = CGSizeMake(width, height);
-        if (!CGSizeEqualToSize(layer.drawableSize, size)) layer.drawableSize = size;
+        if (!CGSizeEqualToSize(layer.drawableSize, size)) {
+            layer.drawableSize = size;
+            changed = 1;
+        }
         /* Without V-Sync the presenter's thread waits for the display, not the game. The layer stays in step with the
            display even so: out of step it gets no more frames shown, and the window system needs far more of the GPU for
            each. Two drawables instead of three take a refresh off the time until a frame is seen. */
         if (!layer.displaySyncEnabled) layer.displaySyncEnabled = YES;
         NSUInteger drawables = sync ? 3 : 2;
-        if (layer.maximumDrawableCount != drawables) layer.maximumDrawableCount = drawables;
+        if (layer.maximumDrawableCount != drawables) {
+            layer.maximumDrawableCount = drawables;
+            changed = 1;
+        }
         mgl_debug_frame_end(ctx);
         mgl_gpu_frame(ctx);
         int show = ctx->fb0_color && width > 0 && height > 0;
         if (show && !sync) {
-            present_later(ctx, layer, width, height);
+            present_later(ctx, layer, width, height, changed);
         } else {
             id<CAMetalDrawable> drawable = show ? [layer nextDrawable] : nil;
+            if (changed) commit_layer();
             if (drawable) {
                 mgl_present_texture(ctx, drawable.texture);
                 [mgl_command_buffer(ctx) presentDrawable:drawable];

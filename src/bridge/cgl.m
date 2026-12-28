@@ -21,6 +21,7 @@
 
 #ifdef S32_MGL
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 #endif
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -729,6 +730,7 @@ static void metal_attach(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int 
     NSScreen *screen = [[parent window] screen] ? [[parent window] screen] : [NSScreen mainScreen];
     CGColorSpaceRef space = [[screen colorSpace] CGColorSpace];
     if (space) surface->layer.colorspace = space;
+    if (![NSThread isMainThread]) [CATransaction flush];
     metal_want(surface, parent, frame, fill);
     pthread_mutex_lock(&lock);
     ctx->metal_surface = surface;
