@@ -366,84 +366,176 @@ BRIDGE(h_glGetAttachedObjectsARB)
     free(names);
 }
 
-enum { MAX_SYNCS = 4096 };
-static uint64_t sync_serials[MAX_SYNCS];
-static uint8_t sync_used[MAX_SYNCS];
+/* A point in a context's commands. While the call that sets it is still queued for the worker, serial says so; the number tells
+   the worker whether the fence it was asked to set is still the one in that place. */
+struct fence {
+    _Atomic uint64_t serial;
+    id<MTLSharedEvent> event;
+    uint8_t used, asked;
+};
+
+enum { MAX_SYNCS = 4096, MAX_FENCES = 4096 };
+static struct fence syncs[MAX_SYNCS], fences[MAX_FENCES];
 static uint32_t sync_next = 1;
 static pthread_mutex_t sync_lock = PTHREAD_MUTEX_INITIALIZER;
+static const uint64_t FENCE_QUEUED = 1ull << 63;
 
-static uint32_t sync_new(uint64_t serial)
+struct fence_order {
+    struct fence *fence;
+    uint64_t queued;
+};
+
+static void d_fence(struct gcall *c, const void *data)
+{
+    (void)c;
+    struct fence_order o;
+    memcpy(&o, data, sizeof(o));
+    mgl_imm_sync();
+    atomic_compare_exchange_strong(&o.fence->serial, &o.queued, mgl_fence(mgl_current));
+}
+
+static void d_fence_flush(struct gcall *c, const void *data)
+{
+    (void)c;
+    struct fence *f;
+    memcpy(&f, data, sizeof(f));
+    struct mgl_ctx *ctx = mgl_current;
+    if (ctx->cmd && atomic_load(&f->serial) >= ctx->serial) mgl_flush(ctx);
+}
+
+static void fence_put(struct mgl_ctx *ctx, struct fence *f, int queue)
+{
+    static _Atomic uint64_t number;
+    struct fence_order o = {f, FENCE_QUEUED | ++number};
+    if (f->event != ctx->event) {
+        [f->event release];
+        f->event = [ctx->event retain];
+    }
+    f->asked = 0;
+    f->used = 1;
+    atomic_store(&f->serial, queue ? o.queued : mgl_fence(ctx));
+    struct gcall none = {0};
+    if (queue) mgl_w_put_in(ctx, d_fence, &none, 0, &o, sizeof(o));
+}
+
+static int fence_done(struct fence *f)
+{
+    uint64_t serial = atomic_load(&f->serial);
+    return !(serial & FENCE_QUEUED) && f->event.signaledValue >= serial;
+}
+
+/* asks without waiting for the worker, and sees to it that the fence is reached some time */
+static int fence_poll(struct mgl_ctx *ctx, struct fence *f, int flush)
+{
+    if (fence_done(f)) return 1;
+    if (!f->asked && f->event == ctx->event) {
+        struct gcall none = {0};
+        f->asked = 1;
+        if (flush) mgl_w_put_in(ctx, d_fence_flush, &none, 0, &f, sizeof(f));
+        mgl_w_kick(ctx);
+    }
+    return 0;
+}
+
+static GLenum fence_wait(struct mgl_ctx *ctx, struct fence *f, GLbitfield flags, GLuint64 timeout)
+{
+    if (f->event == ctx->event) return mgl_client_wait(ctx, atomic_load(&f->serial), flags, timeout);
+    if (fence_done(f)) return GL_ALREADY_SIGNALED;
+    uint64_t start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    while (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start < timeout) {
+        usleep(50);
+        if (fence_done(f)) return GL_CONDITION_SATISFIED;
+    }
+    return GL_TIMEOUT_EXPIRED;
+}
+
+static uint32_t sync_new(struct mgl_ctx *ctx, int queue)
 {
     pthread_mutex_lock(&sync_lock);
     uint32_t id = 0;
-    for (uint32_t k = 0; k < MAX_SYNCS; ++k) {
+    for (uint32_t k = 0; k < MAX_SYNCS && !id; ++k) {
         uint32_t i = (sync_next + k) % MAX_SYNCS;
-        if (!i || sync_used[i]) continue;
-        sync_used[i] = 1;
-        sync_serials[i] = serial;
-        sync_next = i + 1;
+        if (!i || syncs[i].used) continue;
         id = i;
-        break;
+        sync_next = i + 1;
+        fence_put(ctx, &syncs[i], queue);
     }
     pthread_mutex_unlock(&sync_lock);
     return id ? 0x5e000000u | id : 0;
 }
 
-static int sync_get(uint32_t handle, uint64_t *serial)
+static struct fence *sync_get(uint32_t handle)
 {
-    if ((handle & 0xff000000u) != 0x5e000000u) return 0;
     uint32_t i = handle & 0xffffff;
-    if (i >= MAX_SYNCS || !sync_used[i]) return 0;
-    *serial = sync_serials[i];
-    return 1;
+    return (handle & 0xff000000u) == 0x5e000000u && i < MAX_SYNCS && syncs[i].used ? &syncs[i] : NULL;
+}
+
+static void sync_delete(uint32_t handle)
+{
+    struct fence *f = sync_get(handle);
+    if (!f) return;
+    pthread_mutex_lock(&sync_lock);
+    f->used = 0;
+    pthread_mutex_unlock(&sync_lock);
 }
 
 BRIDGE(h_glFenceSync)
 {
     mgl_imm_sync();
     struct mgl_ctx *ctx = mgl_current;
-    R32(c, ctx ? sync_new(mgl_fence(ctx)) : 0);
+    R32(c, ctx ? sync_new(ctx, 0) : 0);
+}
+
+static uint32_t l_glFenceSync(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx) return sync_new(ctx, 1);
+    static uint32_t id;
+    return bridge_leaf_general("_glFenceSync", &id, a);
 }
 
 BRIDGE(h_glClientWaitSync)
 {
     mgl_imm_sync();
     struct mgl_ctx *ctx = mgl_current;
-    uint64_t serial;
-    if (!ctx || !sync_get(A(c, 0), &serial)) {
-        R32(c, GL_WAIT_FAILED);
-        return;
-    }
-    R32(c, mgl_client_wait(ctx, serial, (GLbitfield)A(c, 1), (GLuint64)AQ(c, 2)));
+    struct fence *f = sync_get(A(c, 0));
+    R32(c, ctx && f ? fence_wait(ctx, f, (GLbitfield)A(c, 1), (GLuint64)AQ(c, 2)) : GL_WAIT_FAILED);
+}
+
+static uint32_t l_glClientWaitSync(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    struct fence *f = ctx ? sync_get(a[0]) : NULL;
+    if (f && fence_done(f)) return GL_ALREADY_SIGNALED;
+    if (f && !(a[2] | a[3])) return fence_poll(ctx, f, a[1] & GL_SYNC_FLUSH_COMMANDS_BIT) ? GL_ALREADY_SIGNALED : GL_TIMEOUT_EXPIRED;
+    static uint32_t id;
+    return bridge_leaf_general("_glClientWaitSync", &id, a);
 }
 
 BRIDGE(h_glWaitSync) { (void)c; }
 
-BRIDGE(h_glDeleteSync)
+BRIDGE(h_glDeleteSync) { sync_delete(A(c, 0)); }
+
+static uint32_t l_glDeleteSync(const uint32_t *a)
 {
-    uint32_t h = A(c, 0);
-    uint64_t serial;
-    if (!sync_get(h, &serial)) return;
-    pthread_mutex_lock(&sync_lock);
-    sync_used[h & 0xffffff] = 0;
-    pthread_mutex_unlock(&sync_lock);
+    if (leaf_context()) {
+        sync_delete(a[0]);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glDeleteSync", &id, a);
 }
 
-BRIDGE(h_glIsSync)
-{
-    uint64_t serial;
-    R32(c, (uint32_t)sync_get(A(c, 0), &serial));
-}
+BRIDGE(h_glIsSync) { R32(c, sync_get(A(c, 0)) != NULL); }
 
 BRIDGE(h_glGetSynciv)
 {
-    struct mgl_ctx *ctx = mgl_current;
-    uint64_t serial;
-    if (!ctx || !sync_get(A(c, 0), &serial)) return;
+    struct fence *f = sync_get(A(c, 0));
+    if (!mgl_current || !f) return;
     GLint value = 0;
     switch ((GLenum)A(c, 1)) {
     case GL_OBJECT_TYPE: value = GL_SYNC_FENCE; break;
-    case GL_SYNC_STATUS: value = mgl_sync_done(ctx, serial) ? GL_SIGNALED : GL_UNSIGNALED; break;
+    case GL_SYNC_STATUS: value = fence_done(f) ? GL_SIGNALED : GL_UNSIGNALED; break;
     case GL_SYNC_CONDITION: value = GL_SYNC_GPU_COMMANDS_COMPLETE; break;
     default: value = 0; break;
     }
@@ -451,58 +543,62 @@ BRIDGE(h_glGetSynciv)
     if (A(c, 3)) gw32(A(c, 3), 1);
 }
 
-enum { MAX_FENCES = 4096 };
-static uint64_t fence_serials[MAX_FENCES];
-static uint8_t fence_set[MAX_FENCES];
-
 BRIDGE(h_glGenFencesAPPLE)
 {
     static uint32_t next = 1;
     for (uint32_t k = 0; k < A(c, 0); ++k) {
         uint32_t id = next++ % MAX_FENCES;
         if (!id) id = next++ % MAX_FENCES;
-        fence_set[id] = 0;
+        fences[id].used = 0;
         gw32(A(c, 1) + 4 * k, id);
     }
 }
 
 BRIDGE(h_glDeleteFencesAPPLE)
 {
-    for (uint32_t k = 0; k < A(c, 0) && A(c, 1); ++k) fence_set[gr32(A(c, 1) + 4 * k) % MAX_FENCES] = 0;
+    for (uint32_t k = 0; k < A(c, 0) && A(c, 1); ++k) fences[gr32(A(c, 1) + 4 * k) % MAX_FENCES].used = 0;
 }
 
 BRIDGE(h_glSetFenceAPPLE)
 {
     mgl_imm_sync();
-    struct mgl_ctx *ctx = mgl_current;
-    uint32_t id = A(c, 0) % MAX_FENCES;
-    if (!ctx) return;
-    fence_serials[id] = mgl_fence(ctx);
-    fence_set[id] = 1;
+    if (mgl_current) fence_put(mgl_current, &fences[A(c, 0) % MAX_FENCES], 0);
 }
 
-BRIDGE(h_glIsFenceAPPLE) { R32(c, A(c, 0) && A(c, 0) < MAX_FENCES && fence_set[A(c, 0)]); }
+static uint32_t l_glSetFenceAPPLE(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    if (ctx) {
+        fence_put(ctx, &fences[a[0] % MAX_FENCES], 1);
+        return 0;
+    }
+    static uint32_t id;
+    return bridge_leaf_general("_glSetFenceAPPLE", &id, a);
+}
+
+BRIDGE(h_glIsFenceAPPLE) { R32(c, A(c, 0) && A(c, 0) < MAX_FENCES && fences[A(c, 0)].used); }
 
 BRIDGE(h_glTestFenceAPPLE)
 {
     mgl_imm_sync();
-    struct mgl_ctx *ctx = mgl_current;
-    uint32_t id = A(c, 0) % MAX_FENCES;
-    if (!ctx || !fence_set[id]) {
-        R32(c, 1);
-        return;
-    }
-    if (ctx->cmd && fence_serials[id] >= ctx->serial) mgl_flush(ctx);
-    R32(c, (uint32_t)mgl_sync_done(ctx, fence_serials[id]));
+    struct fence *f = &fences[A(c, 0) % MAX_FENCES];
+    R32(c, !mgl_current || !f->used || fence_wait(mgl_current, f, GL_SYNC_FLUSH_COMMANDS_BIT, 0) != GL_TIMEOUT_EXPIRED);
+}
+
+static uint32_t l_glTestFenceAPPLE(const uint32_t *a)
+{
+    struct mgl_ctx *ctx = leaf_context();
+    struct fence *f = &fences[a[0] % MAX_FENCES];
+    if (ctx) return (uint32_t)(!f->used || fence_poll(ctx, f, 1));
+    static uint32_t id;
+    return bridge_leaf_general("_glTestFenceAPPLE", &id, a);
 }
 
 BRIDGE(h_glFinishFenceAPPLE)
 {
     mgl_imm_sync();
-    struct mgl_ctx *ctx = mgl_current;
-    uint32_t id = A(c, 0) % MAX_FENCES;
-    if (!ctx || !fence_set[id]) return;
-    mgl_client_wait(ctx, fence_serials[id], GL_SYNC_FLUSH_COMMANDS_BIT, ~(GLuint64)0);
+    struct fence *f = &fences[A(c, 0) % MAX_FENCES];
+    if (mgl_current && f->used) fence_wait(mgl_current, f, GL_SYNC_FLUSH_COMMANDS_BIT, ~(GLuint64)0);
 }
 
 static uint64_t object_serial(struct mgl_ctx *ctx, GLenum object, GLuint name)
@@ -681,6 +777,13 @@ bridge_leaf_fn mgl_w_leaf(const char *name)
     if (!strcmp(name, "_glBufferSubData") || !strcmp(name, "_glBufferSubDataARB")) return l_glBufferSubData;
     if (!strcmp(name, "_glMapBufferRange")) return l_glMapBufferRange;
     if (!strcmp(name, "_glMapBuffer") || !strcmp(name, "_glMapBufferARB")) return l_glMapBuffer;
+    static const struct {
+        const char *name;
+        bridge_leaf_fn leaf;
+    } fencing[] = {{"_glFenceSync", l_glFenceSync},         {"_glClientWaitSync", l_glClientWaitSync}, {"_glDeleteSync", l_glDeleteSync},
+                   {"_glSetFenceAPPLE", l_glSetFenceAPPLE}, {"_glTestFenceAPPLE", l_glTestFenceAPPLE}};
+    for (size_t k = 0; k < sizeof(fencing) / sizeof(fencing[0]); ++k)
+        if (!strcmp(name, fencing[k].name)) return fencing[k].leaf;
     if (!strcmp(name, "_glUnmapBuffer") || !strcmp(name, "_glUnmapBufferARB")) return l_glUnmapBuffer;
     for (size_t k = 0; k < sizeof(handwritten) / sizeof(handwritten[0]); ++k)
         if (!strcmp(handwritten[k].name, name)) return NULL;

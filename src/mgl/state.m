@@ -788,6 +788,7 @@ void s32_gl_flushed(void);
 void mgl_glFlush(void)
 {
     CTX;
+    if (ctx->load.pending && !ctx->pass_open) mgl_ensure_pass(ctx);
     mgl_flush(ctx);
     s32_gl_flushed();
 }

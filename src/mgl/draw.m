@@ -3525,7 +3525,11 @@ void mgl_glGetQueryivARB(GLenum target, GLenum pname, GLint *out) { mgl_glGetQue
 
 /* syncs and fences */
 
-uint64_t mgl_fence(struct mgl_ctx *ctx) { return ctx->cmd ? ctx->serial : ctx->serial; }
+uint64_t mgl_fence(struct mgl_ctx *ctx)
+{
+    if (!ctx->cmd && ctx->load.pending) mgl_ensure_pass(ctx);
+    return ctx->serial;
+}
 
 GLenum mgl_client_wait(struct mgl_ctx *ctx, uint64_t serial, GLbitfield flags, GLuint64 timeout)
 {
