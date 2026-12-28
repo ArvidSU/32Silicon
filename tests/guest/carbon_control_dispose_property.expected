@@ -1,0 +1,8 @@
+inside disposed: property 0 inside size 7, no such property -5604, valid 0, remove -30599
+page disposed: property 0 page size 5, no such property -5604, valid 0, remove -30599
+after DisposeWindow 0 left
+inside disposed: property 0 inside size 7, no such property -5604, valid 0, remove -30599
+page disposed: property 0 page size 5, no such property -5604, valid 0, remove -30599
+after CFRelease 0 left
+single disposed: property 0 single size 7, no such property -5604, valid 0, remove -30599
+after DisposeControl 0 left

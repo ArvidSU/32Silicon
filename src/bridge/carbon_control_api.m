@@ -851,9 +851,11 @@ BRIDGE(b_SetControlProperty)
     R32(c, noErr);
 }
 
+/* A program may still read its properties while the control is being disposed, when every other call finds it invalid:
+   that is how handlers of kEventControlDispose find the object to delete. */
 BRIDGE(b_GetControlProperty)
 {
-    struct cview *cv = ctl_view(control(c, 0));
+    struct cview *cv = ctl_view(hiobject_live(A(c, 0)));
     if (!cv) {
         R32(c, (uint32_t)controlHandleInvalidErr);
         return;
@@ -871,7 +873,7 @@ BRIDGE(b_GetControlProperty)
 
 BRIDGE(b_GetControlPropertySize)
 {
-    struct cview *cv = ctl_view(control(c, 0));
+    struct cview *cv = ctl_view(hiobject_live(A(c, 0)));
     struct property *p = cv ? find_property(cv, A(c, 1), A(c, 2)) : NULL;
     if (p && A(c, 3)) gw32(A(c, 3), p->size);
     R32(c, (uint32_t)(!cv ? controlHandleInvalidErr : p ? noErr : controlPropertyNotFoundErr));
