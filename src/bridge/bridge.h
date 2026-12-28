@@ -41,6 +41,15 @@ struct bridge_coded {
 extern const struct bridge_coded bridge_coded[];
 extern const unsigned bridge_coded_count;
 extern int bridge_ascii_case; /* no locale in use changes the case of ASCII in its own way */
+/* Translated code calls leaves with its own FPCR; code that calculates or calls the system wants the usual one. */
+static inline void s32_host_fpcr(void)
+{
+#ifdef __arm64__
+    uint64_t f;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(f));
+    if (f) __asm__ volatile("msr fpcr, xzr");
+#endif
+}
 uint32_t bridge_strcmp_from(const uint32_t *args, uint32_t from); /* strcmp of strings equal up to there */
 
 extern const struct bridge_leaf bridge_leaves[];
@@ -50,6 +59,12 @@ extern const unsigned bridge_low_leaf_count;
 extern const struct bridge_leaf bridge_thread_leaves[];
 extern const unsigned bridge_thread_leaf_count;
 extern const struct bridge_leaf bridge_gl_leaves[];
+extern const struct bridge_leaf bridge_cgl_leaves[];
+extern const unsigned bridge_cgl_leaf_count;
+extern const struct bridge_leaf bridge_math_leaves[];
+extern const unsigned bridge_math_leaf_count;
+extern const struct bridge_wide_leaf bridge_math_wide_leaves[];
+extern const unsigned bridge_math_wide_leaf_count;
 extern const struct bridge_wide_leaf bridge_wide_leaves[];
 extern const unsigned bridge_wide_leaf_count;
 extern const unsigned bridge_gl_leaf_count;
@@ -125,6 +140,9 @@ void carbon_live_mouse_moved(void);
 void s32_settle_pointer(void);
 void s32_input_hold_button(uint32_t button, int down);
 void s32_input_hold_key(uint32_t code, int down);
+uint64_t s32_sleep_ask(uint64_t left);
+void s32_sleep_took(uint64_t asked, uint64_t took);
+int s32_sleep(uint64_t ns, uint64_t *left);
 int bridge_cancel_point_begin(void);
 void bridge_cancel_point_end(int enabled);
 int s32_thread_start(uint32_t (*run)(void *), void (*finished)(void *), void *opaque, uint32_t stack_size, pthread_t *out);

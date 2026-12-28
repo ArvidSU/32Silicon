@@ -570,6 +570,7 @@ void bridge_forward(const char *name, uint32_t *id, struct gcall *c)
 uint32_t bridge_leaf_general(const char *name, uint32_t *id, const uint32_t *args)
 {
     if (!*id) *id = (bridge_lookup(name) - STUB_BASE) / STUB_SIZE;
+    s32_host_fpcr();
     struct gcall c = {.args = (uint32_t *)(uintptr_t)args, .sp = h2g(args) - 4, .ret = args[-1], .id = *id};
     bridge_dispatch(*id, &c);
     return c.eax;
@@ -624,7 +625,9 @@ bridge_leaf_fn bridge_leaf(uint32_t id)
     bridge_leaf_fn leaf = find_leaf(bridge_leaves, bridge_leaf_count, stubs[id].fn);
     if (!leaf) leaf = find_leaf(bridge_low_leaves, bridge_low_leaf_count, stubs[id].fn);
     if (!leaf) leaf = find_leaf(bridge_thread_leaves, bridge_thread_leaf_count, stubs[id].fn);
+    if (!leaf) leaf = find_leaf(bridge_math_leaves, bridge_math_leaf_count, stubs[id].fn);
     if (!leaf && s32_host) leaf = find_leaf(s32_host->gl_leaves, *s32_host->gl_leaf_count, stubs[id].fn);
+    if (!leaf && s32_host) leaf = find_leaf(s32_host->cgl_leaves, *s32_host->cgl_leaf_count, stubs[id].fn);
     return leaf;
 }
 
@@ -647,6 +650,8 @@ uint64_t (*bridge_wide_leaf(uint32_t id))(const uint32_t *args)
     if (id >= __atomic_load_n(&stub_count, __ATOMIC_ACQUIRE) || profile_counts || stubs[id].traced) return NULL;
     for (unsigned k = 0; k < bridge_wide_leaf_count; ++k)
         if (bridge_wide_leaves[k].fn == stubs[id].fn) return bridge_wide_leaves[k].leaf;
+    for (unsigned k = 0; k < bridge_math_wide_leaf_count; ++k)
+        if (bridge_math_wide_leaves[k].fn == stubs[id].fn) return bridge_math_wide_leaves[k].leaf;
     return NULL;
 }
 

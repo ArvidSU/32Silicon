@@ -445,16 +445,14 @@ static uint32_t l_getspecific(const uint32_t *a)
     return a[0] < KEY_COUNT ? gr32(key_slot(gthread_attach(), a[0])) : 0;
 }
 BRIDGE(b_getspecific) { R32(c, l_getspecific(c->args)); }
-BRIDGE(b_setspecific)
+static uint32_t l_setspecific(const uint32_t *a)
 {
-    uint32_t k = A(c, 0);
-    if (k >= KEY_COUNT || k == 0 || (k >= 8 && !keys[k].used)) {
-        R32(c, EINVAL);
-        return;
-    }
-    gw32(key_slot(gthread_attach(), k), A(c, 1));
-    R32(c, 0);
+    uint32_t k = a[0];
+    if (k >= KEY_COUNT || k == 0 || (k >= 8 && !keys[k].used)) return EINVAL;
+    gw32(key_slot(gthread_attach(), k), a[1]);
+    return 0;
 }
+BRIDGE(b_setspecific) { R32(c, l_setspecific(c->args)); }
 
 uint32_t s32_tsd_key_create(uint32_t destructor)
 {
@@ -873,7 +871,8 @@ BRIDGE(b_detach)
 }
 static uint32_t l_self(const uint32_t *a) { return gthread_attach()->tsd; }
 BRIDGE(b_self) { R32(c, l_self(c->args)); }
-BRIDGE(b_equal) { R32(c, A(c, 0) == A(c, 1)); }
+static uint32_t l_equal(const uint32_t *a) { return a[0] == a[1]; }
+BRIDGE(b_equal) { R32(c, l_equal(c->args)); }
 BRIDGE(b_exit)
 {
     if (guest_created) pthread_exit((void *)(uintptr_t)A(c, 0));
@@ -1452,16 +1451,18 @@ BRIDGE(b_atomic_test_and_clear)
 }
 BRIDGE(b_memory_barrier) { l_memory_barrier(c->args); }
 BRIDGE(b_spin_lock_try) { R32(c, l_spin_lock_try(c->args)); }
-BRIDGE(b_spin_lock_lock)
+static uint32_t l_spin_lock_lock(const uint32_t *a)
 {
-    uint32_t *lock = atomic32(c, 0);
+    uint32_t *lock = g2h(a[0]);
     unsigned spins = 0;
     for (;;) {
         uint32_t expected = 0;
         if (__atomic_compare_exchange_n(lock, &expected, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) break;
         if (++spins > 64) sched_yield();
     }
+    return 0;
 }
+BRIDGE(b_spin_lock_lock) { l_spin_lock_lock(c->args); }
 BRIDGE(b_spin_lock_unlock) { l_spin_lock_unlock(c->args); }
 
 static pthread_mutex_t queue_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -1658,10 +1659,10 @@ static const struct bridge_def defs[] = {
 };
 
 const struct bridge_leaf bridge_thread_leaves[] = {
-    {b_getspecific, l_getspecific}, {b_self, l_self}, {b_mutex_lock, l_mutex_lock}, {b_mutex_trylock, l_mutex_trylock},
+    {b_getspecific, l_getspecific}, {b_setspecific, l_setspecific}, {b_equal, l_equal}, {b_self, l_self}, {b_mutex_lock, l_mutex_lock}, {b_mutex_trylock, l_mutex_trylock},
     {b_mutex_unlock, l_mutex_unlock}, {b_atomic_add32, l_atomic_add32}, {b_atomic_increment32, l_atomic_increment32},
     {b_atomic_decrement32, l_atomic_decrement32}, {b_atomic_cas32, l_atomic_cas32},
-    {b_memory_barrier, l_memory_barrier}, {b_spin_lock_try, l_spin_lock_try}, {b_spin_lock_unlock, l_spin_lock_unlock},
+    {b_memory_barrier, l_memory_barrier}, {b_spin_lock_try, l_spin_lock_try}, {b_spin_lock_lock, l_spin_lock_lock}, {b_spin_lock_unlock, l_spin_lock_unlock},
 };
 const unsigned bridge_thread_leaf_count = sizeof(bridge_thread_leaves) / sizeof(bridge_thread_leaves[0]);
 

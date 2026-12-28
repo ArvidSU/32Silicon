@@ -100,16 +100,28 @@ BRIDGE(b_ilogb) { R32(c, (uint32_t)ilogb(AD(c, 0))); }
 BRIDGE(b_nan) { RD(c, nan(AS(c, 0) ? AS(c, 0) : "")); }
 BRIDGE(b_nanf) { RD(c, (double)nanf(AS(c, 0) ? AS(c, 0) : "")); }
 
-BRIDGE(b_isnand) { R32(c, isnan(AD(c, 0)) != 0); }
-BRIDGE(b_isnanf) { R32(c, isnan(AF(c, 0)) != 0); }
-BRIDGE(b_isinfd) { R32(c, isinf(AD(c, 0)) != 0); }
-BRIDGE(b_isinff) { R32(c, isinf(AF(c, 0)) != 0); }
-BRIDGE(b_isfinited) { R32(c, isfinite(AD(c, 0)) != 0); }
-BRIDGE(b_isfinitef) { R32(c, isfinite(AF(c, 0)) != 0); }
+/* leaves, from the bits: how denormal numbers compare depends on the program's mode */
+static uint64_t bits_d(const uint32_t *a) { return (uint64_t)a[1] << 32 | a[0]; }
+#define EXP_F 0x7f800000u
+#define EXP_D 0x7ff0000000000000u
+static uint32_t l_isnand(const uint32_t *a) { return bits_d(a) << 1 > EXP_D << 1; }
+static uint32_t l_isnanf(const uint32_t *a) { return a[0] << 1 > EXP_F << 1; }
+static uint32_t l_isinfd(const uint32_t *a) { return bits_d(a) << 1 == EXP_D << 1; }
+static uint32_t l_isinff(const uint32_t *a) { return a[0] << 1 == EXP_F << 1; }
+static uint32_t l_isfinited(const uint32_t *a) { return (bits_d(a) & EXP_D) != EXP_D; }
+static uint32_t l_isfinitef(const uint32_t *a) { return (a[0] & EXP_F) != EXP_F; }
+static uint32_t l_signbitd(const uint32_t *a) { return a[1] >> 31; }
+static uint32_t l_signbitf(const uint32_t *a) { return a[0] >> 31; }
+BRIDGE(b_isnand) { R32(c, l_isnand(c->args)); }
+BRIDGE(b_isnanf) { R32(c, l_isnanf(c->args)); }
+BRIDGE(b_isinfd) { R32(c, l_isinfd(c->args)); }
+BRIDGE(b_isinff) { R32(c, l_isinff(c->args)); }
+BRIDGE(b_isfinited) { R32(c, l_isfinited(c->args)); }
+BRIDGE(b_isfinitef) { R32(c, l_isfinitef(c->args)); }
 BRIDGE(b_isnormald) { R32(c, isnormal(AD(c, 0)) != 0); }
 BRIDGE(b_isnormalf) { R32(c, isnormal(AF(c, 0)) != 0); }
-BRIDGE(b_signbitd) { R32(c, signbit(AD(c, 0)) != 0); }
-BRIDGE(b_signbitf) { R32(c, signbit(AF(c, 0)) != 0); }
+BRIDGE(b_signbitd) { R32(c, l_signbitd(c->args)); }
+BRIDGE(b_signbitf) { R32(c, l_signbitf(c->args)); }
 BRIDGE(b_fpclassifyd) { R32(c, (uint32_t)fpclassify(AD(c, 0))); }
 BRIDGE(b_fpclassifyf) { R32(c, (uint32_t)fpclassify(AF(c, 0))); }
 
@@ -152,26 +164,22 @@ BRIDGE(b_fpclassifyl)
     R32(c, kind);
 }
 
-BRIDGE(b_divdi3)
+static uint64_t l_divdi3(const uint32_t *args)
 {
-    int64_t a = AQ(c, 0), b = AQ(c, 2);
-    R64(c, b ? (uint64_t)(a == INT64_MIN && b == -1 ? a : a / b) : 0);
+    int64_t a = (int64_t)bits_d(args), b = (int64_t)bits_d(args + 2);
+    return b ? (uint64_t)(a == INT64_MIN && b == -1 ? a : a / b) : 0;
 }
-BRIDGE(b_moddi3)
+BRIDGE(b_divdi3) { R64(c, l_divdi3(c->args)); }
+static uint64_t l_moddi3(const uint32_t *args)
 {
-    int64_t a = AQ(c, 0), b = AQ(c, 2);
-    R64(c, b ? (uint64_t)(b == -1 ? 0 : a % b) : 0);
+    int64_t a = (int64_t)bits_d(args), b = (int64_t)bits_d(args + 2);
+    return b ? (uint64_t)(b == -1 ? 0 : a % b) : 0;
 }
-BRIDGE(b_udivdi3)
-{
-    uint64_t a = (uint64_t)AQ(c, 0), b = (uint64_t)AQ(c, 2);
-    R64(c, b ? a / b : 0);
-}
-BRIDGE(b_umoddi3)
-{
-    uint64_t a = (uint64_t)AQ(c, 0), b = (uint64_t)AQ(c, 2);
-    R64(c, b ? a % b : 0);
-}
+BRIDGE(b_moddi3) { R64(c, l_moddi3(c->args)); }
+static uint64_t l_udivdi3(const uint32_t *args) { return bits_d(args + 2) ? bits_d(args) / bits_d(args + 2) : 0; }
+BRIDGE(b_udivdi3) { R64(c, l_udivdi3(c->args)); }
+static uint64_t l_umoddi3(const uint32_t *args) { return bits_d(args + 2) ? bits_d(args) % bits_d(args + 2) : 0; }
+BRIDGE(b_umoddi3) { R64(c, l_umoddi3(c->args)); }
 BRIDGE(b_udivmoddi4)
 {
     uint64_t a = (uint64_t)AQ(c, 0), b = (uint64_t)AQ(c, 2);
@@ -328,6 +336,16 @@ static const struct bridge_def defs[] = {
     BFN("___clzsi2", b_clzsi2),
     BFN("___ctzsi2", b_ctzsi2),
 };
+
+const struct bridge_leaf bridge_math_leaves[] = {
+    {b_isnand, l_isnand}, {b_isnanf, l_isnanf}, {b_isinfd, l_isinfd}, {b_isinff, l_isinff}, {b_isfinited, l_isfinited},
+    {b_isfinitef, l_isfinitef}, {b_signbitd, l_signbitd}, {b_signbitf, l_signbitf},
+};
+const unsigned bridge_math_leaf_count = sizeof(bridge_math_leaves) / sizeof(bridge_math_leaves[0]);
+const struct bridge_wide_leaf bridge_math_wide_leaves[] = {
+    {b_divdi3, l_divdi3}, {b_moddi3, l_moddi3}, {b_udivdi3, l_udivdi3}, {b_umoddi3, l_umoddi3},
+};
+const unsigned bridge_math_wide_leaf_count = sizeof(bridge_math_wide_leaves) / sizeof(bridge_math_wide_leaves[0]);
 
 void bridge_math_register(void)
 {

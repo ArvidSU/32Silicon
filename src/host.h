@@ -31,6 +31,8 @@ struct s32_host {
     void (*gl_drawn)(void);
     const struct bridge_leaf *gl_leaves;
     const unsigned *gl_leaf_count;
+    const struct bridge_leaf *cgl_leaves;
+    const unsigned *cgl_leaf_count;
 #ifdef S32_MGL
     bridge_fn (*mgl_bridge)(const char *name, int *deferred);
     void *(*mgl_sync)(void);

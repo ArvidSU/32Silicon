@@ -97,7 +97,7 @@ enum { JMX_G = 0x80, JMX_TRIED = 0x40, JMX_COUNT = 0x3f, JMX_RETRANSLATE = 2 };
 enum { JFX_ASK = 0x80, JFX_NOLOOP = 0x40, JFX_POLY = 0x20, JFX_COUNT = 0x0f, JFX_RETRANSLATE = 2, JFX_GIVE_UP = 8 };
 enum { JCOLD_MX = 1, JCOLD_NAN = 2, JCOLD_FX = 3, JCOLD_FXMID = 4, JCOLD_FXLOOP = 5, JCOLD_FXVALUE = 6 };
 static pthread_mutex_t jit_dump_lock = PTHREAD_MUTEX_INITIALIZER;
-static uint32_t jit_stub_glue, jit_stub_pure, jit_stub_enter, jit_stub_restore, jit_stub_exit, jit_stub_direct,
+static uint32_t jit_stub_glue, jit_stub_glue_any, jit_stub_pure, jit_stub_enter, jit_stub_restore, jit_stub_exit, jit_stub_direct,
     jit_stub_indirect, jit_stub_keep, jit_stub_slot, jit_stub_stale, jit_stub_bridge, jit_stub_bridge_ok, jit_stub_lookup,
     jit_stub_leaf_signal, jit_stubs_end, jit_cr_lo, jit_cr_hi;
 
@@ -5002,6 +5002,7 @@ static void jit_replace_code(uint32_t *old, void *target)
 static uint64_t jit_leaf_signal(struct icpu *c, uint32_t eip)
 {
     c->eip = eip;
+    s32_host_fpcr();
     s32_signal_inject(TH(c)->owner, c->r, &c->eip, interp_flags(c));
     c->insn_eip = c->eip;
     return c->eip;
@@ -5019,7 +5020,7 @@ static __attribute__((noinline)) uintptr_t find_called_leaf(uint32_t id)
     return leaf ? leaf : LEAF_NONE;
 }
 
-/* A bridge called through a pointer. As in j_leaf_call, one with a leaf form needs no gcall. */
+/* A bridge called through a pointer. As in j_leaf_call, one with a leaf form needs no gcall and leaves FPCR as it is. */
 static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
 {
     c->eip = eip;
@@ -5047,6 +5048,7 @@ static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
         if (__builtin_expect(__atomic_load_n(&t->owner->sig_pending, __ATOMIC_RELAXED) != 0, 0)) return jit_leaf_signal(c, next);
         return next;
     }
+    s32_host_fpcr();
     stub_run(TH(c), eip);
     c->insn_eip = c->eip;
     return c->eip;
@@ -5069,14 +5071,15 @@ static void jit_gen_stubs(struct ithread *t)
     for (unsigned k = 0; k < 4; ++k) E(a_fpp(0, 8 + 2 * k, 9 + 2 * k, 17, (int)(16 * k)));
     E(a_ldst(3, 0, 1, 17, 64));
     jit_stub_glue = HERE();
+    E(a_mrs_fpcr(17));
+    E(a_cbz(0, 8, 17));
+    E(a_msr_fpcr(JZR));
+    jit_stub_glue_any = HERE();
     for (unsigned k = 0; k < 4; ++k) E(a_ldp(0, 0, JG(2 * k), JG(2 * k + 1), JX, (int)(8 * k)));
     E(a_stp_pre(29, 30, 31, -16));
     E(a_addi(1, AS_ADD, 29, 31, 0, 0));
     E(a_mov(1, 0, JX));
     E(a_mov(1, 2, JMB));
-    E(a_mrs_fpcr(17));
-    E(a_cbz(0, 8, 17));
-    E(a_msr_fpcr(JZR));
     E(a_blr(16));
     jit_cr_lo = HERE();
     E(a_ldp_post(29, 30, 31, 16));
@@ -5141,7 +5144,7 @@ static void jit_gen_stubs(struct ithread *t)
     jit_stub_bridge_ok = HERE();
     E(a_mov(0, 1, 0));
     EFN(jit_bridge_call);
-    EBL(jit_stub_glue);
+    EBL(jit_stub_glue_any);
     jit_stub_lookup = HERE();
     E(a_logr(0, LG_EOR, 0, 1, 0, 0, SH_LSR, 10));
     E(a_ldst(3, 1, 2, JX, OFS(jjc)));
@@ -5232,7 +5235,7 @@ static void jit_unwind_register(struct ithread *t)
     jeh_uleb(&e, 0);
     jeh_end(&e, buffer);
 
-    uint8_t *glue = jeh_fde(&e, t->jit_base + jit_stub_glue, jit_cr_lo + 40 - jit_stub_glue);
+    uint8_t *glue = jeh_fde(&e, t->jit_base + jit_stub_glue_any, jit_cr_lo + 40 - jit_stub_glue_any);
     jeh_byte(&e, 0x40 | 5);
     jeh_byte(&e, 0x0e);
     jeh_uleb(&e, 16);
@@ -5243,7 +5246,7 @@ static void jit_unwind_register(struct ithread *t)
     jeh_byte(&e, 0x40 | 1);
     jeh_byte(&e, 0x0d);
     jeh_uleb(&e, 29);
-    jeh_byte(&e, 0x40 | ((jit_cr_lo + 4 - jit_stub_glue - 24) / 4));
+    jeh_byte(&e, 0x40 | ((jit_cr_lo + 4 - jit_stub_glue_any - 24) / 4));
     jeh_byte(&e, 0x0c);
     jeh_uleb(&e, 31);
     jeh_uleb(&e, 0);

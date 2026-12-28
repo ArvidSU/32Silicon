@@ -1,5 +1,6 @@
 #define GL_SILENCE_DEPRECATION
 #import <AppKit/AppKit.h>
+#include <stdatomic.h>
 #include <dlfcn.h>
 #include <limits.h>
 #include <ImageIO/ImageIO.h>
@@ -173,6 +174,14 @@ static CAMetalLayer *take_layer(void)
 }
 @end
 
+struct guest_lock {
+    _Atomic uintptr_t owner;
+    unsigned depth;
+    _Atomic int waiting;
+    pthread_mutex_t mutex;
+    pthread_cond_t opened;
+};
+
 struct cgl_ctx {
     uint32_t guest;
     CGLContextObj host;
@@ -197,6 +206,7 @@ struct cgl_ctx {
     void *user;
     void *mgl;
     int mgl_single;
+    struct guest_lock lock; /* CGLLockContext's; a context on Metal has no use for the host context's */
     id metal_surface;
     int metal_best;
     int surface_size[2], pixel_size[2];
@@ -338,6 +348,8 @@ static struct cgl_ctx *new_record(CGLContextObj host, struct cgl_pf *pf, int ext
     ctx->pf = pf;
     ctx->refs = 1;
     ctx->external = external;
+    pthread_mutex_init(&ctx->lock.mutex, NULL);
+    pthread_cond_init(&ctx->lock.opened, NULL);
     if (pf) ++pf->refs;
     unsigned slots = s32_gl_dispatch_slots();
     uint32_t guest = gcalloc(1, record_offset() + 8);
@@ -354,14 +366,16 @@ static struct cgl_ctx *new_record(CGLContextObj host, struct cgl_pf *pf, int ext
     return ctx;
 }
 
-static __thread uint32_t guest_seen;
-static __thread unsigned guest_seen_generation;
-static __thread struct cgl_ctx *guest_seen_ctx;
+static __thread struct {
+    uint32_t guest;
+    unsigned generation;
+    struct cgl_ctx *ctx;
+} last;
 
 struct cgl_ctx *s32_cgl_from_guest(uint32_t guest)
 {
-    if (guest && guest == guest_seen && guest_seen_generation == __atomic_load_n(&generation, __ATOMIC_RELAXED))
-        return guest_seen_ctx;
+    typeof(last) *l = &last;
+    if (guest && guest == l->guest && l->generation == __atomic_load_n(&generation, __ATOMIC_RELAXED)) return l->ctx;
     if (!guest || !gmem_is_mapped(guest, record_offset() + 8) || gr32(guest + magic_offset()) != CTX_MAGIC)
         return NULL;
     struct cgl_ctx *found = NULL;
@@ -369,9 +383,9 @@ struct cgl_ctx *s32_cgl_from_guest(uint32_t guest)
     for (struct cgl_ctx *ctx = contexts; ctx; ctx = ctx->next) {
         if (ctx->guest == guest) found = ctx;
     }
-    guest_seen = guest;
-    guest_seen_ctx = found;
-    guest_seen_generation = generation;
+    l->guest = guest;
+    l->ctx = found;
+    l->generation = generation;
     pthread_mutex_unlock(&lock);
     return found;
 }
@@ -1668,6 +1682,8 @@ static void destroy_record(struct cgl_ctx *ctx)
     gfree(ctx->guest);
     CGLReleaseContext(ctx->host);
     if (ctx->pf) s32_cgl_pf_release(ctx->pf);
+    pthread_mutex_destroy(&ctx->lock.mutex);
+    pthread_cond_destroy(&ctx->lock.opened);
     free(ctx);
 }
 
@@ -2252,17 +2268,61 @@ BRIDGE(b_CGLGetVirtualScreen)
     R32(c, (uint32_t)CGLGetVirtualScreen(ctx->host, AP(c, 1)));
 }
 
-BRIDGE(b_CGLLockContext)
+static uint32_t l_CGLLockContext(const uint32_t *a)
 {
-    WITH_CONTEXT(ctx);
-    R32(c, (uint32_t)CGLLockContext(ctx->host));
+    struct cgl_ctx *ctx = s32_cgl_from_guest(a[0]);
+    if (!ctx) return kCGLBadContext;
+    if (!ctx->mgl) return (uint32_t)CGLLockContext(ctx->host);
+    struct guest_lock *l = &ctx->lock;
+    uintptr_t self = (uintptr_t)pthread_self(), none = 0;
+    if (atomic_load_explicit(&l->owner, memory_order_relaxed) == self) {
+        ++l->depth;
+        return kCGLNoError;
+    }
+    if (atomic_compare_exchange_strong(&l->owner, &none, self)) return kCGLNoError;
+    pthread_mutex_lock(&l->mutex);
+    atomic_fetch_add(&l->waiting, 1);
+    while (none = 0, !atomic_compare_exchange_strong(&l->owner, &none, self)) pthread_cond_wait(&l->opened, &l->mutex);
+    atomic_fetch_sub(&l->waiting, 1);
+    pthread_mutex_unlock(&l->mutex);
+    return kCGLNoError;
 }
 
-BRIDGE(b_CGLUnlockContext)
+static uint32_t l_CGLUnlockContext(const uint32_t *a)
 {
-    WITH_CONTEXT(ctx);
-    R32(c, (uint32_t)CGLUnlockContext(ctx->host));
+    struct cgl_ctx *ctx = s32_cgl_from_guest(a[0]);
+    if (!ctx) return kCGLBadContext;
+    if (!ctx->mgl) return (uint32_t)CGLUnlockContext(ctx->host);
+    struct guest_lock *l = &ctx->lock;
+    if (atomic_load_explicit(&l->owner, memory_order_relaxed) != (uintptr_t)pthread_self()) return kCGLNoError;
+    if (l->depth) {
+        --l->depth;
+        return kCGLNoError;
+    }
+    atomic_store(&l->owner, 0);
+    if (atomic_load(&l->waiting)) {
+        pthread_mutex_lock(&l->mutex);
+        pthread_cond_signal(&l->opened);
+        pthread_mutex_unlock(&l->mutex);
+    }
+    return kCGLNoError;
 }
+
+BRIDGE(b_CGLLockContext) { R32(c, l_CGLLockContext(c->args)); }
+BRIDGE(b_CGLUnlockContext) { R32(c, l_CGLUnlockContext(c->args)); }
+
+static uint32_t l_CGLSetCurrentContext(const uint32_t *a)
+{
+    struct cgl_ctx *ctx = a[0] ? s32_cgl_from_guest(a[0]) : NULL;
+    if (ctx && ctx->mgl && !ctx->vdf_pending && CGLGetCurrentContext() == ctx->host) return kCGLNoError;
+    static uint32_t id;
+    return bridge_leaf_general("_CGLSetCurrentContext", &id, a);
+}
+
+const struct bridge_leaf bridge_cgl_leaves[] = {
+    {b_CGLLockContext, l_CGLLockContext}, {b_CGLUnlockContext, l_CGLUnlockContext}, {b_CGLSetCurrentContext, l_CGLSetCurrentContext},
+};
+const unsigned bridge_cgl_leaf_count = sizeof(bridge_cgl_leaves) / sizeof(bridge_cgl_leaves[0]);
 
 CGLError s32_cgl_copy(struct cgl_ctx *src, struct cgl_ctx *dst, GLbitfield mask)
 {

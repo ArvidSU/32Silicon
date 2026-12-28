@@ -131,6 +131,8 @@ const struct s32_host s32_host_table = {
     .gl_drawn = s32_gl_drawn,
     .gl_leaves = bridge_gl_leaves,
     .gl_leaf_count = &bridge_gl_leaf_count,
+    .cgl_leaves = bridge_cgl_leaves,
+    .cgl_leaf_count = &bridge_cgl_leaf_count,
 #ifdef S32_MGL
     .mgl_bridge = s32_mgl_bridge,
     .mgl_sync = s32_mgl_sync,
