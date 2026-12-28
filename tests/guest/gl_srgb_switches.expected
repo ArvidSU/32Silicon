@@ -1,0 +1,22 @@
+context 1
+srgb, 2 samples: framebuffer 8cd5
+depths between colors              137,188,225,128 225,188,137,255 188,137, 99,255 225,188,137,255  error 0
+colors after the depths            191,128, 64,255 191,128, 64,255 188,137, 99,255 225,188,137,255  error 0
+a depth clear in between           225,188,137,255 191,128, 64,255 225,188,137,255  89,124,149,255  error 0
+a color clear after the switch     203,203,203,255 128, 64, 32,255 128, 64, 32,255  89,124,149,255  error 0
+switched back by glPopAttrib       203,203,203,255 203,203,203,255 153,153,153,255 153,153,153,255  error 0
+added with some channels masked    243,230,217,255 243,230,217,255 199,190,173,255 199,190,173,255  error 0
+srgb: framebuffer 8cd5
+depths between colors              137,188,225,128 225,188,137,255 188,137, 99,255 225,188,137,255  error 0
+colors after the depths            191,128, 64,255 191,128, 64,255 188,137, 99,255 225,188,137,255  error 0
+a depth clear in between           225,188,137,255 191,128, 64,255 225,188,137,255  89,124,149,255  error 0
+a color clear after the switch     203,203,203,255 128, 64, 32,255 128, 64, 32,255  89,124,149,255  error 0
+switched back by glPopAttrib       203,203,203,255 203,203,203,255 153,153,153,255 153,153,153,255  error 0
+added with some channels masked    243,230,217,255 243,230,217,255 199,190,173,255 199,190,173,255  error 0
+not srgb: framebuffer 8cd5
+depths between colors               64,128,191,128 191,128, 64,255 128, 64, 32,255 191,128, 64,255  error 0
+colors after the depths            191,128, 64,255 191,128, 64,255 128, 64, 32,255 191,128, 64,255  error 0
+a depth clear in between           191,128, 64,255 191,128, 64,255 191,128, 64,255  26, 51, 77,255  error 0
+a color clear after the switch     153,153,153,255 128, 64, 32,255 128, 64, 32,255  26, 51, 77,255  error 0
+switched back by glPopAttrib       153,153,153,255 153,153,153,255 153,153,153,255 153,153,153,255  error 0
+added with some channels masked    205,205,179,255 205,205,179,255 205,205,179,255 205,205,179,255  error 0

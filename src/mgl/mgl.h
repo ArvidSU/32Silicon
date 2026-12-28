@@ -464,6 +464,7 @@ struct mgl_ctx {
     char dbg_label[512];
     char dbg_targets[128];
     unsigned pass_dirty;
+    int srgb_late;
     struct {
         int pending;
         GLfloat color[MGL_DRAW_BUFFERS][4];

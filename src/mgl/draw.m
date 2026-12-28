@@ -56,12 +56,14 @@ static id<MTLTexture> render_view(struct mgl_texture *t, int srgb)
     return t->linear;
 }
 
+static struct targets *ctx_targets(struct mgl_ctx *ctx);
+
 static id<MTLTexture> target_texture(struct mgl_ctx *ctx, const struct mgl_pass_target *t, int fb0, int depth)
 {
     if (fb0) return depth ? ctx->fb0_depth : ctx->fb0_color;
     if (!t->texture) return nil;
     mgl_texture_realize(ctx, t->texture);
-    return depth ? t->texture->mtl : render_view(t->texture, ctx->framebuffer_srgb);
+    return depth ? t->texture->mtl : render_view(t->texture, ctx_targets(ctx)->srgb);
 }
 
 static void compute_targets(struct mgl_ctx *ctx, struct targets *out)
@@ -184,17 +186,47 @@ static int defer_clears(struct mgl_ctx *ctx, struct targets *t)
     return 1;
 }
 
-static void settle_targets(struct mgl_ctx *ctx)
+static int has_srgb(const struct targets *t)
+{
+    for (int k = 0; k < MGL_DRAW_BUFFERS; ++k)
+        if (t->color[k].texture && linear_of(t->color[k].texture->format) != MTLPixelFormatInvalid) return 1;
+    return 0;
+}
+
+static int writes_color(struct mgl_ctx *ctx)
+{
+    const struct targets *t = ctx_targets(ctx);
+    for (int k = 0; k < MGL_DRAW_BUFFERS; ++k)
+        if (t->color[k].texture && ctx->blend[k].mask) return 1;
+    return 0;
+}
+
+/* Turning sRGB on or off is a new pass only for something that writes colors. */
+static void settle(struct mgl_ctx *ctx, int colors)
 {
     if (ctx->surface_pending) mgl_apply_surface(ctx);
     if (!ctx->draw_fb->name && !ctx->showing) {
         ctx->fb0_drawn = 1;
         ctx->fine_shown = 0;
     }
-    if (!ctx->pass_dirty) return;
+    if (!ctx->pass_dirty && !(ctx->srgb_late && (colors || !ctx->pass_open))) return;
     struct targets fresh;
     compute_targets(ctx, &fresh);
     struct targets *old = ctx_targets(ctx);
+    ctx->srgb_late = 0;
+    if (fresh.srgb != old->srgb && ctx->pass_open) {
+        int srgb = old->srgb, plain = !has_srgb(&fresh);
+        if (plain || !colors) {
+            old->srgb = fresh.srgb;
+            int same = same_targets(&fresh, old);
+            if (!plain || !same) old->srgb = srgb;
+            if (same) {
+                ctx->pass_dirty = 0;
+                ctx->srgb_late = !plain;
+                return;
+            }
+        }
+    }
     ctx->pass_dirty = 0;
     if (same_targets(&fresh, old) && (ctx->pass_open || ctx->load.pending)) return;
     if (ctx->pass_open) mgl_end_pass(ctx);
@@ -206,6 +238,8 @@ static void settle_targets(struct mgl_ctx *ctx)
     ++ctx->targets_serial;
     pass_size(ctx, old, &ctx->pass_width, &ctx->pass_height);
 }
+
+static void settle_targets(struct mgl_ctx *ctx) { settle(ctx, 1); }
 
 static void set_slice(MTLRenderPassAttachmentDescriptor *d, id<MTLTexture> tex, const struct mgl_pass_target *t)
 {
@@ -392,11 +426,13 @@ static void begin_encoder(struct mgl_ctx *ctx)
         }
 }
 
-void mgl_ensure_pass(struct mgl_ctx *ctx)
+static void ensure_pass(struct mgl_ctx *ctx, int colors)
 {
-    settle_targets(ctx);
+    settle(ctx, colors);
     if (!ctx->pass_open) begin_encoder(ctx);
 }
+
+void mgl_ensure_pass(struct mgl_ctx *ctx) { ensure_pass(ctx, 1); }
 
 /* pipelines */
 
@@ -957,7 +993,7 @@ static id<MTLTexture> undecoded(struct mgl_ctx *ctx, struct mgl_texture *t)
     id<MTLTexture> tex = texture_for_sampling(ctx, t);
     if (!tex || !t->mtl || linear_of(t->mtl.pixelFormat) == MTLPixelFormatInvalid) return tex;
     if (t->undecoded && t->undecoded_of == tex) return t->undecoded;
-    if (!(t->mtl.usage & MTLTextureUsagePixelFormatView)) {
+    if (custom_swizzle(t) && !(t->mtl.usage & MTLTextureUsagePixelFormatView)) {
         mgl_texture_allow_views(ctx, t);
         tex = texture_for_sampling(ctx, t);
         if (!tex) return tex;
@@ -1314,10 +1350,11 @@ static int prepare(struct mgl_ctx *ctx)
         }
     }
     if ((fp ? fp : p)->shadows && ctx->dirty & (MGL_DIRTY_TEXTURES | MGL_DIRTY_PIPELINE)) compare_depths(ctx, fp ? fp : p);
-    settle_targets(ctx);
+    int colors = !(ctx->srgb_late || ctx->pass_dirty) || writes_color(ctx);
+    settle(ctx, colors);
     refresh_twins(ctx, p);
     if (split) refresh_twins(ctx, fp);
-    mgl_ensure_pass(ctx);
+    ensure_pass(ctx, colors);
     struct targets *t = ctx_targets(ctx);
     note_depth_use(ctx, t);
     if (ctx->dirty & (MGL_DIRTY_PIPELINE | MGL_DIRTY_VERTEX)) {
@@ -1923,7 +1960,7 @@ struct clear_request {
 
 static void clear_quad(struct mgl_ctx *ctx, const struct clear_request *r, int whole)
 {
-    if (!whole) mgl_ensure_pass(ctx);
+    if (!whole) ensure_pass(ctx, r->color_mask != 0);
     struct targets *t = ctx_targets(ctx);
     uint8_t masks[MGL_DRAW_BUFFERS];
     for (int k = 0; k < MGL_DRAW_BUFFERS; ++k) masks[k] = ctx->blend[k].mask;
@@ -2192,7 +2229,7 @@ void mgl_pass_finish(struct mgl_ctx *ctx)
 
 static void do_clear(struct mgl_ctx *ctx, const struct clear_request *r)
 {
-    settle_targets(ctx);
+    settle(ctx, r->color_mask != 0);
     struct targets *t = ctx_targets(ctx);
     if (!ctx->pass_open && covers_all(ctx)) {
         int ok = 1;
@@ -2251,7 +2288,7 @@ void mgl_glClear(GLbitfield mask)
     if (ctx->ffp) MGL_LISTED(ctx, mgl_glClear(mask));
     if (ctx->rasterizer_discard || ctx->render_mode || (ctx->detour & MGL_DETOUR_SKIP)) return;
     if ((mask & 0x200 /* GL_ACCUM_BUFFER_BIT */) && ctx->ffp) mgl_accum_clear(ctx);
-    settle_targets(ctx);
+    settle(ctx, (mask & GL_COLOR_BUFFER_BIT) != 0);
     struct targets *t = ctx_targets(ctx);
     struct clear_request r;
     memset(&r, 0, sizeof(r));
@@ -2275,7 +2312,7 @@ static void clear_buffer(GLenum buffer, GLint drawbuffer, const GLfloat *f, cons
 {
     CTX;
     if (ctx->rasterizer_discard) return;
-    settle_targets(ctx);
+    settle(ctx, buffer == GL_COLOR);
     struct targets *t = ctx_targets(ctx);
     struct clear_request r;
     memset(&r, 0, sizeof(r));

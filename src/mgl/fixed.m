@@ -1697,6 +1697,7 @@ static void restore_enables(struct mgl_ctx *ctx, const struct mgl_attrib_frame *
     ctx->depth_bounds_test = a->depth_bounds_test;
     ctx->vertex_two_side = a->vertex_two_side;
     ctx->program_point_size = a->program_point_size;
+    if (ctx->framebuffer_srgb != a->framebuffer_srgb) ctx->pass_dirty = 1;
     ctx->framebuffer_srgb = a->framebuffer_srgb;
     if (memcmp(ctx->arb_enabled, a->arb_enabled, sizeof(ctx->arb_enabled))) {
         memcpy(ctx->arb_enabled, a->arb_enabled, sizeof(ctx->arb_enabled));
@@ -1852,6 +1853,7 @@ void mgl_glPopAttrib(void)
         memcpy(ctx->clear_color, a->clear_color, sizeof(ctx->clear_color));
         memcpy(ctx->clear_integer, a->clear_integer, sizeof(ctx->clear_integer));
         ctx->clear_is_integer = a->clear_is_integer;
+        if (ctx->framebuffer_srgb != a->framebuffer_srgb) ctx->pass_dirty = 1;
         ctx->framebuffer_srgb = a->framebuffer_srgb;
         if (memcmp(ctx->draw_fb->draw_buffers, a->draw_buffers, sizeof(a->draw_buffers))) {
             memcpy(ctx->draw_fb->draw_buffers, a->draw_buffers, sizeof(a->draw_buffers));

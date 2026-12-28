@@ -1220,11 +1220,8 @@ static MTLTextureType metal_type(struct mgl_texture *t)
 static int viewed_format(MTLPixelFormat f)
 {
     switch (f) {
-    case MTLPixelFormatRGBA8Unorm_sRGB: case MTLPixelFormatBGRA8Unorm_sRGB: case MTLPixelFormatR8Unorm:
-    case MTLPixelFormatRG8Unorm: case MTLPixelFormatA8Unorm: case MTLPixelFormatR16Unorm: case MTLPixelFormatRG16Unorm:
+    case MTLPixelFormatR8Unorm: case MTLPixelFormatRG8Unorm: case MTLPixelFormatA8Unorm: case MTLPixelFormatR16Unorm: case MTLPixelFormatRG16Unorm:
     case MTLPixelFormatR16Float: case MTLPixelFormatRG16Float: case MTLPixelFormatR32Float: case MTLPixelFormatRG32Float:
-    case MTLPixelFormatBC1_RGBA_sRGB: case MTLPixelFormatBC2_RGBA_sRGB: case MTLPixelFormatBC3_RGBA_sRGB:
-    case MTLPixelFormatBC7_RGBAUnorm_sRGB:
         return 1;
     default:
         return 0;
