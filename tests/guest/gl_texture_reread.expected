@@ -7,7 +7,7 @@ rgba8 as bgra
   a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
   a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
   rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 9193591b b5b4343e dddb5b3f end 00 error 0
+  as floats                      24x16 9a9094e5 2d2d0000 dbdb0000 end 00 error 0
   all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
   smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
   smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
@@ -32,7 +32,7 @@ rgba8
   a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
   a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
   rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 6c6cf2eb faf8f83d cfcd4d3f end 00 error 0
+  as floats                      24x16 51e0b3d5 1f1f0000 cdcd0000 end 00 error 0
   all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
   smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
   smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
@@ -57,7 +57,7 @@ srgb
   a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
   a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
   rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 9193591b b5b4343e dddb5b3f end 00 error 0
+  as floats                      24x16 9a9094e5 2d2d0000 dbdb0000 end 00 error 0
   all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
   smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
   smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
@@ -82,7 +82,7 @@ rgb8 as bgra
   a corner from a larger picture 24x16 28512e75 1f262dff 373e45ff end cd error 0
   a part that does not fit       24x16 28512e75 1f262dff 373e45ff end cd error 501
   rows from a buffer             24x16 2d9d1575 1f262dff cdd4dbff end cd error 0
-  as floats                      24x16 69a76abf b5b4343e dddb5b3f end 00 error 0
+  as floats                      24x16 5462fd09 2d2d0000 dbdb0000 end 00 error 0
   all of it again                24x16 b2e571c5 7c838aff 949ba2ff end cd error 0
   smaller                        12x8  15f5ed05 7c838aff c2c9d0ff end cd error 0
   smaller, second                12x8  15f5ed05 7c838aff c2c9d0ff end cd error 0
@@ -99,7 +99,7 @@ rgba16
   a corner from a larger picture 24x16 ad9349bd 1f262d34 4f565d64 end cd error 0
   a part that does not fit       24x16 ad9349bd 1f262d34 4f565d64 end cd error 501
   rows from a buffer             24x16 c9deba1d 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 96ad87bf 987c183e d5cd543f end 00 error 0
+  as floats                      24x16 89f1fe7d 1f260000 cdd40000 end 00 error 0
   all of it again                24x16 47303085 7c838a91 acb3bac1 end cd error 0
   smaller                        12x8  b27a35c5 7c838a91 080f161d end cd error 0
   smaller, second                12x8  b27a35c5 7c838a91 080f161d end cd error 0
@@ -116,7 +116,7 @@ luminance
   a corner from a larger picture 24x16 810a719a 1f262d34 656c737a end cd error 0
   a part that does not fit       24x16 810a719a 1f262d34 656c737a end cd error 501
   rows from a buffer             24x16 43f35a6a 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 6bbe7b3a faf8f83d cfcd4d3f end cd error 0
+  as floats                      24x16 595abb1b 1f1f0000 cdcd0000 end cd error 0
   all of it again                24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
   smaller                        12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
   smaller, second                12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
@@ -133,7 +133,7 @@ alpha
   a corner from a larger picture 24x16 810a719a 1f262d34 656c737a end cd error 0
   a part that does not fit       24x16 810a719a 1f262d34 656c737a end cd error 501
   rows from a buffer             24x16 43f35a6a 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 6bbe7b3a faf8f83d cfcd4d3f end cd error 0
+  as floats                      24x16 595abb1b 1f1f0000 cdcd0000 end cd error 0
   all of it again                24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
   smaller                        12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
   smaller, second                12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
@@ -150,7 +150,7 @@ luminance and alpha
   a corner from a larger picture 24x16 ab8e7b11 1f262d34 abb2b9c0 end cd error 0
   a part that does not fit       24x16 ab8e7b11 1f262d34 abb2b9c0 end cd error 501
   rows from a buffer             24x16 b2eaa471 1f262d34 cdd4dbe2 end cd error 0
-  as floats                      24x16 47d46b75 faf8f83d cfcd4d3f end cd error 0
+  as floats                      24x16 70be736d 1f1f0000 cdcd0000 end cd error 0
   all of it again                24x16 b27a35c5 7c838a91 080f161d end cd error 0
   smaller                        12x8  ecefbca5 7c838a91 1f262d34 end cd error 0
   smaller, second                12x8  ecefbca5 7c838a91 1f262d34 end cd error 0

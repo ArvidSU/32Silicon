@@ -21,6 +21,13 @@ static void show(const char *what, GLint level, GLenum format, GLenum type)
     glGetTexLevelParameteriv(GL_TEXTURE_2D, level, GL_TEXTURE_HEIGHT, &h);
     memset(out, 0xcd, sizeof(out));
     glGetTexImage(GL_TEXTURE_2D, level, format, type, out);
+    if (type == GL_FLOAT)
+        for (int k = 0; k < w * h * size_of(format, type) / 4; ++k) {
+            float f;
+            memcpy(&f, out + 4 * k, 4);
+            int v = (int)(f * 65535 + 0.5f);
+            memcpy(out + 4 * k, &v, 4);
+        }
     unsigned n = (unsigned)(w * h * size_of(format, type)), sum = 2166136261u;
     for (unsigned k = 0; k < n; ++k) sum = (sum ^ out[k]) * 16777619u;
     printf("  %-30s %2dx%-2d %08x %02x%02x%02x%02x %02x%02x%02x%02x end %02x error %x\n", what, w, h, sum, out[0], out[1], out[2], out[3], out[n / 2],

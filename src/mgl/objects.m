@@ -2037,6 +2037,14 @@ void mgl_glTexImage3D(GLenum target, GLint level, GLint internal, GLsizei w, GLs
     }
 }
 
+static int part_fits(struct mgl_ctx *ctx, const struct mgl_texture *t, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d)
+{
+    const struct mgl_level *l = &t->levels[level];
+    if (!l->defined || (x >= 0 && y >= 0 && z >= 0 && w >= 0 && h >= 0 && d >= 0 && x + w <= l->width && y + h <= l->height && z + d <= l->depth)) return 1;
+    mgl_error(ctx, GL_INVALID_VALUE);
+    return 0;
+}
+
 void mgl_glTexSubImage2D(GLenum target, GLint level, GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type,
                          const GLvoid *pixels)
 {
@@ -2062,7 +2070,7 @@ void mgl_glTexSubImage2D(GLenum target, GLint level, GLint x, GLint y, GLsizei w
     int slice = target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
                     ? (int)(target - GL_TEXTURE_CUBE_MAP_POSITIVE_X)
                     : 0;
-    upload(ctx, t, level, slice, x, y, 0, w, h, 1, format, type, pixels, 0);
+    if (part_fits(ctx, t, level, x, y, 0, w, h, 1)) upload(ctx, t, level, slice, x, y, 0, w, h, 1, format, type, pixels, 0);
 }
 
 void mgl_glTexSubImage3D(GLenum target, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d,
@@ -2074,7 +2082,7 @@ void mgl_glTexSubImage3D(GLenum target, GLint level, GLint x, GLint y, GLint z, 
         return;
     }
     struct mgl_texture *t = mgl_texture_object(ctx, target);
-    if (!t) {
+    if (!t || level < 0 || level >= 16) {
         mgl_error(ctx, GL_INVALID_OPERATION);
         return;
     }
@@ -2087,6 +2095,7 @@ void mgl_glTexSubImage3D(GLenum target, GLint level, GLint x, GLint y, GLint z, 
             return;
         }
     }
+    if (!part_fits(ctx, t, level, x, y, z, w, h, d)) return;
     if (t->target == GL_TEXTURE_2D_ARRAY) {
         int rows = ctx->unpack_image_height > 0 ? ctx->unpack_image_height : h;
         size_t image = (size_t)unpack_row_bytes(ctx, w, format, type) * (size_t)rows;
