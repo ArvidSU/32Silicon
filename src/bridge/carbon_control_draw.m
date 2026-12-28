@@ -319,7 +319,6 @@ static void clear_dirty(struct hiobject *v, const struct qrgn *area)
 struct render {
     struct cwindow *w;
     CGContextRef cg;
-    int height;
     double content_left, content_top;
     const struct qrgn *dirty;
     uint32_t port;
@@ -352,8 +351,7 @@ static void render_view(struct render *r, struct hiobject *v)
     if (cv->role == ROLE_VIEW && !(cv->features & F_DOES_NOT_DRAW)) {
         CGPoint origin = ctl_local_to_window(v, CGPointZero);
         CGContextSaveGState(r->cg);
-        CGContextTranslateCTM(r->cg, origin.x - r->content_left, r->height - (origin.y - r->content_top));
-        CGContextScaleCTM(r->cg, 1, -1);
+        CGContextTranslateCTM(r->cg, origin.x, origin.y);
         int16_t (*rects)[4] = NULL;
         int n = wm_rgn_rects(area, &rects);
         CGRect *clip = calloc((size_t)(n ? n : 1), sizeof(*clip));
@@ -411,6 +409,7 @@ static void render_view(struct render *r, struct hiobject *v)
 void ctl_render(struct cwindow *w, struct hiobject *limit)
 {
     if (!w || !carbon_window_is_compositing(w) || !w->visible || !w->root_view) return;
+    if (w->rendering) return; /* a draw handler flushed its own window: what it drew is presented, no view is drawn again */
     if (!ctl_needs_display(w->root_view)) return;
     struct qrgn *dirty = wm_rgn_new();
     gather_dirty(w->root_view, dirty);
@@ -424,26 +423,36 @@ void ctl_render(struct cwindow *w, struct hiobject *limit)
         wm_rgn_free(dirty);
         return;
     }
+    CGRect content = ctl_window_rect(w->content_view);
     CGContextRef cg = NULL;
-    if (carbon_window_cg_context(w, &cg) || !cg) {
+    if (carbon_window_view_context(w, content.origin, &cg) || !cg) {
         wm_rgn_free(dirty);
         return;
     }
-    CGRect content = ctl_window_rect(w->content_view);
+    CGContextRetain(cg);
     struct qrgn *erase = wm_rgn_new();
     wm_rgn_copy(erase, dirty);
     wm_rgn_offset(erase, (int)lround(-content.origin.x), (int)lround(-content.origin.y));
     carbon_window_erase_local(w, erase);
     wm_rgn_free(erase);
-    struct render r = {w, cg, (int)CGBitmapContextGetHeight(cg), content.origin.x, content.origin.y, dirty, 0};
+    struct render r = {w, cg, content.origin.x, content.origin.y, dirty, 0};
     CGContextSaveGState(cg);
     struct hiobject *root = w->root_view;
     hiobject_retain(root);
+    uint32_t ref = w->ref;
+    w->rendering = 1;
     render_view(&r, root);
+    int live = carbon_window(ref) == w;
+    if (live) w->rendering = 0;
     hiobject_release(root);
     CGContextRestoreGState(cg);
+    CGContextRelease(cg);
     if (r.port) DG("_DisposeGWorld", r.port);
-    if (carbon_window(w->ref) && w->root_view) clear_dirty(w->root_view, limit && limit != w->root_view ? dirty : NULL);
+    if (!live) {
+        wm_rgn_free(dirty);
+        return;
+    }
+    if (w->root_view) clear_dirty(w->root_view, limit && limit != w->root_view ? dirty : NULL);
     wm_rgn_free(dirty);
     carbon_window_mark_dirty(w);
 }

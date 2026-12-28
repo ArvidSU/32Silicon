@@ -1091,14 +1091,44 @@ void carbon_window_mark_dirty(struct cwindow *w)
     if (w) w->dirty = 1;
 }
 
-uint32_t carbon_window_cg_context(struct cwindow *w, CGContextRef *out)
+static void release_shared_pixels(void *info, void *data)
+{
+    (void)data;
+    CGContextRelease(info);
+}
+
+/* The context views draw with: the pixels of the port's context, in root view coordinates (from the structure's top left, y down). */
+uint32_t carbon_window_view_context(struct cwindow *w, CGPoint content, CGContextRef *out)
 {
     *out = NULL;
     int status = begin_context(w->port);
     if (status) return (uint32_t)status;
     struct cport *port = handle_host(w->port);
-    *out = port ? port->context : NULL;
-    return *out ? 0 : (uint32_t)paramErr;
+    if (!port || !port->context) return (uint32_t)paramErr;
+    CGContextRef shared = port->context;
+    size_t height = CGBitmapContextGetHeight(shared);
+    CGAffineTransform root = CGAffineTransformMake(1, 0, 0, -1, -content.x, (double)height + content.y);
+    if (w->view_context && (CGBitmapContextGetData(w->view_context) != CGBitmapContextGetData(shared) ||
+                            CGBitmapContextGetWidth(w->view_context) != CGBitmapContextGetWidth(shared) ||
+                            CGBitmapContextGetHeight(w->view_context) != height ||
+                            !CGAffineTransformEqualToTransform(w->view_origin, root))) {
+        CGContextRelease(w->view_context);
+        w->view_context = NULL;
+    }
+    if (!w->view_context) {
+        w->view_context = CGBitmapContextCreateWithData(CGBitmapContextGetData(shared), CGBitmapContextGetWidth(shared), height, 8,
+                                                        CGBitmapContextGetBytesPerRow(shared), CGBitmapContextGetColorSpace(shared),
+                                                        CGBitmapContextGetBitmapInfo(shared), release_shared_pixels,
+                                                        CGContextRetain(shared));
+        if (!w->view_context) {
+            CGContextRelease(shared);
+            return memFullErr;
+        }
+        CGContextConcatCTM(w->view_context, root);
+        w->view_origin = root;
+    }
+    *out = w->view_context;
+    return noErr;
 }
 
 void carbon_window_erase_local(struct cwindow *w, const struct qrgn *local)
@@ -1843,6 +1873,8 @@ static void window_teardown(struct hiobject *o)
     w->group = NULL;
     unlink_window(w);
     carbon_views_destroy(w);
+    if (w->view_context) CGContextRelease(w->view_context);
+    w->view_context = NULL;
     [w->ns setDelegate:nil];
     [w->ns orderOut:nil];
     [w->ns close];

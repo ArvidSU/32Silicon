@@ -309,7 +309,7 @@ void ctl_static_set_filter(uint32_t control, CFStringRef (*filter)(CFStringRef t
 void ctl_text_put(struct hiobject *v, CFStringRef text);
 void ctl_image_set(struct hiobject *v, CGImageRef image);
 
-uint32_t carbon_window_cg_context(struct cwindow *w, CGContextRef *out);
+uint32_t carbon_window_view_context(struct cwindow *w, CGPoint content, CGContextRef *out);
 void carbon_window_erase_local(struct cwindow *w, const struct qrgn *local);
 void carbon_window_inval_local(struct cwindow *w, const struct qrgn *local);
 int carbon_window_is_compositing(struct cwindow *w);

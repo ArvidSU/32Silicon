@@ -189,6 +189,9 @@ struct observer {
 
 struct cwindow {
     uint32_t ref;
+    int rendering;
+    CGContextRef view_context;
+    CGAffineTransform view_origin;
     struct hiobject *obj;
     uint32_t port;
     uint32_t target;
