@@ -5,8 +5,6 @@
 #include "../loader/loader.h"
 #include "../log.h"
 
-#include <mach-o/loader.h>
-#include <mach-o/nlist.h>
 #include <string.h>
 
 /* Half-Life (Steam app 70), Valve's 25th anniversary Mac build: hw.dylib, engine.dylib and the server browser.
@@ -67,6 +65,7 @@ BRIDGE(b_game_server_init)
 
 static uint32_t replacement(const char *name)
 {
+    if (strncmp(name, "_Steam", 6)) return 0;
     static const bridge_fn functions[ACCESSORS] = {b_accessor_0, b_accessor_1, b_accessor_2, b_accessor_3,
                                                    b_accessor_4, b_accessor_5, b_accessor_6};
     if (loader_defines(name)) return 0;
@@ -77,25 +76,8 @@ static uint32_t replacement(const char *name)
 
 static void apply(struct gimage *image)
 {
-    if (!image->symtab || !image->dysymtab || !loader_defines("_SteamInternal_FindOrCreateUserInterface")) return;
-    const uint32_t *indirect = (const void *)(image->file + image->dysymtab->indirectsymoff);
-    const struct nlist *symbols = (const void *)(image->file + image->symtab->symoff);
-    const char *names = (const char *)image->file + image->symtab->stroff;
-    unsigned changed = 0;
-    for (unsigned k = 0; k < image->nsections; ++k) {
-        const struct gsection *s = &image->sections[k];
-        uint32_t type = s->flags & SECTION_TYPE;
-        if (type != S_LAZY_SYMBOL_POINTERS && type != S_NON_LAZY_SYMBOL_POINTERS) continue;
-        for (uint32_t n = 0; n < s->size / 4 && s->reserved1 + n < image->dysymtab->nindirectsyms; ++n) {
-            uint32_t index = indirect[s->reserved1 + n];
-            if (index >= image->symtab->nsyms || symbols[index].n_un.n_strx >= image->symtab->strsize) continue;
-            const char *name = names + symbols[index].n_un.n_strx;
-            uint32_t function = strncmp(name, "_Steam", 6) ? 0 : replacement(name);
-            if (!function) continue;
-            fixes_patch(s->addr + 4 * n, &function, 4);
-            ++changed;
-        }
-    }
+    if (!loader_defines("_SteamInternal_FindOrCreateUserInterface")) return;
+    unsigned changed = fixes_imports(image, replacement);
     if (changed) s32_debug("game fix: %u Steam functions of Half-Life's %s come from the newer libsteam_api", changed, image->path);
 }
 

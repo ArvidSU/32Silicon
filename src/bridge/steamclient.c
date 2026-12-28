@@ -309,53 +309,80 @@ static uint64_t host_strings(uint32_t guest, struct string_array *out)
     return (uintptr_t)out;
 }
 
-/* Every answer comes from another process. Team Fortress 2 has the same names filtered several times in each frame. */
-enum { FILTERED = 64, FILTERED_TEXT = 256, FILTERED_NS = 2000000000 };
+/* Every answer comes from another process. Team Fortress 2 has the same names filtered several times in each frame, and
+   Left 4 Dead 2 asks for the same six handles. */
+enum { KNOWN = 64, KNOWN_WAYS = 4, KNOWN_TEXT = 256, KNOWN_NS = 2000000000 };
 
-static struct filtered {
+static struct known {
     void *host;
-    uint64_t context, author, at;
+    const char *method;
+    uint64_t context, author, at, result;
     uint32_t size;
-    int32_t result;
-    char in[FILTERED_TEXT], out[FILTERED_TEXT];
-} filtered[FILTERED];
+    char in[KNOWN_TEXT], out[KNOWN_TEXT];
+} known[KNOWN];
 
-static pthread_mutex_t filtered_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t known_lock = PTHREAD_MUTEX_INITIALIZER;
 
-static struct filtered *filtered_slot(const char *text, uint64_t author)
+/* the entry with the answer, or the oldest one of those it may take */
+static struct known *known_slot(const struct known *want, int *found)
 {
-    uint32_t h = 2166136261u ^ (uint32_t)author;
-    for (; *text; ++text) h = (h ^ (uint8_t)*text) * 16777619u;
-    return &filtered[(h ^ h >> 15) % FILTERED];
-}
-
-static int filter_known(void *host, const uint64_t *x, int32_t *result)
-{
-    const char *text = (const char *)(uintptr_t)x[2];
-    if (!text || !x[3] || !x[4] || strnlen(text, FILTERED_TEXT) == FILTERED_TEXT) return 0;
-    pthread_mutex_lock(&filtered_lock);
-    struct filtered *f = filtered_slot(text, x[1]);
-    int known = f->at && f->host == host && f->context == x[0] && f->author == x[1] && f->size == (uint32_t)x[4] &&
-                !strcmp(f->in, text) && clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - f->at < FILTERED_NS;
-    if (known) {
-        strlcpy((char *)(uintptr_t)x[3], f->out, f->size);
-        *result = f->result;
+    uint32_t h = 2166136261u ^ (uint32_t)want->author;
+    for (const char *t = want->in; *t; ++t) h = (h ^ (uint8_t)*t) * 16777619u;
+    struct known *set = &known[(h ^ h >> 15) % (KNOWN / KNOWN_WAYS) * KNOWN_WAYS], *oldest = set;
+    for (struct known *k = set; k < set + KNOWN_WAYS; ++k) {
+        *found = k->at && k->host == want->host && k->method == want->method && k->context == want->context &&
+                 k->author == want->author && k->size == want->size && !strcmp(k->in, want->in);
+        if (*found) return k;
+        if (k->at < oldest->at) oldest = k;
     }
-    pthread_mutex_unlock(&filtered_lock);
-    return known;
+    return oldest;
 }
 
-static void filter_learn(void *host, const uint64_t *x, const char *in, int32_t result)
+/* Whether the answer to this call can be remembered; want then says which call it is. */
+static int can_know(void *host, const struct method *m, const uint64_t *x, struct known *want)
 {
-    const char *out = (const char *)(uintptr_t)x[3];
-    if (strnlen(out, x[4]) >= FILTERED_TEXT || strnlen(out, x[4]) == x[4]) return;
-    pthread_mutex_lock(&filtered_lock);
-    struct filtered *f = filtered_slot(in, x[1]);
-    *f = (struct filtered){.host = host, .context = x[0], .author = x[1], .size = (uint32_t)x[4], .result = result,
-                           .at = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)};
-    strlcpy(f->in, in, FILTERED_TEXT);
-    strlcpy(f->out, out, FILTERED_TEXT);
-    pthread_mutex_unlock(&filtered_lock);
+    int filter = !strcmp(m->sig, "iiqspi") && !strcmp(m->name, "FilterText");
+    if (!filter && (strcmp(m->sig, "qs") || (strcmp(m->name, "GetDigitalActionHandle") && strcmp(m->name, "GetAnalogActionHandle") &&
+                                             strcmp(m->name, "GetActionSetHandle"))))
+        return 0;
+    const char *text = (const char *)(uintptr_t)x[filter ? 2 : 0];
+    if (!text || (filter && (!x[3] || !x[4])) || strnlen(text, KNOWN_TEXT) == KNOWN_TEXT) return 0;
+    want->host = host;
+    want->method = m->name;
+    want->context = filter ? x[0] : 0;
+    want->author = filter ? x[1] : 0;
+    want->size = filter ? (uint32_t)x[4] : 0;
+    strlcpy(want->in, text, KNOWN_TEXT);
+    return 1;
+}
+
+static int is_known(const struct known *want, char *out, uint64_t *result)
+{
+    int found;
+    pthread_mutex_lock(&known_lock);
+    const struct known *k = known_slot(want, &found);
+    found = found && clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - k->at < KNOWN_NS;
+    if (found) {
+        if (k->size) strlcpy(out, k->out, k->size);
+        *result = k->result;
+    }
+    pthread_mutex_unlock(&known_lock);
+    return found;
+}
+
+static void learn(struct known *want, const char *out, uint64_t result)
+{
+    int found;
+    if (want->size) {
+        size_t length = strnlen(out, want->size);
+        if (length >= KNOWN_TEXT || length == want->size) return;
+        memcpy(want->out, out, length + 1);
+    }
+    want->result = result;
+    want->at = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    pthread_mutex_lock(&known_lock);
+    *known_slot(want, &found) = *want;
+    pthread_mutex_unlock(&known_lock);
 }
 
 static void call_method(struct gcall *c)
@@ -446,19 +473,16 @@ static void call_method(struct gcall *c)
         R32(c, out);
         return;
     }
-    int filtering = !strcmp(sig, "iiqspi") && !strcmp(d->methods[ref.slot].name, "FilterText");
-    char unfiltered[FILTERED_TEXT] = "";
-    if (filtering) {
-        int32_t result;
-        if (filter_known(host, x, &result)) {
-            R32(c, (uint32_t)result);
-            return;
-        }
-        filtering = x[2] && x[3] && x[4] && strlcpy(unfiltered, (const char *)(uintptr_t)x[2], sizeof(unfiltered)) < sizeof(unfiltered);
+    struct known want = {0};
+    int keep = can_know(host, &d->methods[ref.slot], x, &want);
+    uint64_t r;
+    if (keep && is_known(&want, (char *)(uintptr_t)x[3], &r)) {
+        if (sig[0] == 'q') R64(c, r);
+        else R32(c, (uint32_t)r);
+        return;
     }
-    uint64_t r =
-        ((int_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], f[0], f[1], f[2], f[3]);
-    if (filtering) filter_learn(host, x, unfiltered, (int32_t)r);
+    r = ((int_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], f[0], f[1], f[2], f[3]);
+    if (keep) learn(&want, (const char *)(uintptr_t)x[3], r);
     for (unsigned k = 0; k < nlists; ++k) free(lists[k].strings);
     if (text_out) gw32(text_out, guest_string(text));
     if (s32_verbose > 1)

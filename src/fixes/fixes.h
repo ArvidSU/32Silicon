@@ -18,6 +18,7 @@ uint32_t fixes_code_hash(uint32_t address, uint32_t length);
 int fixes_patch(uint32_t address, const void *bytes, uint32_t length);
 int fixes_jump(uint32_t from, uint32_t to);
 int fixes_call(uint32_t from, uint32_t to);
+unsigned fixes_imports(struct gimage *image, uint32_t (*replacement)(const char *name));
 
 extern const struct game_fix fix_portal_fonts;
 extern const struct game_fix fix_zuma_revenge_capture;
@@ -43,6 +44,7 @@ extern const struct game_fix fix_source_workers;
 extern const struct game_fix fix_source_drawing_system;
 extern const struct game_fix fix_source_drawing_device;
 extern const struct game_fix fix_source_drawing_togl;
+extern const struct game_fix fix_left_4_dead_2_steam;
 extern const struct game_fix fix_age_of_wonders_3;
 extern const struct game_fix fix_age_of_wonders_3_debug;
 

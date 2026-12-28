@@ -4,6 +4,8 @@
 #include "../loader/loader.h"
 #include "../log.h"
 
+#include <mach-o/loader.h>
+#include <mach-o/nlist.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -16,7 +18,7 @@ static const struct game_fix *const fixes[] = {&fix_portal_fonts, &fix_zuma_reve
                                                &fix_source_events_server, &fix_source_events_client,
                                                &fix_source_window, &fix_source_panels, &fix_source_shaders,
                                                &fix_source_workers, &fix_source_drawing_system, &fix_source_drawing_device,
-                                               &fix_source_drawing_togl,
+                                               &fix_source_drawing_togl, &fix_left_4_dead_2_steam,
                                                &fix_age_of_wonders_3, &fix_age_of_wonders_3_debug};
 
 uint32_t fixes_code_hash(uint32_t address, uint32_t length)
@@ -57,6 +59,28 @@ int fixes_jump(uint32_t from, uint32_t to)
 int fixes_call(uint32_t from, uint32_t to)
 {
     return write_branch(0xe8, from, to);
+}
+
+/* Points the image's imports that replacement returns a function for at that function, and returns how many. */
+unsigned fixes_imports(struct gimage *image, uint32_t (*replacement)(const char *name))
+{
+    if (!image->symtab || !image->dysymtab) return 0;
+    const uint32_t *indirect = (const void *)(image->file + image->dysymtab->indirectsymoff);
+    const struct nlist *symbols = (const void *)(image->file + image->symtab->symoff);
+    const char *names = (const char *)image->file + image->symtab->stroff;
+    unsigned changed = 0;
+    for (unsigned k = 0; k < image->nsections; ++k) {
+        const struct gsection *s = &image->sections[k];
+        uint32_t type = s->flags & SECTION_TYPE;
+        if (type != S_LAZY_SYMBOL_POINTERS && type != S_NON_LAZY_SYMBOL_POINTERS) continue;
+        for (uint32_t n = 0; n < s->size / 4 && s->reserved1 + n < image->dysymtab->nindirectsyms; ++n) {
+            uint32_t index = indirect[s->reserved1 + n];
+            if (index >= image->symtab->nsyms || symbols[index].n_un.n_strx >= image->symtab->strsize) continue;
+            uint32_t function = replacement(names + symbols[index].n_un.n_strx);
+            if (function && fixes_patch(s->addr + 4 * n, &function, 4) == 0) ++changed;
+        }
+    }
+    return changed;
 }
 
 static void observe(struct gimage *image)
