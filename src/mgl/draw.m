@@ -310,7 +310,7 @@ static void begin_encoder(struct mgl_ctx *ctx)
             }
             if (x) {
                 x->used_serial = ctx->serial;
-                mgl_texture_wrote(ctx, x);
+                mgl_texture_drawn(ctx, x);
             }
             any = 1;
         }
@@ -324,7 +324,7 @@ static void begin_encoder(struct mgl_ctx *ctx)
             struct mgl_texture *x = t->depth.texture;
             if (x) {
                 x->used_serial = ctx->serial;
-                mgl_texture_wrote(ctx, x);
+                mgl_texture_drawn(ctx, x);
             }
             if (ctx->load.pending && ctx->load.has_depth) {
                 a.loadAction = MTLLoadActionClear;
@@ -350,7 +350,7 @@ static void begin_encoder(struct mgl_ctx *ctx)
             struct mgl_texture *x = t->stencil.texture ? t->stencil.texture : t->depth.texture;
             if (x) {
                 x->used_serial = ctx->serial;
-                mgl_texture_wrote(ctx, x);
+                mgl_texture_drawn(ctx, x);
             }
             if (ctx->load.pending && ctx->load.has_stencil) {
                 a.loadAction = MTLLoadActionClear;
@@ -2750,7 +2750,7 @@ void mgl_glBlitFramebufferEXT(GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint 
 void mgl_texture_written(struct mgl_ctx *ctx, struct mgl_texture *t)
 {
     t->twin_fresh = 0;
-    mgl_texture_wrote(ctx, t);
+    mgl_texture_drawn(ctx, t);
     t->used_serial = ctx->serial;
 }
 
@@ -2820,6 +2820,54 @@ static int read_simply(MTLPixelFormat source, GLenum format, GLenum type)
            (type == GL_UNSIGNED_INT_8_8_8_8_REV && (format == GL_RGBA || format == GL_BGRA));
 }
 
+/* The pixels are stored as the program wants them, or with red and blue swapped. */
+static int read_plainly(MTLPixelFormat source, const uint8_t *in, size_t row, GLsizei w, GLsizei h, GLenum base, GLenum format, GLenum type,
+                        uint8_t *out, int row_out)
+{
+    int bgra = 0;
+    size_t texel = 0;
+    switch (source) {
+    case MTLPixelFormatBGRA8Unorm: case MTLPixelFormatBGRA8Unorm_sRGB:
+        bgra = 1;
+        /* fall through */
+    case MTLPixelFormatRGBA8Unorm: case MTLPixelFormatRGBA8Unorm_sRGB:
+        if ((base != GL_RGBA && base != GL_RGB) || (format != GL_RGBA && format != GL_BGRA) ||
+            (type != GL_UNSIGNED_BYTE && type != GL_UNSIGNED_INT_8_8_8_8_REV))
+            return 0;
+        break;
+    case MTLPixelFormatRGBA16Unorm:
+        if (base == GL_RGBA && format == GL_RGBA && type == GL_UNSIGNED_SHORT) texel = 8;
+        break;
+    case MTLPixelFormatRGBA16Float:
+        if (base == GL_RGBA && format == GL_RGBA && type == GL_HALF_FLOAT) texel = 8;
+        break;
+    default: return 0;
+    }
+    if (texel) {
+        for (int r = 0; r < h; ++r) memcpy(out + (size_t)r * (size_t)row_out, in + (size_t)r * row, (size_t)w * texel);
+        return 1;
+    }
+    if (source == MTLPixelFormatRGBA16Unorm || source == MTLPixelFormatRGBA16Float) return 0;
+    int swap = bgra != (format == GL_BGRA);
+    uint32_t opaque = base == GL_RGB ? 0xff000000u : 0;
+    for (int r = 0; r < h; ++r) {
+        const uint8_t *s = in + (size_t)r * row;
+        uint8_t *o = out + (size_t)r * (size_t)row_out;
+        if (!swap && !opaque) {
+            memcpy(o, s, (size_t)w * 4);
+            continue;
+        }
+        for (int x = 0; x < w; ++x) {
+            uint32_t v;
+            memcpy(&v, s + 4 * x, 4);
+            if (swap) v = (v & 0xff00ff00u) | (v >> 16 & 0xff) | (v & 0xff) << 16;
+            v |= opaque;
+            memcpy(o + 4 * x, &v, 4);
+        }
+    }
+    return 1;
+}
+
 static void read_generally(MTLPixelFormat source, const uint8_t *in, size_t row, GLsizei w, GLsizei h, GLenum internal, GLenum format,
                            GLenum type, uint8_t *out, int row_out)
 {
@@ -2842,6 +2890,7 @@ static void read_convert(MTLPixelFormat source, int bpp, const uint8_t *in, GLsi
                          GLenum type, uint8_t *out, int row_out)
 {
     NSUInteger row = (NSUInteger)(w * bpp);
+    if (read_plainly(source, in, row, w, h, GL_RGBA, format, type, out, row_out)) return;
     if (!read_simply(source, format, type)) {
         read_generally(source, in, row, w, h, 0, format, type, out, row_out);
         return;
@@ -3063,6 +3112,31 @@ mgl_pixel *mgl_texture_pixels(struct mgl_ctx *ctx, struct mgl_texture *t, int le
     return out;
 }
 
+/* A level's stored bytes, without waiting for the GPU from the third time on. */
+static const uint8_t *kept_texels(struct mgl_ctx *ctx, struct mgl_texture *t, int level, GLsizei w, GLsizei h)
+{
+    enum { MOST = 4 << 20 };
+    if (t->drawn || t->buffer || t->mtl.iosurface || (t->target != GL_TEXTURE_2D && t->target != GL_TEXTURE_RECTANGLE) ||
+        mgl_format_compressed(t->format) || mgl_format_is_depth(t->format) || (size_t)w * (size_t)h * (size_t)mgl_texel_bytes(t->format) > MOST) {
+        mgl_texture_forget(t);
+        return NULL;
+    }
+    if (!t->kept && !(t->kept = calloc(1, sizeof(*t->kept)))) return NULL;
+    struct mgl_kept *kept = t->kept;
+    kept->unread = 0;
+    if (kept->bytes[level] && kept->width[level] == w && kept->height[level] == h) return kept->bytes[level];
+    if (kept->reads[level] < 1) {
+        ++kept->reads[level];
+        return NULL;
+    }
+    size_t row;
+    free(kept->bytes[level]);
+    kept->bytes[level] = mgl_read_texels(ctx, t->mtl, level, 0, 0, 0, w, h, &row);
+    kept->width[level] = w;
+    kept->height[level] = h;
+    return kept->bytes[level];
+}
+
 void mgl_glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, GLvoid *pixels)
 {
     CTX;
@@ -3086,11 +3160,30 @@ void mgl_glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, G
     uint8_t *out = mgl_pack_target(ctx, pixels, skip + image * (size_t)(d - 1) + (size_t)row * (size_t)(h - 1) + (size_t)w * (size_t)px);
     if (!out) return;
     out += skip;
-    int simple = mgl_format_is_depth(t->format) || (read_simply(t->format, format, type) && mgl_base_format(t->internal) == GL_RGBA);
+    GLenum base = mgl_base_format(t->internal);
+    int simple = mgl_format_is_depth(t->format) || (read_simply(t->format, format, type) && base == GL_RGBA);
+    const uint8_t *kept = kept_texels(ctx, t, level, w, h);
+    if (kept) {
+        int bpp = mgl_texel_bytes(t->format);
+        size_t line = (size_t)w * (size_t)bpp;
+        if (read_plainly(t->format, kept, line, w, h, base, format, type, out, row)) return;
+        if (simple) read_convert(t->format, bpp, kept, w, h, format, type, out, row);
+        else read_generally(t->format, kept, line, w, h, t->internal, format, type, out, row);
+        return;
+    }
     for (int z = 0; z < d; ++z, out += image) {
         int slice = d > 1 ? z : face_of(target);
         if (simple) {
             read_into(ctx, t->mtl, level, slice, 0, 0, w, h, format, type, out, row);
+            continue;
+        }
+        if (!mgl_format_compressed(t->format)) {
+            size_t line;
+            uint8_t *raw = mgl_read_texels(ctx, t->mtl, level, slice, 0, 0, w, h, &line);
+            if (!raw) return;
+            if (!read_plainly(t->format, raw, line, w, h, base, format, type, out, row))
+                read_generally(t->format, raw, line, w, h, t->internal, format, type, out, row);
+            free(raw);
             continue;
         }
         mgl_pixel *all = mgl_texture_pixels(ctx, t, level, slice, 0, 0, w, h);
@@ -3497,5 +3590,5 @@ void mgl_texture_flush_clear(struct mgl_ctx *ctx, struct mgl_texture *t)
     }
     t->clear.color = t->clear.depth = t->clear.stencil = 0;
     t->used_serial = ctx->serial;
-    mgl_texture_wrote(ctx, t);
+    mgl_texture_drawn(ctx, t);
 }

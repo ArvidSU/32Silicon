@@ -96,6 +96,14 @@ struct mgl_level {
     int defined;
 };
 
+/* The stored bytes of levels that a program reads back again and again, as Source does with its fonts and lightmaps. */
+struct mgl_kept {
+    uint8_t *bytes[16];
+    GLsizei width[16], height[16];
+    uint8_t reads[16];
+    unsigned unread;
+};
+
 struct mgl_texture {
     uint32_t name;
     GLenum target;
@@ -144,6 +152,8 @@ struct mgl_texture {
     GLsizei range_length;
     const void *range;
     GLenum storage_hint;
+    struct mgl_kept *kept;
+    int drawn; /* the GPU may have written to it, other than by an upload */
 };
 
 struct mgl_sampler {
@@ -540,6 +550,12 @@ static inline void mgl_texture_wrote(struct mgl_ctx *ctx, struct mgl_texture *t)
     t->written_by = ctx;
 }
 
+static inline void mgl_texture_drawn(struct mgl_ctx *ctx, struct mgl_texture *t)
+{
+    t->drawn = 1;
+    mgl_texture_wrote(ctx, t);
+}
+
 static inline int mgl_w_on(void)
 {
     struct mgl_ctx *ctx = mgl_current;
@@ -679,6 +695,7 @@ void mgl_texture_flush_clear(struct mgl_ctx *ctx, struct mgl_texture *t);
 void mgl_pass_finish(struct mgl_ctx *ctx);
 void mgl_note_buffer_use(struct mgl_ctx *ctx, struct mgl_buffer *b);
 void mgl_texture_written(struct mgl_ctx *ctx, struct mgl_texture *t);
+void mgl_texture_forget(struct mgl_texture *t);
 void mgl_query_resolve(struct mgl_ctx *ctx, struct mgl_query *q, int wait);
 void mgl_query_continue(struct mgl_ctx *ctx, struct mgl_query *q);
 void mgl_queries_frame(struct mgl_ctx *ctx);

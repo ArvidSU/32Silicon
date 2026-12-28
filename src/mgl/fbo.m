@@ -73,7 +73,10 @@ static void set_attachment(struct mgl_ctx *ctx, struct mgl_framebuffer *fb, int 
 {
     struct mgl_attachment *a = &fb->att[slot];
     if (a->texture == t && a->level == level && a->layer == layer) return;
-    if (t) ++t->refs;
+    if (t) {
+        ++t->refs;
+        t->drawn = 1;
+    }
     if (a->texture) mgl_texture_retire(ctx, a->texture);
     a->texture = t;
     a->level = level;

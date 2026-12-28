@@ -1,0 +1,179 @@
+context 1
+rgba8 as bgra
+  first                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  second                         24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  third                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  a part                         24x16 31f988f9 1f262d34 373e454c end cd error 0
+  a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
+  a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
+  rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 9193591b b5b4343e dddb5b3f end 00 error 0
+  all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, third                 12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  after 70 parts                 24x16 d194c269 444b5259 6c737a81 end cd error 0
+  before it is drawn to          24x16 d194c269 444b5259 6c737a81 end cd error 0
+  cleared in part                24x16 ac774219 444b5259 6c737a81 end cd error 0
+  and again                      24x16 c81f6665 444b5259 6c737a81 end cd error 0
+  a part after that              24x16 70942799 5b626970 6c737a81 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  copied from the first          24x16 ea133181 5b626970 737a8188 end cd error 0
+rgba8
+  first                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  second                         24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  third                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  a part                         24x16 31f988f9 1f262d34 373e454c end cd error 0
+  a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
+  a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
+  rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 6c6cf2eb faf8f83d cfcd4d3f end 00 error 0
+  all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, third                 12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  after 70 parts                 24x16 d194c269 444b5259 6c737a81 end cd error 0
+  before it is drawn to          24x16 d194c269 444b5259 6c737a81 end cd error 0
+  cleared in part                24x16 ac774219 444b5259 6c737a81 end cd error 0
+  and again                      24x16 c81f6665 444b5259 6c737a81 end cd error 0
+  a part after that              24x16 70942799 5b626970 6c737a81 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  copied from the first          24x16 ea133181 5b626970 737a8188 end cd error 0
+srgb
+  first                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  second                         24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  third                          24x16 8d8d4cc5 1f262d34 373e454c end cd error 0
+  a part                         24x16 31f988f9 1f262d34 373e454c end cd error 0
+  a corner from a larger picture 24x16 ecc504ed 1f262d34 373e454c end cd error 0
+  a part that does not fit       24x16 ecc504ed 1f262d34 373e454c end cd error 501
+  rows from a buffer             24x16 cde3a4ad 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 9193591b b5b4343e dddb5b3f end 00 error 0
+  all of it again                24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  smaller                        12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, second                12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller, third                 12x8  904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  larger                         24x16 5f51bfc5 7c838a91 949ba2a9 end cd error 0
+  after 70 parts                 24x16 d194c269 444b5259 6c737a81 end cd error 0
+  before it is drawn to          24x16 d194c269 444b5259 6c737a81 end cd error 0
+  cleared in part                24x16 ac774219 444b5259 6c737a81 end cd error 0
+  and again                      24x16 c81f6665 444b5259 6c737a81 end cd error 0
+  a part after that              24x16 70942799 5b626970 6c737a81 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  another                        24x16 9e8ff105 5b626970 737a8188 end cd error 0
+  copied from the first          24x16 ea133181 5b626970 737a8188 end cd error 0
+rgb8 as bgra
+  first                          24x16 8a631f05 1f262dff 373e45ff end cd error 0
+  second                         24x16 8a631f05 1f262dff 373e45ff end cd error 0
+  third                          24x16 8a631f05 1f262dff 373e45ff end cd error 0
+  a part                         24x16 214b33e7 1f262dff 373e45ff end cd error 0
+  a corner from a larger picture 24x16 28512e75 1f262dff 373e45ff end cd error 0
+  a part that does not fit       24x16 28512e75 1f262dff 373e45ff end cd error 501
+  rows from a buffer             24x16 2d9d1575 1f262dff cdd4dbff end cd error 0
+  as floats                      24x16 69a76abf b5b4343e dddb5b3f end 00 error 0
+  all of it again                24x16 b2e571c5 7c838aff 949ba2ff end cd error 0
+  smaller                        12x8  15f5ed05 7c838aff c2c9d0ff end cd error 0
+  smaller, second                12x8  15f5ed05 7c838aff c2c9d0ff end cd error 0
+  smaller, third                 12x8  15f5ed05 7c838aff c2c9d0ff end cd error 0
+  larger                         24x16 b2e571c5 7c838aff 949ba2ff end cd error 0
+  larger                         24x16 b2e571c5 7c838aff 949ba2ff end cd error 0
+  larger                         24x16 b2e571c5 7c838aff 949ba2ff end cd error 0
+  after 70 parts                 24x16 f466a9ab 444b52ff 6c737aff end cd error 0
+rgba16
+  first                          24x16 629ae0c5 1f262d34 4f565d64 end cd error 0
+  second                         24x16 629ae0c5 1f262d34 4f565d64 end cd error 0
+  third                          24x16 629ae0c5 1f262d34 4f565d64 end cd error 0
+  a part                         24x16 ad1caf35 1f262d34 4f565d64 end cd error 0
+  a corner from a larger picture 24x16 ad9349bd 1f262d34 4f565d64 end cd error 0
+  a part that does not fit       24x16 ad9349bd 1f262d34 4f565d64 end cd error 501
+  rows from a buffer             24x16 c9deba1d 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 96ad87bf 987c183e d5cd543f end 00 error 0
+  all of it again                24x16 47303085 7c838a91 acb3bac1 end cd error 0
+  smaller                        12x8  b27a35c5 7c838a91 080f161d end cd error 0
+  smaller, second                12x8  b27a35c5 7c838a91 080f161d end cd error 0
+  smaller, third                 12x8  b27a35c5 7c838a91 080f161d end cd error 0
+  larger                         24x16 47303085 7c838a91 acb3bac1 end cd error 0
+  larger                         24x16 47303085 7c838a91 acb3bac1 end cd error 0
+  larger                         24x16 47303085 7c838a91 acb3bac1 end cd error 0
+  after 70 parts                 24x16 549fb9c5 444b5259 6c737a81 end cd error 0
+luminance
+  first                          24x16 58e75165 1f262d34 656c737a end cd error 0
+  second                         24x16 58e75165 1f262d34 656c737a end cd error 0
+  third                          24x16 58e75165 1f262d34 656c737a end cd error 0
+  a part                         24x16 e1a775a1 1f262d34 656c737a end cd error 0
+  a corner from a larger picture 24x16 810a719a 1f262d34 656c737a end cd error 0
+  a part that does not fit       24x16 810a719a 1f262d34 656c737a end cd error 501
+  rows from a buffer             24x16 43f35a6a 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 6bbe7b3a faf8f83d cfcd4d3f end cd error 0
+  all of it again                24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller                        12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  smaller, second                12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  smaller, third                 12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  after 70 parts                 24x16 730385df 444b5259 6c4b4e51 end cd error 0
+alpha
+  first                          24x16 58e75165 1f262d34 656c737a end cd error 0
+  second                         24x16 58e75165 1f262d34 656c737a end cd error 0
+  third                          24x16 58e75165 1f262d34 656c737a end cd error 0
+  a part                         24x16 e1a775a1 1f262d34 656c737a end cd error 0
+  a corner from a larger picture 24x16 810a719a 1f262d34 656c737a end cd error 0
+  a part that does not fit       24x16 810a719a 1f262d34 656c737a end cd error 501
+  rows from a buffer             24x16 43f35a6a 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 6bbe7b3a faf8f83d cfcd4d3f end cd error 0
+  all of it again                24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  smaller                        12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  smaller, second                12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  smaller, third                 12x8  58221765 7c838a91 cdd4dbe2 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  larger                         24x16 904b8e25 7c838a91 c2c9d0d7 end cd error 0
+  after 70 parts                 24x16 730385df 444b5259 6c4b4e51 end cd error 0
+luminance and alpha
+  first                          24x16 100f6a85 1f262d34 abb2b9c0 end cd error 0
+  second                         24x16 100f6a85 1f262d34 abb2b9c0 end cd error 0
+  third                          24x16 100f6a85 1f262d34 abb2b9c0 end cd error 0
+  a part                         24x16 f603c0d5 1f262d34 abb2b9c0 end cd error 0
+  a corner from a larger picture 24x16 ab8e7b11 1f262d34 abb2b9c0 end cd error 0
+  a part that does not fit       24x16 ab8e7b11 1f262d34 abb2b9c0 end cd error 501
+  rows from a buffer             24x16 b2eaa471 1f262d34 cdd4dbe2 end cd error 0
+  as floats                      24x16 47d46b75 faf8f83d cfcd4d3f end cd error 0
+  all of it again                24x16 b27a35c5 7c838a91 080f161d end cd error 0
+  smaller                        12x8  ecefbca5 7c838a91 1f262d34 end cd error 0
+  smaller, second                12x8  ecefbca5 7c838a91 1f262d34 end cd error 0
+  smaller, third                 12x8  ecefbca5 7c838a91 1f262d34 end cd error 0
+  larger                         24x16 b27a35c5 7c838a91 080f161d end cd error 0
+  larger                         24x16 b27a35c5 7c838a91 080f161d end cd error 0
+  larger                         24x16 b27a35c5 7c838a91 080f161d end cd error 0
+  after 70 parts                 24x16 0a7d5871 444b5259 6c739fa6 end cd error 0
+levels
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  second level                    8x8  249a57f5 5a61686f dee5ecf3 end cd error 0
+  third level                     4x4  59e78925 1920272e fa01080f end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  second level                    8x8  249a57f5 5a61686f dee5ecf3 end cd error 0
+  third level                     4x4  59e78925 1920272e fa01080f end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  second level                    8x8  249a57f5 5a61686f dee5ecf3 end cd error 0
+  third level                     4x4  59e78925 1920272e fa01080f end cd error 0
+  largest                        16x16 abcb3785 9ba2a9b0 abb2b9c0 end cd error 0
+  second level, changed           8x8  6a3de171 5a61686f dee5ecf3 end cd error 0
+  second level, made from the first  8x8  39bbd1c5 40404040 40404040 end cd error 0
+  third level, made from the first  4x4  34e4eac5 40404040 40404040 end cd error 0
+  second level, replaced          8x8  710dd1c5 80808080 80808080 end cd error 0

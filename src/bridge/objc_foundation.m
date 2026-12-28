@@ -2294,8 +2294,26 @@ static IMP original_finish_launching;
 static IMP original_make_key_front;
 static void finish_launching(id self, SEL _cmd);
 
+/* Some games bring themselves to the front in every frame, and the window server takes milliseconds to answer. */
+static int is_in_front(NSWindow *self)
+{
+    if (![NSApp isActive] || ![self isKeyWindow] || ![self isVisible] || [self isMiniaturized] || ![self isOnActiveSpace]) return 0;
+    for (NSWindow *other in [NSApp windows])
+        if (other != self && [other isVisible] && [other level] >= [self level]) return 0;
+    return 1;
+}
+
+static IMP original_activate;
+
+static void activate_on_screen(id self, SEL _cmd, BOOL ignoring)
+{
+    if ([self isActive] && ![self isHidden]) return;
+    ((void (*)(id, SEL, BOOL))original_activate)(self, _cmd, ignoring);
+}
+
 static void make_key_front_on_screen(id self, SEL _cmd, id sender)
 {
+    if (is_in_front(self)) return;
     ((void (*)(id, SEL, id))original_make_key_front)(self, _cmd, sender);
     if (app_was_active || [NSApp isActive]) return;
     [self orderFrontRegardless];
@@ -2413,6 +2431,7 @@ static void install_on_screen(void)
                                                   }];
     original_make_key_front = replace(objc_getClass("NSWindow"), @selector(makeKeyAndOrderFront:),
                                       (IMP)make_key_front_on_screen);
+    original_activate = replace(objc_getClass("NSApplication"), @selector(activateIgnoringOtherApps:), (IMP)activate_on_screen);
     [[NSNotificationCenter defaultCenter] addObserverForName:NSApplicationDidBecomeActiveNotification object:nil
                                                        queue:nil
                                                   usingBlock:^(NSNotification *note) {

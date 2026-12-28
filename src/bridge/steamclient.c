@@ -309,6 +309,55 @@ static uint64_t host_strings(uint32_t guest, struct string_array *out)
     return (uintptr_t)out;
 }
 
+/* Every answer comes from another process. Team Fortress 2 has the same names filtered several times in each frame. */
+enum { FILTERED = 64, FILTERED_TEXT = 256, FILTERED_NS = 2000000000 };
+
+static struct filtered {
+    void *host;
+    uint64_t context, author, at;
+    uint32_t size;
+    int32_t result;
+    char in[FILTERED_TEXT], out[FILTERED_TEXT];
+} filtered[FILTERED];
+
+static pthread_mutex_t filtered_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static struct filtered *filtered_slot(const char *text, uint64_t author)
+{
+    uint32_t h = 2166136261u ^ (uint32_t)author;
+    for (; *text; ++text) h = (h ^ (uint8_t)*text) * 16777619u;
+    return &filtered[(h ^ h >> 15) % FILTERED];
+}
+
+static int filter_known(void *host, const uint64_t *x, int32_t *result)
+{
+    const char *text = (const char *)(uintptr_t)x[2];
+    if (!text || !x[3] || !x[4] || strnlen(text, FILTERED_TEXT) == FILTERED_TEXT) return 0;
+    pthread_mutex_lock(&filtered_lock);
+    struct filtered *f = filtered_slot(text, x[1]);
+    int known = f->at && f->host == host && f->context == x[0] && f->author == x[1] && f->size == (uint32_t)x[4] &&
+                !strcmp(f->in, text) && clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - f->at < FILTERED_NS;
+    if (known) {
+        strlcpy((char *)(uintptr_t)x[3], f->out, f->size);
+        *result = f->result;
+    }
+    pthread_mutex_unlock(&filtered_lock);
+    return known;
+}
+
+static void filter_learn(void *host, const uint64_t *x, const char *in, int32_t result)
+{
+    const char *out = (const char *)(uintptr_t)x[3];
+    if (strnlen(out, x[4]) >= FILTERED_TEXT || strnlen(out, x[4]) == x[4]) return;
+    pthread_mutex_lock(&filtered_lock);
+    struct filtered *f = filtered_slot(in, x[1]);
+    *f = (struct filtered){.host = host, .context = x[0], .author = x[1], .size = (uint32_t)x[4], .result = result,
+                           .at = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)};
+    strlcpy(f->in, in, FILTERED_TEXT);
+    strlcpy(f->out, out, FILTERED_TEXT);
+    pthread_mutex_unlock(&filtered_lock);
+}
+
 static void call_method(struct gcall *c)
 {
     struct slot_ref ref = c->id < STUB_CAPACITY && slots_by_id ? slots_by_id[c->id] : (struct slot_ref){0};
@@ -397,8 +446,19 @@ static void call_method(struct gcall *c)
         R32(c, out);
         return;
     }
+    int filtering = !strcmp(sig, "iiqspi") && !strcmp(d->methods[ref.slot].name, "FilterText");
+    char unfiltered[FILTERED_TEXT] = "";
+    if (filtering) {
+        int32_t result;
+        if (filter_known(host, x, &result)) {
+            R32(c, (uint32_t)result);
+            return;
+        }
+        filtering = x[2] && x[3] && x[4] && strlcpy(unfiltered, (const char *)(uintptr_t)x[2], sizeof(unfiltered)) < sizeof(unfiltered);
+    }
     uint64_t r =
         ((int_method)fn)(host, x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], f[0], f[1], f[2], f[3]);
+    if (filtering) filter_learn(host, x, unfiltered, (int32_t)r);
     for (unsigned k = 0; k < nlists; ++k) free(lists[k].strings);
     if (text_out) gw32(text_out, guest_string(text));
     if (s32_verbose > 1)

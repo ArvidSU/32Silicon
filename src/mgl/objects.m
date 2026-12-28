@@ -999,9 +999,31 @@ struct mgl_texture *mgl_new_texture(struct mgl_ctx *ctx, uint32_t name, GLenum t
     return t;
 }
 
+void mgl_texture_forget(struct mgl_texture *t)
+{
+    if (!t->kept) return;
+    for (int k = 0; k < 16; ++k) free(t->kept->bytes[k]);
+    free(t->kept);
+    t->kept = NULL;
+}
+
+static void keep_upload(struct mgl_texture *t, int level, int x, int y, int w, int h, const uint8_t *in, size_t row)
+{
+    struct mgl_kept *kept = t->kept;
+    uint8_t *to = kept->bytes[level];
+    if (!to) return;
+    size_t texel = (size_t)mgl_texel_bytes(t->format), wide = (size_t)kept->width[level] * texel;
+    if (t->drawn || ++kept->unread > 64 || x < 0 || y < 0 || x + w > kept->width[level] || y + h > kept->height[level]) {
+        mgl_texture_forget(t);
+        return;
+    }
+    for (int r = 0; r < h; ++r) memcpy(to + (size_t)(y + r) * wide + (size_t)x * texel, in + (size_t)r * row, (size_t)w * texel);
+}
+
 void mgl_texture_retire_metal(struct mgl_ctx *ctx, struct mgl_texture *t)
 {
     (void)ctx;
+    mgl_texture_forget(t);
     t->clear.color = t->clear.depth = t->clear.stencil = 0;
     [t->mtl release];
     [t->view release];
@@ -1790,6 +1812,7 @@ static void upload(struct mgl_ctx *ctx, struct mgl_texture *t, int level, int sl
             }
         free(swapped);
     }
+    if (t->kept) keep_upload(t, level, x, y, w, h, out, row_out);
     int hoist = ctx->cmd && t->used_serial != ctx->serial && !mgl_upload_inline();
     id<MTLBlitCommandEncoder> blit = hoist ? mgl_upload_encoder(ctx) : mgl_blit_encoder(ctx);
     MTLBlitOption options = MTLBlitOptionNone;
@@ -1807,7 +1830,9 @@ static void upload(struct mgl_ctx *ctx, struct mgl_texture *t, int level, int sl
         t->twin_fresh = 0;
         mgl_texture_wrote(ctx, t);
     } else {
+        int drawn = t->drawn;
         mgl_texture_written(ctx, t);
+        t->drawn = drawn;
     }
     if (t->generate_mipmap && level == 0) mipmaps(ctx, t);
 }
