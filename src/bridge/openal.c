@@ -416,22 +416,32 @@ static void muted_get_listener(struct gcall *c, void (*get)(ALenum, ALfloat *))
 BRIDGE(b_muted_alGetListenerf) { muted_get_listener(c, alGetListenerf); }
 BRIDGE(b_muted_alGetListenerfv) { muted_get_listener(c, alGetListenerfv); }
 
+int s32_al_make_current(ALCcontext *context)
+{
+    ALCboolean ok = alcMakeContextCurrent(context);
+    if (s32_muted() && alcGetCurrentContext()) alListenerf(AL_GAIN, 0);
+    return ok;
+}
+
+void s32_al_forget_context(ALCcontext *context)
+{
+    for (unsigned k = 0; k < MAX_CONTEXTS; ++k)
+        if (gains[k].context == context) gains[k].gain = 1;
+}
+
 BRIDGE(b_alcMakeContextCurrent)
 {
     if (A(c, 0) && !handle_host(A(c, 0))) {
         R32(c, 1);
         return;
     }
-    ALCboolean ok = alcMakeContextCurrent(handle_host(A(c, 0)));
-    if (s32_muted() && alcGetCurrentContext()) alListenerf(AL_GAIN, 0);
-    R32(c, ok);
+    R32(c, s32_al_make_current(handle_host(A(c, 0))));
 }
 
 BRIDGE(b_muted_alcDestroyContext)
 {
     ALCcontext *context = handle_host(A(c, 0));
-    for (unsigned k = 0; k < MAX_CONTEXTS; ++k)
-        if (gains[k].context == context) gains[k].gain = 1;
+    s32_al_forget_context(context);
     alcDestroyContext(context);
 }
 

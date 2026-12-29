@@ -27,18 +27,28 @@ static uint32_t host_object(const char *name)
     return symbol ? objc_to_guest((id)*symbol) : 0;
 }
 
-uint32_t s32_recorded_constant(const char *symbol)
+static const struct recorded_constant *find_recorded(const char *symbol)
 {
     size_t low = 0, high = sizeof(recorded_constants) / sizeof(recorded_constants[0]);
-    if (symbol[0] != '_') return 0;
-    const struct recorded_constant *r = NULL;
-    while (low < high && !r) {
+    if (symbol[0] != '_') return NULL;
+    while (low < high) {
         size_t middle = (low + high) / 2;
         int order = strcmp(symbol + 1, recorded_constants[middle].name);
-        if (!order) r = &recorded_constants[middle];
-        else if (order < 0) high = middle;
+        if (!order) return &recorded_constants[middle];
+        if (order < 0) high = middle;
         else low = middle + 1;
     }
+    return NULL;
+}
+
+int s32_is_recorded_constant(const char *symbol)
+{
+    return find_recorded(symbol) != NULL;
+}
+
+uint32_t s32_recorded_constant(const char *symbol)
+{
+    const struct recorded_constant *r = find_recorded(symbol);
     if (!r) return 0;
     static uint32_t cells[sizeof(recorded_constants) / sizeof(recorded_constants[0])];
     uint32_t *cell = &cells[r - recorded_constants];

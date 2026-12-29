@@ -19,7 +19,7 @@ struct s32_host {
     void (*frameworks_loaded)(void);
     uint32_t (*recorded_constant)(const char *symbol);
     uint32_t (*string_constant)(const char *symbol);
-    int (*is_string_constant)(const char *symbol);
+    int (*is_constant)(const char *symbol);
     size_t (*fold_name)(const char *name, size_t length, uint16_t *key, size_t room);
     uint32_t (*steamclient_open)(const char *path);
     int (*steamclient_handle)(uint32_t handle);

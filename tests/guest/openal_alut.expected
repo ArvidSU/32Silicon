@@ -1,0 +1,43 @@
+context before 0
+context 1 device 1
+memory, turned around
+mono 8: format 1100 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+stereo 8: format 1102 size 16 rate 11025 01 04 07 0a 0d 10 buffer 16 11025
+mono 16: format 1101 size 16 rate 44100 04 01 0a 07 10 0d buffer 16 44100
+stereo 16: format 1103 size 16 rate 48000 04 01 0a 07 10 0d buffer 16 48000
+long format: format 1101 size 16 rate 22050 04 01 0a 07 10 0d buffer 16 22050
+list before: format 1101 size 16 rate 22050 04 01 0a 07 10 0d buffer 16 22050
+list after: format 1101 size 16 rate 22050 04 01 0a 07 10 0d buffer 16 22050
+odd length: format 1100 size 15 rate 22050 01 04 07 0a 0d 10 buffer 15 22050
+no samples: format 1101 size 0 rate 22050 buffer 0 22050
+mu-law: format 1101 size 0 rate 22050 none
+adpcm: format 1101 size 0 rate 22050 none
+memory
+mono 8: format 1100 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+stereo 8: format 1102 size 16 rate 11025 01 04 07 0a 0d 10 buffer 16 11025
+mono 16: format 1101 size 16 rate 44100 01 04 07 0a 0d 10 buffer 16 44100
+stereo 16: format 1103 size 16 rate 48000 01 04 07 0a 0d 10 buffer 16 48000
+long format: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+list before: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+list after: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+odd length: format 1100 size 15 rate 22050 01 04 07 0a 0d 10 buffer 15 22050
+no samples: format 1101 size 0 rate 22050 buffer 0 22050
+mu-law: format 1101 size 0 rate 22050 none
+adpcm: format 1101 size 0 rate 22050 none
+file
+mono 8: format 1100 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+stereo 8: format 1102 size 16 rate 11025 01 04 07 0a 0d 10 buffer 16 11025
+mono 16: format 1101 size 16 rate 44100 01 04 07 0a 0d 10 buffer 16 44100
+stereo 16: format 1103 size 16 rate 48000 01 04 07 0a 0d 10 buffer 16 48000
+long format: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+list before: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+list after: format 1101 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+odd length: format 1100 size 15 rate 22050 01 04 07 0a 0d 10 buffer 15 22050
+no samples: format 1101 size 0 rate 22050 buffer 0 22050
+mu-law: format 0 size -12 rate -13 none
+adpcm: format 0 size -12 rate -13 none
+float: format 10010 size 16 rate 22050 01 04 07 0a 0d 10 buffer 16 22050
+not a sound: format fffffff5 size -12 rate -13 none
+no such file: format fffffff5 size -12 rate -13 none
+playing 1
+context after 0
