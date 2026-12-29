@@ -1,5 +1,7 @@
 ![32Silicon: 32-bit Mac apps and games, running on Apple silicon](docs/images/banner.png)
 
+**[Join the 32Silicon community on Discord](https://discord.gg/eprRswCCpw)** to talk about games, get help and share what works for you.
+
 https://github.com/user-attachments/assets/121be7f8-c2bb-42a1-93a8-7e384b772020
 
 In 2019, macOS stopped running 32-bit programs, and a large part of Mac gaming history stopped with it. **32Silicon runs those programs again on today's Macs.** It takes the Intel Mac version you already own, from Steam or from an old disk, and runs it on Apple silicon without Rosetta, without Wine and without changing the program itself.
