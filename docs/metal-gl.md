@@ -88,10 +88,11 @@ moves (or with `0` turns off) the translation cache in
 `~/Library/Caches/32Silicon/mgl-shaders`; the cache ignores comments and drops
 what no game used for two weeks. `S32_MGL_FRAMES_AHEAD` (default 2)
 is how many presented frames may still be on the GPU when a present returns.
-Without V-Sync the game draws as fast as it can. When it covers the screen, every frame
-is handed over as soon as the GPU has finished it, without waiting for the display;
-`S32_MGL_EVERY_FRAME=0` turns that off. In a window, a separate queue copies the
-newest frame that the GPU has finished to the screen, once per refresh. In the
+Without V-Sync the game draws as fast as it can, and a separate queue copies its frames
+to the screen as fast as macOS takes them, without waiting for the display. A game that
+covers the screen gets every frame taken, in order; in a window macOS may take fewer, and
+then the newest finished frame goes first. `S32_MGL_EVERY_FRAME=0` hands over one frame per
+refresh, as 0.1.6 to 0.2.1 did. In the
 game's own queue that copy waited behind the frames drawn since, and a busy GPU
 missed up to a third of the refreshes (Deus Ex: 82 to 112 of 144 a second shown).
 When the newest finished frame is on the screen already, the copy waits for the next one

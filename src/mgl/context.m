@@ -827,13 +827,13 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
             layer.drawableSize = size;
             changed = 1;
         }
-        /* Without V-Sync a game that covers the screen (sync < 0) hands over every frame. In a window macOS takes one per
-           refresh in any case, and out of step with the display each costs far more of the GPU; two drawables instead of
-           three take a refresh off the time until a frame is seen there. */
-        int every = sync < 0 && !every_frame_off();
+        /* Without V-Sync frames are handed over as fast as macOS takes them. A game that covers the screen (sync < 0) gets
+           them all taken, in order. In a window macOS may take fewer: then the newest goes first. With two drawables
+           instead of three it took only half as many there. */
+        int free_running = sync <= 0 && !every_frame_off(), every = sync < 0 && free_running;
         if (sync < 0) sync = 0;
-        if (layer.displaySyncEnabled == every) layer.displaySyncEnabled = !every;
-        NSUInteger drawables = sync || every ? 3 : 2;
+        if (layer.displaySyncEnabled == free_running) layer.displaySyncEnabled = !free_running;
+        NSUInteger drawables = sync || free_running ? 3 : 2;
         if (layer.maximumDrawableCount != drawables) {
             layer.maximumDrawableCount = drawables;
             changed = 1;
