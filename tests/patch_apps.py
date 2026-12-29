@@ -531,6 +531,38 @@ def check_signed(shop):
     print('signed app passed')
 
 
+RELEASE = r'''#include <stdio.h>
+#include <sys/sysctl.h>
+int main(void)
+{
+    char text[64] = "";
+    size_t size = sizeof(text);
+    sysctlbyname("kern.osrelease", text, &size, NULL, 0);
+    printf("Darwin %s\n", text);
+    return 0;
+}
+'''
+
+
+def check_release(shop):
+    """a program still runs on the system its Info.plist asked for before it was patched"""
+    program = shop.build('release', RELEASE)
+    for signed in (False, True):
+        contents = shop.app('Release' + ' signed' * signed, program)
+        info = plistlib.loads((contents / 'Info.plist').read_bytes())
+        plist(contents / 'Info.plist', **info, LSMinimumSystemVersion='10.7.5')
+        if signed:
+            subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
+        exported = shop.root / 'Exported release.app'
+        shop.run(TOOL, '--export', contents.parent, exported)
+        shop.run(TOOL, '--patch', contents.parent)
+        for path in (exported / 'Contents/MacOS/Exported release', contents / 'MacOS/Game'):
+            if (said := shop.run(path)) != 'Darwin 11.4.2\n':
+                raise SystemExit(f'{path} runs on {said}')
+        shutil.rmtree(exported)
+    print('system release passed')
+
+
 def check_started_by_another(shop):
     """Age of Wonders III's launcher puts its first option where the name of the program belongs"""
     started = shop.app('Started', shop.build('started', STARTED)).parent
@@ -567,7 +599,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_release, check_started_by_another, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))
