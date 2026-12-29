@@ -1,6 +1,6 @@
 // sdk: 10.6
-/* The root control of a window without compositing is as large as QuickDraw's coordinates allow. Feral's games know such a root
-   by its size of 65535 and then place their buttons in the window's bounds. */
+/* The root control of a window without compositing spans QuickDraw's space. Feral's games take a root of 65535 or more for that
+   and place their buttons in the window's bounds. That it is 65535 follows from their code; it was not measured on an old Mac. */
 #include <Carbon/Carbon.h>
 #include <stdio.h>
 #include <stdlib.h>
