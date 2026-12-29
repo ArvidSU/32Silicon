@@ -146,7 +146,7 @@ void s32_settle_pointer(void);
 void s32_input_hold_button(uint32_t button, int down);
 void s32_input_hold_key(uint32_t code, int down);
 uint64_t s32_sleep_ask(uint64_t left);
-void s32_sleep_took(uint64_t asked, uint64_t took);
+void s32_sleep_took(uint64_t left, uint64_t asked, uint64_t took);
 int s32_sleep(uint64_t ns, uint64_t *left);
 int bridge_cancel_point_begin(void);
 void bridge_cancel_point_end(int enabled);
