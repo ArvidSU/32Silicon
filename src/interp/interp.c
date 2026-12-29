@@ -16,6 +16,7 @@
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
+#include <mach/mach_time.h>
 
 #pragma STDC FP_CONTRACT OFF
 
@@ -3571,6 +3572,16 @@ generic_end:
 #define S32_JIT 1
 static void jit_reset(struct ithread *t);
 static int op_jit_count(struct icpu *c, struct uop *u, uint8_t *m);
+/* S32_JIT_COST: what decoding and translating take */
+enum { JCOST_DECODE, JCOST_FIRST, JCOST_AGAIN, JCOST_KINDS };
+static struct { uint64_t count, ticks, bytes; } jcost_sum[JCOST_KINDS];
+static uint8_t *jcost;   /* a bit for every address at which a block was translated */
+static void jcost_add(unsigned kind, uint64_t began, uint64_t bytes)
+{
+    __atomic_fetch_add(&jcost_sum[kind].count, 1, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&jcost_sum[kind].ticks, mach_absolute_time() - began, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&jcost_sum[kind].bytes, bytes, __ATOMIC_RELAXED);
+}
 static uint64_t jstats_ev[18];
 static int jstats_on;
 #define JSTAT_EV(k) do { if (__builtin_expect(jstats_on, 0)) __atomic_fetch_add(&jstats_ev[k], 1, __ATOMIC_RELAXED); } while (0)
@@ -3778,8 +3789,12 @@ static struct block *block_find(struct ithread *t, uint32_t eip)
             p = &(*p)->hnext;
         }
     }
+#if S32_JIT
+    uint64_t began = jcost ? mach_absolute_time() : 0;
+#endif
     struct block *b = block_build(t, eip);
 #if S32_JIT
+    if (jcost) jcost_add(JCOST_DECODE, began, b->len);
     JSTAT_EV(5);
 #endif
     head = &t->hash[hash_eip(eip)];
