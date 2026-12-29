@@ -250,14 +250,12 @@ static const CGFloat *decode_arg(uint32_t address, int pairs, CGFloat *out)
     return out;
 }
 
-/* Current macOS refuses a 32-bit pixel that names no spare byte. Without alpha the last one is ignored; a little-endian pixel,
-   as QuickDraw's native GWorlds hold, has it first. */
+/* Current macOS refuses a 32-bit pixel that names no spare byte. 10.7.5 ignores the last one, in either byte order. */
 static CGBitmapInfo with_spare_byte(CGBitmapInfo info, uint32_t bpc, uint32_t bpp, CGColorSpaceRef space)
 {
     if ((info & kCGBitmapAlphaInfoMask) != kCGImageAlphaNone || (info & kCGBitmapFloatComponents) || bpc != 8 || bpp != 32) return info;
     if (!space || CGColorSpaceGetNumberOfComponents(space) != 3) return info;
-    int little = (info & kCGBitmapByteOrderMask) == kCGBitmapByteOrder32Little;
-    return info | (CGBitmapInfo)(little ? kCGImageAlphaNoneSkipFirst : kCGImageAlphaNoneSkipLast);
+    return info | (CGBitmapInfo)kCGImageAlphaNoneSkipLast;
 }
 
 BRIDGE(b_CGImageCreate)

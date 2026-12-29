@@ -1,4 +1,4 @@
-// Images of 32-bit pixels that say they have no alpha, without saying which byte is spare: the last one, or the first in a little-endian pixel.
+// Images of 32-bit pixels that say they have no alpha, without saying which byte is spare: it is the last one, in either byte order.
 #include <ApplicationServices/ApplicationServices.h>
 #include <stdio.h>
 

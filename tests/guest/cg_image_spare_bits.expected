@@ -1,4 +1,4 @@
 default order: image 1, drawn 10 60 a0 ff
 big endian: image 1, drawn 10 60 a0 ff
-little endian: image 1, drawn 10 60 a0 ff
+little endian: image 1, drawn 00 10 60 ff
 little endian, first spare: image 1, drawn 10 60 a0 ff

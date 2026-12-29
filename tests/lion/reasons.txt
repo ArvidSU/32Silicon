@@ -77,6 +77,7 @@ gl_backing_size: opengl ^beyond 640x480
 longdouble_math: unset ^lrintl big
 longdouble_math: better ^update merges
 objc_appmain: better ^launched
+cf_plain_arrays: version ^(excluded|dynamic store)
 cf_prefs: machine ^global sync
 net_more: better ^inet6_rth_getaddr
 objc32_menuview: better ^(hit|item (added|changed|removed)|updated|attach):
