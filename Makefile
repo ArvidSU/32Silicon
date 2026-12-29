@@ -126,8 +126,9 @@ LINK := $(BUILD)/arm64/link
 ENGINE_OBJECTS := $(call objects,arm64,$(ENGINE_SOURCES))
 BRIDGE_OBJECTS := $(call objects,arm64,$(filter-out $(ENGINE_SOURCES),$(CORE_SOURCES)))
 HOST_OBJECTS := $(call objects,arm64,$(HOST_SOURCES))
-CORE_INPUT := $(if $(LTO),$(ENGINE_OBJECTS) $(BRIDGE_OBJECTS) -flto=thin -Wl$(comma)-export_dynamic,$(LINK)/engine.o $(LINK)/bridges.o)
-HOST_INPUT := $(if $(LTO),$(HOST_OBJECTS) -flto=thin,$(LINK)/host.o)
+LTO_CACHE := -Wl$(comma)-cache_path_lto$(comma)$(LINK)/lto
+CORE_INPUT := $(if $(LTO),$(ENGINE_OBJECTS) $(BRIDGE_OBJECTS) -flto=thin $(LTO_CACHE) -Wl$(comma)-export_dynamic,$(LINK)/engine.o $(LINK)/bridges.o)
+HOST_INPUT := $(if $(LTO),$(HOST_OBJECTS) -flto=thin $(LTO_CACHE),$(LINK)/host.o)
 CORE_LINK := $(ARM64) $(RELATIVE) $(CORE_INPUT) -lobjc
 HOST_LINK = $(ARM64) $(RELATIVE) $(HOST_INPUT) $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
 	-Wl,-sectcreate,__TEXT,__core_uuid,$(LINK)/uuid
