@@ -208,6 +208,12 @@ static const NSEventMask from_mouse = NSEventMaskLeftMouseDown | NSEventMaskLeft
                                       NSEventMaskOtherMouseDragged | NSEventMaskMouseMoved | NSEventMaskMouseEntered | NSEventMaskMouseExited |
                                       NSEventMaskScrollWheel;
 
+static BOOL between_window_and_screen(SEL sel)
+{
+    return sel == @selector(convertBaseToScreen:) || sel == @selector(convertScreenToBase:) || sel == @selector(convertRectToScreen:) ||
+           sel == @selector(convertRectFromScreen:);
+}
+
 int s32_mode_answers(id target, SEL sel)
 {
     int switched = s32_display_mode_switched(), full = s32_cgl_fullscreen_contexts();
@@ -219,9 +225,8 @@ int s32_mode_answers(id target, SEL sel)
         NSWindow *window = [(NSEvent *)target window];
         return window ? state_of(window) || s32_cgl_is_fullscreen_window(window) : full && (from_mouse & NSEventMaskFromType(type)) != 0;
     }
-    if (!s32_mode_placed) return 0;
-    if ([target isKindOfClass:[NSWindow class]]) return state_of(target) != nil;
-    if (![target isKindOfClass:[NSView class]]) return 0;
+    if ([target isKindOfClass:[NSWindow class]]) return state_of(target) || (switched && between_window_and_screen(sel));
+    if (!s32_mode_placed || ![target isKindOfClass:[NSView class]]) return 0;
     S32ModeWindow *state = state_of([(NSView *)target window]);
     return state && (sel != @selector(frame) || state->content == target);
 }
@@ -262,25 +267,36 @@ int s32_mode_answers(id target, SEL sel)
 }
 @end
 
+static NSRect rect_between(NSRect r, NSPoint (*convert)(NSPoint p))
+{
+    NSPoint a = convert(r.origin), b = convert(NSMakePoint(NSMaxX(r), NSMaxY(r)));
+    return NSMakeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+}
+
+/* The frame of a window that does not fill the mode's screen is the host's, but the pointer is on the mode's. */
 @implementation NSWindow (S32Mode)
 - (NSRect)s32_modeFrame { return guest_frame(self); }
 - (NSPoint)s32_modeConvertBaseToScreen:(NSPoint)p
 {
+    if (!state_of(self)) return s32_guest_screen_point([self convertPointToScreen:p]);
     NSPoint origin = guest_frame(self).origin;
     return NSMakePoint(p.x + origin.x, p.y + origin.y);
 }
 - (NSPoint)s32_modeConvertScreenToBase:(NSPoint)p
 {
+    if (!state_of(self)) return [self convertPointFromScreen:s32_host_screen_point(p)];
     NSPoint origin = guest_frame(self).origin;
     return NSMakePoint(p.x - origin.x, p.y - origin.y);
 }
 - (NSRect)s32_modeConvertRectToScreen:(NSRect)r
 {
+    if (!state_of(self)) return rect_between([self convertRectToScreen:r], s32_guest_screen_point);
     NSPoint origin = guest_frame(self).origin;
     return NSOffsetRect(r, origin.x, origin.y);
 }
 - (NSRect)s32_modeConvertRectFromScreen:(NSRect)r
 {
+    if (!state_of(self)) return [self convertRectFromScreen:rect_between(r, s32_host_screen_point)];
     NSPoint origin = guest_frame(self).origin;
     return NSOffsetRect(r, -origin.x, -origin.y);
 }

@@ -13,5 +13,6 @@ void s32_mode_window_centered(NSWindow *window);
 void s32_mode_window_fill(NSWindow *window, NSView *view);
 int s32_display_is_shield(NSWindow *window);
 NSPoint s32_guest_screen_point(NSPoint host); /* on the display of the program's mode */
+NSPoint s32_host_screen_point(NSPoint guest);
 
 #endif

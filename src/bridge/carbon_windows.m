@@ -142,14 +142,23 @@ void carbon_screen_to_global(NSPoint p, double *h, double *v)
     *v = w->guest[0] + local.y;
 }
 
+/* Between the host's screen and the screen a program sees, both from the bottom left: they differ while it has switched the mode. */
 NSPoint s32_guest_screen_point(NSPoint host)
 {
     if (!s32_display_mode_switched()) return host;
     double h, v;
     carbon_screen_to_global(host, &h, &v);
-    uint32_t width = 0, height = 0;
-    s32_display_mode(&width, &height, NULL);
+    uint32_t height = 0;
+    s32_display_mode(NULL, &height, NULL);
     return NSMakePoint(h, (double)height - v);
+}
+
+NSPoint s32_host_screen_point(NSPoint guest)
+{
+    if (!s32_display_mode_switched()) return guest;
+    uint32_t height = 0;
+    s32_display_mode(NULL, &height, NULL);
+    return carbon_global_to_screen(guest.x, (double)height - guest.y);
 }
 
 @implementation NSEvent (S32Guest)
