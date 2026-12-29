@@ -8,6 +8,7 @@
 #include "../log.h"
 
 #include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
 #include <IOKit/hid/IOHIDLib.h>
 #include <IOKit/hid/IOHIDManager.h>
 #include <IOKit/hidsystem/IOHIDLib.h>
@@ -1398,6 +1399,16 @@ BRIDGE(b_IOHIDValueCreateWithBytesNoCopy)
     RGIVE(c, e && (A(c, 4) || !length) && length >= 0
                  ? IOHIDValueCreateWithBytesNoCopy(kCFAllocatorDefault, e, s32_time_to_host((uint64_t)AQ(c, 2)), AP(c, 4), length)
                  : NULL);
+}
+
+int s32_hid_command_tab(uint32_t value)
+{
+    const void *object = value ? s32_cf_from_guest(value) : NULL;
+    if (!object || CFGetTypeID(object) != IOHIDValueGetTypeID()) return 0;
+    IOHIDElementRef e = IOHIDValueGetElement((IOHIDValueRef)object);
+    return e && IOHIDElementGetUsagePage(e) == kHIDPage_KeyboardOrKeypad && IOHIDElementGetUsage(e) == kHIDUsage_KeyboardTab &&
+           IOHIDValueGetIntegerValue((IOHIDValueRef)object) &&
+           (CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState) & kCGEventFlagMaskCommand);
 }
 
 BRIDGE(b_IOHIDValueGetElement)
