@@ -3,6 +3,8 @@
 #include <ptrauth.h>
 
 #include "window_surface.h"
+#include "cgdisplay.h"
+#include "cocoa_display.h"
 #include "objc_internal.h"
 #include "method_types.h"
 #include "glcontext.h"
@@ -53,6 +55,9 @@ enum {
     SP_UNCOVER,
     SP_PREDICATE,
     SP_KEYED,
+    SP_MODE,
+    SP_PLACE,
+    SP_PLACE_ORDER,
 };
 
 struct parg {
@@ -223,6 +228,33 @@ static const struct special specials[] = {
     {"standardUserDefaults", SP_REPLACE, 0, -1, "s32_standardUserDefaults"},
     {"initWithAttributes:", SP_REPLACE, 0, -1, "s32_guestInitWithAttributes:"},
     {"mouseLocation", SP_REPLACE, 0, -1, "s32_guestMouseLocation"},
+    {"frame", SP_MODE, 0, -1, "s32_modeFrame"},
+    {"visibleFrame", SP_MODE, 0, -1, "s32_modeVisibleFrame"},
+    {"deviceDescription", SP_MODE, 0, -1, "s32_modeDeviceDescription"},
+    {"window", SP_MODE, 0, -1, "s32_modeWindow"},
+    {"locationInWindow", SP_MODE, 0, -1, "s32_modeLocationInWindow"},
+    {"convertBaseToScreen:", SP_MODE, 0, -1, "s32_modeConvertBaseToScreen:"},
+    {"convertScreenToBase:", SP_MODE, 0, -1, "s32_modeConvertScreenToBase:"},
+    {"convertRectToScreen:", SP_MODE, 0, -1, "s32_modeConvertRectToScreen:"},
+    {"convertRectFromScreen:", SP_MODE, 0, -1, "s32_modeConvertRectFromScreen:"},
+    {"mouseLocationOutsideOfEventStream", SP_MODE, 0, -1, "s32_modeMouseLocation"},
+    {"convertPoint:fromView:", SP_MODE, 0, -1, "s32_modeConvertPoint:fromView:"},
+    {"convertPoint:toView:", SP_MODE, 0, -1, "s32_modeConvertPoint:toView:"},
+    {"convertSize:fromView:", SP_MODE, 0, -1, "s32_modeConvertSize:fromView:"},
+    {"convertSize:toView:", SP_MODE, 0, -1, "s32_modeConvertSize:toView:"},
+    {"convertRect:fromView:", SP_MODE, 0, -1, "s32_modeConvertRect:fromView:"},
+    {"convertRect:toView:", SP_MODE, 0, -1, "s32_modeConvertRect:toView:"},
+    {"setFrame:display:", SP_PLACE, 0, -1, NULL},
+    {"setFrame:display:animate:", SP_PLACE, 0, -1, NULL},
+    {"setFrameOrigin:", SP_PLACE, 0, -1, NULL},
+    {"setFrameTopLeftPoint:", SP_PLACE, 0, -1, NULL},
+    {"setContentSize:", SP_PLACE, 0, -1, NULL},
+    {"setStyleMask:", SP_PLACE, 0, -1, NULL},
+    {"center", SP_PLACE, 0, -1, NULL},
+    {"makeKeyAndOrderFront:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderFront:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderFrontRegardless", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderWindow:relativeTo:", SP_PLACE_ORDER, 0, -1, NULL},
     {"isActive", SP_REPLACE, 0, -1, "s32_guestIsActive"},
     {"graphicsContextWithWindow:", SP_REPLACE, 0, -1, "s32_guestGraphicsContextWithWindow:"},
     {"graphicsContext", SP_REPLACE, 0, -1, "s32_guestGraphicsContext"},
@@ -2056,7 +2088,29 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             surface_redraw(target, NULL);
         }
         return 0;
+    case SP_PLACE:
+    case SP_PLACE_ORDER: {
+        if (!s32_display_mode_switched() || ![target isKindOfClass:[NSWindow class]]) return 0;
+        void (^all)(void) = ^{
+            if (p->special == SP_PLACE_ORDER) s32_mode_window_follow(target);
+            else s32_mode_window_leave(target);
+            call_host(c, p, target, start, sel, args, hidden, stret, nil);
+            if (sel == @selector(center)) s32_mode_window_centered(target);
+            s32_mode_window_follow(target);
+        };
+        if (pthread_main_np()) all();
+        else s32_main_now(all);
+        return 1;
+    }
     case SP_UNCOVER:
+        if (sel == @selector(setContentView:) && s32_display_mode_switched() && pthread_main_np() &&
+            [target isKindOfClass:[NSWindow class]]) {
+            s32_mode_window_leave(target);
+            s32_window_surface_uncover([target contentView], NULL);
+            call_host(c, p, target, start, sel, args, hidden, stret, nil);
+            s32_mode_window_follow(target);
+            return 1;
+        }
         if ([target isKindOfClass:[NSWindow class]]) s32_window_surface_uncover([target contentView], NULL);
         else if ([target isKindOfClass:[NSView class]] && (sel != @selector(setHidden:) || (uint8_t)gr32(args)))
             s32_window_surface_uncover(target, NULL);
@@ -2066,6 +2120,9 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             c->eax = 1;
             return 1;
         }
+        /* fall through */
+    case SP_MODE:
+        if (p->special == SP_MODE && !s32_mode_answers(target, sel)) return 0;
         /* fall through */
     case SP_REPLACE:
         if (!p->replacement || ![target respondsToSelector:p->replacement]) return 0;

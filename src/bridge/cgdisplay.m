@@ -5,6 +5,7 @@
 #include "iokit.h"
 #include "cf.h"
 #include "cgdisplay.h"
+#include "cocoa_display.h"
 #include "glcontext.h"
 #include "handles.h"
 #include "window.h"
@@ -472,6 +473,8 @@ BRIDGE(b_CGDisplaySwitchToMode)
 
 static NSWindow *shield;
 static int shield_on, covered;
+
+int s32_display_is_shield(NSWindow *window) { return window == shield; }
 
 static void place_shield(void)
 {
