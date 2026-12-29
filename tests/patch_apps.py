@@ -517,8 +517,11 @@ int main(void)
                                                     &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     SecStaticCodeCreateWithPath(CFBundleCopyBundleURL(CFBundleGetMainBundle()), 0, &bundle);
     SecCodeCopyGuestWithAttributes(NULL, attributes, 0, &process);
-    printf("%d %d, %d %d\n", SecStaticCodeCheckValidity(bundle, 0, mine), SecStaticCodeCheckValidity(bundle, 0, other),
-           SecCodeCheckValidity(process, 0, mine), SecCodeCheckValidity(process, 0, other));
+    printf("%d %d\n", SecCodeCheckValidity(process, 0, mine), SecCodeCheckValidity(process, 0, other));
+    enum { WITHOUT_RESOURCES = 1 << 2, NESTED = 1 << 3, STRICT = 1 << 4 };
+    printf("bundle %d %d, strict %d, nested %d, without resources %d\n", SecStaticCodeCheckValidity(bundle, 0, mine),
+           SecStaticCodeCheckValidity(bundle, 0, other), SecStaticCodeCheckValidity(bundle, STRICT, mine),
+           SecStaticCodeCheckValidity(bundle, NESTED, NULL), SecStaticCodeCheckValidity(bundle, WITHOUT_RESOURCES, mine));
     return 0;
 }
 '''
@@ -527,26 +530,48 @@ int main(void)
 def check_signed(shop):
     """a program that asks for its own signature hears about the original one, and only as long as nobody changed that"""
     program = shop.build('signed', SIGNED, room='400')
-    right = '0 0 -67050\n0 -67050, 0 -67050\n'
+    process = '0 0 -67050\n0 -67050\n'
+    right = process + 'bundle 0 -67050, strict 0, nested 0, without resources 0\n'
+    changed = process + 'bundle -67054 -67050, strict -67054, nested -67054, without resources 0\n'
     helper = shop.build('helper', 'int main(void) { return 0; }\n')
-    for more in ('nothing', 'a program', 'an app'):
+
+    def sign(code):
+        subprocess.run(['codesign', '--force', '--sign', '-', code], check=True, capture_output=True)
+
+    def ask(what, game, files):
+        for text, expected in (('one', right), ('two', changed), ('one', right)):
+            (files / 'Resources/level.txt').write_text(text)
+            if (said := shop.run(game)) != expected:
+                raise SystemExit(f'{what} says {said} with level {text}')
+
+    def signed_app():
+        contents = shop.app('Signed', program)
+        (contents / 'Resources').mkdir()
+        (contents / 'Resources/level.txt').write_text('one')
+        return contents
+
+    for more in ('nothing', 'a program', 'an app', 'an app among its resources'):
         contents = shop.common / more / 'Signed.app/Contents'
-        shop.app('Signed', program).parent.parent.rename(shop.common / more)
+        signed_app().parent.parent.rename(shop.common / more)
+        inner = None
         if more == 'a program':
             shutil.copy2(helper, contents / 'MacOS/Helper')
-            subprocess.run(['codesign', '--force', '--sign', '-', contents / 'MacOS/Helper'], check=True, capture_output=True)
-        if more == 'an app':
-            (contents / 'Helpers').mkdir()
-            shop.app('Inner', helper).parent.rename(contents / 'Helpers/Inner.app')
-            subprocess.run(['codesign', '--force', '--sign', '-', contents / 'Helpers/Inner.app'], check=True, capture_output=True)
-        subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
+            sign(contents / 'MacOS/Helper')
+        if more.startswith('an app'):
+            inner = 'Helpers' if more == 'an app' else 'Resources'
+            (contents / inner).mkdir(exist_ok=True)
+            inner += '/Inner.app/Contents'
+            signed_app().parent.rename((contents / inner).parent)
+            sign((contents / inner).parent)
+        sign(contents.parent)
         exported = shop.root / f'Exported signed with {more}.app'
         shop.run(TOOL, '--export', contents.parent, exported)
-        if (said := shop.run(exported / 'Contents/MacOS' / exported.stem)) != right:
-            raise SystemExit(f'the exported signed app with {more} says {said}')
         shop.run(TOOL, '--patch', contents.parent)
-        if (said := shop.run(contents / 'MacOS/Game')) != right:
-            raise SystemExit(f'the patched signed app with {more} says {said}')
+        guest = exported / 'Contents/SharedSupport/32Silicon/Guest/Signed.app/Contents'
+        ask(f'the exported signed app with {more}', exported / 'Contents/MacOS' / exported.stem, guest)
+        ask(f'the patched signed app with {more}', contents / 'MacOS/Game', contents)
+        for files in (guest, contents) if inner else ():
+            ask(f'{inner} in {files}', files / inner / 'MacOS/Game', files / inner)
     image = contents / 'SharedSupport/32Silicon/Game'
     code = bytearray(image.read_bytes())
     at = code.index(b'identifier example.s32.other')

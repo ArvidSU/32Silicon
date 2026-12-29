@@ -51,10 +51,12 @@ static void find_own(void)
 
 static int is_own(CFTypeRef code) { return code && (code == (CFTypeRef)self || code == (CFTypeRef)own); }
 
+static const char *program_path(void) { return loader_process.executable_path ? loader_process.executable_path : loader_main->path; }
+
 /* the bundle this program is in, or the program itself if it is in none */
 static CFURLRef own_url(void)
 {
-    const char *path = loader_process.executable_path ? loader_process.executable_path : loader_main->path, *end = strstr(path, ".app/Contents/MacOS/");
+    const char *path = program_path(), *end = strstr(path, ".app/Contents/MacOS/");
     char bundle[PATH_MAX];
     snprintf(bundle, sizeof(bundle), "%.*s", end ? (int)(end + 4 - path) : (int)strlen(path), path);
     return CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)bundle, (CFIndex)strlen(bundle), end != NULL);
@@ -72,7 +74,7 @@ static int is_patched_self(CFURLRef url)
     pthread_once(&once, find_own);
     if (!patched || !url || CFGetTypeID(url) != CFURLGetTypeID()) return 0;
     CFURLRef bundle = own_url();
-    CFURLRef program = url_of(loader_process.executable_path ? loader_process.executable_path : loader_main->path);
+    CFURLRef program = url_of(program_path());
     int same = (bundle && same_file(url, bundle)) || (program && same_file(url, program));
     if (bundle) CFRelease(bundle);
     if (program) CFRelease(program);
@@ -142,10 +144,38 @@ static OSStatus check(CFTypeRef code, SecCSFlags flags, SecRequirementRef requir
     return SecCodeCheckValidityWithErrors((SecCodeRef)code, flags, requirement, error);
 }
 
+static OSStatus check_bundle(CFURLRef url, SecCSFlags flags, CFErrorRef *error)
+{
+    SecStaticCodeRef code = NULL;
+    OSStatus s = url ? SecStaticCodeCreateWithPath(url, kSecCSDefaultFlags, &code) : errSecCSStaticCodeNotFound;
+    if (code) {
+        s = SecStaticCodeCheckValidityWithErrors(code, flags, NULL, error);
+        CFRelease(code);
+    }
+    if (url) CFRelease(url);
+    return s;
+}
+
+/* The signature 32Silicon gave the changed bundle covers its files. In an exported app, or a helper app that was changed with
+   the one around it, that is the signature of the outer one. */
+static OSStatus check_files(SecCSFlags flags, CFErrorRef *error)
+{
+    const char *path = program_path(), *outer = strstr(path, ".app/"), *inner = strstr(path, ".app/Contents/MacOS/");
+    int within = outer && inner && outer < inner;
+    OSStatus s = check_bundle(own_url(), flags, within ? NULL : error);
+    if (s == errSecSuccess || !within) return s;
+    char around[PATH_MAX];
+    snprintf(around, sizeof(around), "%.*s", (int)(outer + 4 - path), path);
+    return check_bundle(url_of(around), flags | kSecCSCheckNestedCode, error);
+}
+
 static OSStatus check_static(CFTypeRef code, SecCSFlags flags, SecRequirementRef requirement, CFErrorRef *error)
 {
-    if (code && patched && code == (CFTypeRef)own) flags |= kSecCSDoNotValidateResources;
-    return SecStaticCodeCheckValidityWithErrors((SecStaticCodeRef)code, flags, requirement, error);
+    if (!code || !patched || code != (CFTypeRef)own)
+        return SecStaticCodeCheckValidityWithErrors((SecStaticCodeRef)code, flags, requirement, error);
+    SecCSFlags about_files = kSecCSDoNotValidateResources | kSecCSCheckNestedCode | kSecCSStrictValidate;
+    OSStatus s = SecStaticCodeCheckValidityWithErrors(own, (flags & ~about_files) | kSecCSDoNotValidateResources, requirement, error);
+    return s == errSecSuccess && !(flags & kSecCSDoNotValidateResources) ? check_files(flags, error) : s;
 }
 
 BRIDGE(b_SecStaticCodeCheckValidity)
