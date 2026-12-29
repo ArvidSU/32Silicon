@@ -20,6 +20,7 @@ enum Diagnostics {
 
     static var logs: URL { home.appendingPathComponent("Library/Logs/32Silicon") }
     static var crashReports: URL { home.appendingPathComponent("Library/Logs/DiagnosticReports") }
+    static var unityLogs: URL { home.appendingPathComponent("Library/Logs/Unity") }
 
     static func collect() -> [DiagnosticItem] {
         var items = [DiagnosticItem(path: "About.txt", source: nil, generated: about())]
@@ -28,6 +29,11 @@ enum Diagnostics {
         let logFiles = recent(in: logs, limit: maxRecords) { $0.hasSuffix(".log") }
         items += logFiles.map { DiagnosticItem(path: "Logs/\($0.lastPathComponent)", source: $0, generated: nil) }
         let bundles = records.compactMap { recordText($0, "bundle") }
+        // a Unity player writes all but its first lines here, whichever game it is
+        if bundles.contains(where: isUnity) {
+            items += recent(in: unityLogs, limit: 1) { $0 == "Player.log" }
+                .map { DiagnosticItem(path: "Logs/Unity Player.log", source: $0, generated: nil) }
+        }
         let identifiers = Set(records.compactMap { recordText($0, "identifier") })
         let reports = recent(in: crashReports, limit: .max) { $0.hasSuffix(".ips") || $0.hasSuffix(".crash") }
             .filter { isOurs($0, bundles: bundles, identifiers: identifiers) }
@@ -93,6 +99,12 @@ enum Diagnostics {
         Saved: \(ISO8601DateFormatter().string(from: Date()))
 
         """
+    }
+
+    private static func isUnity(_ bundle: String) -> Bool {
+        ["Contents/Data/Managed", "Contents/Resources/Data/Managed"].contains {
+            FileManager.default.fileExists(atPath: (bundle as NSString).appendingPathComponent($0))
+        }
     }
 
     private static func sysctl(_ name: String) -> String? {
