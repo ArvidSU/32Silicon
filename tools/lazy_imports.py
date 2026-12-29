@@ -1,8 +1,8 @@
-"""lazy_imports.py TRIAL OUT.S [ENGINE.o]
+"""lazy_imports.py TRIAL OUT.S [ENGINE.o...]
 dyld binds every imported function when a program starts, about 10,000 cycles each. This writes a stub for each function
 that the trial link TRIAL only calls, so that it is looked up at the first call instead. Data stays with dyld, and so does
-whatever serves the lookup or has its address taken, except the functions in TAKEN. Fault handlers run in ENGINE.o: what
-it uses is looked up at the start of main, except for LATE, which no handler needs."""
+whatever serves the lookup or has its address taken, except the functions in TAKEN. Fault handlers run in the ENGINE objects: what
+they use is looked up at the start of main, except for LATE, which no handler needs."""
 import os, re, subprocess, sys
 
 KEEP = re.compile(r'_dl(open|sym|error|addr|close)$|___error$|___chkstk|_objc_|__tlv|dyld_|___cxa|__Unwind|__Block|___gxx')
@@ -20,7 +20,7 @@ def output(*command):
 
 def main():
     trial, out = sys.argv[1:3]
-    engine = set(output('nm', '-ju', sys.argv[3]).split()) if len(sys.argv) > 3 else set()
+    engine = set(output('nm', '-ju', *sys.argv[3:]).split()) if len(sys.argv) > 3 else set()
     paths = {'<main-executable>': ''}
     for line in output('otool', '-L', trial).splitlines()[1:]:
         path = line.split(' (compat')[0].strip()

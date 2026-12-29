@@ -99,7 +99,11 @@ $(BUILD)/x86_64/objects/%.o: src/% Makefile
 
 $(BUILD)/arm64/objects/%.o: src/% Makefile
 	@mkdir -p $(dir $@)
-	$(ARM64) $(COMMON) -DS32_MGL -DS32_SPLIT -MMD -MP -c $< -o $@
+	$(ARM64) $(COMMON) $(WHOLE) -DS32_MGL -DS32_SPLIT -MMD -MP -c $< -o $@
+
+# make LTO=1 BUILD=build/lto: the arm64 build optimised across files. The jumps between run loops in level.m do not survive that.
+WHOLE := $(if $(LTO),-flto=thin)
+$(BUILD)/arm64/objects/interp/level.m.o: WHOLE :=
 
 -include $(patsubst %.o,%.d,$(call objects,x86_64,$(SOURCES)) $(call objects,arm64,$(SOURCES) $(MGL_SOURCES)))
 
@@ -117,19 +121,27 @@ $(BUILD)/x86_64/32silicon: $(call objects,x86_64,$(SOURCES)) Makefile
 NEXT_SECOND := @python3 -c 'import time; time.sleep(1 - time.time() % 1)'
 
 JOIN := $(ARM64) $(RELATIVE) -r -nostdlib -Wl,-keep_private_externs
+comma := ,
 LINK := $(BUILD)/arm64/link
-CORE_LINK := $(ARM64) $(RELATIVE) $(LINK)/engine.o $(LINK)/bridges.o -lobjc
-HOST_LINK = $(ARM64) $(RELATIVE) $(LINK)/host.o $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
+ENGINE_OBJECTS := $(call objects,arm64,$(ENGINE_SOURCES))
+BRIDGE_OBJECTS := $(call objects,arm64,$(filter-out $(ENGINE_SOURCES),$(CORE_SOURCES)))
+HOST_OBJECTS := $(call objects,arm64,$(HOST_SOURCES))
+CORE_INPUT := $(if $(LTO),$(ENGINE_OBJECTS) $(BRIDGE_OBJECTS) -flto=thin -Wl$(comma)-export_dynamic,$(LINK)/engine.o $(LINK)/bridges.o)
+HOST_INPUT := $(if $(LTO),$(HOST_OBJECTS) -flto=thin,$(LINK)/host.o)
+CORE_LINK := $(ARM64) $(RELATIVE) $(CORE_INPUT) -lobjc
+HOST_LINK = $(ARM64) $(RELATIVE) $(HOST_INPUT) $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
 	-Wl,-sectcreate,__TEXT,__core_uuid,$(LINK)/uuid
 TRIAL := -Wl,-no_fixup_chains -o $(LINK)/trial
 
 $(BUILD)/arm64/32silicon: $(call objects,arm64,$(CORE_SOURCES) $(HOST_SOURCES)) $(SHADER_LIB) tools/lazy_imports.py Makefile
 	@mkdir -p $(LINK)
-	$(JOIN) $(call objects,arm64,$(ENGINE_SOURCES)) -o $(LINK)/engine.o
-	$(JOIN) $(call objects,arm64,$(filter-out $(ENGINE_SOURCES),$(CORE_SOURCES))) -o $(LINK)/bridges.o
-	$(JOIN) $(call objects,arm64,$(HOST_SOURCES)) -o $(LINK)/host.o
+ifndef LTO
+	$(JOIN) $(ENGINE_OBJECTS) -o $(LINK)/engine.o
+	$(JOIN) $(BRIDGE_OBJECTS) -o $(LINK)/bridges.o
+	$(JOIN) $(HOST_OBJECTS) -o $(LINK)/host.o
+endif
 	$(CORE_LINK) $(TRIAL)
-	python3 tools/lazy_imports.py $(LINK)/trial $(LINK)/core_imports.S $(LINK)/engine.o
+	python3 tools/lazy_imports.py $(LINK)/trial $(LINK)/core_imports.S $(ENGINE_OBJECTS)
 	$(CORE_LINK) $(LINK)/core_imports.S -o $(LINK)/32silicon
 	otool -l $(LINK)/32silicon | awk '/LC_UUID/ { getline; getline; printf "%s", $$2; exit }' > $(LINK)/uuid
 	$(HOST_LINK) $(TRIAL)
