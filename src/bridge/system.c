@@ -1517,6 +1517,20 @@ void s32_note_refused(const char *path)
     errno = saved;
 }
 
+void s32_note_unwritable(const char *path)
+{
+    char there[PATH_MAX];
+    int saved = errno;
+    snprintf(there, sizeof(there), "%s", path);
+    while (access(there, F_OK) != 0 && errno == ENOENT) {
+        char *slash = strrchr(there, '/');
+        if (!slash || slash == there) break;
+        *slash = 0;
+    }
+    if (access(there, W_OK) != 0) s32_note_refused(path);
+    errno = saved;
+}
+
 const char *s32_system_file(const char *path)
 {
     if (!path || path[0] != '/' || path[1] != 'S' || strcmp(path, system_version_path)) return path;

@@ -233,7 +233,8 @@ void s32_bridge_on_main(struct gcall *c, bridge_fn fn);
 /* name_main runs the bridge name on the main thread, whichever thread calls it */
 #define ON_MAIN(name) static void name##_main(struct gcall *c) { s32_bridge_on_main(c, name); }
 const char *s32_system_file(const char *path);
-void s32_note_refused(const char *path); /* names a path in the log that errno says this user may not change */
+void s32_note_refused(const char *path);    /* names a path in the log that errno says this user may not change */
+void s32_note_unwritable(const char *path); /* the same when no errno tells why it could not be written */
 struct stat;
 void s32_stat_out(uint32_t address, const struct stat *s, int wide);
 uint32_t s32_dir_adopt(void *host);

@@ -58,6 +58,7 @@ enum {
     SP_MODE,
     SP_PLACE,
     SP_PLACE_ORDER,
+    SP_WRITES,
 };
 
 struct parg {
@@ -268,6 +269,13 @@ static const struct special specials[] = {
     {"orderFront:", SP_PLACE_ORDER, 0, -1, NULL},
     {"orderFrontRegardless", SP_PLACE_ORDER, 0, -1, NULL},
     {"orderWindow:relativeTo:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"isWritableFileAtPath:", SP_WRITES, 0, -1, NULL},
+    {"createDirectoryAtPath:attributes:", SP_WRITES, 0, -1, NULL},
+    {"createDirectoryAtPath:withIntermediateDirectories:attributes:error:", SP_WRITES, 0, -1, NULL},
+    {"createFileAtPath:contents:attributes:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:atomically:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:options:error:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:atomically:encoding:error:", SP_WRITES, 0, -1, NULL},
     {"isActive", SP_REPLACE, 0, -1, "s32_guestIsActive"},
     {"graphicsContextWithWindow:", SP_REPLACE, 0, -1, "s32_guestGraphicsContextWithWindow:"},
     {"graphicsContext", SP_REPLACE, 0, -1, "s32_guestGraphicsContext"},
@@ -2098,6 +2106,13 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         } else {
             call_in_mode(c, other, target, start, inner, args + 4, hidden, 0);
         }
+        return 1;
+    }
+    case SP_WRITES: {
+        id path = objc_from_guest(gr32(args));
+        call_host(c, p, target, start, sel, args, hidden, stret, nil);
+        if (p->ret_kind != R_VOID && !(c->eax & 0xff) && [path isKindOfClass:[NSString class]] && [path length])
+            s32_note_unwritable([path fileSystemRepresentation]);
         return 1;
     }
     case SP_CODE_VALUES: {

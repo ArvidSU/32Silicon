@@ -981,7 +981,10 @@ int s32_open_fork_path(const char *path, int resource, int8_t permission, int *f
         if (handle < 0 && access == 0) handle = open(fork, O_RDONLY | O_CREAT, 0644);
         if (handle < 0 && access == 1) handle = open("/dev/null", O_RDONLY);
     }
-    if (handle < 0) return errno_to_oserr(errno);
+    if (handle < 0) {
+        if (access > 1) s32_note_refused(path);
+        return errno_to_oserr(errno);
+    }
     *fd = handle;
     return noErr;
 }
