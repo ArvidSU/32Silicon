@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-/* The name OpenSSL had in Mac OS X 10.2. Bone: Out from Boneville takes SHA1 from it. */
+/* The name OpenSSL had in Mac OS X 10.2. Bone: Out from Boneville takes SHA1 from it. There it was 0.9.6, and the 10.6 SDK has it for
+   PowerPC alone; that i386 programs get 0.9.7 is what 32Silicon chose, not what a Mac did. */
 
 int main(void)
 {
