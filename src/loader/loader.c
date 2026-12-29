@@ -1147,7 +1147,7 @@ static const char *system_python(const char *name)
     return NULL;
 }
 
-/* A program's own copy goes before these; the short names meant 0.9.8 from Mac OS X 10.6 on, and 0.9 is 10.2's 0.9.6. */
+/* A copy the program brings goes before these; the short names meant 0.9.8 from Mac OS X 10.6 on, and 0.9 is 10.2's 0.9.6. */
 static const char *system_openssl(const char *name)
 {
     const char *base = strncmp(name, "/usr/lib/", 9) ? "" : name + 9;

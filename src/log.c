@@ -31,7 +31,7 @@ void s32_log_opened(const char *path)
 
 int s32_log_in_file(void) { return log_path[0] != 0; }
 
-/* A program may close descriptor 2 and get the number again for a file of its own. */
+/* A program may close descriptor 2 and get the number again for one of its files. */
 void s32_log_write(const char *text)
 {
     int saved = errno, fd = 2;
