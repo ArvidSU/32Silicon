@@ -712,10 +712,13 @@ static const char *recorded_widths(Class cls, const char *selector)
     const struct method_widths *first = &method_widths[low], *end = method_widths + sizeof(method_widths) / sizeof(method_widths[0]);
     if (first == end || strcmp(first->selector, selector)) return NULL;
     if (!first->cls) return first->widths;
+    const char *others = NULL;
     for (Class k = cls; k; k = class_getSuperclass(k))
-        for (const struct method_widths *w = first; w < end && !strcmp(w->selector, selector); ++w)
-            if (!strcmp(w->cls, class_getName(k))) return w->widths;
-    return NULL;
+        for (const struct method_widths *w = first; w < end && !strcmp(w->selector, selector); ++w) {
+            if (!w->cls) others = w->widths;
+            else if (!strcmp(w->cls, class_getName(k))) return w->widths;
+        }
+    return others;
 }
 
 /* how many items a pointer argument covers when no integer argument says so */

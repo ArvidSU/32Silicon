@@ -11,7 +11,23 @@ import subprocess
 import tempfile
 
 I386, X86_64 = 'i386-apple-macosx10.6', 'x86_64-apple-macosx10.6'
+LAST_I386, LAST_X86_64 = 'i386-apple-macosx10.14', 'x86_64-apple-macosx10.14'  # the last system that ran 32-bit programs
 NOT_ALONE = {'JavaFrameEmbedding', 'JavaVM', 'RubyCocoa'}  # these need Java's or Ruby's own headers
+# current headers use these everywhere and declare them for 64-bit programs only
+HIDDEN = """#import <Foundation/Foundation.h>
+#if !__LP64__
+@class UTType;
+@interface NSExtensionContext : NSObject
+@end
+@interface NSItemProvider : NSObject
+@end
+@interface NSUserActivity : NSObject
+@end
+@interface AUAudioUnit : NSObject
+@end
+typedef NSInteger AVSpeechSynthesisVoiceGender, NSItemProviderRepresentationVisibility;
+#endif
+"""
 Interface = collections.namedtuple('Interface', 'name protocol super methods framework')  # methods: (sign, selector) -> [result, arguments...]
 FLAGS = ['-w', '-fblocks', '-ferror-limit=0', '-fno-color-diagnostics', '-x', 'objective-c']
 LINE = re.compile(r'^([| `-]*)((?:super )?\w+)(.*)$')
@@ -22,7 +38,7 @@ def clang(sdk, target, source, *extra):
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, 'headers.m')
         with open(path, 'w') as f:
-            f.write(source)
+            f.write((HIDDEN if target == LAST_I386 else '') + source)
         return subprocess.run(['clang', '-target', target, '-isysroot', sdk, *FLAGS, *extra, path], capture_output=True, text=True, errors='replace')
 
 
@@ -43,8 +59,19 @@ def frameworks(sdk):
     return out
 
 
+class Nothing(dict):
+    """The methods of a class that came too late for any 32-bit program."""
+    def __setitem__(self, key, value):
+        pass
+
+
+def too_new(rest):
+    m = re.search(r" macos (\d+)(?:\.(\d+))?", rest)
+    return bool(m) and (int(m.group(1)), int(m.group(2) or 0)) > (10, 14)
+
+
 def parse(dump, framework):
-    out, current, method = [], None, None
+    out, current, method, words = [], None, None, None
     for line in dump.splitlines():
         m = LINE.match(line)
         if not m:
@@ -63,11 +90,16 @@ def parse(dump, framework):
                 current[2] = QUOTED.search(rest).group(1)
             elif kind == 'ObjCInterface':
                 current[0] = current[0] or QUOTED.search(rest).group(1)
+            elif kind == 'AvailabilityAttr' and too_new(rest):
+                current[3] = Nothing()
             elif kind == 'ObjCMethodDecl':
                 words = re.search(r" ([-+]) (\S+) '", rest)
                 method = current[3][words.groups()] = [QUOTED.search(rest, words.end() - 1).group(1)]
         elif method is not None and indent == level + 4 and kind == 'ParmVarDecl':
             method.append(QUOTED.search(rest).group(1))
+        elif method is not None and indent == level + 4 and kind == 'AvailabilityAttr' and too_new(rest):
+            current[3].pop(words.groups(), None)
+            method = None
     for c in out:
         for (sign, selector), method in c[3].items():
             assert len(method) == 1 + selector.count(':'), (c[0], selector, method)
@@ -92,7 +124,7 @@ def encode(sdk, target, imports, types):
     left, out = list(types), dict.fromkeys(types)
     while left:
         source = imports + 'const char *const encoded[] = {\n' + ''.join('@encode(%s),\n' % t for t in left) + '0};\n'
-        first = imports.count('\n') + 2
+        first = imports.count('\n') + 2 + (HIDDEN.count('\n') if target == LAST_I386 else 0)
         run = clang(sdk, target, source, '-S', '-emit-llvm', '-o', '-')
         bad = {int(n) - first for n in re.findall(r'headers\.m:(\d+):\d+: error:', run.stderr)}
         if not bad:
