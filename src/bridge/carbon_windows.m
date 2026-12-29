@@ -1150,6 +1150,15 @@ void carbon_window_inval_local(struct cwindow *w, const struct qrgn *local)
     wm_rgn_free(copy);
 }
 
+int carbon_windows_need_present(void)
+{
+    for (struct cwindow *w = window_list; w; w = w->next) {
+        if (w->disposed) continue;
+        if (w->dirty || (w->visible && w->root_view && ctl_needs_display(w->root_view))) return 1;
+    }
+    return 0;
+}
+
 void carbon_present_dirty(void)
 {
     for (struct cwindow *w = window_list; w; w = w->next) {

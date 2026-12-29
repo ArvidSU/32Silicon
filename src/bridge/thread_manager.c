@@ -76,6 +76,8 @@ static struct tm_thread *self(void)
     return NULL;
 }
 
+int s32_cooperative_thread(void) { return self_record != NULL; }
+
 static struct tm_thread *find_locked(uint32_t id)
 {
     struct tm_thread *me = self();

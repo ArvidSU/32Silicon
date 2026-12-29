@@ -92,10 +92,20 @@ struct ctimer {
 static struct ctimer *idle_timers;
 static struct ctarget *targets;
 static uint32_t app_target, dispatcher_target, focus_target_ref;
-static uint32_t main_loop, main_queue;
-static uint32_t *queue;
-static int queue_count, queue_capacity;
-static int app_loop_quit, loop_quit, modal_quit;
+struct evloop {
+    uint32_t loop_ref, queue_ref;
+    uint32_t *events;
+    int count, capacity;
+    int quit, depth, unused;
+    CFRunLoopRef run_loop;
+    CFRunLoopSourceRef wake;
+    struct evloop *next;
+};
+
+static struct evloop main_events;
+static __thread struct evloop *thread_events;
+static pthread_mutex_t events_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
+static int app_loop_quit, modal_quit;
 static int app_loop_depth;
 static uint32_t modal_window;
 static int coalescing = 1;
@@ -209,7 +219,7 @@ double carbon_event_time(uint32_t event)
 void carbon_event_release(uint32_t event)
 {
     struct cevent *e = event_for(event);
-    if (!e || --e->refs > 0) return;
+    if (!e || __atomic_sub_fetch(&e->refs, 1, __ATOMIC_ACQ_REL) > 0) return;
     for (int k = 0; k < e->nparams; ++k) free(e->params[k].bytes);
     free(e->params);
     [e->native release];
@@ -218,7 +228,9 @@ void carbon_event_release(uint32_t event)
     free(e);
 }
 
-static void wake_event_wait(void)
+static void event_retain(struct cevent *e) { __atomic_add_fetch(&e->refs, 1, __ATOMIC_RELAXED); }
+
+void carbon_wake_main(void)
 {
     s32_event_poll_reset();
     if (!NSApp) return;
@@ -232,85 +244,183 @@ static int is_coalescable(struct cevent *e)
     return e->cls == kEventClassMouse && (e->kind == kEventMouseMoved || e->kind == kEventMouseDragged);
 }
 
-static void queue_insert(uint32_t event)
+static void nothing_to_do(void *info) { (void)info; }
+
+static void end_evloop(void *opaque);
+static pthread_key_t evloop_key;
+static void make_evloop_key(void) { pthread_key_create(&evloop_key, end_evloop); }
+
+static struct evloop *this_evloop(void)
+{
+    if (thread_events) return thread_events;
+    if (pthread_main_np() || s32_cooperative_thread()) return &main_events;
+    static pthread_once_t once = PTHREAD_ONCE_INIT;
+    pthread_once(&once, make_evloop_key);
+    pthread_mutex_lock(&events_lock);
+    struct evloop *l = main_events.next;
+    while (l && !l->unused) l = l->next;
+    if (!l) {
+        l = calloc(1, sizeof(*l));
+        l->loop_ref = bridge_data_alloc(16);
+        l->queue_ref = bridge_data_alloc(16);
+        l->next = main_events.next;
+        main_events.next = l;
+    }
+    l->unused = l->quit = l->depth = 0;
+    l->run_loop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
+    CFRunLoopSourceContext context = {.perform = nothing_to_do};
+    l->wake = CFRunLoopSourceCreate(NULL, 0, &context);
+    pthread_mutex_unlock(&events_lock);
+    pthread_setspecific(evloop_key, l);
+    return thread_events = l;
+}
+
+static struct evloop *evloop_for(uint32_t ref)
+{
+    if (!ref) return &main_events;
+    pthread_mutex_lock(&events_lock);
+    struct evloop *l = main_events.next;
+    while (l && (l->unused || (l->loop_ref != ref && l->queue_ref != ref))) l = l->next;
+    pthread_mutex_unlock(&events_lock);
+    return l ? l : &main_events;
+}
+
+static void evloop_wake(struct evloop *l)
+{
+    if (l == &main_events) {
+        carbon_wake_main();
+        return;
+    }
+    pthread_mutex_lock(&events_lock);
+    if (!l->unused) {
+        CFRunLoopSourceSignal(l->wake);
+        CFRunLoopWakeUp(l->run_loop);
+    }
+    pthread_mutex_unlock(&events_lock);
+}
+
+static void queue_insert(struct evloop *l, uint32_t event)
 {
     struct cevent *e = event_for(event);
-    if (queue_count == queue_capacity) {
-        queue_capacity = queue_capacity ? queue_capacity * 2 : 64;
-        queue = realloc(queue, (size_t)queue_capacity * sizeof(*queue));
+    pthread_mutex_lock(&events_lock);
+    if (l->count == l->capacity) {
+        l->capacity = l->capacity ? l->capacity * 2 : 64;
+        l->events = realloc(l->events, (size_t)l->capacity * sizeof(*l->events));
     }
-    int at = queue_count;
+    int at = l->count;
     while (at > 0) {
-        struct cevent *prev = event_for(queue[at - 1]);
+        struct cevent *prev = event_for(l->events[at - 1]);
         if (!prev || prev->priority >= e->priority) break;
         --at;
     }
-    if (coalescing && is_coalescable(e) && at > 0) {
-        struct cevent *prev = event_for(queue[at - 1]);
-        if (prev && prev->cls == e->cls && prev->kind == e->kind && prev->priority == e->priority) {
-            prev->queued = 0;
-            carbon_event_release(queue[at - 1]);
-            queue[at - 1] = event;
-            e->queued = 1;
-            ++e->refs;
-            return;
-        }
-    }
-    memmove(queue + at + 1, queue + at, (size_t)(queue_count - at) * sizeof(*queue));
-    queue[at] = event;
-    ++queue_count;
     e->queued = 1;
-    ++e->refs;
-}
-
-static int queue_index(uint32_t event)
-{
-    for (int k = 0; k < queue_count; ++k) {
-        if (queue[k] == event) return k;
+    event_retain(e);
+    struct cevent *prev = coalescing && is_coalescable(e) && at > 0 ? event_for(l->events[at - 1]) : NULL;
+    if (prev && prev->cls == e->cls && prev->kind == e->kind && prev->priority == e->priority) {
+        uint32_t old = l->events[at - 1];
+        prev->queued = 0;
+        l->events[at - 1] = event;
+        carbon_event_release(old);
+    } else {
+        memmove(l->events + at + 1, l->events + at, (size_t)(l->count - at) * sizeof(*l->events));
+        l->events[at] = event;
+        ++l->count;
     }
-    return -1;
+    pthread_mutex_unlock(&events_lock);
 }
 
-static uint32_t queue_take(int index)
+static uint32_t queue_at(struct evloop *l, int index)
 {
-    uint32_t event = queue[index];
-    memmove(queue + index, queue + index + 1, (size_t)(queue_count - index - 1) * sizeof(*queue));
-    --queue_count;
-    struct cevent *e = event_for(event);
-    if (e) e->queued = 0;
+    pthread_mutex_lock(&events_lock);
+    uint32_t event = index < l->count ? l->events[index] : 0;
+    pthread_mutex_unlock(&events_lock);
     return event;
 }
 
-static void queue_put_back(uint32_t event, int index)
+static int queue_index(struct evloop *l, uint32_t event)
 {
-    struct cevent *e = event_for(event);
-    if (!e || e->queued) return;
-    queue_insert(event);
-    int at = queue_index(event);
-    if (at <= index) return;
-    memmove(queue + index + 1, queue + index, (size_t)(at - index) * sizeof(*queue));
-    queue[index] = event;
+    pthread_mutex_lock(&events_lock);
+    int k = l->count - 1;
+    while (k >= 0 && l->events[k] != event) --k;
+    pthread_mutex_unlock(&events_lock);
+    return k;
 }
 
-void carbon_event_post_priority(uint32_t event, int priority)
+static int queue_take(struct evloop *l, uint32_t event)
 {
-    struct cevent *e = event_for(event);
-    if (!e || e->queued) return;
-    e->priority = priority;
-    e->masked_out = 0;
-    queue_insert(event);
-    wake_event_wait();
+    pthread_mutex_lock(&events_lock);
+    int index = queue_index(l, event);
+    if (index >= 0) {
+        memmove(l->events + index, l->events + index + 1, (size_t)(l->count - index - 1) * sizeof(*l->events));
+        --l->count;
+        struct cevent *e = event_for(event);
+        if (e) e->queued = 0;
+    }
+    pthread_mutex_unlock(&events_lock);
+    return index >= 0;
 }
+
+static void queue_drop(struct evloop *l, uint32_t event)
+{
+    if (queue_take(l, event)) carbon_event_release(event);
+}
+
+static void queue_put_back(struct evloop *l, uint32_t event, int index)
+{
+    pthread_mutex_lock(&events_lock);
+    struct cevent *e = event_for(event);
+    if (e && !e->queued) {
+        queue_insert(l, event);
+        int at = queue_index(l, event);
+        if (at > index) {
+            memmove(l->events + index + 1, l->events + index, (size_t)(at - index) * sizeof(*l->events));
+            l->events[index] = event;
+        }
+    }
+    pthread_mutex_unlock(&events_lock);
+}
+
+static void end_evloop(void *opaque)
+{
+    struct evloop *l = opaque;
+    pthread_mutex_lock(&events_lock);
+    while (l->count) queue_drop(l, l->events[l->count - 1]);
+    l->unused = 1;
+    CFRelease(l->wake);
+    CFRelease(l->run_loop);
+    l->wake = NULL;
+    l->run_loop = NULL;
+    pthread_mutex_unlock(&events_lock);
+    thread_events = NULL;
+}
+
+static int post_to(struct evloop *l, uint32_t event, int priority)
+{
+    pthread_mutex_lock(&events_lock);
+    struct cevent *e = event_for(event);
+    int free_to_post = e && !e->queued;
+    if (free_to_post) {
+        e->priority = priority;
+        e->masked_out = 0;
+        queue_insert(l, event);
+    }
+    pthread_mutex_unlock(&events_lock);
+    if (free_to_post) evloop_wake(l);
+    return free_to_post;
+}
+
+void carbon_event_post_priority(uint32_t event, int priority) { post_to(&main_events, event, priority); }
 
 void carbon_queue_forget_window(uint32_t window, int only_activation)
 {
-    for (int k = queue_count - 1; k >= 0; --k) {
-        struct cevent *e = event_for(queue[k]);
+    for (int k = main_events.count - 1; k >= 0; --k) {
+        uint32_t event = queue_at(&main_events, k);
+        struct cevent *e = event_for(event);
         uint32_t about = 0;
         if (!e || e->cls != kEventClassWindow) continue;
         if (only_activation && e->kind != kEventWindowActivated && e->kind != kEventWindowDeactivated) continue;
-        carbon_event_get_param(queue[k], kEventParamDirectObject, typeWindowRef, 4, &about);
-        if (about == window) carbon_event_release(queue_take(k));
+        carbon_event_get_param(event, kEventParamDirectObject, typeWindowRef, 4, &about);
+        if (about == window) queue_drop(&main_events, event);
     }
 }
 
@@ -1153,8 +1263,8 @@ static void send_app_quit(void)
 {
     uint32_t event = carbon_event_create(kEventClassApplication, kEventAppQuit, nil);
     if (carbon_send(event, carbon_application_target(), 0) == eventNotHandledErr) {
-        loop_quit = 1;
-        wake_event_wait();
+        main_events.quit = 1;
+        carbon_wake_main();
     }
     carbon_event_release(event);
 }
@@ -1248,7 +1358,7 @@ static int32_t application_builtin(uint32_t target, uint32_t event, void *data)
     }
     if (app_standard && e->cls == kEventClassApplication && e->kind == kEventAppQuit) {
         app_loop_quit = 1;
-        wake_event_wait();
+        carbon_wake_main();
         return noErr;
     }
     if (app_standard && e->cls == kEventClassAppleEvent && e->kind == kEventAppleEvent)
@@ -1523,26 +1633,26 @@ static int type_matches(uint32_t count, uint32_t list, struct cevent *e)
     return 0;
 }
 
-static uint32_t scan_queue(uint32_t count, uint32_t list, int pull)
+static uint32_t find_matching(struct evloop *l, uint32_t count, uint32_t list, int pull)
 {
-    for (int k = 0; k < queue_count; ++k) {
-        struct cevent *e = event_for(queue[k]);
+    uint32_t event = 0;
+    pthread_mutex_lock(&events_lock);
+    for (int k = 0; k < l->count && !event; ++k) {
+        struct cevent *e = event_for(l->events[k]);
         if (!e || !type_matches(count, list, e)) continue;
-        if (pull) {
-            uint32_t event = queue_take(k);
-            carbon_input_note_event(event);
-            return event;
-        }
-        ++e->refs;
-        return queue[k];
+        event = l->events[k];
+        if (pull) queue_take(l, event);
+        else event_retain(e);
     }
-    return 0;
+    pthread_mutex_unlock(&events_lock);
+    if (event && pull && l == &main_events) carbon_input_note_event(event);
+    return event;
 }
 
 static uint32_t take_matching(uint32_t count, uint32_t list, int pull)
 {
     for (int round = 0; round < 256; ++round) {
-        uint32_t event = scan_queue(count, list, pull);
+        uint32_t event = find_matching(&main_events, count, list, pull);
         if (event || !pull) return event;
         if (!carbon_pending_update()) return 0;
     }
@@ -1729,8 +1839,41 @@ static void run_dispatch_hooks(void)
     for (int k = 0; k < 4 && dispatch_hooks[k]; ++k) dispatch_hooks[k]();
 }
 
+static void idle_menus(void)
+{
+    if (pthread_main_np()) carbon_menu_idle();
+}
+
+static void evloop_wait(struct evloop *l, double wait)
+{
+    if (!l->depth++) CFRunLoopAddSource(l->run_loop, l->wake, kCFRunLoopDefaultMode);
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, wait < 0 ? 0 : wait > 1e9 ? 1e9 : wait, true);
+    if (!--l->depth) CFRunLoopRemoveSource(l->run_loop, l->wake, kCFRunLoopDefaultMode);
+}
+
+static void present_from_main(void)
+{
+    if (carbon_windows_need_present()) s32_main_later(^{ carbon_present_dirty(); });
+}
+
+/* Every thread has an event loop and a queue. Windows, menus and input belong to the main one. */
+static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out)
+{
+    double deadline = timeout < 0 ? INFINITY : now_seconds() + timeout;
+    present_from_main();
+    for (int waited = 0;; waited = 1) {
+        if ((*out = find_matching(l, count, list, pull))) return noErr;
+        if (l->quit) return eventLoopQuitErr;
+        double remaining = deadline - now_seconds();
+        if (remaining <= 0 && waited) return eventLoopTimedOutErr;
+        evloop_wait(l, remaining);
+    }
+}
+
 static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
+    struct evloop *l = this_evloop();
+    if (l != &main_events) return receive_here(l, count, list, timeout, pull, out);
     double deadline = timeout < 0 ? INFINITY : now_seconds() + timeout;
     tell_active();
     for (;;) {
@@ -1740,7 +1883,7 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
             *out = event;
             return noErr;
         }
-        if (loop_quit || (quit && *quit)) return eventLoopQuitErr;
+        if (l->quit || (quit && *quit)) return eventLoopQuitErr;
         double remaining = deadline - now_seconds();
         if (remaining <= 0) {
             carbon_present_dirty();
@@ -1750,12 +1893,12 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
                 *out = event;
                 return noErr;
             }
-            carbon_menu_idle();
+            idle_menus();
             return eventLoopTimedOutErr;
         }
-        int queued = queue_count;
-        carbon_menu_idle();
-        if (queue_count != queued) continue;
+        int queued = l->count;
+        idle_menus();
+        if (l->count != queued) continue;
         carbon_present_dirty();
         pump_one(isinf(remaining) ? -1 : remaining);
     }
@@ -1772,7 +1915,7 @@ BRIDGE(b_ReceiveNextEvent)
 {
     uint32_t event = 0;
     int32_t status = receive(A(c, 0), A(c, 1), AD(c, 2), (uint8_t)A(c, 4) != 0, &event, NULL);
-    if (status == eventLoopQuitErr) loop_quit = 0;
+    if (status == eventLoopQuitErr) this_evloop()->quit = 0;
     if (A(c, 5)) gw32(A(c, 5), status == noErr ? event : 0);
     R32(c, (uint32_t)status);
 }
@@ -1788,7 +1931,7 @@ BRIDGE(b_RunApplicationEventLoop)
         uint32_t event = 0;
         int32_t status = receive(0, 0, -1, 1, &event, &app_loop_quit);
         if (status == noErr) dispatch_and_release(event);
-        else if (status == eventLoopQuitErr) loop_quit = 0;
+        else if (status == eventLoopQuitErr) main_events.quit = 0;
     }
     --app_standard;
     --app_loop_depth;
@@ -1802,25 +1945,33 @@ BRIDGE(b_QuitApplicationEventLoop)
 
 BRIDGE(b_RunCurrentEventLoop)
 {
+    struct evloop *l = this_evloop();
     double deadline = now_seconds() + (AD(c, 0) < 0 ? 1e9 : AD(c, 0));
-    loop_quit = 0;
+    l->quit = 0;
     ensure_dispatcher();
-    while (!loop_quit) {
+    if (l != &main_events) present_from_main();
+    while (!l->quit) {
         double remaining = deadline - now_seconds();
+        if (l != &main_events) {
+            evloop_wait(l, remaining);
+            if (remaining <= 0) break;
+            continue;
+        }
         run_dispatch_hooks();
         carbon_present_dirty();
         pump_one(remaining > 0 ? remaining : 0);
         if (remaining <= 0) break;
     }
-    int quit = loop_quit;
-    loop_quit = 0;
+    int quit = l->quit;
+    l->quit = 0;
     R32(c, quit ? (uint32_t)eventLoopQuitErr : (uint32_t)eventLoopTimedOutErr);
 }
 
 BRIDGE(b_QuitEventLoop)
 {
-    loop_quit = 1;
-    wake_event_wait();
+    struct evloop *l = evloop_for(A(c, 0));
+    l->quit = 1;
+    evloop_wake(l);
     R32(c, noErr);
 }
 
@@ -1847,7 +1998,7 @@ BRIDGE(b_RunAppModalLoopForWindow)
         uint32_t event = 0;
         int32_t status = receive(0, 0, -1, 1, &event, &modal_quit);
         if (status == noErr) dispatch_and_release(event);
-        else if (status == eventLoopQuitErr) loop_quit = 0;
+        else if (status == eventLoopQuitErr) main_events.quit = 0;
         if (!carbon_window(A(c, 0))) break;
     }
     if (began && carbon_window(A(c, 0))) carbon_end_app_modal(A(c, 0));
@@ -1859,23 +2010,51 @@ BRIDGE(b_RunAppModalLoopForWindow)
 BRIDGE(b_QuitAppModalLoopForWindow)
 {
     modal_quit = 1;
-    wake_event_wait();
+    carbon_wake_main();
     R32(c, noErr);
+}
+
+static void name_main_events(void)
+{
+    pthread_mutex_lock(&events_lock);
+    if (!main_events.loop_ref) {
+        main_events.queue_ref = bridge_data_alloc(16);
+        main_events.loop_ref = bridge_data_alloc(16);
+    }
+    pthread_mutex_unlock(&events_lock);
 }
 
 BRIDGE(b_GetMainEventLoop)
 {
-    if (!main_loop) main_loop = bridge_data_alloc(16);
-    R32(c, main_loop);
+    name_main_events();
+    R32(c, main_events.loop_ref);
 }
 
 BRIDGE(b_GetMainEventQueue)
 {
-    if (!main_queue) main_queue = bridge_data_alloc(16);
-    R32(c, main_queue);
+    name_main_events();
+    R32(c, main_events.queue_ref);
 }
 
-BRIDGE(b_GetCFRunLoopFromEventLoop) { R32(c, s32_cf_to_guest(CFRunLoopGetMain())); }
+BRIDGE(b_GetCurrentEventLoop)
+{
+    name_main_events();
+    R32(c, this_evloop()->loop_ref);
+}
+
+BRIDGE(b_GetCurrentEventQueue)
+{
+    name_main_events();
+    R32(c, this_evloop()->queue_ref);
+}
+
+static CFRunLoopRef run_loop_for(uint32_t ref)
+{
+    struct evloop *l = evloop_for(ref);
+    return l->run_loop ? l->run_loop : CFRunLoopGetMain();
+}
+
+BRIDGE(b_GetCFRunLoopFromEventLoop) { R32(c, s32_cf_to_guest(run_loop_for(A(c, 0)))); }
 
 BRIDGE(b_GetApplicationEventTarget) { R32(c, carbon_application_target()); }
 BRIDGE(b_GetEventDispatcherTarget) { R32(c, ensure_dispatcher()); }
@@ -2033,7 +2212,7 @@ BRIDGE(b_CopyEvent)
 BRIDGE(b_RetainEvent)
 {
     struct cevent *e = event_for(A(c, 0));
-    if (e) ++e->refs;
+    if (e) event_retain(e);
     R32(c, A(c, 0));
 }
 
@@ -2312,36 +2491,32 @@ BRIDGE(b_PostEventToQueue)
         R32(c, (uint32_t)paramErr);
         return;
     }
-    if (e->queued) {
-        R32(c, (uint32_t)eventAlreadyPostedErr);
-        return;
-    }
     int16_t priority = (int16_t)A(c, 2);
     if (priority < kEventPriorityLow || priority > kEventPriorityHigh) priority = kEventPriorityStandard;
-    carbon_event_post_priority(A(c, 1), priority);
-    R32(c, noErr);
+    R32(c, post_to(evloop_for(A(c, 0)), A(c, 1), priority) ? noErr : (uint32_t)eventAlreadyPostedErr);
 }
 
 BRIDGE(b_RemoveEventFromQueue)
 {
-    int k = queue_index(A(c, 1));
-    if (k < 0) {
+    if (!queue_take(evloop_for(A(c, 0)), A(c, 1))) {
         R32(c, (uint32_t)(event_for(A(c, 1)) ? eventNotInQueueErr : paramErr));
         return;
     }
-    carbon_event_release(queue_take(k));
+    carbon_event_release(A(c, 1));
     R32(c, noErr);
 }
 
-BRIDGE(b_IsEventInQueue) { R32(c, queue_index(A(c, 1)) >= 0); }
+BRIDGE(b_IsEventInQueue) { R32(c, queue_index(evloop_for(A(c, 0)), A(c, 1)) >= 0); }
 
-BRIDGE(b_GetNumEventsInQueue) { R32(c, (uint32_t)queue_count); }
+BRIDGE(b_GetNumEventsInQueue) { R32(c, (uint32_t)evloop_for(A(c, 0))->count); }
 
 BRIDGE(b_FlushEventsMatchingListFromQueue)
 {
-    for (int k = 0; k < queue_count;) {
-        struct cevent *e = event_for(queue[k]);
-        if (e && type_matches(A(c, 1), A(c, 2), e)) carbon_event_release(queue_take(k));
+    struct evloop *l = evloop_for(A(c, 0));
+    for (int k = 0; k < l->count;) {
+        uint32_t event = queue_at(l, k);
+        struct cevent *e = event_for(event);
+        if (e && type_matches(A(c, 1), A(c, 2), e)) queue_drop(l, event);
         else ++k;
     }
     R32(c, noErr);
@@ -2349,7 +2524,8 @@ BRIDGE(b_FlushEventsMatchingListFromQueue)
 
 BRIDGE(b_FlushEventQueue)
 {
-    while (queue_count) carbon_event_release(queue_take(queue_count - 1));
+    struct evloop *l = evloop_for(A(c, 0));
+    while (l->count) queue_drop(l, queue_at(l, l->count - 1));
     R32(c, noErr);
 }
 
@@ -2529,8 +2705,9 @@ static int high_level_waiting;
 
 static int classic_take(uint16_t mask, uint8_t record[16], int remove)
 {
-    for (int k = 0; k < queue_count;) {
-        uint32_t event = queue[k];
+    struct evloop *l = &main_events;
+    for (int k = 0; k < l->count;) {
+        uint32_t event = queue_at(l, k);
         struct cevent *e = event_for(event);
         if (!e) {
             ++k;
@@ -2544,14 +2721,14 @@ static int classic_take(uint16_t mask, uint8_t record[16], int remove)
         if (e->masked_out) {
             if (classic_convert(e, record) && classic_wanted(e, record, mask)) {
                 if (e->cls == kEventClassAppleEvent) high_level_waiting = 1;
-                carbon_event_release(queue_take(k));
+                queue_drop(l, event);
                 return 1;
             }
             ++k;
             continue;
         }
         /* Out of the queue first: a handler can run a loop of its own, which must not find this event. */
-        queue_take(k);
+        if (!queue_take(l, event)) continue;
         carbon_input_note_event(event);
         int32_t status = carbon_send(event, ensure_dispatcher(), 0);
         carbon_present_dirty();
@@ -2563,7 +2740,7 @@ static int classic_take(uint16_t mask, uint8_t record[16], int remove)
         int converts = classic_convert(e, record), wanted = converts && classic_wanted(e, record, mask);
         if (wanted && e->cls == kEventClassAppleEvent) high_level_waiting = 1;
         e->masked_out = converts && !wanted && !(e->cls == kEventClassMouse && e->kind != kEventMouseDown && e->kind != kEventMouseUp);
-        if (e->masked_out) queue_put_back(event, k);
+        if (e->masked_out) queue_put_back(l, event, k);
         carbon_event_release(event);
         if (wanted) return 1;
         k = 0;
@@ -2595,7 +2772,7 @@ static int wait_next_event(uint16_t mask, uint8_t record[16], double sleep, uint
             return 1;
         }
         double remaining = deadline - now_seconds();
-        carbon_menu_idle();
+        idle_menus();
         if (remaining <= 0) break;
         carbon_present_dirty();
         pump_one(remaining);
@@ -2673,11 +2850,12 @@ static int flushable(uint16_t what) { return what == mouseDown || what == mouseU
 BRIDGE(b_FlushEvents)
 {
     uint16_t which = (uint16_t)A(c, 0), stop = (uint16_t)A(c, 1);
-    for (int k = 0; k < queue_count;) {
-        struct cevent *e = event_for(queue[k]);
+    for (int k = 0; k < main_events.count;) {
+        uint32_t event = queue_at(&main_events, k);
+        struct cevent *e = event_for(event);
         uint16_t what = e ? classic_what(e) : 0;
         if (what && mask_has(stop, what)) break;
-        if (what && flushable(what) && mask_has(which, what)) carbon_event_release(queue_take(k));
+        if (what && flushable(what) && mask_has(which, what)) queue_drop(&main_events, event);
         else ++k;
     }
 }
@@ -2726,14 +2904,14 @@ BRIDGE(b_IsUserCancelEventRef) { R32(c, user_cancel(event_for(A(c, 0)))); }
 
 int carbon_queue_cancel(int remove)
 {
-    for (int k = 0; k < queue_count; ++k) {
-        struct cevent *e = event_for(queue[k]);
-        if (!user_cancel(e)) continue;
+    for (int k = 0; k < main_events.count; ++k) {
+        if (!user_cancel(event_for(queue_at(&main_events, k)))) continue;
         if (remove) {
             for (int j = k; j >= 0; --j) {
-                struct cevent *x = event_for(queue[j]);
+                uint32_t event = queue_at(&main_events, j);
+                struct cevent *x = event_for(event);
                 if (j == k || (x && (x->cls == kEventClassMouse || x->cls == kEventClassKeyboard)))
-                    carbon_event_release(queue_take(j));
+                    queue_drop(&main_events, event);
             }
         }
         return 1;
@@ -2777,16 +2955,7 @@ BRIDGE(b_SetMouseCoalescingEnabled)
 
 BRIDGE(b_AcquireFirstMatchingEventInQueue)
 {
-    uint32_t count = A(c, 1), list = A(c, 2);
-    for (int k = 0; k < queue_count; ++k) {
-        struct cevent *e = event_for(queue[k]);
-        if (e && type_matches(count, list, e)) {
-            ++e->refs;
-            R32(c, queue[k]);
-            return;
-        }
-    }
-    R32(c, 0);
+    R32(c, find_matching(evloop_for(A(c, 0)), A(c, 1), A(c, 2), 0));
 }
 
 static int comparator_accepts(uint32_t comparator, uint32_t event, uint32_t data)
@@ -2797,9 +2966,11 @@ static int comparator_accepts(uint32_t comparator, uint32_t event, uint32_t data
 
 BRIDGE(b_FindSpecificEventInQueue)
 {
-    for (int k = 0; k < queue_count; ++k) {
-        if (comparator_accepts(A(c, 1), queue[k], A(c, 2))) {
-            R32(c, queue[k]);
+    struct evloop *l = evloop_for(A(c, 0));
+    for (int k = 0; k < l->count; ++k) {
+        uint32_t event = queue_at(l, k);
+        if (event && comparator_accepts(A(c, 1), event, A(c, 2))) {
+            R32(c, event);
             return;
         }
     }
@@ -2808,11 +2979,11 @@ BRIDGE(b_FindSpecificEventInQueue)
 
 BRIDGE(b_FlushSpecificEventsFromQueue)
 {
-    for (int k = 0; k < queue_count;) {
-        uint32_t event = queue[k];
-        if (comparator_accepts(A(c, 1), event, A(c, 2))) {
-            int index = queue_index(event);
-            if (index >= 0) carbon_event_release(queue_take(index));
+    struct evloop *l = evloop_for(A(c, 0));
+    for (int k = 0; k < l->count;) {
+        uint32_t event = queue_at(l, k);
+        if (event && comparator_accepts(A(c, 1), event, A(c, 2))) {
+            queue_drop(l, event);
             k = 0;
         } else {
             ++k;
@@ -2926,13 +3097,13 @@ int carbon_track_next(int assume_pressed, double timeout, int keep_up, int watch
     uint32_t start_modifiers = input.modifiers;
     memset(out, 0, sizeof(*out));
     for (;;) {
-        for (int k = 0; k < queue_count; ++k) {
-            uint32_t event = queue[k];
+        for (int k = 0; k < main_events.count; ++k) {
+            uint32_t event = queue_at(&main_events, k);
             struct cevent *e = event_for(event);
             if (!e) continue;
             if (watch_keys && user_cancel(e)) {
                 carbon_input_note_event(event);
-                carbon_event_release(queue_take(k));
+                queue_drop(&main_events, event);
                 out->kind = TRACK_CANCEL;
                 out->h = input.h;
                 out->v = input.v;
@@ -2941,7 +3112,7 @@ int carbon_track_next(int assume_pressed, double timeout, int keep_up, int watch
             }
             if (watch_keys && e->cls == kEventClassKeyboard && e->kind == kEventRawKeyModifiersChanged) {
                 carbon_input_note_event(event);
-                carbon_event_release(queue_take(k));
+                queue_drop(&main_events, event);
                 if (input.modifiers != start_modifiers) {
                     out->kind = TRACK_MODIFIERS;
                     out->h = input.h;
@@ -2965,7 +3136,7 @@ int carbon_track_next(int assume_pressed, double timeout, int keep_up, int watch
                 out->modifiers = event_modifiers(e, NULL);
                 return out->kind;
             }
-            queue_take(k);
+            queue_take(&main_events, event);
             carbon_input_note_event(event);
             out->kind = e->kind == kEventMouseDown ? TRACK_DOWN : up ? TRACK_UP : e->kind == kEventMouseMoved ? TRACK_MOVED : TRACK_DRAGGED;
             out->h = input.h;
@@ -3042,7 +3213,7 @@ static CFAbsoluteTime fire_date(double delay)
     return delay < 0 ? CFAbsoluteTimeGetCurrent() + 1e10 : CFAbsoluteTimeGetCurrent() + delay;
 }
 
-static void install_timer(struct gcall *c, double delay, double interval, uint32_t proc, uint32_t user, uint32_t out,
+static void install_timer(struct gcall *c, uint32_t loop, double delay, double interval, uint32_t proc, uint32_t user, uint32_t out,
                           int idle)
 {
     struct ctimer *t = calloc(1, sizeof(*t));
@@ -3058,7 +3229,7 @@ static void install_timer(struct gcall *c, double delay, double interval, uint32
     t->ref = handle_for_opaque(t);
     CFRunLoopTimerContext context = {0, t, NULL, NULL, NULL};
     t->timer = CFRunLoopTimerCreate(NULL, fire_date(delay), interval > 0 ? interval : 1e10, 0, 0, timer_fired, &context);
-    CFRunLoopAddTimer(CFRunLoopGetMain(), t->timer, kCFRunLoopCommonModes);
+    CFRunLoopAddTimer(idle ? CFRunLoopGetMain() : run_loop_for(loop), t->timer, kCFRunLoopCommonModes);
     s32_debug("carbon: %stimer %08x every %gs after %gs calls 0x%08x", idle ? "idle " : "", t->ref, interval, delay, proc);
     if (out) gw32(out, t->ref);
     R32(c, noErr);
@@ -3066,12 +3237,12 @@ static void install_timer(struct gcall *c, double delay, double interval, uint32
 
 BRIDGE(b_InstallEventLoopTimer)
 {
-    install_timer(c, AD(c, 1), AD(c, 3), A(c, 5), A(c, 6), A(c, 7), 0);
+    install_timer(c, A(c, 0), AD(c, 1), AD(c, 3), A(c, 5), A(c, 6), A(c, 7), 0);
 }
 
 BRIDGE(b_InstallEventLoopIdleTimer)
 {
-    install_timer(c, AD(c, 1), AD(c, 3), A(c, 5), A(c, 6), A(c, 7), 1);
+    install_timer(c, A(c, 0), AD(c, 1), AD(c, 3), A(c, 5), A(c, 6), A(c, 7), 1);
 }
 
 BRIDGE(b_RemoveEventLoopTimer)
@@ -3345,8 +3516,8 @@ BRIDGE(b_DebugPrintEvent) { describe_event(A(c, 0)); }
 
 BRIDGE(b_DebugPrintMainEventQueue)
 {
-    fprintf(stderr, "main event queue: %d events\n", queue_count);
-    for (int k = 0; k < queue_count; ++k) describe_event(queue[k]);
+    fprintf(stderr, "main event queue: %d events\n", main_events.count);
+    for (int k = 0; k < main_events.count; ++k) describe_event(queue_at(&main_events, k));
 }
 
 BRIDGE(b_GetEventMonitorTarget)
@@ -3374,20 +3545,18 @@ BRIDGE(b_Button) { R32(c, carbon_live_buttons() & 1); }
 
 void carbon_queue_remove_event(uint32_t event, int note)
 {
-    int index = queue_index(event);
-    if (index < 0) return;
-    uint32_t taken = queue_take(index);
-    if (note) carbon_input_note_event(taken);
-    carbon_event_release(taken);
+    if (!queue_take(&main_events, event)) return;
+    if (note) carbon_input_note_event(event);
+    carbon_event_release(event);
 }
 
 int carbon_queue_has_mouse_up(int remove)
 {
-    for (int k = 0; k < queue_count; ++k) {
-        struct cevent *e = event_for(queue[k]);
+    for (int k = 0; k < main_events.count; ++k) {
+        uint32_t event = queue_at(&main_events, k);
+        struct cevent *e = event_for(event);
         if (!e || e->cls != kEventClassMouse || e->kind != kEventMouseUp) continue;
-        if (remove) {
-            uint32_t event = queue_take(k);
+        if (remove && queue_take(&main_events, event)) {
             carbon_input_note_event(event);
             carbon_event_release(event);
         }
@@ -3565,9 +3734,9 @@ static const struct bridge_def defs[] = {
     BFN("_RunAppModalLoopForWindow", b_RunAppModalLoopForWindow),
     BFN("_QuitAppModalLoopForWindow", b_QuitAppModalLoopForWindow),
     BFN("_GetMainEventLoop", b_GetMainEventLoop),
-    BFN("_GetCurrentEventLoop", b_GetMainEventLoop),
+    BFN("_GetCurrentEventLoop", b_GetCurrentEventLoop),
     BFN("_GetMainEventQueue", b_GetMainEventQueue),
-    BFN("_GetCurrentEventQueue", b_GetMainEventQueue),
+    BFN("_GetCurrentEventQueue", b_GetCurrentEventQueue),
     BFN("_GetCFRunLoopFromEventLoop", b_GetCFRunLoopFromEventLoop),
     BFN("_GetApplicationEventTarget", b_GetApplicationEventTarget),
     BFN("_GetEventDispatcherTarget", b_GetEventDispatcherTarget),
