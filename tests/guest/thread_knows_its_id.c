@@ -1,4 +1,5 @@
-/* What pthread_create writes for its caller is there before the new thread runs, and nothing is written after that. */
+/* pthread_create writes the new thread's id before that thread runs, and nothing after that. This is stricter than macOS,
+ * which promises neither: it writes the id just after the start and usually wins the race. */
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
