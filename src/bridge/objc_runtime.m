@@ -1446,7 +1446,7 @@ uint32_t objc_class_handler;
 BRIDGE(b_objc_getClass)
 {
     uint32_t cls = objc_guest_class_named(AS(c, 0));
-    if (!cls && A(c, 0) && objc_class_handler && cpu_call(objc_class_handler, c->args, 1)) cls = objc_guest_class_named(AS(c, 0));
+    if (!cls && A(c, 0) && objc_class_handler && (uint32_t)cpu_call(objc_class_handler, c->args, 1)) cls = objc_guest_class_named(AS(c, 0));
     R32(c, cls);
 }
 

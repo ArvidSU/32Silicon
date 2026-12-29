@@ -787,7 +787,7 @@ int qd_picture_to_cg(CGContextRef ctx, CGRect rect, const uint8_t *bytes, size_t
     qd_write_rect(slot + 4, bounds);
     uint32_t new_gworld = bridge_lookup("_NewGWorld"), set = bridge_lookup("_SetGWorld"), get = bridge_lookup("_GetGWorld");
     uint32_t args[6] = {slot, 32, slot + 4, 0, 0, 0};
-    if (!new_gworld || cpu_call(new_gworld, args, 6) || !gr32(slot)) {
+    if (!new_gworld || (int16_t)cpu_call(new_gworld, args, 6) || !gr32(slot)) {
         gfree(slot);
         return 0;
     }

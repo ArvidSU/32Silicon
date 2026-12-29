@@ -70,13 +70,20 @@ struct sink {
     int calls;
 };
 
+/* A 32-bit result leaves edx to the function, so what is in it means nothing. */
+static size_t __attribute__((noinline)) counted(size_t n)
+{
+    __asm__ volatile("movl $3, %%edx" : : : "edx");
+    return n;
+}
+
 static size_t collect(void *bytes, size_t size, size_t count, void *context)
 {
     struct sink *s = context;
     if (s->size + size * count < sizeof(s->data)) memcpy(s->data + s->size, bytes, size * count);
     s->size += size * count;
     ++s->calls;
-    return size * count;
+    return counted(size * count);
 }
 
 static size_t refuse(void *bytes, size_t size, size_t count, void *context) { return 0; }
@@ -94,7 +101,7 @@ static size_t supply(void *bytes, size_t size, size_t count, void *context)
 static size_t headers(void *bytes, size_t size, size_t count, void *context)
 {
     if (!strncasecmp(bytes, "Content-Type", 12)) *(int *)context += 1;
-    return size * count;
+    return counted(size * count);
 }
 
 static int progress(void *context, double total, double now, double up_total, double up)
