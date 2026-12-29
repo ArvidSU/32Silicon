@@ -88,6 +88,7 @@ static void register_bridges(void)
     bridge_agl_memory_register();
     bridge_video_decode_register();
     bridge_opencl_register();
+    bridge_address_book_register();
     bridge_javascript_register();
     bridge_draw_sprocket_register();
     bridge_vimage_register();

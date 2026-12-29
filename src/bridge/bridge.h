@@ -264,6 +264,7 @@ void bridge_glu_context_register(void);
 void bridge_agl_memory_register(void);
 void bridge_video_decode_register(void);
 void bridge_opencl_register(void);
+void bridge_address_book_register(void);
 void bridge_javascript_register(void);
 void bridge_draw_sprocket_register(void);
 void bridge_vimage_register(void);
