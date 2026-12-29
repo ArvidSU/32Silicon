@@ -5,3 +5,5 @@ value 0 pressed 1 let go 0
 close 0
 keyboard open 0: [device 0 usage 7/44 now 1] value 1 [device 0 usage 7/44 now 0] value 0
 close 0: nothing
+read 100000 times, up 100000
+without its manager: open 0: [device 0 usage 7/44 now 1] released: nothing

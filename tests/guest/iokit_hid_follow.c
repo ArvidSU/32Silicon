@@ -112,5 +112,29 @@ int main(void)
     type(49, 1);
     type(49, 0);
     printf(" nothing\n");
+    CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+    int up = 0, reads = 0;
+    IOHIDDeviceOpen(d, 0);
+    while (reads < 100000 && CFAbsoluteTimeGetCurrent() - start < 10) {
+        for (int k = 0; k < 1000; ++k, ++reads) up += value_of(d, space) == 0;
+    }
+    printf("read %d times, up %d\n", reads, up);
+    IOHIDDeviceClose(d, 0);
+
+    IOHIDManagerRef finder = IOHIDManagerCreate(NULL, 0);
+    IOHIDManagerSetDeviceMatching(finder, kind(kHIDUsage_GD_Keyboard));
+    CFSetRef found = IOHIDManagerCopyDevices(finder);
+    IOHIDDeviceRef alone = (IOHIDDeviceRef)CFRetain(device_having(found, part(kHIDPage_KeyboardOrKeypad, kHIDUsage_KeyboardSpacebar), &space));
+    CFRelease(found);
+    CFRelease(finder);
+    IOHIDDeviceRegisterInputValueCallback(alone, came, "device");
+    IOHIDDeviceSetInputValueMatching(alone, part(kHIDPage_KeyboardOrKeypad, kHIDUsage_KeyboardSpacebar));
+    IOHIDDeviceScheduleWithRunLoop(alone, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+    printf("without its manager: open %x:", IOHIDDeviceOpen(alone, 0));
+    type(49, 1);
+    CFRelease(alone);
+    printf(" released:");
+    type(49, 0);
+    printf(" nothing\n");
     return 0;
 }

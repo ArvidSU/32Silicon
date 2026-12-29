@@ -16,7 +16,7 @@
 #include "iokit.h"
 #include "../log.h"
 
-enum { MOUSE = 1, KEYBOARD = 2 };
+enum { MOUSE = 1, KEYBOARD = 2, PROPER = 2 /* bits up: the device's primary usage */ };
 enum { NO_INTERFACE = (int32_t)0x80000004, SLOTS = 24, DEFAULT_DEPTH = 32, MAX_DEPTH = 4096 };
 
 struct callout {
@@ -29,9 +29,10 @@ struct scheduled {
     CFStringRef mode;
 };
 
+/* A queue keeps its device: it stays when the program has released that. */
 struct plugin {
     unsigned refs;
-    uint32_t base, device; /* the two interfaces the program holds */
+    uint32_t base, device; /* the two interfaces the program holds, 0 once it has released them */
     IOHIDDeviceRef host;
     CFArrayRef elements;
     int fed, open;
@@ -86,6 +87,42 @@ static int state_row(uint32_t page, uint32_t usage)
     return page == kHIDPage_GenericDesktop ? 0 : page == kHIDPage_KeyboardOrKeypad ? 1 : page == kHIDPage_Button ? 2 : -1;
 }
 
+static int kind_of(uint32_t page) { return page == kHIDPage_KeyboardOrKeypad ? KEYBOARD : MOUSE; }
+
+/* Asking a device takes long, and programs that poll do it for each value. */
+static int kinds(IOHIDDeviceRef d)
+{
+    static const void *key = &key;
+    CFNumberRef known = (CFNumberRef)objc_getAssociatedObject((id)d, key);
+    int all = 0;
+    if (known) {
+        CFNumberGetValue(known, kCFNumberIntType, &all);
+        return all;
+    }
+    static const uint32_t others[] = {kHIDUsage_GD_Joystick, kHIDUsage_GD_GamePad, kHIDUsage_GD_MultiAxisController};
+    int other = 0;
+    for (size_t k = 0; k < sizeof(others) / sizeof(others[0]); ++k) other |= IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, others[k]);
+    if (!other) {
+        int page = 0, usage = 0;
+        CFTypeRef n = IOHIDDeviceGetProperty(d, CFSTR(kIOHIDPrimaryUsagePageKey)), m = IOHIDDeviceGetProperty(d, CFSTR(kIOHIDPrimaryUsageKey));
+        if (n && CFGetTypeID(n) == CFNumberGetTypeID()) CFNumberGetValue(n, kCFNumberIntType, &page);
+        if (m && CFGetTypeID(m) == CFNumberGetTypeID()) CFNumberGetValue(m, kCFNumberIntType, &usage);
+        static const struct { uint32_t usage; int kind; } fed[] = {{kHIDUsage_GD_Mouse, MOUSE}, {kHIDUsage_GD_Pointer, MOUSE},
+                                                                   {kHIDUsage_GD_Keyboard, KEYBOARD}, {kHIDUsage_GD_Keypad, KEYBOARD}};
+        for (size_t k = 0; k < sizeof(fed) / sizeof(fed[0]); ++k) {
+            if (IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, fed[k].usage)) all |= fed[k].kind;
+            if (page == kHIDPage_GenericDesktop && (uint32_t)usage == fed[k].usage) all |= fed[k].kind << PROPER;
+        }
+    }
+    CFNumberRef n = CFNumberCreate(NULL, kCFNumberIntType, &all);
+    objc_setAssociatedObject((id)d, key, (id)n, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    CFRelease(n);
+    return all;
+}
+
+int s32_hid_fed_kind(IOHIDDeviceRef d) { return kinds(d) & (MOUSE | KEYBOARD); }
+int s32_hid_made_for(IOHIDDeviceRef d, uint32_t page) { return (kinds(d) >> PROPER & kind_of(page)) != 0; }
+
 static struct plugin *plugin_at(uint32_t guest)
 {
     for (struct plugin *p = plugins; p; p = p->next)
@@ -110,16 +147,6 @@ static IOHIDElementRef element_for(struct plugin *p, uint32_t cookie)
     return NULL;
 }
 
-static IOHIDElementRef element_with_usage(struct plugin *p, uint32_t page, uint32_t usage)
-{
-    for (CFIndex k = 0; k < CFArrayGetCount(p->elements); ++k) {
-        IOHIDElementRef e = (IOHIDElementRef)CFArrayGetValueAtIndex(p->elements, k);
-        if (IOHIDElementGetUsagePage(e) == page && IOHIDElementGetUsage(e) == usage && IOHIDElementGetType(e) <= kIOHIDElementTypeInput_ScanCodes)
-            return e;
-    }
-    return NULL;
-}
-
 static void call_out(struct callout to, IOReturn result, uint32_t sender)
 {
     uint32_t args[4] = {to.target, (uint32_t)result, to.refcon, sender};
@@ -133,15 +160,51 @@ static int holds(const struct queue *q, uint32_t cookie)
     return 0;
 }
 
-static struct plugin *first_open(int kind)
+static IOHIDElementRef awaited(const struct queue *q, uint32_t page, uint32_t usage)
+{
+    CFArrayRef all = q->owner->elements;
+    for (CFIndex k = 0; q->started && k < CFArrayGetCount(all); ++k) {
+        IOHIDElementRef e = (IOHIDElementRef)CFArrayGetValueAtIndex(all, k);
+        if (IOHIDElementGetUsagePage(e) == page && IOHIDElementGetUsage(e) == usage && IOHIDElementGetType(e) <= kIOHIDElementTypeInput_ScanCodes &&
+            holds(q, (uint32_t)IOHIDElementGetCookie(e)))
+            return e;
+    }
+    return NULL;
+}
+
+static int awaits(const struct plugin *p, uint32_t page, uint32_t usage)
+{
+    for (struct queue *q = p->open && p->fed & kind_of(page) ? p->queues : NULL; q; q = q->next)
+        if (awaited(q, page, usage)) return 1;
+    return 0;
+}
+
+static struct plugin *speaker(uint32_t page, uint32_t usage)
 {
     struct plugin *first = NULL;
-    for (struct plugin *p = plugins; p; p = p->next)
-        if (p->open && p->fed & kind && (!first || p->opened < first->opened)) first = p;
+    int made = 0;
+    for (struct plugin *p = plugins; p; p = p->next) {
+        if (!awaits(p, page, usage)) continue;
+        int m = s32_hid_made_for(p->host, page);
+        if (first && (m != made ? made : first->opened < p->opened)) continue;
+        first = p;
+        made = m;
+    }
     return first;
 }
 
-/* What a mouse or keyboard of the program's has just reported. A Mac may have several; the one opened first speaks. */
+static void tell_queue(struct queue *q, IOHIDElementRef e, int32_t value, uint64_t now)
+{
+    if (!e || q->count == q->depth) return;
+    q->events[(q->first + q->count++) % q->depth] =
+        (struct hid_event){(uint32_t)IOHIDElementGetType(e), (uint32_t)IOHIDElementGetCookie(e), value, now};
+    if (q->when.source) CFRunLoopSourceSignal(q->when.source);
+    if (q->when.loop) CFRunLoopWakeUp(q->when.loop);
+}
+
+/* What a mouse or keyboard of the program's has just reported. A Mac may have several, and other devices with buttons or
+   keys in them: of those with a queue for it one speaks, a mouse or keyboard proper before others, then the one opened
+   first. */
 void s32_hid_feed(uint32_t page, uint32_t usage, int32_t value)
 {
     int row = state_row(page, usage);
@@ -152,14 +215,10 @@ void s32_hid_feed(uint32_t page, uint32_t usage, int32_t value)
         uint64_t now = mach_absolute_time();
         state[row][usage].value = value;
         state[row][usage].time = now;
-        struct plugin *p = first_open(page == kHIDPage_KeyboardOrKeypad ? KEYBOARD : MOUSE);
-        IOHIDElementRef e = p ? element_with_usage(p, page, usage) : NULL;
-        uint32_t cookie = e ? (uint32_t)IOHIDElementGetCookie(e) : 0;
-        for (struct queue *q = e ? p->queues : NULL; q; q = q->next) {
-            if (!q->started || !holds(q, cookie) || q->count == q->depth) continue;
-            q->events[(q->first + q->count++) % q->depth] = (struct hid_event){(uint32_t)IOHIDElementGetType(e), cookie, value, now};
-            if (q->when.source) CFRunLoopSourceSignal(q->when.source);
-            if (q->when.loop) CFRunLoopWakeUp(q->when.loop);
+        struct plugin *first = speaker(page, usage);
+        for (struct plugin *p = first ? plugins : NULL; p; p = p->next) {
+            if (!p->open || !p->fed || IOHIDDeviceGetService(p->host) != IOHIDDeviceGetService(first->host)) continue;
+            for (struct queue *q = p->queues; q; q = q->next) tell_queue(q, awaited(q, page, usage), value, now);
         }
     }
     pthread_mutex_unlock(&lock);
@@ -324,7 +383,7 @@ static uint32_t make_source(struct scheduled *when, void *info, void (*schedule)
         CFRunLoopSourceContext context = {.info = info, .schedule = schedule, .cancel = cancel, .perform = perform};
         when->source = CFRunLoopSourceCreate(NULL, 0, &context);
     }
-    return s32_cf_to_guest(when->source);
+    return cf_give(CFRetain(when->source));
 }
 
 static void drop_source(struct scheduled *when)
@@ -377,38 +436,50 @@ static void empty_queue(struct queue *q)
     q->count = q->ncookies = 0;
 }
 
+static void free_plugin(struct plugin *p)
+{
+    struct plugin **at = &plugins;
+    while (*at != p) at = &(*at)->next;
+    *at = p->next;
+    CFRelease(p->elements);
+    CFRelease(p->host);
+    free(p);
+}
+
 static void free_queue(struct queue *q)
 {
-    struct queue **at = &q->owner->queues;
+    struct plugin *p = q->owner;
+    struct queue **at = &p->queues;
     while (*at != q) at = &(*at)->next;
     *at = q->next;
     empty_queue(q);
     drop_source(&q->when);
     gfree(q->guest);
     free(q);
+    if (!p->refs && !p->queues) free_plugin(p);
 }
 
 static void close_device(struct plugin *p)
 {
     if (!p->open) return;
     p->open = 0;
+    for (struct queue *q = p->queues; q; q = q->next) {
+        if (q->host) IOHIDQueueStop(q->host);
+        q->started = 0;
+    }
     if (p->fed) s32_hid_follow(0);
     else IOHIDDeviceClose(p->host, 0);
 }
 
-static void free_plugin(struct plugin *p)
+static void let_go(struct plugin *p)
 {
-    while (p->queues) free_queue(p->queues);
     close_device(p);
     drop_source(&p->when);
-    struct plugin **at = &plugins;
-    while (*at != p) at = &(*at)->next;
-    *at = p->next;
-    CFRelease(p->elements);
-    CFRelease(p->host);
+    p->removal = p->report = (struct callout){0, 0, 0};
     gfree(p->base);
     gfree(p->device);
-    free(p);
+    p->base = p->device = 0;
+    if (!p->queues) free_plugin(p);
 }
 
 #define ENTER(type, name, find, otherwise)                                                                                       \
@@ -464,7 +535,7 @@ BRIDGE(b_release)
 {
     PLUGIN(0);
     unsigned left = --p->refs;
-    if (!left) free_plugin(p);
+    if (!left) let_go(p);
     LEAVE(left);
 }
 
@@ -509,10 +580,6 @@ BRIDGE(b_device_close)
 {
     PLUGIN(kIOReturnBadArgument);
     if (!p->open) LEAVE(kIOReturnNotOpen);
-    for (struct queue *q = p->queues; q; q = q->next) {
-        if (q->host) IOHIDQueueStop(q->host);
-        q->started = 0;
-    }
     close_device(p);
     LEAVE(kIOReturnSuccess);
 }
@@ -531,7 +598,7 @@ static IOReturn read_element(struct plugin *p, IOHIDElementRef e, struct hid_eve
         uint32_t page = IOHIDElementGetUsagePage(e), usage = IOHIDElementGetUsage(e);
         int row = state_row(page, usage);
         *out = (struct hid_event){(uint32_t)IOHIDElementGetType(e), (uint32_t)IOHIDElementGetCookie(e), 0, 0};
-        if (row < 0 || p != first_open(page == kHIDPage_KeyboardOrKeypad ? KEYBOARD : MOUSE)) return kIOReturnSuccess;
+        if (row < 0 || !(p->fed & kind_of(page))) return kIOReturnSuccess;
         out->value = state[row][usage].value;
         out->time = state[row][usage].time;
         return kIOReturnSuccess;
@@ -594,7 +661,6 @@ BRIDGE(b_device_set)
 static IOReturn set_started(struct queue *q, int on)
 {
     if (!q->created) return kIOReturnError;
-    if (on && !q->owner->open) return kIOReturnNotOpen;
     if (q->host && on) IOHIDQueueStart(q->host);
     else if (q->host) IOHIDQueueStop(q->host);
     q->started = on;
@@ -822,7 +888,6 @@ BRIDGE(b_queue_stop)
 BRIDGE(b_queue_next)
 {
     QUEUE(kIOReturnBadArgument);
-    if (!q->created) LEAVE(kIOReturnError);
     if (!A(c, 1)) LEAVE(kIOReturnBadArgument);
     if (q->host) {
         IOHIDValueRef value = IOHIDQueueCopyNextValue(q->host);
@@ -926,18 +991,6 @@ static int is_type(uint32_t guest, const CFUUIDBytes *wanted)
     return same_id(&bytes, wanted);
 }
 
-int s32_hid_fed_kind(IOHIDDeviceRef d)
-{
-    static const uint32_t others[] = {kHIDUsage_GD_Joystick, kHIDUsage_GD_GamePad, kHIDUsage_GD_MultiAxisController};
-    for (size_t k = 0; k < sizeof(others) / sizeof(others[0]); ++k)
-        if (IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, others[k])) return 0;
-    int mouse = IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, kHIDUsage_GD_Mouse) ||
-                IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, kHIDUsage_GD_Pointer);
-    int keys = IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, kHIDUsage_GD_Keyboard) ||
-               IOHIDDeviceConformsTo(d, kHIDPage_GenericDesktop, kHIDUsage_GD_Keypad);
-    return (mouse ? MOUSE : 0) | (keys ? KEYBOARD : 0);
-}
-
 BRIDGE(b_IOCreatePlugInInterfaceForService)
 {
     io_service_t service = A(c, 0);
@@ -974,7 +1027,7 @@ BRIDGE(b_IODestroyPlugInInterface)
 {
     pthread_mutex_lock(&lock);
     struct plugin *p = plugin_at(A(c, 0));
-    if (p && !--p->refs) free_plugin(p);
+    if (p && !--p->refs) let_go(p);
     pthread_mutex_unlock(&lock);
     R32(c, kIOReturnSuccess);
 }

@@ -172,10 +172,33 @@ int main(void)
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.2, false);
     printf("the callback's arguments %d\n", right_target);
     CFRunLoopRemoveSource(CFRunLoopGetCurrent(), source, kCFRunLoopDefaultMode);
+    CFRelease(source);
+    printf("the source is still the queue's %d\n", (*q)->getAsyncEventSource(q) == source);
     (*q)->stop(q);
     (*q)->dispose(q);
     (*q)->Release(q);
+
+    q = (*mouse)->allocQueue(mouse);
+    (*q)->create(q, 0, 8);
+    (*q)->addElement(q, button, 0);
+    printf("close %x", (*mouse)->close(mouse));
+    printf(" start while closed %x", (*q)->start(q));
+    printf(" open %x\n", (*mouse)->open(mouse, 0));
+    press(0, 1);
+    press(0, 0);
+    drain("a click", q, button);
+    source = NULL;
+    (*mouse)->createAsyncEventSource(mouse, &source);
+    CFRunLoopAddSource(CFRunLoopGetCurrent(), source, kCFRunLoopDefaultMode);
+    CFRunLoopRemoveSource(CFRunLoopGetCurrent(), source, kCFRunLoopDefaultMode);
+    CFRelease(source);
     printf("close %x release %d\n", (*mouse)->close(mouse), (int)(*mouse)->Release(mouse));
+    press(0, 1);
+    press(0, 0);
+    (*q)->stop(q);
+    printf("the queue without its device: dispose %x", (*q)->dispose(q));
+    drain("", q, button);
+    (*q)->Release(q);
 
     Device keyboard = device_with(kHIDUsage_GD_Keyboard, kHIDPage_KeyboardOrKeypad, kHIDUsage_KeyboardSpacebar, &key);
     if (!keyboard) return printf("no keyboard\n"), 0;

@@ -13,6 +13,10 @@ source 0 1 callout 0 1
   called back: 1, then e00002e7
   called back: 0, then e00002e7
 the callback's arguments 1
+the source is still the queue's 1
+close 0 start while closed 0 open 0
+a click: 1 0, then e00002e7
 close 0 release 0
+the queue without its device: dispose 0:, then e00002e7
 another interface 80000004 0, the device's 0 1
 space 0 pressed 1 let go 0
