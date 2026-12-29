@@ -849,7 +849,7 @@ int s32_try_on_main(void (^block)(void))
     __block int state = 0;
     dispatch_semaphore_t done = dispatch_semaphore_create(0);
     dispatch_retain(done);
-    dispatch_async(dispatch_get_main_queue(), ^{
+    s32_main_later(^{
         __atomic_store_n(&main_stalled, 0, __ATOMIC_RELEASE);
         int pending = 0;
         if (__atomic_compare_exchange_n(&state, &pending, 1, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
@@ -875,16 +875,14 @@ int s32_try_on_main(void (^block)(void))
 void s32_bridge_on_main(struct gcall *c, bridge_fn fn)
 {
     if (pthread_main_np()) fn(c);
-    else dispatch_sync(dispatch_get_main_queue(), ^{ fn(c); });
+    else s32_main_now(^{ fn(c); });
 }
 
 static uint32_t remote_call(uint32_t proc, uint32_t parameter)
 {
     if (pthread_main_np()) return (uint32_t)cpu_call(proc, &parameter, 1);
     __block uint32_t result = 0;
-    dispatch_sync(dispatch_get_main_queue(), ^{
-        result = (uint32_t)cpu_call(proc, &parameter, 1);
-    });
+    s32_main_now(^{ result = (uint32_t)cpu_call(proc, &parameter, 1); });
     return result;
 }
 

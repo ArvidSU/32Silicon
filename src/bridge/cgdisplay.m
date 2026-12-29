@@ -589,11 +589,7 @@ BRIDGE(b_CGDisplayMirrorsDisplay) { R32(c, s32_is_display(A(c, 0)) ? kCGNullDire
 BRIDGE(b_none_available) { R32(c, kCGErrorNoneAvailable); }
 BRIDGE(b_zero) { R32(c, 0); }
 
-static void run_on_main(void (^block)(void))
-{
-    if ([NSThread isMainThread]) block();
-    else dispatch_sync(dispatch_get_main_queue(), block);
-}
+static void run_on_main(void (^block)(void)) { s32_main_now(block); }
 
 static int hidden_by_app, obscured;
 static double obscured_h, obscured_v;

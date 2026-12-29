@@ -245,11 +245,7 @@ static uint32_t object_size(void)
 static uint32_t magic_offset(void) { return object_size(); }
 static uint32_t record_offset(void) { return object_size() + 8; }
 
-static void run_on_main(void (^block)(void))
-{
-    if ([NSThread isMainThread]) block();
-    else dispatch_sync(dispatch_get_main_queue(), block);
-}
+static void run_on_main(void (^block)(void)) { s32_main_now(block); }
 
 static uint16_t *slot_of_stub;
 static uint32_t *slot_thunk;

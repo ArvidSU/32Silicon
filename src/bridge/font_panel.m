@@ -23,11 +23,7 @@ static uint32_t guest_call(const char *name, uint32_t *args, unsigned n)
     return fn ? (uint32_t)cpu_call(fn, args, n) : 0;
 }
 
-static void run_on_main(void (^block)(void))
-{
-    if ([NSThread isMainThread]) block();
-    else dispatch_sync(dispatch_get_main_queue(), block);
-}
+static void run_on_main(void (^block)(void)) { s32_main_now(block); }
 
 static void send_font_event(uint32_t kind, NSFont *font)
 {

@@ -499,8 +499,7 @@ BRIDGE(b_DMGetNameByAVID)
             NSScreen *screen = [[NSScreen screens] firstObject];
             name = [[screen localizedName] copy];
         };
-        if ([NSThread isMainThread]) lookup();
-        else dispatch_sync(dispatch_get_main_queue(), lookup);
+        s32_main_now(lookup);
     }
     if (![name length]) {
         [name release];

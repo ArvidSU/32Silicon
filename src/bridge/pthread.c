@@ -200,7 +200,10 @@ static uint32_t note_owner(uint32_t guest, int r)
 static uint32_t l_mutex_lock(const uint32_t *a)
 {
     pthread_mutex_t *m = guest_mutex(a[0]);
-    return m ? note_owner(a[0], pthread_mutex_lock(m)) : EINVAL;
+    if (!m) return EINVAL;
+    int r = pthread_mutex_trylock(m);
+    if (r == EBUSY) r = gr32(a[0] + 4) != PTHREAD_MUTEX_ERRORCHECK && pthread_main_np() ? s32_main_lock(m) : pthread_mutex_lock(m);
+    return note_owner(a[0], r);
 }
 static uint32_t l_mutex_trylock(const uint32_t *a)
 {
@@ -215,7 +218,9 @@ static uint32_t l_mutex_unlock(const uint32_t *a)
         uint32_t self = gthread_attach()->tsd;
         __atomic_compare_exchange_n((uint32_t *)g2h(a[0] + 8), &self, 0, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED);
     }
-    return (uint32_t)pthread_mutex_unlock(m);
+    int r = pthread_mutex_unlock(m);
+    if (__builtin_expect(__atomic_load_n(&s32_main_wants, __ATOMIC_RELAXED) == m, 0)) s32_main_unlocked();
+    return (uint32_t)r;
 }
 BRIDGE(b_mutex_lock) { R32(c, l_mutex_lock(c->args)); }
 BRIDGE(b_mutex_trylock) { R32(c, l_mutex_trylock(c->args)); }

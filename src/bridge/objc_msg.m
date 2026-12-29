@@ -1734,7 +1734,7 @@ static void call_on_main(struct gcall *c, const struct plan *p, id target, Class
     int waits = p->ret_kind != R_VOID;
     for (int i = 0; i < p->nargs; ++i) waits |= p->args[i].kind == K_BLOCK || p->args[i].kind == K_POINTER_CONVERT;
     if (waits) {
-        dispatch_sync(dispatch_get_main_queue(), ^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
+        s32_main_now(^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
         return;
     }
     if (!left_to_main && is_set_already(p, target, sel, args)) return;
@@ -1749,7 +1749,7 @@ static void call_on_main(struct gcall *c, const struct plan *p, id target, Class
     }
     dispatch_semaphore_t done = dispatch_semaphore_create(0);
     int busy = left_to_main++;
-    dispatch_async(dispatch_get_main_queue(), ^{
+    s32_main_later(^{
         call_host([state mutableBytes], p, target, start, sel, frame + before, hidden, stret, nil);
         [held self];
         gfree(frame);
