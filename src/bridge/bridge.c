@@ -334,12 +334,31 @@ static char failure_code(const char *name)
     return 0;
 }
 
+struct wanted {
+    const char *name;
+    const char *library;
+};
+
+static void find_library(const struct gimage *image, const char *name, const char *library, int weak, void *context)
+{
+    struct wanted *wanted = context;
+    if (!wanted->library && !strcmp(name, wanted->name)) wanted->library = library;
+}
+
+static const char *library_wanted(const char *name, uint32_t caller)
+{
+    struct wanted wanted = {name, NULL};
+    const struct gimage *image = loader_image_at(caller);
+    if (image) loader_each_undefined(image, find_library, &wanted);
+    return wanted.library && *wanted.library ? wanted.library : NULL;
+}
+
 static void missing_function(struct gcall *c)
 {
     const char *name = stubs[c->id].name;
     uint32_t offset = 0;
     const char *caller = loader_symbol_for(c->ret, &offset);
-    s32_record_missing(name);
+    if (s32_record_missing(name)) s32_record_missing_library(name, library_wanted(name, c->ret));
     if (!missing_stop) {
         static unsigned char reported[STUB_CAPACITY / 8];
         char code = failure_code(name);

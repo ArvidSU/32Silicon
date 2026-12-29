@@ -1132,10 +1132,19 @@ static int runtime_may_have(const char *directory, const char *base)
     return 0;
 }
 
-/* Only version 2.3: the later ones differ in what they export and in the library they need. */
-static int is_python_2_3(const char *name)
+/* The later names all mean 2.7, as on the last systems for 32-bit programs, where 2.5 and 2.6 were links to it. */
+static const char *system_python(const char *name)
 {
-    return !strcmp(name, "/System/Library/Frameworks/Python.framework/Versions/2.3/Python") || !strcmp(name, "/usr/lib/libpython2.3.dylib");
+    static const char *const versions[] = {"2.3", "2.5", "2.6", "2.7", "Current"};
+    if (!strstr(name, "ython")) return NULL;
+    if (!strcmp(name, "/System/Library/Frameworks/Python.framework/Python") || !strcmp(name, "/usr/lib/libpython.dylib")) return "Python2.7";
+    for (unsigned k = 0; k < sizeof(versions) / sizeof(*versions); ++k) {
+        char framework[80], library[40];
+        snprintf(framework, sizeof(framework), "/System/Library/Frameworks/Python.framework/Versions/%s/Python", versions[k]);
+        snprintf(library, sizeof(library), "/usr/lib/libpython%s.dylib", versions[k]);
+        if (!strcmp(name, framework) || !strcmp(name, library)) return k ? "Python2.7" : "Python2.3";
+    }
+    return NULL;
 }
 
 /* A program's own copy goes before these; the short names meant 0.9.8 from Mac OS X 10.6 on, and 0.9 is 10.2's 0.9.6. */
@@ -1158,8 +1167,8 @@ static char *guest_library_override(const char *name)
 {
     const char *directory = guest_runtime_directory();
     if (!directory) return NULL;
-    const char *base = strrchr(name, '/');
-    base = is_python_2_3(name) ? "Python2.3" : base ? base + 1 : name;
+    const char *base = strrchr(name, '/'), *python = system_python(name);
+    base = python ? python : base ? base + 1 : name;
     if (is_openssl(base) && !(base = system_openssl(name))) return NULL;
     if (!runtime_may_have(directory, base)) return NULL;
     return existing_i386(join_path(directory, base));
@@ -1683,7 +1692,7 @@ struct gimage *loader_dlopen(const char *path, struct gimage *requester, int *cr
     *created = 0;
     char *resolved = NULL;
     if (requester && path[0] == '@') resolved = resolve_dependency(requester, path);
-    else if (is_python_2_3(path) || system_openssl(path)) resolved = guest_library_override(path);
+    else if (system_python(path) || system_openssl(path)) resolved = guest_library_override(path);
     else if (!(resolved = search_library_path("DYLD_LIBRARY_PATH", path)) && !is_system_path(path))
         resolved = existing_i386(strdup(path));
     if (!resolved) return NULL;

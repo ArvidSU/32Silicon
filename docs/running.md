@@ -14,7 +14,7 @@ build/arm64/32silicon "Some App.app"                          # runs the bundle'
 | `--cpu=compat32` / `--cpu=interp`, `S32_CPU` | Choose the CPU backend |
 | `-v`, `S32_VERBOSE=1` | Log loading, binding and initializers |
 | `S32_MISSING=stop` | Stop the program when it calls an unimplemented function. Without it, the call is logged once and returns the function's own failure value: `unimpErr` for `OSErr`/`OSStatus`, `kCGErrorFailure`, `KERN_FAILURE`, `kIOReturnUnsupported`, 0.0 for floating-point results, and 0 otherwise (`tools/gen_failure_values.py` regenerates the table from the i386 headers) |
-| `S32_RECORD=file.json` | Write a record of the run when it ends, crashes or is stopped: bundle id and version, time to the first window and first frame, frame count, unimplemented functions called (with counts), alert texts, crash location and how it exited. Apps patched or exported by the 32Silicon app write `~/Library/Logs/32Silicon/NAME.record.json` |
+| `S32_RECORD=file.json` | Write a record of the run when it ends, crashes or is stopped: bundle id and version, time to the first window and first frame, frame count, unimplemented functions called (with counts, and the library each was expected from), alert texts, crash location and how it exited. Apps patched or exported by the 32Silicon app write `~/Library/Logs/32Silicon/NAME.record.json` |
 | `S32_MEMORY_REPORT=seconds` | Print every so many seconds where the memory is: guest memory by use (heap, images, stacks, files, GL buffers) with what is dirty, compressed or clean, the guest heap by block size, the translator's memory by thread, the host's `malloc` zones by block size, and every Metal texture and buffer by size, format and the function that made it. `vmmap` and `footprint` show the regions of the runtime as application-specific tags 1 to 8 (240 to 247): guest memory, guest heap, guest images, translated code, micro-ops, translator tables, the GL command ring, GL buffers |
 | `S32_REPORT_IMPORTS=1` | List the unimplemented imports the program used, at exit |
 | `S32_GUEST_LIBRARIES=dir` | Load i386 libraries from `dir` in place of system ones, by file name |
@@ -109,16 +109,22 @@ Guest i386 libraries are looked up in `Contents/SharedSupport/32Silicon/Runtime`
 
 Movies with Sorenson Video 1 and 3 pictures and QDesign Music 1 and 2 sound are decoded by FFmpeg (LGPL 2.1 or later). `tools/build_oldcodecs.py`, which `make runtime` runs, fetches FFmpeg n9.1, applies `src/oldcodecs/*.patch` and builds only those decoders as `liboldcodecs.dylib`, beside the guest libraries and with FFmpeg's licence next to it. It is a separate file so that anyone can replace it with their own build; `src/oldcodecs/oldcodecs.h` describes its functions. Without it, programs are told the video codecs are missing and QDesign sound is silent.
 
-## Python 2.3
+## Python
 
 Mac OS X 10.4 to 10.6 had Python 2.3 as `Python.framework/Versions/2.3`, and some games run their scripts with it. `tools/build_runtime.py` builds Python 2.3.5 from python.org's source for i386 as `Python2.3`, beside the guest libraries, with the standard library as `python23.zip`. The configuration is in `runtime/python`. The loader gives it to programs that ask for version 2.3 of the framework or `/usr/lib/libpython2.3.dylib`, and to no others. It exports everything that the 10.6 SDK lists for this library.
 
-What is different from a Mac:
+Later systems had 2.5, 2.6 and 2.7, and the last ones for 32-bit programs had 2.7 alone, with links from 2.5, 2.6 and `Current` to it. So a program that asks for any of these, by the framework or by `/usr/lib/libpython2.x.dylib`, gets Python 2.7.18, built the same way as `Python2.7` with `python27.zip`; its configuration is in `runtime/python27`. It lacks some names that the 10.6 SDK lists for 2.5 and 2.6: those for QuickTime objects, such as `MovieObj_New`, and a few that Python itself had dropped or made macros by 2.7, such as `PyOS_GetLastModificationTime`.
+
+What is different from a Mac in 2.3:
 
 - The modules that a Mac keeps in `lib-dynload` are built in. Left out are `_ssl`, `readline`, `_curses`, `dbm`, `nis`, `_tkinter`, `timing`, `icglue`, `autoGIL`, `ColorPicker`, `Nav`, `OSATerminology`, `_CF` and the `Carbon` modules. The `PyMac_` functions that need one of the `Carbon` modules raise an ImportError.
 - Left out of the standard library are the tests, IDLE, Tk, `bsddb`, `curses`, `profile` and `pstats`, the Windows installer of `distutils`, and what the `plat-` folders hold except `IN` and `plistlib`.
 - The standard library is an archive, so its modules can be imported, but `imp.find_module` does not find them and their `__file__` cannot be opened.
 - `sys.prefix` names the framework's folder as on a Mac, although nothing is there.
+
+2.7 has the same limits. It also leaves out `ctypes`, `_ssl`, `_hashlib` (`hashlib` works without it), `sqlite3`, `multiprocessing`, the codecs for Chinese, Japanese and Korean, `lib2to3`, `ensurepip` and `cProfile`.
+
+A program made for 2.5 that replaces `__import__` gets five arguments instead of four when C code imports a module, as from Python 2.6 on. Blender 2.49b for Python 2.5 does this: it runs scripts and renders, but says that no Python is installed.
 
 ## OpenSSL
 

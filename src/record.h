@@ -2,7 +2,8 @@
 #define S32_RECORD_H
 
 void s32_record_start(const char *program, const char *bundle);
-void s32_record_missing(const char *name);
+int s32_record_missing(const char *name);
+void s32_record_missing_library(const char *name, const char *library);
 void s32_record_frame(void);
 void s32_record_window(void);
 void s32_record_alert(const char *message, const char *detail);
