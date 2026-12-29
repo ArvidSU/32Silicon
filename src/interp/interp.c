@@ -3858,6 +3858,16 @@ static inline __attribute__((always_inline)) void stub_run(struct ithread *t, ui
     if (e->eip == t->cpu.eip) t->ras_top = (t->ras_top - 1) & (RAS_SIZE - 1);
 }
 
+/* return addresses of calls that ran a bridge with FPCR zero: see jit_by_bridge */
+static uint32_t bridge_returns[4096];
+#define BRIDGE_RETURN(eip) (&bridge_returns[((eip) ^ (eip) >> 12) & 4095])
+
+void interp_bridge_return(uint32_t eip)
+{
+    uint32_t *at = BRIDGE_RETURN(eip);
+    if (__atomic_load_n(at, __ATOMIC_RELAXED) != eip) __atomic_store_n(at, eip, __ATOMIC_RELAXED);
+}
+
 enum { STUB_FILL = 0x90909090u };
 
 static inline int stub_patched(uint32_t stub)

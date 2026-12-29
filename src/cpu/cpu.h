@@ -95,6 +95,7 @@ int s32_signal_fault(struct gthread *t, struct cpu_fault *f, struct cpu_state *s
 /* Runs the handler for a fault inside a host function: 0 when none takes it, 2 when it changed s. */
 int s32_signal_fault_nested(struct gthread *t, struct cpu_fault *f, struct cpu_state *s);
 extern int s32_fault_handlers;
+void interp_bridge_return(uint32_t eip);
 /* Leaves the innermost host calls and goes on with s in the innermost run of guest code. */
 __attribute__((noreturn)) void cpu_resume(const struct cpu_state *s);
 

@@ -593,6 +593,7 @@ uint32_t bridge_leaf_general(const char *name, uint32_t *id, const uint32_t *arg
 {
     if (!*id) *id = (bridge_lookup(name) - STUB_BASE) / STUB_SIZE;
     s32_host_fpcr();
+    interp_bridge_return(args[-1]);
     struct gcall c = {.args = (uint32_t *)(uintptr_t)args, .sp = h2g(args) - 4, .ret = args[-1], .id = *id};
     bridge_dispatch(*id, &c);
     return c.eax;

@@ -504,6 +504,7 @@ struct jctx {
     int stores;
     int calls;
     int mx_used;
+    int mx_ops;                        /* operations whose results depend on g-mode */
     int fcw_used;
     uop_fn *fail_fn;
     uint32_t *loop_head;
@@ -3538,6 +3539,7 @@ static void j_cold_br(struct jctx *j, unsigned idx, unsigned cond)
 static void j_mxcheck(struct jctx *j)
 {
     if (j->gmode) {
+        ++j->mx_ops;
         j_fpg(j);
         return;
     }
@@ -3552,6 +3554,14 @@ static void j_mxcheck(struct jctx *j)
     j_cold_br(j, k, CNE);
     j->nzcv = 0;
     j->mx_ok = 1;
+}
+
+/* for comparisons and truncations, which g-mode makes no shorter */
+static void j_mxcheck_same(struct jctx *j)
+{
+    int ops = j->mx_ops;
+    j_mxcheck(j);
+    j->mx_ops = ops;
 }
 
 static void j_comis_flags(struct jctx *j)
@@ -3724,7 +3734,7 @@ static int j_sse(struct jctx *j, const struct uop *u, uop_fn *fn, const struct j
             dbl = d->a < 2;
             rm = d->a & 1;
         }
-        j_mxcheck(j);
+        j_mxcheck_same(j);
         k = j_cold(j, u, fn, d->kind == K_FCOMIS ? 2 : 0);
         unsigned a = jx_reg_lo(j, u->d);
         unsigned src = j_xsrc(j, u, rm, dbl);
@@ -3776,7 +3786,7 @@ static int j_sse(struct jctx *j, const struct uop *u, uop_fn *fn, const struct j
     }
     case K_CVTT2SI: {
         int dbl = d->b, rm = d->c;
-        j_mxcheck(j);
+        j_mxcheck_same(j);
         unsigned src = j_xsrc(j, u, rm, dbl);
         jw(j, a_fcvtzs64(dbl, 0, src));
         jw(j, a_cmp_sxtw(0, 0));
@@ -5047,6 +5057,7 @@ static uint64_t jit_bridge_call(struct icpu *c, uint32_t eip)
         return next;
     }
     s32_host_fpcr();
+    interp_bridge_return(mr32(c->r[R_ESP]));
     stub_run(TH(c), eip);
     c->insn_eip = c->eip;
     return c->eip;
@@ -5945,6 +5956,9 @@ static int jit_by_bridge(const struct block *b)
 {
     const struct uop *lu = &b->uops[b->nuop - 1];
     if ((lu->fn == op_call || lu->fn == op_callm) && jit_calls_bridge(lu->eip)) return 1;
+    if ((lu->fn == op_call || lu->fn == op_callm || lu->fn == op_callr) &&
+        __atomic_load_n(BRIDGE_RETURN(lu->next), __ATOMIC_RELAXED) == lu->next) return 1;
+    if (__atomic_load_n(BRIDGE_RETURN(b->start), __ATOMIC_RELAXED) == b->start) return 1;
     return b->start >= 6 && (jit_calls_bridge(b->start - 5) || jit_calls_bridge(b->start - 6));
 }
 
@@ -6050,6 +6064,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
         j->leaf_stub = 0;
         j->need = j->hi_set = 0;
         j->mx_used = 0;
+        j->mx_ops = 0;
         j->fcw_used = 0;
         j->fail_fn = NULL;
         j->lz_cur = -1;
@@ -6310,6 +6325,11 @@ static void *jit_compile(struct ithread *t, struct block *b)
         if (j->lz_redo && !j->fail) {
             JSTAT_EV(14);
             --pass;
+            continue;
+        }
+        if (g0 && !j->self_loop && j->mx_used && j->mx_ops <= 1 && !(b->jmx & JMX_G) && !(t->cpu.mxcsr & 0xe040u)) {
+            g0 = 0;
+            pass = -1;
             continue;
         }
         if (wide && j->self_loop) {
