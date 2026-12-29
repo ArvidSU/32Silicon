@@ -120,7 +120,7 @@ What is different from a Mac:
 
 ## OpenSSL
 
-Mac OS X had OpenSSL in `/usr/lib`: 0.9.7 from 10.3 on and 0.9.8 from 10.5 on. Current macOS has neither. `tools/build_runtime.py` builds 0.9.7m and 0.9.8zh from the OpenSSL project's source for i386 as `libcrypto` and `libssl` beside the guest libraries, with the settings in `runtime/openssl/opensslconf.h`, which keep the structures the size that Apple's headers gave them. The loader gives them to programs that ask for the libraries in `/usr/lib`, also through `dlopen`, where `libcrypto.dylib` and `libssl.dylib` mean 0.9.8. A program with its own copy inside its bundle gets that copy.
+Mac OS X had OpenSSL in `/usr/lib`: 0.9.7 from 10.3 on and 0.9.8 from 10.5 on. Current macOS has neither. `tools/build_runtime.py` builds 0.9.7m and 0.9.8zh from the OpenSSL project's source for i386 as `libcrypto` and `libssl` beside the guest libraries, with the settings in `runtime/openssl/opensslconf.h`, which keep the structures the size that Apple's headers gave them. The loader gives them to programs that ask for the libraries in `/usr/lib`, also through `dlopen`, where `libcrypto.dylib` and `libssl.dylib` mean 0.9.8. `libcrypto.0.9.dylib` and `libssl.0.9.dylib` were the 0.9.6 of 10.2; programs that ask for them get 0.9.7, the nearest version here. A program with its own copy inside its bundle gets that copy.
 
 What is different from a Mac:
 
