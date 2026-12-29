@@ -10,15 +10,17 @@
 static void follow(const char *label)
 {
     static const RealMouse steps[] = {{kCGEventMouseMoved, 100, 150}, {kCGEventLeftMouseDown, 100, 150},
-                                      {kCGEventLeftMouseDragged, 700, 590}, {kCGEventLeftMouseUp, 700, 590}};
+                                      {kCGEventLeftMouseDragged, 700, 590}, {kCGEventLeftMouseUp, 700, 590},
+                                      {kCGEventOtherMouseDown, 300, 200}, {kCGEventOtherMouseUp, 300, 200}};
     printf("%s\n", label);
-    real_mouse(4, steps);
+    real_mouse(6, steps);
     NSDate *end = [NSDate dateWithTimeIntervalSinceNow:5];
-    for (int seen = 0; seen < 4;) {
+    for (int seen = 0; seen < 6;) {
         NSEvent *e = [NSApp nextEventMatchingMask:NSAnyEventMask untilDate:end inMode:NSDefaultRunLoopMode dequeue:YES];
         if (!e) break;
         int type = [e type];
-        if (type == NSLeftMouseDown || type == NSLeftMouseUp || type == NSMouseMoved || type == NSLeftMouseDragged) {
+        if (type == NSLeftMouseDown || type == NSLeftMouseUp || type == NSMouseMoved || type == NSLeftMouseDragged || type == NSOtherMouseDown ||
+            type == NSOtherMouseUp) {
             NSPoint p = [e locationInWindow], q = [NSEvent mouseLocation];
             printf("type %d window %d at %.0f %.0f", type, [e window] != nil, p.x, p.y);
             if (type == NSLeftMouseUp) printf(", the mouse at %.0f %.0f", q.x, q.y);

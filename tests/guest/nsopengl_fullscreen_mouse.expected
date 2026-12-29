@@ -4,9 +4,13 @@ type 5 window 0 at 100 450
 type 1 window 0 at 100 450
 type 6 window 0 at 700 10
 type 2 window 0 at 700 10, the mouse at 700 10
+type 25 window 0 at 300 400
+type 26 window 0 at 300 400
 mode 1024x768
 full screen
 type 5 window 0 at 100 618
 type 1 window 0 at 100 618
 type 6 window 0 at 700 178
 type 2 window 0 at 700 178, the mouse at 700 178
+type 25 window 0 at 300 568
+type 26 window 0 at 300 568

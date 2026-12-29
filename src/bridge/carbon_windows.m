@@ -169,7 +169,11 @@ static NSPoint guest_screen_point(NSPoint host)
 {
     NSPoint point = [self locationInWindow];
     NSWindow *window = [self window];
-    if (window ? !s32_cgl_is_fullscreen_window(window) : !s32_cgl_fullscreen_contexts() || [self type] > NSEventTypeMouseExited) return point;
+    static const NSEventMask placed = NSEventMaskLeftMouseDown | NSEventMaskLeftMouseUp | NSEventMaskLeftMouseDragged | NSEventMaskRightMouseDown |
+                                      NSEventMaskRightMouseUp | NSEventMaskRightMouseDragged | NSEventMaskOtherMouseDown | NSEventMaskOtherMouseUp |
+                                      NSEventMaskOtherMouseDragged | NSEventMaskMouseMoved | NSEventMaskMouseEntered | NSEventMaskMouseExited |
+                                      NSEventMaskScrollWheel;
+    if (window ? !s32_cgl_is_fullscreen_window(window) : !s32_cgl_fullscreen_contexts() || !(placed & NSEventMaskFromType([self type]))) return point;
     return guest_screen_point(window ? [window convertPointToScreen:point] : point);
 }
 @end
