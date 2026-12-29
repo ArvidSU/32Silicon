@@ -17,6 +17,8 @@ static struct made made[4096];
 static unsigned made_count;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static id<MTLDevice> watched;
+static struct mgl_share *watched_share; /* the newest */
+static pthread_mutex_t share_lock = PTHREAD_MUTEX_INITIALIZER;
 
 @interface S32MemoryMark : NSObject {
   @public
@@ -114,6 +116,43 @@ static int by_bytes(const void *a, const void *b)
     return x->bytes < y->bytes ? 1 : x->bytes > y->bytes ? -1 : 0;
 }
 
+static uint64_t bytes_of(id<MTLTexture> t) { return t && !t.parentTexture && !t.buffer ? t.allocatedSize : 0; }
+
+/* what the program's textures and renderbuffers take, and how much of it is of use */
+static void report_textures(FILE *f)
+{
+    enum { IDLE = 600 };
+    struct { uint64_t count, bytes; } all[2] = {{0}}, never[2] = {{0}}, idle[2] = {{0}};
+    uint64_t twins = 0, resolved = 0, kept = 0, last = 0;
+    const double mb = 1 << 20;
+    pthread_mutex_lock(&watched_share->lock);
+    for (int pass = 0; pass < 2; ++pass)
+        for (int r = 0; r < 2; ++r) {
+            struct mgl_names *names = r ? &watched_share->renderbuffers : &watched_share->textures;
+            for (uint32_t k = 0; k < names->capacity; ++k) {
+                struct mgl_texture *t = names->keys[k] ? names->values[k] : NULL;
+                if (!t) continue;
+                if (!pass) {
+                    last = MAX(last, t->used_serial);
+                    continue;
+                }
+                uint64_t bytes = bytes_of(t->mtl);
+                all[r].count++, all[r].bytes += bytes;
+                if (!t->used_serial) never[r].count++, never[r].bytes += bytes;
+                else if (t->used_serial + IDLE < last) idle[r].count++, idle[r].bytes += bytes;
+                twins += bytes_of(t->twin);
+                for (int n = 0; n < 8; ++n) resolved += bytes_of(t->resolve_ring[n]);
+                for (int l = 0; l < 16 && t->kept; ++l)
+                    if (t->kept->bytes[l]) kept += 4ull * (uint64_t)t->kept->width[l] * (uint64_t)t->kept->height[l];
+            }
+        }
+    pthread_mutex_unlock(&watched_share->lock);
+    for (int r = 0; r < 2; ++r)
+        fprintf(f, "[memory]   %-13s %6llu, %7.1f MB; never drawn with or into: %llu, %.1f MB; not in the last %d command buffers: %llu, %.1f MB\n",
+                r ? "renderbuffers" : "textures", all[r].count, all[r].bytes / mb, never[r].count, never[r].bytes / mb, IDLE, idle[r].count, idle[r].bytes / mb);
+    fprintf(f, "[memory]   second copies: %.1f MB to read from while drawing into, %.1f MB resolved, about %.1f MB for the CPU\n", twins / mb, resolved / mb, kept / mb);
+}
+
 static void report(FILE *f)
 {
     static struct made now[4096];
@@ -126,6 +165,9 @@ static void report(FILE *f)
     for (unsigned k = 0; k < n; ++k) *(now[k].what[0] == 't' ? &textures : &buffers) += now[k].bytes;
     const double mb = 1 << 20;
     fprintf(f, "[memory] Metal: %.1f MB by the device, %.1f MB textures, %.1f MB buffers\n", watched.currentAllocatedSize / mb, textures / mb, buffers / mb);
+    pthread_mutex_lock(&share_lock);
+    if (watched_share) report_textures(f);
+    pthread_mutex_unlock(&share_lock);
     for (unsigned k = 0; k < n && k < 60 && now[k].bytes; ++k)
         fprintf(f, "[memory]   %8.2f MB %6llu  %s (%.1f MB in all)\n", now[k].bytes / mb, now[k].live, now[k].what, now[k].all / mb);
 }
@@ -136,10 +178,15 @@ static void *swap(id<MTLDevice> device, SEL selector, void *with)
     return m ? (void *)method_setImplementation(m, (IMP)with) : NULL;
 }
 
-void mgl_watch_memory(id<MTLDevice> device)
+void mgl_watch_memory(struct mgl_share *share, int leaves)
 {
-    if (!s32_memory_reporting || watched) return;
-    watched = [device retain];
+    if (!s32_memory_reporting) return;
+    pthread_mutex_lock(&share_lock);
+    if (!leaves) watched_share = share;
+    else if (watched_share == share) watched_share = NULL;
+    pthread_mutex_unlock(&share_lock);
+    if (watched) return;
+    id<MTLDevice> device = watched = [share->device retain];
     *(void **)&texture_was = swap(device, @selector(newTextureWithDescriptor:), (void *)texture_made);
     *(void **)&surface_was = swap(device, @selector(newTextureWithDescriptor:iosurface:plane:), (void *)surface_made);
     *(void **)&length_was = swap(device, @selector(newBufferWithLength:options:), (void *)length_made);

@@ -878,7 +878,7 @@ void mgl_arb_debug(struct mgl_ctx *ctx, unsigned names[2], const char *dir);
 struct mgl_texture *mgl_texture_lookup(struct mgl_ctx *ctx, GLuint name);
 struct mgl_program *mgl_arb_stage_program(struct mgl_ctx *ctx, int stage);
 
-void mgl_watch_memory(id<MTLDevice> device);
+void mgl_watch_memory(struct mgl_share *share, int leaves);
 void mgl_log(const char *format, ...) __attribute__((format(printf, 1, 2)));
 void mgl_dump_failed(const char *text, const char *kind, const char *error);
 

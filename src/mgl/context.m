@@ -179,7 +179,7 @@ struct mgl_ctx *mgl_context_create(struct mgl_ctx *share_with, int core)
         pthread_mutexattr_destroy(&attr);
         s->refs = 1;
         s->device = MTLCreateSystemDefaultDevice();
-        mgl_watch_memory(s->device);
+        mgl_watch_memory(s, 0);
         s->queue = [s->device newCommandQueueWithMaxCommandBufferCount:64];
         ctx->share = s;
     }
@@ -242,6 +242,7 @@ void mgl_context_destroy(struct mgl_ctx *ctx)
     struct mgl_share *s = ctx->share;
     pthread_mutex_lock(&s->lock);
     int last = --s->refs == 0;
+    if (last) mgl_watch_memory(s, 1);
     pthread_mutex_unlock(&s->lock);
     if (last) {
         mgl_share_lists_release(s);
