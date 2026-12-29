@@ -988,7 +988,7 @@ BRIDGE(b_IODisplayCreateInfoDictionary)
     put_int(dict, CFSTR("DisplaySerialNumber"), 0);
     if (!(A(c, 1) & 0x400)) {
         @autoreleasepool {
-            NSString *name = [[NSScreen mainScreen] localizedName];
+            NSString *name = [[[NSScreen screens] firstObject] localizedName];
             if (![name length]) name = @"Display";
             CFDictionarySetValue(dict, CFSTR("DisplayProductName"), (CFDictionaryRef) @{@"en_US" : name});
         }

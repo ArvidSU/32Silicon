@@ -198,7 +198,7 @@ static void mode_changed(void *unused)
         NSView *full = state && state->full ? state->content : nil;
         s32_mode_window_leave(window);
         if (full && s32_display_mode_switched()) s32_mode_window_fill(window, full);
-        else if (full) set_frame(window, [[window screen] ?: [NSScreen mainScreen] frame]);
+        else if (full) set_frame(window, [[window screen] ?: [[NSScreen screens] firstObject] frame]);
         else s32_mode_window_follow(window);
     }
 }
