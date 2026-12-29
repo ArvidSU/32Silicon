@@ -168,12 +168,15 @@ games: arm64 runtime
 # test: this change on Apple silicon; check: before every push; test-all: before a release
 AGAINST := $(if $(wildcard $(PUBLISHED)),--against $(PUBLISHED))
 test: arm64 guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py $(AGAINST)
 
 check: both guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py --both $(AGAINST)
 
 test-all: both guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py --all-backends $(AGAINST)
 
 app:

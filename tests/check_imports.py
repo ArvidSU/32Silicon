@@ -7,7 +7,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGRAMS = ['public_constants', 'appkit_constants', 'carbon_string_constants', 'graphics_string_constants', 'qtkit_constants',
-            'openal_alut']
+            'carbon_pi', 'openal_alut']
 
 wrong = 0
 for name in PROGRAMS:
