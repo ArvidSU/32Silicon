@@ -206,6 +206,7 @@ struct cgl_ctx {
     NSOpenGLContext *ns;
     S32GLView *view;
     int view_live;
+    int borrowed; /* ns is the program's object, which clears its drawable when the program lets go of it */
     NSWindow *window;
     void *user;
     void *mgl;
@@ -849,7 +850,9 @@ static void view_release(struct cgl_ctx *ctx)
     NSOpenGLContext *ns = ctx->ns;
     S32GLView *view = ctx->view;
     NSWindow *window = ctx->window;
+    int borrowed = ctx->borrowed;
     ctx->ns = nil;
+    ctx->borrowed = 0;
     ctx->view = nil;
     ctx->view_live = 0;
     ctx->window = nil;
@@ -857,7 +860,7 @@ static void view_release(struct cgl_ctx *ctx)
         clearing_own_view = 1;
         [ns clearDrawable];
         clearing_own_view = 0;
-        [ns release];
+        if (!borrowed) [ns release];
         NSWindow *shown = [view window];
         [view removeFromSuperview];
         [view release];
@@ -921,7 +924,11 @@ static void place_view(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fi
 #endif
     vdf_release(ctx);
     ctx->kind = DRAWABLE_VIEW;
-    if (!ctx->ns) ctx->ns = [[NSOpenGLContext alloc] initWithCGLContextObj:ctx->host];
+    if (!ctx->ns) {
+        ctx->ns = [[NSOpenGLContext alloc] initWithCGLContextObj:ctx->host];
+        ctx->borrowed = handle_existing(ctx->ns) != 0;
+        if (ctx->borrowed) [ctx->ns release];
+    }
     if (!ctx->view) {
         ctx->view = [[S32GLView alloc] initWithFrame:frame];
         [ctx->view setWantsBestResolutionOpenGLSurface:NO];

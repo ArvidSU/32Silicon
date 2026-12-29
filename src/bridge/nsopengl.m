@@ -71,9 +71,15 @@ static id replacement_init_format(id self, SEL _cmd, NSOpenGLPixelFormat *format
     return refresh_handle(result);
 }
 
+/* AppKit gives back the context it already has for cgl and drops the new one, whose drawable is not its to clear. */
+static __thread int adopting;
+
 static id replacement_init_cgl(id self, SEL _cmd, void *cgl)
 {
-    return refresh_handle(original_init_cgl(self, _cmd, cgl));
+    ++adopting;
+    id result = original_init_cgl(self, _cmd, cgl);
+    --adopting;
+    return refresh_handle(result);
 }
 
 static void (*original_flush)(id, SEL);
@@ -294,7 +300,7 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
             default_resolution(view);
             original_set_view(self, _cmd, view);
             note_drawn_view(self, before, view);
-            watch_view(self, view);
+            watch_view(self, s32_cgl_is_fullscreen([(NSOpenGLContext *)self CGLContextObj]) ? nil : view);
             note_view_size(self, view);
         });
         return;
@@ -346,6 +352,7 @@ static void replacement_make_current(id self, SEL _cmd)
 
 static void replacement_clear_drawable(id self, SEL _cmd)
 {
+    if (adopting) return;
     s32_gl_changed();
     objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
     s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], nil);
