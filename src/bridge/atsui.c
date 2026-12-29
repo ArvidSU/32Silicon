@@ -967,6 +967,30 @@ BRIDGE(b_ATSUGetUnjustifiedBounds)
     R32(c, noErr);
 }
 
+static float guest_float(uint32_t at)
+{
+    float v;
+    uint32_t w = gr32(at);
+    memcpy(&v, &w, 4);
+    return v;
+}
+
+static CGRect glyphs_box(uint32_t array)
+{
+    CGRect box = CGRectNull;
+    for (uint32_t k = 0, count = gr32(array + 4); k < count; ++k) {
+        uint32_t entry = array + 8 + 28 * k;
+        CGGlyph glyph = gr16(entry);
+        struct look look;
+        atsu_style_look(gr32(entry + 12), &look);
+        if (!look.font) continue;
+        CGRect r = CTFontGetBoundingRectsForGlyphs(look.font, kCTFontOrientationHorizontal, &glyph, NULL, 1);
+        CFRelease(look.font);
+        if (!CGRectIsEmpty(r)) box = CGRectUnion(box, CGRectOffset(r, guest_float(entry + 20), -guest_float(entry + 16)));
+    }
+    return CGRectIsNull(box) ? CGRectZero : box;
+}
+
 BRIDGE(b_ATSUMeasureTextImage)
 {
     static const CGFloat black[4] = {0, 0, 0, 1};
@@ -979,7 +1003,10 @@ BRIDGE(b_ATSUMeasureTextImage)
         R32(c, (uint32_t)(err ? err : paramErr));
         return;
     }
-    CGRect box = atsu_image_box(line, &p, 0);
+    uint32_t own = count ? atsu_changed_glyphs(A(c, 0), start, count) : 0;
+    CGRect box = own ? CGRectApplyAffineTransform(CGRectOffset(glyphs_box(own), p.flush, 0), CGAffineTransformMakeRotation(p.angle))
+                     : atsu_image_box(line, &p, 0);
+    gfree(own);
     double x = atsu_fixed_value(A(c, 3)), y = atsu_fixed_value(A(c, 4));
     if (A(c, 5)) {
         int16_t r[4] = {0, 0, 0, 0};
@@ -1371,11 +1398,7 @@ static uint32_t draw_glyphs(uint32_t array, double ox, double oy)
         uint32_t entry = array + 8 + 28 * k;
         CGGlyph glyph = gr16(entry);
         uint32_t style = gr32(entry + 12);
-        float dy, ix;
-        uint32_t w = gr32(entry + 16);
-        memcpy(&dy, &w, 4);
-        w = gr32(entry + 20);
-        memcpy(&ix, &w, 4);
+        float dy = guest_float(entry + 16), ix = guest_float(entry + 20);
         struct look look;
         atsu_style_look(style, &look);
         if (!look.font) continue;
