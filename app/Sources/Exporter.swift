@@ -50,8 +50,10 @@ enum Exporter {
             try Guest.writeImage(from: package.main, treatment: treatment,
                                  to: guest.appendingPathComponent("Contents/MacOS/\(guestName)"), progress: progress)
         }
-        try Guest.wrapPrograms(in: guest, progress: progress)
-        try Guest.wrapHelpers(in: guest, progress: progress)
+        let wrapped = try Guest.wrapPrograms(in: guest, progress: progress) + Guest.wrapHelpers(in: guest, progress: progress)
+        if wrapped > 0 {
+            try Guest.keepSignedFiles(of: package.main, in: guest.appendingPathComponent("Contents"), programs: "../../../../../MacOS")
+        }
 
         progress("Adding the 32Silicon runtime…")
         let launcherName = output.deletingPathExtension().lastPathComponent

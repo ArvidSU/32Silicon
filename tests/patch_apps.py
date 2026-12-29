@@ -1,6 +1,7 @@
 """Run after tests/build_guest.py and tools/build_app.py. Scans, patches, runs and restores made-up Steam games in a
 temporary folder: loose programs beside libraries, damaged frameworks, and helpers that a shell starts."""
 import concurrent.futures
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -13,6 +14,7 @@ import build_guest
 
 ROOT = Path(build_guest.ROOT)
 TOOL = os.environ.get('S32_APP_TOOL') or ROOT / 'build/32Silicon.app/Contents/MacOS/32Silicon'
+RUNTIME = ROOT / 'build/arm64/32silicon'
 
 HELLO = r'''#include <stdio.h>
 extern int answer(void);
@@ -537,13 +539,29 @@ SIGNED = r'''#include <CoreFoundation/CoreFoundation.h>
 extern int SecCodeCopySelf(uint32_t, CFTypeRef *);
 extern int SecCodeCheckValidity(CFTypeRef, uint32_t, CFTypeRef);
 extern int SecRequirementCreateWithString(CFStringRef, uint32_t, CFTypeRef *);
+extern int SecStaticCodeCreateWithPath(CFURLRef, uint32_t, CFTypeRef *);
+extern int SecStaticCodeCheckValidity(CFTypeRef, uint32_t, CFTypeRef);
+extern int SecCodeCopyGuestWithAttributes(CFTypeRef, CFDictionaryRef, uint32_t, CFTypeRef *);
+extern const CFStringRef kSecGuestAttributePid;
+#include <unistd.h>
 int main(void)
 {
-    CFTypeRef code = NULL, mine = NULL, other = NULL;
+    CFTypeRef code = NULL, mine = NULL, other = NULL, bundle = NULL, process = NULL;
     SecCodeCopySelf(0, &code);
     SecRequirementCreateWithString(CFSTR("identifier example.s32.Signed"), 0, &mine);
     SecRequirementCreateWithString(CFSTR("identifier example.s32.other"), 0, &other);
     printf("%d %d %d\n", SecCodeCheckValidity(code, 0, NULL), SecCodeCheckValidity(code, 0, mine), SecCodeCheckValidity(code, 0, other));
+    int pid = getpid();
+    CFNumberRef number = CFNumberCreate(NULL, kCFNumberIntType, &pid);
+    CFDictionaryRef attributes = CFDictionaryCreate(NULL, (const void **)&kSecGuestAttributePid, (const void **)&number, 1,
+                                                    &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    SecStaticCodeCreateWithPath(CFBundleCopyBundleURL(CFBundleGetMainBundle()), 0, &bundle);
+    SecCodeCopyGuestWithAttributes(NULL, attributes, 0, &process);
+    printf("%d %d\n", SecCodeCheckValidity(process, 0, mine), SecCodeCheckValidity(process, 0, other));
+    enum { WITHOUT_RESOURCES = 1 << 2, NESTED = 1 << 3, STRICT = 1 << 4 };
+    printf("bundle %d %d, strict %d, nested %d, without resources %d\n", SecStaticCodeCheckValidity(bundle, 0, mine),
+           SecStaticCodeCheckValidity(bundle, 0, other), SecStaticCodeCheckValidity(bundle, STRICT, mine),
+           SecStaticCodeCheckValidity(bundle, NESTED, NULL), SecStaticCodeCheckValidity(bundle, WITHOUT_RESOURCES, mine));
     return 0;
 }
 '''
@@ -552,15 +570,48 @@ int main(void)
 def check_signed(shop):
     """a program that asks for its own signature hears about the original one, and only as long as nobody changed that"""
     program = shop.build('signed', SIGNED, room='400')
-    contents = shop.app('Signed', program)
-    subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
-    exported = shop.root / 'Exported signed.app'
-    shop.run(TOOL, '--export', contents.parent, exported)
-    if (said := shop.run(exported / 'Contents/MacOS/Exported signed')) != '0 0 -67050\n':
-        raise SystemExit(f'the exported signed app says {said}')
-    shop.run(TOOL, '--patch', contents.parent)
-    if (said := shop.run(contents / 'MacOS/Game')) != '0 0 -67050\n':
-        raise SystemExit(f'the patched signed app says {said}')
+    process = '0 0 -67050\n0 -67050\n'
+    right = process + 'bundle 0 -67050, strict 0, nested 0, without resources 0\n'
+    changed = process + 'bundle -67054 -67050, strict -67054, nested -67054, without resources 0\n'
+    helper = shop.build('helper', 'int main(void) { return 0; }\n')
+
+    def sign(code):
+        subprocess.run(['codesign', '--force', '--sign', '-', code], check=True, capture_output=True)
+
+    def ask(what, game, files):
+        for text, expected in (('one', right), ('two', changed), ('one', right)):
+            (files / 'Resources/level.txt').write_text(text)
+            if (said := shop.run(game)) != expected:
+                raise SystemExit(f'{what} says {said} with level {text}')
+
+    def signed_app():
+        contents = shop.app('Signed', program)
+        (contents / 'Resources').mkdir()
+        (contents / 'Resources/level.txt').write_text('one')
+        return contents
+
+    for more in ('nothing', 'a program', 'an app', 'an app among its resources'):
+        contents = shop.common / more / 'Signed.app/Contents'
+        signed_app().parent.parent.rename(shop.common / more)
+        inner = None
+        if more == 'a program':
+            shutil.copy2(helper, contents / 'MacOS/Helper')
+            sign(contents / 'MacOS/Helper')
+        if more.startswith('an app'):
+            inner = 'Helpers' if more == 'an app' else 'Resources'
+            (contents / inner).mkdir(exist_ok=True)
+            inner += '/Inner.app/Contents'
+            signed_app().parent.rename((contents / inner).parent)
+            sign((contents / inner).parent)
+        sign(contents.parent)
+        exported = shop.root / f'Exported signed with {more}.app'
+        shop.run(TOOL, '--export', contents.parent, exported)
+        shop.run(TOOL, '--patch', contents.parent)
+        guest = exported / 'Contents/SharedSupport/32Silicon/Guest/Signed.app/Contents'
+        ask(f'the exported signed app with {more}', exported / 'Contents/MacOS' / exported.stem, guest)
+        ask(f'the patched signed app with {more}', contents / 'MacOS/Game', contents)
+        for files in (guest, contents) if inner else ():
+            ask(f'{inner} in {files}', files / inner / 'MacOS/Game', files / inner)
     image = contents / 'SharedSupport/32Silicon/Game'
     code = bytearray(image.read_bytes())
     at = code.index(b'identifier example.s32.other')
@@ -638,8 +689,28 @@ def check_python(shop):
     print('Python passed')
 
 
+CONSTANTS = r'''#include <CoreServices/CoreServices.h>
+#include <mach-o/dyld.h>
+#include <stdio.h>
+int main(void)
+{
+    printf("%.0f %d %d\n", kCFAbsoluteTimeIntervalSince1904, _dyld_present(), kCFStreamSSLLevel != NULL);
+    return 0;
+}
+'''
+
+
+def check_missing_names(shop):
+    """--check must not call constants missing that a program finds when it runs"""
+    program = shop.build('constants', CONSTANTS)
+    report = json.loads(shop.run(RUNTIME, '--check', program))
+    if report['missing'] or shop.run(RUNTIME, program) != '3061152000 1 1\n':
+        raise SystemExit(f'the check calls {[m["name"] for m in report["missing"]]} missing')
+    print('names that the check calls missing passed')
+
+
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_log, check_signed, check_release, check_started_by_another, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_log, check_signed, check_release, check_started_by_another, check_full_header, check_frameworks, check_python, check_missing_names]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

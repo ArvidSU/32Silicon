@@ -20,12 +20,13 @@ uint64_t s32_sleep_ask(uint64_t left)
     return ask ? ask : 1;
 }
 
-void s32_sleep_took(uint64_t asked, uint64_t took)
+/* Noted for the length that was left, which is where the next sleep looks: 16.7 ms, a 60th of a second, is close to a power of two. */
+void s32_sleep_took(uint64_t left, uint64_t asked, uint64_t took)
 {
     if (asked < 50000 || took < asked) return;
     uint64_t seen = (took - asked) * 1024 / asked;
     if (seen > 512) seen = 512;
-    _Atomic uint32_t *known = &stretch[bucket(took)];
+    _Atomic uint32_t *known = &stretch[bucket(left)];
     uint32_t was = atomic_load_explicit(known, memory_order_relaxed), less = was - was / 64;
     if (!seen) seen = 1;
     atomic_store_explicit(known, seen > less ? (uint32_t)seen : less ? less : 1, memory_order_relaxed);
@@ -50,7 +51,7 @@ int s32_sleep(uint64_t ns, uint64_t *left)
             if (left && until > then) *left = until - then;
             return r;
         }
-        s32_sleep_took(ask, then - now);
+        s32_sleep_took(rest, ask, then - now);
         now = then;
     } while (now < until);
     return 0;

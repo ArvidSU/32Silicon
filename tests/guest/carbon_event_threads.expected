@@ -1,0 +1,15 @@
+main thread: main loop 1, main queue 1
+second thread: main loop 0, main queue 0, same again 1 1
+run loop 1
+post to the main queue 0, again -9860
+in main 1, in ours 0
+nothing for the second thread -9875 0
+main thread gets 0 1
+woken by an event 0 2
+timer on this thread 3 times, -9876
+time over -9875
+ended by the main thread -9876
+left over 1
+flushed 0
+nothing left -9875
+from four threads 8000

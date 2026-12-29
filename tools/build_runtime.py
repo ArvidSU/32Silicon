@@ -189,8 +189,11 @@ def openssl_parts(version, part):
 
 
 def openssl_sources(version, part):
-    return [s for folder in openssl_parts(version, part) if os.path.basename(folder) not in OPENSSL_LEFT_OUT
-            for s in openssl_makefile(folder, 'LIBSRC') if os.path.basename(s) != 'ec2_smpt.c']
+    sources = [s for folder in openssl_parts(version, part) if os.path.basename(folder) not in OPENSSL_LEFT_OUT
+               for s in openssl_makefile(folder, 'LIBSRC') if os.path.basename(s) != 'ec2_smpt.c']
+    if (version, part) == ('0.9.7', 'crypto'):
+        sources = [s for s in sources if os.path.basename(s) != 'c_alld.c'] + [os.path.join(OPENSSL_CONFIG, 'add_digests_097.c')]
+    return sources
 
 
 def openssl_headers(version):

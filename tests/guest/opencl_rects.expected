@@ -1,0 +1,6 @@
+part 1 0 size 1024 offset 4096 parent 1 read 0 right 1
+outside 0 -30
+read a rectangle 0 24
+write one 0 copy it 0 read 0 24 untouched 1
+event 1 0 waits 1 set 0 done 0
+destructor 0 called 1

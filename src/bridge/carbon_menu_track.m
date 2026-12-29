@@ -1127,8 +1127,9 @@ void carbon_menu_idle(void)
 void carbon_menu_draw_bar(void)
 {
     struct menu *root = menu_root();
-    root->bar_invalid = 0;
-    menu_host_refresh_bar();
+    root->bar_invalid = !pthread_main_np();
+    if (root->bar_invalid) carbon_wake_main();
+    else menu_host_refresh_bar();
 }
 
 BRIDGE(b_DrawMenuBar) { carbon_menu_draw_bar(); }

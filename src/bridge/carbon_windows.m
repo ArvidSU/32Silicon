@@ -213,6 +213,15 @@ static int host_fullscreen(struct cwindow *w)
     return ([w->ns styleMask] & NSWindowStyleMaskFullScreen) != 0;
 }
 
+static void allow_full_screen(struct cwindow *w)
+{
+    NSWindowCollectionBehavior full = NSWindowCollectionBehaviorFullScreenPrimary | NSWindowCollectionBehaviorFullScreenAuxiliary;
+    NSWindowCollectionBehavior now = [w->ns collectionBehavior] & ~(full | NSWindowCollectionBehaviorFullScreenNone);
+    if (w->attributes >> 44 & 1) now |= NSWindowCollectionBehaviorFullScreenPrimary;
+    else if (w->attributes >> 45 & 1) now |= NSWindowCollectionBehaviorFullScreenAuxiliary;
+    [w->ns setCollectionBehavior:now];
+}
+
 static void update_views_geometry(struct cwindow *w) { carbon_views_geometry(w); }
 
 static char shadow_hidden_key;
@@ -1155,6 +1164,15 @@ void carbon_window_inval_local(struct cwindow *w, const struct qrgn *local)
     wm_rgn_free(copy);
 }
 
+int carbon_windows_need_present(void)
+{
+    for (struct cwindow *w = window_list; w; w = w->next) {
+        if (w->disposed) continue;
+        if (w->dirty || (w->visible && w->root_view && ctl_needs_display(w->root_view))) return 1;
+    }
+    return 0;
+}
+
 void carbon_present_dirty(void)
 {
     for (struct cwindow *w = window_list; w; w = w->next) {
@@ -1800,7 +1818,7 @@ static struct cwindow *create_window(uint32_t window_class, uint64_t attributes,
     w->ns = ns;
     [ns setAppearance:[NSAppearance appearanceNamed:NSAppearanceNameAqua]];
     [w->ns setReleasedWhenClosed:NO];
-    [w->ns setCollectionBehavior:NSWindowCollectionBehaviorFullScreenNone];
+    allow_full_screen(w);
     [w->ns setDelegate:delegate];
     [w->ns setAcceptsMouseMovedEvents:YES];
     if (window_class == kFloatingWindowClass || window_class == kUtilityWindowClass) [w->ns setLevel:NSFloatingWindowLevel];
@@ -1877,6 +1895,7 @@ static void window_teardown(struct hiobject *o)
     struct cwindow *next = activatable_after(w);
     carbon_queue_forget_window(ref, 0);
     w->disposed = 1;
+    carbon_modal_window_gone(ref);
     if (w->group) group_remove(w->group, w);
     w->group = NULL;
     unlink_window(w);
@@ -5286,6 +5305,12 @@ static void host_bounds_changed(struct cwindow *w, uint32_t user)
     if (carbon_window(ref)) carbon_window_notify(w);
 }
 
+static void full_screen_step(NSWindow *window, uint32_t kind)
+{
+    struct cwindow *w = carbon_window_for_ns(window);
+    if (w) carbon_send_window_event(w->ref, kind);
+}
+
 @implementation S32CarbonDelegate
 - (NSMenu *)applicationDockMenu:(NSApplication *)sender
 {
@@ -5297,13 +5322,32 @@ static void host_bounds_changed(struct cwindow *w, uint32_t user)
     if (w) carbon_post_window_event(w->ref, kEventWindowClose);
     return NO;
 }
+- (NSSize)window:(NSWindow *)window willUseFullScreenContentSize:(NSSize)proposed
+{
+    struct cwindow *w = carbon_window_for_ns(window);
+    if (!w) return proposed;
+    float size[2] = {(float)proposed.width, (float)proposed.height};
+    uint32_t event = carbon_event_create(kEventClassWindow, kEventWindowGetFullScreenContentSize, nil), ref = w->ref;
+    carbon_event_set_param(event, kEventParamDirectObject, typeWindowRef, 4, &ref);
+    carbon_event_set_param(event, kEventParamDimensions, typeHISize, 8, size);
+    if (carbon_send(event, w->target, 0) == noErr) carbon_event_get_param(event, kEventParamDimensions, typeHISize, 8, size);
+    carbon_event_release(event);
+    return size[0] >= 1 && size[1] >= 1 ? NSMakeSize(size[0], size[1]) : proposed;
+}
+- (void)windowWillEnterFullScreen:(NSNotification *)note { full_screen_step([note object], kEventWindowFullScreenEnterStarted); }
+- (void)windowWillExitFullScreen:(NSNotification *)note { full_screen_step([note object], kEventWindowFullScreenExitStarted); }
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)window { full_screen_step(window, kEventWindowFullScreenExitCompleted); }
 - (void)windowDidEnterFullScreen:(NSNotification *)note
 {
-    if (carbon_window_for_ns([note object])) [(S32CarbonWindow *)[note object] takeKeysBack];
+    if (!carbon_window_for_ns([note object])) return;
+    [(S32CarbonWindow *)[note object] takeKeysBack];
+    full_screen_step([note object], kEventWindowFullScreenEnterCompleted);
 }
 - (void)windowDidExitFullScreen:(NSNotification *)note
 {
-    if (carbon_window_for_ns([note object])) [(S32CarbonWindow *)[note object] takeKeysBack];
+    if (!carbon_window_for_ns([note object])) return;
+    [(S32CarbonWindow *)[note object] takeKeysBack];
+    full_screen_step([note object], kEventWindowFullScreenExitCompleted);
 }
 - (void)windowDidBecomeKey:(NSNotification *)note
 {
@@ -5444,6 +5488,8 @@ static int valid_class(uint32_t window_class)
     }
 }
 
+enum { BIT_FULL_SCREEN_PRIMARY = 45, BIT_FULL_SCREEN_AUXILIARY = 46 }; /* Mac OS X 10.7 */
+
 static const int general_bits[] = {13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 32, 33, 34, 36};
 static const int defined_bits[] = {1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 28};
 
@@ -5458,7 +5504,8 @@ static uint64_t available_attributes(uint32_t window_class)
     if (doc || movable_modal || floating || utility || window_class == kSheetWindowClass || window_class == kDrawerWindowClass)
         a |= ATTR(kHIWindowBitResizable);
     if (floating || utility) a |= ATTR(kHIWindowBitSideTitlebar);
-    if (doc) a |= ATTR(kHIWindowBitUnifiedTitleAndToolbar) | ATTR(kHIWindowBitInWindowMenu);
+    if (doc) a |= ATTR(kHIWindowBitUnifiedTitleAndToolbar) | ATTR(kHIWindowBitInWindowMenu) | ATTR(BIT_FULL_SCREEN_PRIMARY);
+    if (floating || utility) a |= ATTR(BIT_FULL_SCREEN_AUXILIARY);
     if (doc || floating || utility) a |= ATTR(kHIWindowBitToolbarButton);
     if (doc || floating || utility || movable_modal)
         a |= ATTR(kHIWindowBitTextured) | ATTR(kHIWindowBitTexturedSquareCorners) | ATTR(kHIWindowBitNoTexturedContentSeparator);
@@ -5551,6 +5598,7 @@ int32_t carbon_change_attributes(struct cwindow *w, uint64_t set, uint64_t clear
     if ((set & kWindowStandardHandlerAttribute) && !(before & kWindowStandardHandlerAttribute)) w->standard = 1;
     if ((clear & kWindowStandardHandlerAttribute) && (before & kWindowStandardHandlerAttribute)) w->standard = 0;
     restyle(w);
+    if ((w->attributes ^ before) & (ATTR(BIT_FULL_SCREEN_PRIMARY) | ATTR(BIT_FULL_SCREEN_AUXILIARY))) allow_full_screen(w);
     if (!s32_headless()) [w->ns setIgnoresMouseEvents:(w->attributes & kWindowIgnoreClicksAttribute) != 0];
     w->features = features_for(w) | (w->features & ~features_for(w));
     carbon_send_window_event(w->ref, kEventWindowAttributesChanged);
@@ -5593,6 +5641,27 @@ BRIDGE(b_HIWindowTestAttribute)
     struct cwindow *w = carbon_window(A(c, 0));
     int32_t bit = (int32_t)A(c, 1);
     R32(c, w && bit > 0 && bit <= 64 && (w->attributes & ATTR(bit)) != 0);
+}
+
+BRIDGE(b_HIWindowToggleFullScreen)
+{
+    struct cwindow *w = carbon_window(A(c, 0));
+    if (!w || !w->ns) {
+        R32(c, (uint32_t)errInvalidWindowRef);
+        return;
+    }
+    if (!host_fullscreen(w) && !(w->attributes & ATTR(BIT_FULL_SCREEN_PRIMARY))) {
+        R32(c, (uint32_t)paramErr);
+        return;
+    }
+    [w->ns toggleFullScreen:nil];
+    R32(c, noErr);
+}
+
+BRIDGE(b_HIWindowIsFullScreen)
+{
+    struct cwindow *w = carbon_window(A(c, 0));
+    R32(c, w && w->ns && host_fullscreen(w));
 }
 
 BRIDGE(b_GetWindowFeatures)
@@ -9504,6 +9573,7 @@ ON_MAIN(b_HIWindowChangeClass)
 ON_MAIN(b_HIWindowConstrain)
 ON_MAIN(b_HIWindowCreate)
 ON_MAIN(b_HIWindowSetBounds)
+ON_MAIN(b_HIWindowToggleFullScreen)
 ON_MAIN(b_HideFloatingWindows)
 ON_MAIN(b_HideSheetWindow)
 ON_MAIN(b_HideWindow)
@@ -9639,6 +9709,8 @@ static const struct bridge_def defs[] = {
     BFN("_ScrollWindowRect", b_ScrollWindowRect),
     BFN("_ScrollWindowRegion", b_ScrollWindowRegion),
     BFN("_HIWindowFlush", b_HIWindowFlush),
+    BFN("_HIWindowIsFullScreen", b_HIWindowIsFullScreen),
+    BFN("_HIWindowToggleFullScreen", b_HIWindowToggleFullScreen_main),
     BFN("_DisableScreenUpdates", b_DisableScreenUpdates),
     BFN("_EnableScreenUpdates", b_EnableScreenUpdates),
     BFN("_SetWindowPic", b_SetWindowPic),

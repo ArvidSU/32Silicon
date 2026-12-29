@@ -378,6 +378,14 @@ BRIDGE(b_clFinish) { R32(c, (uint32_t)CL(clFinish)(OBJECT(c, 0))); }
 
 BRIDGE(b_clCreateBuffer) { CREATED(c, 5, CL(clCreateBuffer)(OBJECT(c, 0), AQ(c, 1), A(c, 3), gp(A(c, 4)), &error)); }
 
+BRIDGE(b_clCreateSubBuffer)
+{
+    cl_buffer_region region;
+    uint32_t from = A(c, 4);
+    if (from) region = (cl_buffer_region){gr32(from), gr32(from + 4)};
+    CREATED(c, 5, CL(clCreateSubBuffer)(OBJECT(c, 0), AQ(c, 1), A(c, 3), from ? &region : NULL, &error));
+}
+
 BRIDGE(b_clCreateImage2D)
 {
     CREATED(c, 8, CL(clCreateImage2D)(OBJECT(c, 0), AQ(c, 1), gp(A(c, 3)), A(c, 4), A(c, 5), A(c, 6), gp(A(c, 7)), &error));
@@ -411,6 +419,17 @@ BRIDGE(b_clSetMemObjectDestructorAPPLE)
     if (error) free(n);
     R32(c, (uint32_t)error);
 }
+
+BRIDGE(b_clSetMemObjectDestructorCallback)
+{
+    struct notice *n = notice(A(c, 1), A(c, 2), A(c, 0));
+    cl_int error = n ? CL(clSetMemObjectDestructorCallback)(OBJECT(c, 0), memory_gone, n) : CL_INVALID_VALUE;
+    if (error) free(n);
+    R32(c, (uint32_t)error);
+}
+
+BRIDGE(b_clCreateUserEvent) { CREATED(c, 1, CL(clCreateUserEvent)(OBJECT(c, 0), &error)); }
+BRIDGE(b_clSetUserEventStatus) { R32(c, (uint32_t)CL(clSetUserEventStatus)(OBJECT(c, 0), (cl_int)A(c, 1))); }
 
 static void event_reached(cl_event event, cl_int status, void *user)
 {
@@ -543,6 +562,33 @@ BRIDGE(b_clEnqueueCopyBuffer)
     struct waits w;
     waits_in(&w, c, 6);
     R32(c, waits_done(&w, CL(clEnqueueCopyBuffer)(OBJECT(c, 0), OBJECT(c, 1), OBJECT(c, 2), A(c, 3), A(c, 4), A(c, 5), WAITS(&w))));
+}
+
+BRIDGE(b_clEnqueueReadBufferRect)
+{
+    struct waits w;
+    size_t origin[3], host[3], region[3];
+    waits_in(&w, c, 11);
+    R32(c, waits_done(&w, CL(clEnqueueReadBufferRect)(OBJECT(c, 0), OBJECT(c, 1), A(c, 2), sizes_in(A(c, 3), 3, origin), sizes_in(A(c, 4), 3, host),
+                                                      sizes_in(A(c, 5), 3, region), A(c, 6), A(c, 7), A(c, 8), A(c, 9), gp(A(c, 10)), WAITS(&w))));
+}
+
+BRIDGE(b_clEnqueueWriteBufferRect)
+{
+    struct waits w;
+    size_t origin[3], host[3], region[3];
+    waits_in(&w, c, 11);
+    R32(c, waits_done(&w, CL(clEnqueueWriteBufferRect)(OBJECT(c, 0), OBJECT(c, 1), A(c, 2), sizes_in(A(c, 3), 3, origin), sizes_in(A(c, 4), 3, host),
+                                                       sizes_in(A(c, 5), 3, region), A(c, 6), A(c, 7), A(c, 8), A(c, 9), gp(A(c, 10)), WAITS(&w))));
+}
+
+BRIDGE(b_clEnqueueCopyBufferRect)
+{
+    struct waits w;
+    size_t from[3], to[3], region[3];
+    waits_in(&w, c, 10);
+    R32(c, waits_done(&w, CL(clEnqueueCopyBufferRect)(OBJECT(c, 0), OBJECT(c, 1), OBJECT(c, 2), sizes_in(A(c, 3), 3, from), sizes_in(A(c, 4), 3, to),
+                                                      sizes_in(A(c, 5), 3, region), A(c, 6), A(c, 7), A(c, 8), A(c, 9), WAITS(&w))));
 }
 
 BRIDGE(b_clEnqueueReadImage)
@@ -838,6 +884,9 @@ static const struct bridge_def defs[] = {
     E(clReleaseKernel), E(clReleaseMemObject), E(clReleaseProgram), E(clReleaseSampler), E(clRetainCommandQueue), E(clRetainContext),
     E(clRetainEvent), E(clRetainKernel), E(clRetainMemObject), E(clRetainProgram), E(clRetainSampler), E(clSetCommandQueueProperty),
     E(clSetEventCallback), E(clSetKernelArg), E(clSetMemObjectDestructorAPPLE), E(clUnloadCompiler), E(clWaitForEvents),
+    /* OpenCL 1.1, in Mac OS X 10.7 */
+    E(clCreateSubBuffer), E(clCreateUserEvent), E(clEnqueueCopyBufferRect), E(clEnqueueReadBufferRect), E(clEnqueueWriteBufferRect),
+    E(clSetMemObjectDestructorCallback), E(clSetUserEventStatus),
 };
 
 void bridge_opencl_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }

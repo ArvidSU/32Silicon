@@ -324,7 +324,7 @@ static int timed_wait(pthread_cond_t *cond, pthread_mutex_t *mutex, uint64_t lef
         int r = pthread_cond_timedwait_relative_np(cond, mutex, &t);
         if (r != ETIMEDOUT) return r;
         uint64_t then = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
-        s32_sleep_took(ask, then - now);
+        s32_sleep_took(rest, ask, then - now);
         now = then;
         if (now >= until) return r;
     }

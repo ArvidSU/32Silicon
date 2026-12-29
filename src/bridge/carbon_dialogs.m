@@ -2627,12 +2627,34 @@ uint32_t dlg_text_te(uint32_t window)
 
 int dlg_exists(uint32_t window) { return dlg_of(window) != NULL; }
 
+/* not from a cooperative thread: the main one waits for its turn then */
+#define ALERT_ON_MAIN(name) \
+    static void name##_main(struct gcall *c) \
+    { \
+        if (s32_cooperative_thread()) name(c); \
+        else s32_bridge_on_main(c, name); \
+    }
+
+ALERT_ON_MAIN(b_NewDialog)
+ALERT_ON_MAIN(b_NewFeaturesDialog)
+ALERT_ON_MAIN(b_GetNewDialog)
+ALERT_ON_MAIN(b_DisposeDialog)
+ALERT_ON_MAIN(b_ModalDialog)
+ALERT_ON_MAIN(b_Alert)
+ALERT_ON_MAIN(b_StopAlert)
+ALERT_ON_MAIN(b_NoteAlert)
+ALERT_ON_MAIN(b_CautionAlert)
+ALERT_ON_MAIN(b_CreateStandardAlert)
+ALERT_ON_MAIN(b_RunStandardAlert)
+ALERT_ON_MAIN(b_StandardAlert)
+ALERT_ON_MAIN(b_CreateStandardSheet)
+
 static const struct bridge_def defs[] = {
-    BFN("_NewDialog", b_NewDialog),
-    BFN("_NewColorDialog", b_NewDialog),
-    BFN("_NewFeaturesDialog", b_NewFeaturesDialog),
-    BFN("_GetNewDialog", b_GetNewDialog),
-    BFN("_DisposeDialog", b_DisposeDialog),
+    BFN("_NewDialog", b_NewDialog_main),
+    BFN("_NewColorDialog", b_NewDialog_main),
+    BFN("_NewFeaturesDialog", b_NewFeaturesDialog_main),
+    BFN("_GetNewDialog", b_GetNewDialog_main),
+    BFN("_DisposeDialog", b_DisposeDialog_main),
     BFN("_GetDialogWindow", b_GetDialogWindow),
     BFN("_GetDialogFromWindow", b_GetDialogFromWindow),
     BFN("_GetDialogPort", b_GetDialogPort),
@@ -2666,7 +2688,7 @@ static const struct bridge_def defs[] = {
     BFN("_AutoSizeDialog", b_AutoSizeDialog),
     BFN("_DrawDialog", b_DrawDialog),
     BFN("_UpdateDialog", b_UpdateDialog),
-    BFN("_ModalDialog", b_ModalDialog),
+    BFN("_ModalDialog", b_ModalDialog_main),
     BFN("_StdFilterProc", b_StdFilterProc),
     BFN("_GetStdFilterProc", b_GetStdFilterProc),
     BFN("_IsDialogEvent", b_IsDialogEvent),
@@ -2680,16 +2702,16 @@ static const struct bridge_def defs[] = {
     BFN("_SetModalDialogEventMask", b_SetModalDialogEventMask),
     BFN("_GetModalDialogEventMask", b_GetModalDialogEventMask),
     BFN("_SetDialogFont", b_SetDialogFont),
-    BFN("_Alert", b_Alert),
-    BFN("_StopAlert", b_StopAlert),
-    BFN("_NoteAlert", b_NoteAlert),
-    BFN("_CautionAlert", b_CautionAlert),
+    BFN("_Alert", b_Alert_main),
+    BFN("_StopAlert", b_StopAlert_main),
+    BFN("_NoteAlert", b_NoteAlert_main),
+    BFN("_CautionAlert", b_CautionAlert_main),
     BFN("_GetAlertStage", b_GetAlertStage),
     BFN("_ResetAlertStage", b_ResetAlertStage),
-    BFN("_CreateStandardAlert", b_CreateStandardAlert),
-    BFN("_RunStandardAlert", b_RunStandardAlert),
-    BFN("_StandardAlert", b_StandardAlert),
-    BFN("_CreateStandardSheet", b_CreateStandardSheet),
+    BFN("_CreateStandardAlert", b_CreateStandardAlert_main),
+    BFN("_RunStandardAlert", b_RunStandardAlert_main),
+    BFN("_StandardAlert", b_StandardAlert_main),
+    BFN("_CreateStandardSheet", b_CreateStandardSheet_main),
     BFN("_CloseStandardSheet", b_CloseStandardSheet),
     BFN("_NewUserItemUPP", bridge_upp_new),
     BFN("_DisposeUserItemUPP", bridge_upp_dispose),

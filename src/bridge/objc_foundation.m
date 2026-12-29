@@ -1827,6 +1827,9 @@ static void headless_toggle_fullscreen(id self, SEL _cmd, id sender)
     objc_setAssociatedObject(self, &key, @(entering), OBJC_ASSOCIATION_RETAIN);
     dispatch_async(dispatch_get_main_queue(), ^{
         NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+        id<NSWindowDelegate> delegate = [(NSWindow *)self delegate];
+        if (entering && [delegate respondsToSelector:@selector(window:willUseFullScreenContentSize:)])
+            [delegate window:self willUseFullScreenContentSize:[[NSScreen mainScreen] frame].size];
         [center postNotificationName:entering ? NSWindowWillEnterFullScreenNotification : NSWindowWillExitFullScreenNotification
                               object:self];
         objc_setAssociatedObject(self, &headless_fullscreen_key, entering ? @YES : nil, OBJC_ASSOCIATION_RETAIN);

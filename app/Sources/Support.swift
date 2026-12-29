@@ -114,12 +114,14 @@ enum Shell {
     }
 
     /// codesign adds a load command to each nested program and library, and writes over the code of one with no room for it.
+    /// What a changed helper app keeps in SharedSupport it only seals.
     private static func hasUnsignableCode(_ bundle: URL) -> Bool {
         for folder in ["MacOS", "Frameworks", "PlugIns", "SharedFrameworks", "Helpers", "XPCServices", "Library"] {
             let directory = bundle.appendingPathComponent("Contents/\(folder)")
             let files = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey])
             while let file = files?.nextObject() as? URL {
                 guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
+                      !file.path.contains("/SharedSupport/32Silicon/"),
                       MachOFile.isMachO(file), let data = try? Data(contentsOf: file, options: .alwaysMapped),
                       let slice = MachOFile.i386Slice(of: data) else { continue }
                 if !MachOFile.hasRoomForSignature(slice) { return true }
