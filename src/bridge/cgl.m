@@ -15,6 +15,7 @@
 #include "../record.h"
 #include "handles.h"
 #include "window.h"
+#include "window_surface.h"
 #include "../log.h"
 
 #include <pthread.h>
@@ -654,8 +655,11 @@ static void metal_place(S32MetalSurface *surface, NSView *parent)
             [parent addSubview:surface->view];
         }
         [surface->view setFrame:frame];
+        s32_window_surface_opengl_changed([parent window]);
     } else {
+        NSWindow *window = [surface->view window];
         [surface->view removeFromSuperview];
+        s32_window_surface_opengl_changed(window);
     }
     pthread_mutex_lock(&lock);
     if (surface->parent == parent) surface->placed = 1;

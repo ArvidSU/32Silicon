@@ -4,12 +4,13 @@
 
 #include "window_surface.h"
 #include "objc_internal.h"
+#include "window.h"
 #include "../gmem.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
 
-enum { STALE_MAX = 32 };
+enum { STALE_MAX = 32, HOLES_MAX = 16 };
 
 /* What a program draws straight into a window, or into a view it locked focus on, not from drawRect:, with Quartz or QuickDraw.
    It covers what the views drew until a view draws there again. */
@@ -27,6 +28,8 @@ enum { STALE_MAX = 32 };
     NSRect stale[STALE_MAX];
     int stale_count;
     _Atomic int waiting; /* painted, and not presented yet */
+    NSRect holes[HOLES_MAX]; /* where OpenGL's surfaces lie, in the content view */
+    int hole_count;
     BOOL under; /* QuickDraw drew beneath an OpenGL surface, so nothing is to show */
 }
 @end
@@ -209,6 +212,42 @@ static BOOL painted(S32WindowSurface *s)
     return NO;
 }
 
+static void find_holes(NSView *view, NSView *content, NSRect *holes, int *count)
+{
+    for (NSView *v in [view subviews]) {
+        if ([v isHidden]) continue;
+        if (!s32_cgl_is_surface_view(v)) find_holes(v, content, holes, count);
+        else if (*count < HOLES_MAX) holes[(*count)++] = [v convertRect:[v bounds] toView:content];
+    }
+}
+
+/* OpenGL's surface lay over the window's buffer. */
+static void cut_holes(S32WindowSurface *s, uint8_t *copy, int width, int height)
+{
+    NSRect holes[HOLES_MAX];
+    int count = 0;
+    if ([NSThread isMainThread]) {
+        find_holes([s->window contentView], [s->window contentView], holes, &count);
+        pthread_mutex_lock(&lock);
+        memcpy(s->holes, holes, sizeof(holes[0]) * (size_t)count);
+        s->hole_count = count;
+    } else {
+        pthread_mutex_lock(&lock);
+        count = s->hole_count;
+        memcpy(holes, s->holes, sizeof(holes[0]) * (size_t)count);
+    }
+    pthread_mutex_unlock(&lock);
+    BOOL flipped = [[s->window contentView] isFlipped];
+    for (int k = 0; k < count; ++k) {
+        NSRect r = NSIntersectionRect(holes[k], NSMakeRect(0, 0, width, height));
+        if (NSIsEmptyRect(r)) continue;
+        int left = (int)floor(NSMinX(r)), across = (int)ceil(NSMaxX(r)) - left;
+        int top = (int)floor(flipped ? NSMinY(r) : height - NSMaxY(r)), end = (int)ceil(flipped ? NSMaxY(r) : height - NSMinY(r));
+        for (int y = MAX(top, 0); y < MIN(end, height); ++y)
+            memset(copy + ((size_t)y * (size_t)width + (size_t)left) * 4, 0, (size_t)MIN(across, width - left) * 4);
+    }
+}
+
 static void present(S32WindowSurface *s)
 {
     atomic_store(&s->waiting, 0);
@@ -228,6 +267,7 @@ static void present(S32WindowSurface *s)
         uint32_t *out = (uint32_t *)(copy + (size_t)y * row);
         for (int x = 0; x < width; ++x) out[x] = in[x] && !(in[x] >> 24) ? in[x] | 0xff000000u : in[x]; /* written to the port with the spare byte 0 */
     }
+    cut_holes(s, copy, width, height);
     CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, copy, row * (size_t)height, release_copy);
     CGColorSpaceRef space = [[s->window colorSpace] CGColorSpace];
     if (space) CGColorSpaceRetain(space);
@@ -313,6 +353,12 @@ static void erase(S32WindowSurface *s, NSRect r)
     int low = MAX((int)NSMinY(r), 0), high = MIN((int)NSMaxY(r), s->height);
     for (int y = low; left < right && y < high; ++y)
         memset(s->pixels + (size_t)(s->height - 1 - y) * (size_t)s->width + left, 0, (size_t)(right - left) * 4);
+}
+
+/* An OpenGL surface came, went or moved. */
+void s32_window_surface_opengl_changed(NSWindow *window)
+{
+    if (s32_window_has_surface(window)) present(surface_of(window));
 }
 
 /* The part of a view that goes away, or that AppKit draws and no drawRect: of the program's announces */
@@ -472,6 +518,13 @@ static void end_focus(void)
     free(f);
 }
 
+static BOOL under_opengl(NSView *view)
+{
+    for (NSView *v in [view subviews])
+        if (s32_cgl_is_surface_view(v) && ![v isHidden] && NSContainsRect([v frame], [view visibleRect])) return YES;
+    return NO;
+}
+
 static void begin_focus(NSView *view, BOOL drawing)
 {
     struct focus *f = calloc(1, sizeof(*f));
@@ -479,7 +532,7 @@ static void begin_focus(NSView *view, BOOL drawing)
     f->view = view;
     f->next = focus;
     focus = f;
-    if (drawing || ![view window] || [view isKindOfClass:[NSOpenGLView class]]) return;
+    if (drawing || ![view window] || [view isKindOfClass:[NSOpenGLView class]] || under_opengl(view)) return;
     f->context = [context_for([view window], view) retain];
     if (!f->context) return;
     f->beneath = [[NSGraphicsContext currentContext] retain];

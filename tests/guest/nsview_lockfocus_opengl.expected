@@ -1,0 +1,8 @@
+painted: red 
+then OpenGL draws there: blue
+painted under OpenGL: blue
+painted beside OpenGL: red 
+still under OpenGL: blue
+painted all over, under OpenGL: blue
+painted all over, beside OpenGL: red 
+OpenGL gone: red 
