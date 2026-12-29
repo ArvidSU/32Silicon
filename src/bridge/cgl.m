@@ -1018,7 +1018,7 @@ static void layout_fullscreen(struct cgl_ctx *ctx)
     }
     run_on_main(^{
         if (!ctx->window) {
-            NSScreen *screen = [NSScreen mainScreen];
+            NSScreen *screen = [[NSScreen screens] firstObject]; /* the main display, where the pointer is mapped */
             NSWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
                                                                       styleMask:NSWindowStyleMaskBorderless
                                                                         backing:NSBackingStoreBuffered

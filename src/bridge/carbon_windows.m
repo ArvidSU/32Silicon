@@ -3213,7 +3213,7 @@ void s32_display_port_present(const uint8_t *pixels, int width, int height, int3
     if (!image) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (!display_window) {
-            NSRect frame = [[NSScreen mainScreen] frame];
+            NSRect frame = [[[NSScreen screens] firstObject] frame];
             display_window = [[NSWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskBorderless
                                                            backing:NSBackingStoreBuffered defer:NO];
             [display_window setBackgroundColor:[NSColor blackColor]];

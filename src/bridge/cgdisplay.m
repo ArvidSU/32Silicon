@@ -473,6 +473,12 @@ BRIDGE(b_CGDisplaySwitchToMode)
 static NSWindow *shield;
 static int shield_on, covered;
 
+/* The screen that stands for the emulated display. [NSScreen mainScreen] is the one with the keyboard focus. */
+static NSRect main_display_frame(void)
+{
+    return [[[NSScreen screens] firstObject] frame];
+}
+
 static void place_shield(void)
 {
     if (!shield_on) return;
@@ -486,7 +492,8 @@ static void place_shield(void)
             game = w;
         }
     }
-    [shield setFrame:[[NSScreen mainScreen] frame] display:NO];
+    [shield setFrame:main_display_frame() display:NO];
+    if (s32_headless()) return;
     [shield setLevel:game ? [game level] : NSNormalWindowLevel];
     if (game) [shield orderWindow:NSWindowBelow relativeTo:[game windowNumber]];
     else [shield orderFront:nil];
@@ -494,7 +501,6 @@ static void place_shield(void)
 
 static void show_shield(int on)
 {
-    if (s32_headless()) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         shield_on = on;
         if (!on) {
@@ -504,7 +510,7 @@ static void show_shield(int on)
         if (!shield) {
             [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidBecomeKeyNotification object:nil
                                                                queue:nil usingBlock:^(NSNotification *n) { place_shield(); }];
-            shield = [[NSWindow alloc] initWithContentRect:[[NSScreen mainScreen] frame]
+            shield = [[NSWindow alloc] initWithContentRect:main_display_frame()
                                                  styleMask:NSWindowStyleMaskBorderless
                                                    backing:NSBackingStoreBuffered
                                                      defer:NO];
