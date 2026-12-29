@@ -26,6 +26,7 @@ uint32_t moved[16], jumped;
     X(cmpl, "cmpl %ecx, %eax") X(cmpw, "cmpw %cx, %ax") X(cmpb, "cmpb %cl, %al")                               \
     X(cmpw_memory, "cmpw $0, _word") X(cmpw_imm, "cmpw $0x1234, _word") X(testl, "testl %ecx, %eax")           \
     X(testw, "testw %cx, %ax") X(testb, "testb %cl, %ah") X(testw_memory, "testw %cx, _word")                  \
+    X(testw_imm, "testw $0x83ff, %ax")                                                                      \
     X(addl, "addl %ecx, %eax") X(addw, "addw %cx, %ax") X(addb, "addb %cl, %al")                               \
     X(adcl, "stc\n adcl %ecx, %eax") X(sbbl, "stc\n sbbl %ecx, %eax") X(subl, "subl %ecx, %eax")               \
     X(incl, "stc\n incl %eax") X(decl, "clc\n decl %eax") X(incw, "stc\n incw %ax") X(negl, "negl %eax")       \

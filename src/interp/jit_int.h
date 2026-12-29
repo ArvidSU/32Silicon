@@ -536,6 +536,14 @@ static int j_generic_more(struct jctx *j, const struct uop *u, uop_fn *fn)
     case 0x87:
         if ((in->pfx & PFX_66) || in->mod == 3) return 0;
         return j_xchg_mem(j, u, fn);
+    case 0x8f: {
+        if ((in->pfx & PFX_66) || in->mod == 3 || in->base == R_ESP || in->seg == S_FS || in->seg == S_GS) return 0;
+        unsigned ea = j_ea_insn(j, in);
+        j_ld_plain(j, 2, 1, 2, JG(R_ESP));
+        j_st(j, 2, 2, ea);
+        jw(j, a_addi(0, AS_ADD, JG(R_ESP), JG(R_ESP), 4, 0));
+        return 1;
+    }
     case 0x9c:
         if (in->pfx & PFX_66) return 0;
         j_materialize(j);

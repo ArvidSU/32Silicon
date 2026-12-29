@@ -7,6 +7,7 @@ testl: 0 wrong
 testw: 0 wrong
 testb: 0 wrong
 testw_memory: 0 wrong
+testw_imm: 0 wrong
 addl: 0 wrong
 addw: 0 wrong
 addb: 0 wrong

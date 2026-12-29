@@ -1634,14 +1634,20 @@ static uint32_t jit_nzcv_helper(struct icpu *c)
     return (f & (F_SF | F_ZF)) << 24 | (~f & F_CF) << 29 | (f & F_OF) << 17;
 }
 
-/* NZCV as a 32-bit compare would leave it, from the lazy state of an earlier block. A logic result counts as compared
-   with zero, which clears carry and overflow; flags that lie in eflags are moved over; other kinds are left to C. */
+/* NZCV as a 32-bit compare would leave it, from the lazy state of an earlier block. Narrower operands are compared at the
+   top of a register. A logic result counts as compared with zero, which clears carry and overflow; flags that lie in
+   eflags are moved over; other kinds are left to C. */
 static void j_nzcv_lazy(struct jctx *j)
 {
     uint32_t enc = 0;
     jw(j, a_ldp(0, 1, 0, 3, JX, (int)COFS(lf_word)));
     jw(j, a_ldst(2, 1, 2, JX, COFS(lf_a)));
-    jw(j, a_addi(0, AS_SUB, 0, 0, LF_SUB | 4 << 8, 0));
+    jw(j, a_bfm(0, BF_UBFM, 1, 0, 8, 15));
+    jw(j, a_addr(0, AS_SUB, 1, JZR, 1, SH_LSL, 3));
+    jw(j, a_shv(0, 0, 3, 3, 1));
+    jw(j, a_shv(0, 0, 2, 2, 1));
+    jw(j, a_bfm(0, BF_UBFM, 0, 0, 0, 7));
+    jw(j, a_addi(0, AS_SUB, 0, 0, LF_SUB, 0));
     jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_LOGIC - LF_SUB, 0));
     jw(j, a_csel(0, 0, 2, 3, 2, CEQ));
     jw(j, a_ccmpi(0, 0, 0, 4, CNE));
@@ -4326,6 +4332,11 @@ static int j_generic_alu(struct jctx *j, const struct uop *u)
         sz = osz;
         a_form = 5;
         imm = in->imm & MASK(osz);
+    } else if ((op == 0xf6 || op == 0xf7) && in->reg == 0) {
+        kind = 4 | 8;
+        sz = op == 0xf7 ? osz : 1;
+        a_form = 6;
+        imm = in->imm & MASK(sz);
     } else if (op >= 0x40 && op <= 0x4f) {
         incdec = op < 0x48 ? 1 : 2;
         sz = osz;
