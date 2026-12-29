@@ -175,6 +175,7 @@ static CAMetalLayer *take_layer(void)
 {
     return YES;
 }
+- (void)keyDown:(NSEvent *)event { (void)event; }
 @end
 
 struct guest_lock {

@@ -163,9 +163,11 @@ static void mode_changed(void *unused)
     }
     for (NSWindow *window in [NSApp windows]) {
         S32ModeWindow *state = state_of(window);
-        if (state && state->full) continue;
+        NSView *full = state && state->full ? state->content : nil;
         s32_mode_window_leave(window);
-        s32_mode_window_follow(window);
+        if (full && s32_display_mode_switched()) s32_mode_window_fill(window, full);
+        else if (full) set_frame(window, [[window screen] ?: [NSScreen mainScreen] frame], YES);
+        else s32_mode_window_follow(window);
     }
 }
 
