@@ -197,12 +197,13 @@ static uint32_t note_owner(uint32_t guest, int r)
     if (!r) __atomic_store_n(owner, self, __ATOMIC_RELAXED);
     return (uint32_t)r;
 }
+static uint32_t lock_on_main(void *mutex) { return (uint32_t)s32_main_lock(mutex); }
 static uint32_t l_mutex_lock(const uint32_t *a)
 {
     pthread_mutex_t *m = guest_mutex(a[0]);
     if (!m) return EINVAL;
     int r = pthread_mutex_trylock(m);
-    if (r == EBUSY) r = gr32(a[0] + 4) != PTHREAD_MUTEX_ERRORCHECK && pthread_main_np() ? s32_main_lock(m) : pthread_mutex_lock(m);
+    if (r == EBUSY) r = gr32(a[0] + 4) != PTHREAD_MUTEX_ERRORCHECK && pthread_main_np() ? (int)cpu_leaf_work(lock_on_main, m) : pthread_mutex_lock(m);
     return note_owner(a[0], r);
 }
 static uint32_t l_mutex_trylock(const uint32_t *a)

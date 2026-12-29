@@ -195,6 +195,11 @@ void cpu_resume(const struct cpu_state *s)
     backend->resume(t, s);
 }
 
+uint32_t cpu_leaf_work(uint32_t (*work)(void *), void *opaque)
+{
+    return backend->leaf_work ? backend->leaf_work(gthread_attach(), work, opaque) : work(opaque);
+}
+
 void cpu_flush_code(uint32_t address, uint32_t size)
 {
     if (backend && backend->flush) backend->flush(address, size);
