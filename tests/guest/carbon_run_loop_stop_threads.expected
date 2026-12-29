@@ -1,0 +1,16 @@
+main thread
+wait without end: -9876
+event loop: -9876
+stopped by its own timer: -9876
+stopped before: -9875
+a run loop inside: -9875, itself 2
+a wait inside: -9875, itself -9876
+stopped before a wait inside: -9876, itself -9875
+second thread
+wait without end: -9876
+event loop: -9876
+stopped by its own timer: -9876
+stopped before: -9875
+a run loop inside: -9875, itself 2
+a wait inside: -9875, itself -9876
+stopped before a wait inside: -9876, itself -9875
