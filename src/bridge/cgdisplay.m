@@ -249,6 +249,11 @@ static struct cached_mode *mode_entry(struct mode mode)
     return entry;
 }
 
+const void *s32_display_mode_dictionary(uint32_t width, uint32_t height, uint32_t depth)
+{
+    return mode_entry((struct mode){width, height, depth})->dict;
+}
+
 static uint32_t mode_dictionary(struct mode mode)
 {
     return mode_entry(mode)->guest;

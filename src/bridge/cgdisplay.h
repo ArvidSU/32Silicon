@@ -15,6 +15,7 @@ void s32_display_switch(uint32_t width, uint32_t height, uint32_t depth);
 void s32_display_check_cover(void);
 void s32_display_add_observer(void (*changed)(void *context), void *context);
 int s32_display_sizes(uint32_t sizes[][2], int max);
+const void *s32_display_mode_dictionary(uint32_t width, uint32_t height, uint32_t depth);
 void s32_display_native(uint32_t *width, uint32_t *height);
 uint32_t s32_main_display_id(void);
 void s32_cursor_hide(int by_app);
