@@ -51,6 +51,8 @@ enum {
     SP_PERFORM,
     SP_REDRAW,
     SP_UNCOVER,
+    SP_PREDICATE,
+    SP_KEYED,
 };
 
 struct parg {
@@ -120,7 +122,18 @@ static const struct special specials[] = {
     {"initWithFormat:arguments:", SP_VALIST, 0, 1, "initWithFormat:"},
     {"initWithFormat:locale:arguments:", SP_VALIST, 0, 2, "initWithFormat:locale:"},
     {"raise:format:arguments:", SP_VALIST, 1, 2, "raise:format:"},
+    {"handleFailureInMethod:object:file:lineNumber:description:", SP_FORMAT, 4, -1, NULL},
+    {"handleFailureInFunction:file:lineNumber:description:", SP_FORMAT, 3, -1, NULL},
+    {"logMessage:", SP_FORMAT, 0, -1, NULL},
+    {"predicateWithFormat:", SP_PREDICATE, 0, -1, "predicateWithFormat:argumentArray:"},
+    {"predicateWithFormat:arguments:", SP_PREDICATE, 0, 1, "predicateWithFormat:argumentArray:"},
+    {"expressionWithFormat:", SP_PREDICATE, 0, -1, "expressionWithFormat:argumentArray:"},
+    {"expressionWithFormat:arguments:", SP_PREDICATE, 0, 1, "expressionWithFormat:argumentArray:"},
+    {"filterWithName:keysAndValues:", SP_KEYED, 0, -1, "filterWithName:withInputParameters:"},
+    {"samplerWithImage:keysAndValues:", SP_KEYED, 0, -1, "samplerWithImage:options:"},
+    {"initWithImage:keysAndValues:", SP_KEYED, 0, -1, "initWithImage:options:"},
     {"arrayWithObjects:", SP_LIST, 0, -1, "arrayWithObjects:count:"},
+    {"orderedSetWithObjects:", SP_LIST, 0, -1, "orderedSetWithObjects:count:"},
     {"initWithObjects:", SP_LIST, 0, -1, "initWithObjects:count:"},
     {"setWithObjects:", SP_LIST, 0, -1, "setWithObjects:count:"},
     {"dictionaryWithObjectsAndKeys:", SP_PAIRS, 0, -1, "dictionaryWithObjects:forKeys:count:"},
@@ -1115,6 +1128,50 @@ static id format_locale(const struct plan *p, SEL sel, uint32_t args)
     return nil;
 }
 
+/* The values after a predicate's format, as objects. What stands in quotes there is text. A nil object can only be written out. */
+static NSString *predicate_format(NSString *format, uint32_t va, NSMutableArray *values)
+{
+    NSMutableString *out = [NSMutableString string];
+    unichar quote = 0;
+    for (NSUInteger k = 0, n = format.length; k < n; ++k) {
+        unichar ch = [format characterAtIndex:k];
+        NSUInteger from = k;
+        if (quote && ch == '\\' && k + 1 < n) ++k;
+        else if (quote) quote = ch == quote ? 0 : quote;
+        else if (ch == '"' || ch == '\'') quote = ch;
+        else if (ch == '%' && k + 1 < n) {
+            int wide = 0;
+            unichar kind = [format characterAtIndex:++k];
+            for (; k + 1 < n && kind < 128 && strchr("0123456789.+-# hlqLjzt", kind); kind = [format characterAtIndex:++k])
+                wide += kind == 'q' || kind == 'j' ? 2 : kind == 'l';
+            uint64_t bits = gr32(va);
+            if (kind == '@' || kind == 'K') {
+                id value = objc_from_guest((uint32_t)bits);
+                va += 4;
+                if (!value) {
+                    [out appendString:@"nil"];
+                    continue;
+                }
+                [values addObject:value];
+            } else if (kind < 128 && strchr("diuxXocCp", kind)) {
+                int is_signed = kind == 'd' || kind == 'i' || kind == 'c';
+                if (wide > 1) bits |= (uint64_t)gr32(va + 4) << 32;
+                va += wide > 1 ? 8 : 4;
+                [values addObject:!is_signed ? [NSNumber numberWithUnsignedLongLong:bits]
+                                             : [NSNumber numberWithLongLong:wide > 1 ? (int64_t)bits : (int32_t)bits]];
+            } else if (kind < 128 && strchr("fFeEgGaA", kind)) {
+                double value;
+                bits |= (uint64_t)gr32(va + 4) << 32;
+                memcpy(&value, &bits, sizeof(value));
+                va += 8;
+                [values addObject:[NSNumber numberWithDouble:value]];
+            }
+        }
+        [out appendString:[format substringWithRange:NSMakeRange(from, k + 1 - from)]];
+    }
+    return format ? out : nil;
+}
+
 static NSString *format_guest(uint32_t format, uint32_t va_address, id locale)
 {
     struct gva va = {va_address};
@@ -1817,6 +1874,26 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         }
         free(objects);
         free(keys);
+        if (exception) objc_throw_to_guest(c, exception);
+        else R32(c, objc_to_guest(result));
+        return 1;
+    }
+    case SP_PREDICATE:
+    case SP_KEYED: {
+        id first = objc_from_guest(gr32(args)), second = nil, result = nil, exception = nil;
+        @try {
+            if (p->special == SP_PREDICATE) {
+                NSMutableArray *values = [NSMutableArray array];
+                first = predicate_format(first, p->special_arg2 < 0 ? args + p->guest_bytes : gr32(args + p->args[p->special_arg2].goff), values);
+                second = values;
+            } else {
+                second = [NSMutableDictionary dictionary];
+                for (uint32_t a = args + 4; gr32(a); a += 8) [second setValue:objc_from_guest(gr32(a + 4)) forKey:objc_from_guest(gr32(a))];
+            }
+            result = ((id(*)(id, SEL, id, id))objc_msgSend)(target, p->replacement, first, second);
+        } @catch (id e) {
+            exception = e;
+        }
         if (exception) objc_throw_to_guest(c, exception);
         else R32(c, objc_to_guest(result));
         return 1;

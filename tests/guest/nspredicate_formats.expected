@@ -1,0 +1,18 @@
+statusType == 1: 1
+statusType == 1: 1
+statusType == 2: 2
+statusType != 4 AND statusType < 3: 0 1 2
+statusType == 3: 3
+statusType == 5: 5
+small < -3: 4 5
+tiny > 203: 4 5
+exact >= 0.75: 3 4 5
+title == "status 2" OR statusType == 4: 2 4
+statusType IN {1, 5}: 1 5
+title ENDSWITH "5" AND title != "say '%d' %@" AND statusType >= 5: 5
+title != nil AND statusType == 3: 3
+statusType BETWEEN {2, 3}: 2 3
+statusType > 1 AND exact < 1.1 AND title != "status 3": 2 4
+NSInvalidArgumentException
+NSInternalInconsistencyException: 3 of four at 0.50
+CIColorControls 0.25 2
