@@ -6,6 +6,7 @@ These are the 186 host-exported functions the generator left out because they op
 |---|---|
 | `src/bridge/iokit.c` | shared helpers (`iokit.h`), `kIOMasterPortDefault`, `IOServiceClose` |
 | `src/bridge/iohid.c` | `IOHIDManager…`, `IOHIDDevice…`, `IOHIDElement…`, `IOHIDValue…`, `IOHIDQueue…`, `IOHIDTransaction…` |
+| `src/bridge/iohid_plugin.m` | `IOCreatePlugInInterfaceForService` for HID devices, and the mice and keyboards that follow the program's events |
 | `src/bridge/forcefeedback.c` | `FF…` |
 | `src/bridge/iokit_more.c` | `IOServiceOpen`, `IOConnect…`, notifications and messages, power, `IOCatalogue…`, the obsolete i386-only calls, `DADiskMountWithArguments` |
 | `src/bridge/iohidsystem.c` | the event system's settings: `NXOpenEventStatus`, `IOHIDGetAccelerationWithKey`, `IOHIDGetParameter`, `NXClickTime` … |
@@ -19,7 +20,8 @@ A real app opens devices: the bridges forward `IOHIDManagerOpen`, `IOHIDDeviceOp
 
 | Call | Headless result |
 |---|---|
-| `IOHIDManagerOpen`, `IOHIDDeviceOpen` | `kIOReturnNotPermitted` |
+| `IOHIDManagerOpen` | `kIOReturnSuccess`, no device opened |
+| `IOHIDDeviceOpen`, `open` of a plug-in | `kIOReturnNotPermitted`; success for mice and keyboards, which follow the program's events |
 | `IOHIDDeviceCreate` on a service | NULL |
 | `IOServiceOpen`, `IOServiceRequestProbe` on a service | `kIOReturnNotPermitted`, `*connect` unchanged |
 | `FFCreateDevice` on a service | `FFERR_NOINTERFACE`, the reference unchanged |
@@ -44,6 +46,11 @@ A real app opens devices: the bridges forward `IOHIDManagerOpen`, `IOHIDDeviceOp
 - **`IOHIDDeviceGetReportWithCallback` with a NULL callback** calls `IOHIDDeviceGetReport`: the 10.6 header allows NULL there, the host header declares the callback non-null. The timeout is lost in that case.
 - **`IOHIDValueGetBytePtr`.** A value made with `IOHIDValueCreateWithBytesNoCopy` over guest memory returns the guest's own pointer. Otherwise the bytes are copied into guest memory once per value with `cf_guest_copy`, which frees the copy when the value dies.
 - **Run loops.** `…ScheduleWithRunLoop`/`…UnscheduleFromRunLoop` pass the host run loop and mode. `IOHIDTransactionScheduleWithRunLoop` is deprecated on the host but still forwarded.
+
+## Mice, keyboards and the plug-in interfaces
+
+- **Mice and keyboards.** macOS 10.15 and later give their values only to programs with the Input Monitoring permission, which 10.6 did not have. Without it, `IOHIDManager`, `IOHIDDevice` and the plug-in interfaces report what the program's events say: buttons, movement, the wheel and keys, only while the program receives events. `IOHIDCheckAccess` decides, and it does not ask the person; a manager that matches only mice and keyboards is not opened on the host, so macOS does not ask either. `IOHIDQueue` and `IOHIDDeviceCopyValueMultiple` still go to the host only. With several mice or keyboards, the first one speaks, so a click is not counted twice.
+- **`IOCreatePlugInInterfaceForService`** makes the tables of `IOHIDLibObsolete.h` for `kIOHIDDeviceUserClientTypeID`: the device interface (its first three versions) and its queues. Other plug-in types return `kIOReturnUnsupported`. Mice and keyboards follow the program's events, also with the permission; other devices are the host's `IOHIDDevice` and `IOHIDQueue`. `createAsyncPort` is unsupported and `allocOutputTransaction` returns NULL.
 
 ## Event system settings
 

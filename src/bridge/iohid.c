@@ -9,6 +9,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <IOKit/hid/IOHIDLib.h>
 #include <IOKit/hid/IOHIDManager.h>
+#include <IOKit/hidsystem/IOHIDLib.h>
 #include <objc/runtime.h>
 #include <mach/mach_time.h>
 #include <pthread.h>
@@ -164,6 +165,188 @@ BRIDGE(b_type_value) { R32(c, (uint32_t)IOHIDValueGetTypeID()); }
 BRIDGE(b_type_queue) { R32(c, (uint32_t)IOHIDQueueGetTypeID()); }
 BRIDGE(b_type_transaction) { R32(c, (uint32_t)IOHIDTransactionGetTypeID()); }
 
+/* macOS keeps mice and keyboards from programs without this permission; they get theirs from their events. */
+static int may_listen(void)
+{
+    static int known = -1;
+    if (known < 0) known = !iokit_refuses_devices() && IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted;
+    return known;
+}
+
+struct fed_element {
+    uint32_t page, usage;
+    IOHIDElementRef element;
+    uint64_t until;
+};
+
+struct value_listener {
+    IOHIDManagerRef manager; /* or a device by itself */
+    IOHIDDeviceRef device;
+    struct iokit_target *target;
+    CFRunLoopRef loop;
+    CFStringRef mode;
+    int open;
+    CFTypeRef filter;
+    struct fed_element *found;
+    unsigned nfound;
+    struct value_listener *next;
+};
+
+static pthread_mutex_t listeners_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct value_listener *listeners;
+
+static struct value_listener *listener_of(IOHIDManagerRef m, IOHIDDeviceRef d)
+{
+    for (struct value_listener *l = listeners; l; l = l->next) {
+        if (l->manager == m && l->device == d) return l;
+    }
+    struct value_listener *l = calloc(1, sizeof(*l));
+    if (m) l->manager = (IOHIDManagerRef)CFRetain(m);
+    if (d) l->device = (IOHIDDeviceRef)CFRetain(d);
+    l->next = listeners;
+    listeners = l;
+    return l;
+}
+
+static struct value_listener *listener_for(IOHIDManagerRef m) { return listener_of(m, NULL); }
+
+static void forget_elements(struct value_listener *l)
+{
+    for (unsigned k = 0; k < l->nfound; ++k)
+        if (l->found[k].element) CFRelease(l->found[k].element);
+    l->nfound = 0;
+}
+
+static void follow(struct value_listener *l, int on)
+{
+    if (l->open == on || (on && may_listen())) return;
+    l->open = on;
+    s32_hid_follow(on);
+}
+
+static void follow_manager(IOHIDManagerRef manager, int on)
+{
+    pthread_mutex_lock(&listeners_lock);
+    follow(listener_for(manager), on);
+    pthread_mutex_unlock(&listeners_lock);
+}
+
+static void set_loop(IOHIDManagerRef manager, IOHIDDeviceRef device, CFRunLoopRef loop, CFStringRef mode)
+{
+    pthread_mutex_lock(&listeners_lock);
+    struct value_listener *l = listener_of(manager, device);
+    l->loop = loop;
+    l->mode = mode;
+    pthread_mutex_unlock(&listeners_lock);
+}
+
+static void set_filter(IOHIDManagerRef manager, IOHIDDeviceRef device, CFTypeRef filter)
+{
+    pthread_mutex_lock(&listeners_lock);
+    struct value_listener *l = listener_of(manager, device);
+    if (l->filter) CFRelease(l->filter);
+    l->filter = filter ? CFRetain(filter) : NULL;
+    forget_elements(l);
+    pthread_mutex_unlock(&listeners_lock);
+}
+
+static IOHIDElementRef look_in(IOHIDDeviceRef device, CFDictionaryRef filter, uint32_t page, uint32_t usage)
+{
+    if (!s32_hid_fed_kind(device)) return NULL;
+    CFArrayRef all = IOHIDDeviceCopyMatchingElements(device, filter, 0);
+    IOHIDElementRef found = NULL;
+    for (CFIndex k = 0; all && !found && k < CFArrayGetCount(all); ++k) {
+        IOHIDElementRef e = (IOHIDElementRef)CFArrayGetValueAtIndex(all, k);
+        if (IOHIDElementGetType(e) <= kIOHIDElementTypeInput_ScanCodes && IOHIDElementGetUsagePage(e) == page && IOHIDElementGetUsage(e) == usage)
+            found = (IOHIDElementRef)CFRetain(e);
+    }
+    if (all) CFRelease(all);
+    return found;
+}
+
+static IOHIDElementRef look_filtered(IOHIDDeviceRef device, CFTypeRef filter, uint32_t page, uint32_t usage)
+{
+    if (!filter || CFGetTypeID(filter) == CFDictionaryGetTypeID()) return look_in(device, filter, page, usage);
+    IOHIDElementRef found = NULL;
+    for (CFIndex k = 0; !found && k < CFArrayGetCount(filter); ++k) {
+        CFTypeRef one = CFArrayGetValueAtIndex(filter, k);
+        if (one && CFGetTypeID(one) == CFDictionaryGetTypeID()) found = look_in(device, one, page, usage);
+    }
+    return found;
+}
+
+static IOHIDElementRef listened_element(struct value_listener *l, uint32_t page, uint32_t usage)
+{
+    enum { ASK_AGAIN = 1000000000 };
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    unsigned at = 0;
+    while (at < l->nfound && (l->found[at].page != page || l->found[at].usage != usage)) ++at;
+    if (at < l->nfound && (l->found[at].element || l->found[at].until > now)) return l->found[at].element;
+    if (at == l->nfound) {
+        struct fed_element *more = realloc(l->found, (at + 1) * sizeof(*more));
+        if (!more) return NULL;
+        l->found = more;
+        ++l->nfound;
+    }
+    IOHIDElementRef element = NULL;
+    if (l->device) {
+        element = look_filtered(l->device, l->filter, page, usage);
+    } else {
+        CFSetRef devices = IOHIDManagerCopyDevices(l->manager);
+        CFIndex n = devices ? CFSetGetCount(devices) : 0;
+        const void **list = calloc((size_t)n + 1, sizeof(*list));
+        if (n) CFSetGetValues(devices, list);
+        for (CFIndex k = 0; k < n && !element; ++k) element = look_filtered((IOHIDDeviceRef)list[k], l->filter, page, usage);
+        free(list);
+        if (devices) CFRelease(devices);
+    }
+    l->found[at] = (struct fed_element){page, usage, element, now + ASK_AGAIN};
+    return element;
+}
+
+static void tell(struct value_listener *l, IOHIDElementRef element, int32_t value_now)
+{
+    IOHIDValueRef value = IOHIDValueCreateWithIntegerValue(NULL, element, mach_absolute_time(), value_now);
+    struct iokit_target *target = l->target;
+    const void *sender = l->device ? (const void *)l->device : (const void *)l->manager;
+    CFRetain(sender);
+    CFRunLoopPerformBlock(l->loop, l->mode, ^{
+        hid_value_callback(target, kIOReturnSuccess, (void *)(uintptr_t)sender, value);
+        CFRelease(value);
+        CFRelease(sender);
+    });
+    CFRunLoopWakeUp(l->loop);
+}
+
+void s32_iohid_feed(uint32_t page, uint32_t usage, int32_t value)
+{
+    pthread_mutex_lock(&listeners_lock);
+    for (struct value_listener *l = listeners; l; l = l->next) {
+        IOHIDElementRef element = l->open && l->target && l->loop ? listened_element(l, page, usage) : NULL;
+        if (element) tell(l, element, value);
+    }
+    pthread_mutex_unlock(&listeners_lock);
+}
+
+static int all_fed(IOHIDManagerRef manager)
+{
+    CFSetRef devices = IOHIDManagerCopyDevices(manager);
+    CFIndex n = devices ? CFSetGetCount(devices) : 0, fed = 0;
+    const void **list = calloc((size_t)n + 1, sizeof(*list));
+    if (n) CFSetGetValues(devices, list);
+    for (CFIndex k = 0; k < n; ++k) fed += s32_hid_fed_kind((IOHIDDeviceRef)list[k]) != 0;
+    free(list);
+    if (devices) CFRelease(devices);
+    return n && fed == n;
+}
+
+static IOReturn open_manager(IOHIDManagerRef manager, IOOptionBits options)
+{
+    follow_manager(manager, 1);
+    if (!may_listen() && all_fed(manager)) return kIOReturnSuccess;
+    return IOHIDManagerOpen(manager, options);
+}
+
 static const void *manager_properties_key = &manager_properties_key;
 
 static CFMutableDictionaryRef manager_properties(IOHIDManagerRef manager, int create)
@@ -209,7 +392,7 @@ static void finish_open(IOHIDManagerRef manager)
     uint64_t state = open_state(manager);
     if (!(state & OPEN_PENDING)) return;
     set_open_state(manager, (uint32_t)state & OPEN_MATCHED, 0);
-    IOReturn result = IOHIDManagerOpen(manager, (IOOptionBits)(state >> 32));
+    IOReturn result = open_manager(manager, (IOOptionBits)(state >> 32));
     if (result != kIOReturnSuccess) s32_debug("iohid: deferred IOHIDManagerOpen returned 0x%08x", (unsigned)result);
 }
 
@@ -220,17 +403,19 @@ BRIDGE(b_IOHIDManagerOpen)
     if (!m) R32(c, (uint32_t)kIOReturnBadArgument);
     else if (iokit_refuses_devices()) {
         set_open_state(m, ((uint32_t)state & OPEN_MATCHED) | OPEN_UNOPENED, 0);
+        follow_manager(m, 1);
         R32(c, (uint32_t)kIOReturnSuccess);
     } else if (!(state & OPEN_MATCHED)) {
         set_open_state(m, OPEN_PENDING, A(c, 1));
         R32(c, (uint32_t)kIOReturnSuccess);
-    } else R32(c, (uint32_t)IOHIDManagerOpen(m, A(c, 1)));
+    } else R32(c, (uint32_t)open_manager(m, A(c, 1)));
 }
 
 BRIDGE(b_IOHIDManagerClose)
 {
     IOHIDManagerRef m = MANAGER(0);
     uint64_t state = m ? open_state(m) : 0;
+    if (m) follow_manager(m, 0);
     if (state & (OPEN_UNOPENED | OPEN_PENDING)) {
         set_open_state(m, (uint32_t)state & OPEN_MATCHED, 0);
         R32(c, (uint32_t)kIOReturnSuccess);
@@ -307,7 +492,9 @@ BRIDGE(b_IOHIDManagerSetDeviceMatchingMultiple)
 BRIDGE(b_IOHIDManagerSetInputValueMatching)
 {
     IOHIDManagerRef m = MANAGER(0);
-    if (m) IOHIDManagerSetInputValueMatching(m, object(c, 1));
+    if (!m) return;
+    IOHIDManagerSetInputValueMatching(m, object(c, 1));
+    set_filter(m, NULL, object(c, 1));
 }
 
 BRIDGE(b_IOHIDManagerSetInputValueMatchingMultiple)
@@ -316,30 +503,8 @@ BRIDGE(b_IOHIDManagerSetInputValueMatchingMultiple)
     if (!m) return;
     CFArrayRef list = cf_array_of_objects(object(c, 1));
     IOHIDManagerSetInputValueMatchingMultiple(m, list);
+    set_filter(m, NULL, list);
     if (list) CFRelease(list);
-}
-
-struct value_listener {
-    IOHIDManagerRef manager;
-    struct iokit_target *target;
-    CFRunLoopRef loop;
-    CFStringRef mode;
-    struct value_listener *next;
-};
-
-static pthread_mutex_t listeners_lock = PTHREAD_MUTEX_INITIALIZER;
-static struct value_listener *listeners;
-
-static struct value_listener *listener_for(IOHIDManagerRef m)
-{
-    for (struct value_listener *l = listeners; l; l = l->next) {
-        if (l->manager == m) return l;
-    }
-    struct value_listener *l = calloc(1, sizeof(*l));
-    l->manager = (IOHIDManagerRef)CFRetain(m);
-    l->next = listeners;
-    listeners = l;
-    return l;
 }
 
 static IOHIDElementRef keyboard_element(IOHIDManagerRef m, uint32_t usage)
@@ -376,17 +541,8 @@ int s32_iohid_key(uint32_t usage, int down)
         if (!l->target || !l->loop) continue;
         IOHIDElementRef element = keyboard_element(l->manager, usage);
         if (!element) continue;
-        IOHIDValueRef value = IOHIDValueCreateWithIntegerValue(NULL, element, mach_absolute_time(), down ? 1 : 0);
+        tell(l, element, down ? 1 : 0);
         CFRelease(element);
-        struct iokit_target *target = l->target;
-        IOHIDManagerRef manager = l->manager;
-        CFRetain(manager);
-        CFRunLoopPerformBlock(l->loop, l->mode, ^{
-            hid_value_callback(target, kIOReturnSuccess, (void *)manager, value);
-            CFRelease(value);
-            CFRelease(manager);
-        });
-        CFRunLoopWakeUp(l->loop);
         ++delivered;
     }
     pthread_mutex_unlock(&listeners_lock);
@@ -401,11 +557,7 @@ BRIDGE(b_IOHIDManagerScheduleWithRunLoop)
     if (m) finish_open(m);
     if (m && loop && mode) {
         IOHIDManagerScheduleWithRunLoop(m, loop, mode);
-        pthread_mutex_lock(&listeners_lock);
-        struct value_listener *l = listener_for(m);
-        l->loop = loop;
-        l->mode = mode;
-        pthread_mutex_unlock(&listeners_lock);
+        set_loop(m, NULL, loop, mode);
     }
 }
 
@@ -414,7 +566,10 @@ BRIDGE(b_IOHIDManagerUnscheduleFromRunLoop)
     IOHIDManagerRef m = MANAGER(0);
     CFRunLoopRef loop = (CFRunLoopRef)object(c, 1);
     CFStringRef mode = object(c, 2);
-    if (m && loop && mode) IOHIDManagerUnscheduleFromRunLoop(m, loop, mode);
+    if (m && loop && mode) {
+        IOHIDManagerUnscheduleFromRunLoop(m, loop, mode);
+        set_loop(m, NULL, NULL, NULL);
+    }
 }
 
 BRIDGE(b_IOHIDManagerRegisterDeviceMatchingCallback)
@@ -465,17 +620,49 @@ BRIDGE(b_IOHIDDeviceGetService)
     R32(c, d ? IOHIDDeviceGetService(d) : 0);
 }
 
+static int follow_device(IOHIDDeviceRef d, int on)
+{
+    pthread_mutex_lock(&listeners_lock);
+    struct value_listener *l = listener_of(NULL, d);
+    int was = l->open;
+    follow(l, on);
+    pthread_mutex_unlock(&listeners_lock);
+    return was;
+}
+
+static int followed(IOHIDDeviceRef d)
+{
+    int found = 0;
+    if (may_listen() || !s32_hid_fed_kind(d)) return 0;
+    pthread_mutex_lock(&listeners_lock);
+    for (struct value_listener *l = listeners; l && !found; l = l->next) {
+        if (!l->open) continue;
+        CFSetRef devices = l->manager ? IOHIDManagerCopyDevices(l->manager) : NULL;
+        found = l->device == d || (devices && CFSetContainsValue(devices, d));
+        if (devices) CFRelease(devices);
+    }
+    pthread_mutex_unlock(&listeners_lock);
+    return found;
+}
+
 BRIDGE(b_IOHIDDeviceOpen)
 {
     IOHIDDeviceRef d = DEVICE(0);
     if (!d) R32(c, (uint32_t)kIOReturnBadArgument);
-    else if (iokit_refuses_devices()) R32(c, (uint32_t)kIOReturnNotPermitted);
+    else if (!may_listen() && s32_hid_fed_kind(d)) {
+        follow_device(d, 1);
+        R32(c, (uint32_t)kIOReturnSuccess);
+    } else if (iokit_refuses_devices()) R32(c, (uint32_t)kIOReturnNotPermitted);
     else R32(c, (uint32_t)IOHIDDeviceOpen(d, A(c, 1)));
 }
 
 BRIDGE(b_IOHIDDeviceClose)
 {
     IOHIDDeviceRef d = DEVICE(0);
+    if (d && follow_device(d, 0)) {
+        R32(c, (uint32_t)kIOReturnSuccess);
+        return;
+    }
     R32(c, d ? (uint32_t)IOHIDDeviceClose(d, A(c, 1)) : (uint32_t)kIOReturnBadArgument);
 }
 
@@ -511,7 +698,10 @@ BRIDGE(b_IOHIDDeviceScheduleWithRunLoop)
     IOHIDDeviceRef d = DEVICE(0);
     CFRunLoopRef loop = (CFRunLoopRef)object(c, 1);
     CFStringRef mode = object(c, 2);
-    if (d && loop && mode) IOHIDDeviceScheduleWithRunLoop(d, loop, mode);
+    if (d && loop && mode) {
+        IOHIDDeviceScheduleWithRunLoop(d, loop, mode);
+        set_loop(NULL, d, loop, mode);
+    }
 }
 
 BRIDGE(b_IOHIDDeviceUnscheduleFromRunLoop)
@@ -519,7 +709,10 @@ BRIDGE(b_IOHIDDeviceUnscheduleFromRunLoop)
     IOHIDDeviceRef d = DEVICE(0);
     CFRunLoopRef loop = (CFRunLoopRef)object(c, 1);
     CFStringRef mode = object(c, 2);
-    if (d && loop && mode) IOHIDDeviceUnscheduleFromRunLoop(d, loop, mode);
+    if (d && loop && mode) {
+        IOHIDDeviceUnscheduleFromRunLoop(d, loop, mode);
+        set_loop(NULL, d, NULL, NULL);
+    }
 }
 
 BRIDGE(b_IOHIDDeviceRegisterRemovalCallback)
@@ -533,7 +726,11 @@ BRIDGE(b_IOHIDDeviceRegisterInputValueCallback)
 {
     IOHIDDeviceRef d = DEVICE(0);
     struct iokit_target *t = target_arg(c, 1);
-    if (d) IOHIDDeviceRegisterInputValueCallback(d, CALLBACK_OR_NULL(t, hid_value_callback), t);
+    if (!d) return;
+    IOHIDDeviceRegisterInputValueCallback(d, CALLBACK_OR_NULL(t, hid_value_callback), t);
+    pthread_mutex_lock(&listeners_lock);
+    listener_of(NULL, d)->target = t;
+    pthread_mutex_unlock(&listeners_lock);
 }
 
 BRIDGE(b_IOHIDDeviceRegisterInputReportCallback)
@@ -546,7 +743,9 @@ BRIDGE(b_IOHIDDeviceRegisterInputReportCallback)
 BRIDGE(b_IOHIDDeviceSetInputValueMatching)
 {
     IOHIDDeviceRef d = DEVICE(0);
-    if (d) IOHIDDeviceSetInputValueMatching(d, object(c, 1));
+    if (!d) return;
+    IOHIDDeviceSetInputValueMatching(d, object(c, 1));
+    set_filter(NULL, d, object(c, 1));
 }
 
 BRIDGE(b_IOHIDDeviceSetInputValueMatchingMultiple)
@@ -555,6 +754,7 @@ BRIDGE(b_IOHIDDeviceSetInputValueMatchingMultiple)
     if (!d) return;
     CFArrayRef list = cf_array_of_objects(object(c, 1));
     IOHIDDeviceSetInputValueMatchingMultiple(d, list);
+    set_filter(NULL, d, list);
     if (list) CFRelease(list);
 }
 
@@ -603,6 +803,15 @@ BRIDGE(b_IOHIDDeviceGetValue)
         return;
     }
     IOReturn r = IOHIDDeviceGetValue(d, e, &value);
+    if (r != kIOReturnSuccess && followed(d)) {
+        static const void *read_key = &read_key;
+        uint64_t time = 0;
+        int32_t now = s32_hid_state(IOHIDElementGetUsagePage(e), IOHIDElementGetUsage(e), &time);
+        value = IOHIDValueCreateWithIntegerValue(NULL, e, time, now);
+        objc_setAssociatedObject((id)(uintptr_t)e, read_key, (id)(uintptr_t)value, OBJC_ASSOCIATION_RETAIN);
+        CFRelease(value);
+        r = kIOReturnSuccess;
+    }
     if (r == kIOReturnSuccess) gw32(A(c, 2), cf_out(value));
     R32(c, (uint32_t)r);
 }

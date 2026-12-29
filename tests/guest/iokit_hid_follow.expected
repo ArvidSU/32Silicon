@@ -1,0 +1,7 @@
+before open:
+open 0: [manager 0 usage 9/1 now 1] [manager 0 usage 9/1 now 0] [manager 0 usage 9/2 now 1] [manager 0 usage 9/2 now 0]
+only the right one: [manager 0 usage 9/2 now 1] [manager 0 usage 9/2 now 0]
+value 0 pressed 1 let go 0
+close 0
+keyboard open 0: [device 0 usage 7/44 now 1] value 1 [device 0 usage 7/44 now 0] value 0
+close 0: nothing

@@ -4,6 +4,7 @@
 #include "bridge.h"
 
 #include <CoreFoundation/CoreFoundation.h>
+#include <IOKit/hid/IOHIDLib.h>
 
 struct iokit_target {
     uint32_t function;
@@ -18,6 +19,11 @@ uint32_t iokit_alias(uint64_t host, uint64_t size, uint32_t want, int fixed, int
 void iokit_alias_release(uint32_t start, uint32_t span);
 void iokit_connect_closed(uint32_t connect);
 CFDataRef iokit_serialize(CFTypeRef value);
+
+int s32_hid_fed_kind(IOHIDDeviceRef device);
+void s32_hid_follow(int on);
+int32_t s32_hid_state(uint32_t page, uint32_t usage, uint64_t *time);
+void s32_iohid_feed(uint32_t page, uint32_t usage, int32_t value);
 
 void bridge_iohid_register(void);
 void bridge_iohid_plugin_register(void);

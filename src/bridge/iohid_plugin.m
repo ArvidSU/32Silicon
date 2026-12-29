@@ -72,6 +72,14 @@ static struct {
     uint64_t time;
 } state[3][256];
 
+static void watch_events(void);
+
+void s32_hid_follow(int on)
+{
+    if (on) watch_events();
+    __atomic_add_fetch(&fed_open, on ? 1 : -1, __ATOMIC_RELAXED);
+}
+
 static int state_row(uint32_t page, uint32_t usage)
 {
     if (usage >= 256) return -1;
@@ -139,7 +147,8 @@ void s32_hid_feed(uint32_t page, uint32_t usage, int32_t value)
     int row = state_row(page, usage);
     if (row < 0 || !__atomic_load_n(&fed_open, __ATOMIC_RELAXED)) return;
     pthread_mutex_lock(&lock);
-    if (page == kHIDPage_GenericDesktop || state[row][usage].value != value) {
+    int news = page == kHIDPage_GenericDesktop || state[row][usage].value != value;
+    if (news) {
         uint64_t now = mach_absolute_time();
         state[row][usage].value = value;
         state[row][usage].time = now;
@@ -154,6 +163,17 @@ void s32_hid_feed(uint32_t page, uint32_t usage, int32_t value)
         }
     }
     pthread_mutex_unlock(&lock);
+    if (news) s32_iohid_feed(page, usage, value);
+}
+
+int32_t s32_hid_state(uint32_t page, uint32_t usage, uint64_t *time)
+{
+    int row = state_row(page, usage);
+    pthread_mutex_lock(&lock);
+    int32_t value = row < 0 ? 0 : state[row][usage].value;
+    *time = row < 0 ? 0 : state[row][usage].time;
+    pthread_mutex_unlock(&lock);
+    return value;
 }
 
 static const uint8_t usages[128] = {
@@ -372,7 +392,7 @@ static void close_device(struct plugin *p)
 {
     if (!p->open) return;
     p->open = 0;
-    if (p->fed) __atomic_sub_fetch(&fed_open, 1, __ATOMIC_RELAXED);
+    if (p->fed) s32_hid_follow(0);
     else IOHIDDeviceClose(p->host, 0);
 }
 
@@ -474,8 +494,7 @@ BRIDGE(b_device_open)
     PLUGIN(kIOReturnBadArgument);
     if (p->open) LEAVE(kIOReturnSuccess);
     if (p->fed) {
-        watch_events();
-        __atomic_add_fetch(&fed_open, 1, __ATOMIC_RELAXED);
+        s32_hid_follow(1);
     } else {
         IOReturn result = iokit_refuses_devices() ? kIOReturnNotPermitted : IOHIDDeviceOpen(p->host, A(c, 1));
         s32_debug("iohid: opening a device through its plug-in returned 0x%08x", (unsigned)result);
@@ -907,7 +926,7 @@ static int is_type(uint32_t guest, const CFUUIDBytes *wanted)
     return same_id(&bytes, wanted);
 }
 
-static int fed_kind(IOHIDDeviceRef d)
+int s32_hid_fed_kind(IOHIDDeviceRef d)
 {
     static const uint32_t others[] = {kHIDUsage_GD_Joystick, kHIDUsage_GD_GamePad, kHIDUsage_GD_MultiAxisController};
     for (size_t k = 0; k < sizeof(others) / sizeof(others[0]); ++k)
@@ -938,7 +957,7 @@ BRIDGE(b_IOCreatePlugInInterfaceForService)
     p->refs = 1;
     p->host = host;
     p->elements = elements;
-    p->fed = fed_kind(host);
+    p->fed = s32_hid_fed_kind(host);
     pthread_mutex_lock(&lock);
     p->base = INTERFACE(base_table);
     p->device = INTERFACE(device_table);
