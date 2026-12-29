@@ -122,7 +122,7 @@ static uint64_t bytes_of(id<MTLTexture> t) { return t && !t.parentTexture && !t.
 static void report_textures(FILE *f)
 {
     enum { IDLE = 600 };
-    struct { uint64_t count, bytes; } all[2] = {{0}}, never[2] = {{0}}, idle[2] = {{0}};
+    struct { uint64_t count, bytes; } all[2] = {{0}}, never[2] = {{0}}, idle[2] = {{0}}, empty[2] = {{0}};
     uint64_t twins = 0, resolved = 0, kept = 0, last = 0;
     const double mb = 1 << 20;
     pthread_mutex_lock(&watched_share->lock);
@@ -138,6 +138,7 @@ static void report_textures(FILE *f)
                 }
                 uint64_t bytes = bytes_of(t->mtl);
                 all[r].count++, all[r].bytes += bytes;
+                if (!t->used_serial && !t->written_serial) empty[r].count++, empty[r].bytes += bytes;
                 if (!t->used_serial) never[r].count++, never[r].bytes += bytes;
                 else if (t->used_serial + IDLE < last) idle[r].count++, idle[r].bytes += bytes;
                 twins += bytes_of(t->twin);
@@ -148,8 +149,8 @@ static void report_textures(FILE *f)
         }
     pthread_mutex_unlock(&watched_share->lock);
     for (int r = 0; r < 2; ++r)
-        fprintf(f, "[memory]   %-13s %6llu, %7.1f MB; never drawn with or into: %llu, %.1f MB; not in the last %d command buffers: %llu, %.1f MB\n",
-                r ? "renderbuffers" : "textures", all[r].count, all[r].bytes / mb, never[r].count, never[r].bytes / mb, IDLE, idle[r].count, idle[r].bytes / mb);
+        fprintf(f, "[memory]   %-13s %6llu, %7.1f MB; never drawn with or into: %llu, %.1f MB (%llu, %.1f MB of them never filled either); not in the last %d command buffers: %llu, %.1f MB\n",
+                r ? "renderbuffers" : "textures", all[r].count, all[r].bytes / mb, never[r].count, never[r].bytes / mb, empty[r].count, empty[r].bytes / mb, IDLE, idle[r].count, idle[r].bytes / mb);
     fprintf(f, "[memory]   second copies: %.1f MB to read from while drawing into, %.1f MB resolved, about %.1f MB for the CPU\n", twins / mb, resolved / mb, kept / mb);
 }
 
