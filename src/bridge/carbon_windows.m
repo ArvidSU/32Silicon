@@ -4,6 +4,7 @@
 #include "carbon_dialogs.h"
 #include "cf.h"
 #include "cgdisplay.h"
+#include "cocoa_display.h"
 #include "thread_alert.h"
 #include "window_surface.h"
 
@@ -141,17 +142,21 @@ void carbon_screen_to_global(NSPoint p, double *h, double *v)
     *v = w->guest[0] + local.y;
 }
 
-@implementation NSEvent (S32Guest)
-+ (NSPoint)s32_guestMouseLocation
+NSPoint s32_guest_screen_point(NSPoint host)
 {
-    s32_settle_pointer();
-    NSPoint host = [NSEvent mouseLocation];
     if (!s32_display_mode_switched()) return host;
     double h, v;
     carbon_screen_to_global(host, &h, &v);
     uint32_t width = 0, height = 0;
     s32_display_mode(&width, &height, NULL);
     return NSMakePoint(h, (double)height - v);
+}
+
+@implementation NSEvent (S32Guest)
++ (NSPoint)s32_guestMouseLocation
+{
+    s32_settle_pointer();
+    return s32_guest_screen_point([NSEvent mouseLocation]);
 }
 @end
 

@@ -9,7 +9,7 @@ SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c s
 	src/cpu/cpu.c src/cpu/compat32.m src/cpu/compat32.S src/reserve.S \
 	src/interp/decode.c src/interp/interp.c src/interp/low_page.c src/interp/level.m src/interp/x87.c src/interp/sse.c src/interp/forms.c \
 	src/bridge/bridge.c src/bridge/format.c src/bridge/libc.c src/bridge/malloc_zone.c src/bridge/stdio.c \
-	src/bridge/system.c src/bridge/posix.c src/bridge/iokit.c src/bridge/iohid.c src/bridge/hid_pads.m src/bridge/forcefeedback.c src/bridge/iokit_more.c src/bridge/iokit_extra.c src/bridge/iokit_mig.c src/bridge/iohidsystem.c src/bridge/iosurface.c src/bridge/accelerate.c src/bridge/zlib.c src/bridge/bzip2.c src/bridge/icu.c src/bridge/curl.c src/bridge/pthread.c src/bridge/main_jobs.c src/bridge/sleep.c src/bridge/math.c src/bridge/cxx.c \
+	src/bridge/system.c src/bridge/posix.c src/bridge/iokit.c src/bridge/iohid.c src/bridge/hid_pads.m src/bridge/iohid_plugin.m src/bridge/forcefeedback.c src/bridge/iokit_more.c src/bridge/iokit_extra.c src/bridge/iokit_mig.c src/bridge/iohidsystem.c src/bridge/iosurface.c src/bridge/accelerate.c src/bridge/zlib.c src/bridge/bzip2.c src/bridge/icu.c src/bridge/curl.c src/bridge/pthread.c src/bridge/main_jobs.c src/bridge/sleep.c src/bridge/math.c src/bridge/cxx.c \
 	src/bridge/handles.c src/bridge/window.c src/bridge/carbon_core.c src/bridge/carbon_services.c src/bridge/carbon_avl.c src/bridge/carbon_files.c src/bridge/carbon_fsspec.c src/bridge/carbon_aliases.c src/bridge/carbon_folders.c src/bridge/carbon_resources.c src/bridge/carbon_misc.c src/bridge/open_transport.c src/bridge/ot_utilities.c src/bridge/glut.m src/bridge/glut_draw.c src/bridge/glut_tubes.c src/bridge/glu_context.c src/bridge/agl_memory.c src/bridge/video_decode.c src/bridge/opencl.c src/bridge/javascript.c src/bridge/draw_sprocket.c src/bridge/vimage.c src/bridge/power.c \
 	src/bridge/carbon_events.m src/bridge/carbon_windows.m src/bridge/carbon_menus.m src/bridge/carbon_menu_track.m src/bridge/carbon_menu_host.m src/bridge/carbon_help.m src/bridge/carbon_menu_extra.m src/bridge/carbon_menu_defs.m src/bridge/carbon_displays.m src/bridge/carbon_hiobject.m src/bridge/carbon_wm.c src/bridge/carbon_drag_toolbar.m src/bridge/carbon_ui_misc.m \
 	src/bridge/carbon_collections.c src/bridge/carbon_ctl_qd.c src/bridge/carbon_controls.m src/bridge/carbon_control_draw.m src/bridge/carbon_control_events.m src/bridge/carbon_control_api.m src/bridge/carbon_control_kinds.m src/bridge/carbon_hiview.m src/bridge/carbon_control_text.m src/bridge/carbon_control_menu.m src/bridge/carbon_control_nib.m src/bridge/carbon_appearance.m src/bridge/carbon_control_views.m src/bridge/carbon_control_hiviews.m src/bridge/carbon_control_rest.m \
@@ -20,7 +20,7 @@ SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c s
 	src/bridge/cf_core.c src/bridge/cf_string.c src/bridge/cf_collections.c src/bridge/cf_types.c \
 	src/bridge/cf_url.c src/bridge/cf_bundle.c src/bridge/cf_prefs.c src/bridge/cf_runloop.c src/bridge/cf_stream.c \
 	src/bridge/objc_runtime.m src/bridge/objc_runtime_more.m src/bridge/objc_layouts.m src/bridge/cocoa_functions.m src/bridge/constants.m src/bridge/objc_msg.m src/bridge/objc_foundation.m src/bridge/objc_types.c src/bridge/objc_prefs.c src/bridge/ns_functions.m src/bridge/ns_tables.m src/bridge/qc_view.m src/bridge/corevideo.c src/bridge/coremedia.c \
-	src/bridge/audio.c src/bridge/audio_hal.c src/bridge/audio_unit.c src/bridge/audio_toolbox.c src/bridge/sound.c src/bridge/sound_headers.c src/bridge/sound_system.c src/bridge/sound_converter.c src/bridge/sound_input.c src/bridge/openal.c src/bridge/mace.c src/bridge/audio_players.c src/bridge/music.c src/bridge/audio_codec.c src/bridge/audio_misc.c src/bridge/au_listener.c src/bridge/audio_queue.c src/bridge/midi.c src/bridge/speech.c src/bridge/input_script.m src/bridge/steamclient.c src/bridge/steam_servers.c src/bridge/generated.c \
+	src/bridge/audio.c src/bridge/audio_hal.c src/bridge/audio_unit.c src/bridge/audio_toolbox.c src/bridge/sound.c src/bridge/sound_headers.c src/bridge/sound_system.c src/bridge/sound_converter.c src/bridge/sound_input.c src/bridge/openal.c src/bridge/alut.c src/bridge/mace.c src/bridge/audio_players.c src/bridge/music.c src/bridge/audio_codec.c src/bridge/audio_misc.c src/bridge/au_listener.c src/bridge/audio_queue.c src/bridge/midi.c src/bridge/speech.c src/bridge/input_script.m src/bridge/steamclient.c src/bridge/steam_servers.c src/bridge/generated.c \
 	src/bridge/qt_components.c src/bridge/qt_time.c src/bridge/qt_quickdraw.c src/bridge/qt_atoms.c \
 	src/bridge/qt_dataref.c src/bridge/qt_userdata.c src/bridge/qt_matrix.c src/bridge/qt_shapes.c src/bridge/qt_handlers.c src/bridge/qt_music.c src/bridge/qt_tune.c src/bridge/qt_sc_audio.c src/bridge/qt_effects.c src/bridge/qt_curves.c src/bridge/qt_data_parts.c src/bridge/qt_sprite_media.c src/bridge/qt_movies.c src/bridge/qt_file.c src/bridge/qt_qtkit.m src/bridge/qt_qtkit_objects.m src/bridge/qt_views.m src/bridge/qt_nsmovie.m src/bridge/qt_controller.c src/bridge/qt_codecs.c src/bridge/qt_graphics.c src/bridge/qt_vt.c src/bridge/qt_oldvideo.c src/bridge/oldcodecs.c src/bridge/qt_sorenson.c src/bridge/qt_icm.c src/bridge/qt_pict.c src/bridge/qt_playback.c src/bridge/qt_sc.c src/bridge/qt_mediaio.m src/bridge/qt_dv.c src/bridge/qt_sound.c src/bridge/qt_recompress.c \
 	src/bridge/qt_rest.c src/bridge/qt_samples.c src/bridge/qt_editstate.c src/bridge/qt_extract.c src/bridge/qt_sounddesc.c \
@@ -181,12 +181,15 @@ games: arm64 runtime
 # test: this change on Apple silicon; check: before every push; test-all: before a release
 AGAINST := $(if $(wildcard $(PUBLISHED)),--against $(PUBLISHED))
 test: arm64 guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py $(AGAINST)
 
 check: both guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py --both $(AGAINST)
 
 test-all: both guests
+	python3 tests/check_imports.py
 	python3 tests/run_tests.py --all-backends $(AGAINST)
 
 app:

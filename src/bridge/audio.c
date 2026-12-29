@@ -619,6 +619,7 @@ void bridge_audio_register(void)
     bridge_sound_converter_register();
     bridge_sound_input_register();
     bridge_openal_register();
+    bridge_alut_register();
     bridge_music_register();
     bridge_audio_codec_register();
     bridge_audio_misc_register();

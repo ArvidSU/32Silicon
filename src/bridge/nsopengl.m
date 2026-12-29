@@ -84,7 +84,7 @@ static id replacement_init_cgl(id self, SEL _cmd, void *cgl)
 
 static void (*original_flush)(id, SEL);
 static void (*original_set_view)(id, SEL, NSView *);
-static void (*original_set_full_screen)(id, SEL);
+static IMP original_set_full_screen, original_set_offscreen;
 static void (*original_make_current)(id, SEL);
 static void (*original_clear_drawable)(id, SEL);
 static id (*original_view)(id, SEL);
@@ -277,6 +277,40 @@ static void replacement_update(id self, SEL _cmd)
     if (view) attach_headless(self, view);
 }
 
+static void leave_view(id self)
+{
+    watch_view(self, nil);
+    objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &headless_view, nil, OBJC_ASSOCIATION_ASSIGN);
+}
+
+static struct cgl_ctx *record_of(NSOpenGLContext *context)
+{
+    CGLContextObj host = [context CGLContextObj];
+    return host && s32_cgl_guest_context(host) ? s32_cgl_from_host(host) : NULL;
+}
+
+static void replacement_set_full_screen(id self, SEL _cmd)
+{
+    (void)_cmd;
+    struct cgl_ctx *ctx = record_of(self);
+    if (!ctx) return;
+    s32_gl_changed();
+    leave_view(self);
+    s32_cgl_attach_fullscreen(ctx, self);
+}
+
+static void replacement_set_offscreen(id self, SEL _cmd, void *base, GLsizei width, GLsizei height, GLint rowbytes)
+{
+    (void)_cmd;
+    struct cgl_ctx *ctx = record_of(self);
+    if (!ctx || !base || !h_in_guest(base) || width <= 0 || height <= 0 || rowbytes < width * 2) return;
+    s32_gl_changed();
+    leave_view(self);
+    s32_cgl_attach_buffer(ctx, width, height, rowbytes, h2g(base));
+}
+
 static void replacement_set_view(id self, SEL _cmd, NSView *view)
 {
     if (s32_cgl_is_fullscreen([(NSOpenGLContext *)self CGLContextObj]) && !s32_cgl_is_surface_view(view)) return;
@@ -320,19 +354,6 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
     [self setView:view];
 }
 @end
-
-static void replacement_set_full_screen(id self, SEL _cmd)
-{
-    (void)_cmd;
-    CGLContextObj host = [(NSOpenGLContext *)self CGLContextObj];
-    if (!host || !s32_cgl_guest_context(host)) return;
-    s32_gl_changed();
-    watch_view(self, nil);
-    objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
-    objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
-    objc_setAssociatedObject(self, &headless_view, nil, OBJC_ASSOCIATION_ASSIGN);
-    s32_cgl_attach_fullscreen(s32_cgl_from_host(host), self);
-}
 
 static id replacement_view(id self, SEL _cmd)
 {
@@ -419,6 +440,7 @@ __attribute__((constructor)) static void install_nsopengl_hooks(void)
     swap_method(cls, @selector(flushBuffer), (IMP)replacement_flush, &original_flush);
     swap_method(cls, @selector(setView:), (IMP)replacement_set_view, &original_set_view);
     swap_method(cls, @selector(setFullScreen), (IMP)replacement_set_full_screen, &original_set_full_screen);
+    swap_method(cls, @selector(setOffScreen:width:height:rowbytes:), (IMP)replacement_set_offscreen, &original_set_offscreen);
     swap_method(cls, @selector(makeCurrentContext), (IMP)replacement_make_current, &original_make_current);
     swap_method(cls, @selector(clearDrawable), (IMP)replacement_clear_drawable, &original_clear_drawable);
     swap_method(cls, @selector(view), (IMP)replacement_view, &original_view);

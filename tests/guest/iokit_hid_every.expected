@@ -1,0 +1,8 @@
+the mouse's button is down 1
+a click: 2 from the right device, 0 from others
+a move: 1 from the right device, 0 from others
+the keyboard's space bar is down 1
+the space bar: 2 from the right device, 0 from others
+the space bar, waiting for one keyboard only: 2 from the right device, 0 from others
+a click through a manager: 2 from the right device, 0 from others
+the space bar through devices opened one by one: 2 from the right device, 0 from others

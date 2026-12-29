@@ -18,6 +18,7 @@ int launch_script_prepared(const char *bundle);
 void launch_bundle_releases(const char *bundle, int *least, int *sdk);
 void launch_bundle_info(const char *bundle, char *identifier, size_t identifier_size, char *version, size_t version_size);
 uint32_t s32_recorded_constant(const char *symbol);
+int s32_is_recorded_constant(const char *symbol);
 uint32_t s32_objc_host_string_constant(const char *symbol);
 void objc_longtail_image_loaded(void);
 #ifdef S32_MGL
@@ -131,6 +132,11 @@ static void register_bridges(void)
     bridge_cfm_register();
 }
 
+static int is_constant(const char *symbol)
+{
+    return s32_is_recorded_constant(symbol) || s32_objc_is_host_string_constant(symbol);
+}
+
 const struct s32_host s32_host_table = {
     .register_bridges = register_bridges,
     .selftest = s32_selftest_main,
@@ -144,7 +150,7 @@ const struct s32_host s32_host_table = {
     .frameworks_loaded = objc_longtail_image_loaded,
     .recorded_constant = s32_recorded_constant,
     .string_constant = s32_objc_host_string_constant,
-    .is_string_constant = s32_objc_is_host_string_constant,
+    .is_constant = is_constant,
     .fold_name = s32_fold_name,
     .steamclient_open = s32_steamclient_open,
     .steamclient_handle = s32_steamclient_handle,

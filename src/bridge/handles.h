@@ -29,6 +29,7 @@ uint32_t handle_existing(const void *host);
 void *handle_host(uint32_t handle);
 int handle_is(uint32_t guest);
 int handle_is_opaque(uint32_t handle);
+int handle_object_gone(uint32_t handle);
 void handle_set_class(uint32_t handle, const struct handle_class *cls);
 const struct handle_class *handle_class_of(uint32_t handle);
 void handle_drop(uint32_t handle);

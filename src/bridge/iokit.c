@@ -15,8 +15,6 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 
-enum { G_IO_RETURN_UNSUPPORTED = (int32_t)0xe00002c7 };
-
 static const void *host_cf(uint32_t guest)
 {
     return guest ? s32_cf_from_guest(guest) : NULL;
@@ -272,8 +270,6 @@ BRIDGE(b_IORegistryEntryGetParentEntry)
     R32(c, (uint32_t)r);
 }
 
-BRIDGE(b_IOUnsupported) { R32(c, (uint32_t)G_IO_RETURN_UNSUPPORTED); }
-
 
 struct power_registration {
     uint32_t callback;
@@ -369,7 +365,6 @@ static const struct bridge_def defs[] = {
     BFN("_IORegistryEntryCreateCFProperties", b_IORegistryEntryCreateCFProperties),
     BFN("_IORegistryEntrySearchCFProperty", b_IORegistryEntrySearchCFProperty),
     BFN("_IORegistryEntryGetParentEntry", b_IORegistryEntryGetParentEntry),
-    BFN("_IOCreatePlugInInterfaceForService", b_IOUnsupported),
     BFN("_IORegisterForSystemPower", b_IORegisterForSystemPower),
     BFN("_IODeregisterForSystemPower", b_IODeregisterForSystemPower),
     BFN("_IOAllowPowerChange", b_IOAllowPowerChange),
@@ -387,6 +382,7 @@ void bridge_iokit_register(void)
 {
     bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
     bridge_iohid_register();
+    bridge_iohid_plugin_register();
     bridge_forcefeedback_register();
     bridge_iokit_more_register();
     bridge_iokit_extra_register();

@@ -616,6 +616,13 @@ static MTLPixelFormat stencil_format(struct mgl_ctx *ctx, const struct targets *
     return MTLPixelFormatInvalid;
 }
 
+/* A shader expects an array to start at least as aligned as its stride is; the rest of the offset goes into the pipeline. */
+static inline uint32_t odd_offset(const struct mgl_attrib *a)
+{
+    uint32_t stride = (uint32_t)(a->stride ? a->stride : natural_stride(a));
+    return a->offset & ((stride & -stride) - 1) & 3 ? (uint32_t)(a->offset & 3) : 0;
+}
+
 static inline void fill_attrs(struct mgl_ctx *ctx, struct mgl_program *p, struct attr_key *attrs)
 {
     for (int k = 0; k < p->sl.nattributes; ++k) {
@@ -625,6 +632,7 @@ static inline void fill_attrs(struct mgl_ctx *ctx, struct mgl_program *p, struct
         if (a->enabled && a->buffer) {
             attrs[loc].format = (uint8_t)vertex_format(a);
             attrs[loc].stride = (uint32_t)(a->stride ? a->stride : natural_stride(a));
+            attrs[loc].offset = odd_offset(a);
             attrs[loc].step = a->divisor ? 2 : 1;
             attrs[loc].rate = a->divisor;
         } else {
@@ -644,7 +652,7 @@ static MTLVertexDescriptor *vertex_descriptor(const struct attr_key *attrs)
     for (int loc = 0; loc < MGL_ATTRIBS; ++loc) {
         if (!attrs[loc].format) continue;
         v.attributes[(NSUInteger)loc].format = (MTLVertexFormat)attrs[loc].format;
-        v.attributes[(NSUInteger)loc].offset = 0;
+        v.attributes[(NSUInteger)loc].offset = attrs[loc].offset;
         v.attributes[(NSUInteger)loc].bufferIndex = attrs[loc].buffer;
         MTLVertexBufferLayoutDescriptor *l = v.layouts[attrs[loc].buffer];
         l.stride = attrs[loc].step == 3 ? 16 : attrs[loc].stride;
@@ -1235,10 +1243,11 @@ static inline __attribute__((always_inline)) void bind_vertices(struct mgl_ctx *
         struct mgl_attrib *a = &ctx->vao->attribs[loc];
         NSUInteger index = (NSUInteger)(MGL_VERTEX_BUFFER_TOP - loc);
         if (a->enabled && a->buffer && a->buffer->mtl) {
-            if (ctx->bound.vbuf[index] != a->buffer->mtl || ctx->bound.voff[index] != a->offset) {
-                [ctx->enc setVertexBuffer:a->buffer->mtl offset:a->offset atIndex:index];
+            NSUInteger offset = a->offset - odd_offset(a);
+            if (ctx->bound.vbuf[index] != a->buffer->mtl || ctx->bound.voff[index] != offset) {
+                [ctx->enc setVertexBuffer:a->buffer->mtl offset:offset atIndex:index];
                 ctx->bound.vbuf[index] = a->buffer->mtl;
-                ctx->bound.voff[index] = a->offset;
+                ctx->bound.voff[index] = offset;
             }
             a->buffer->used_serial = ctx->serial;
         } else {

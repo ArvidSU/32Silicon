@@ -165,7 +165,11 @@ static CAMetalLayer *take_layer(void)
 @end
 #endif
 
-@interface S32FullScreenWindow : NSWindow
+@interface S32FullScreenWindow : NSWindow {
+@public
+    NSInteger behind; /* the program's key window: a real full screen context leaves it the keyboard. This one takes it, or
+                         AppKit would not send it the mouse's movement, and passes the keys on */
+}
 @end
 
 @implementation S32FullScreenWindow
@@ -178,6 +182,18 @@ static CAMetalLayer *take_layer(void)
     return YES;
 }
 - (void)keyDown:(NSEvent *)event { (void)event; }
+- (void)sendEvent:(NSEvent *)event
+{
+    NSEventType type = [event type];
+    if (type == NSEventTypeKeyDown || type == NSEventTypeKeyUp || type == NSEventTypeFlagsChanged) {
+        NSWindow *window = behind > 0 ? [NSApp windowWithWindowNumber:behind] : nil;
+        if (window && window != self && [window isVisible] && !carbon_window_for_ns(window)) {
+            [window sendEvent:event];
+            return;
+        }
+    }
+    [super sendEvent:event];
+}
 @end
 
 struct guest_lock {
@@ -961,9 +977,12 @@ static void place_view(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fi
     s32_window_surface_opengl_changed([parent window]);
 }
 
+static int fullscreen_contexts;
+
 static void leave_fullscreen(struct cgl_ctx *ctx)
 {
     if (ctx->fullscreen && ctx->picture_aspect > 0) s32_display_set_picture_aspect(0);
+    if (ctx->fullscreen) __atomic_sub_fetch(&fullscreen_contexts, 1, __ATOMIC_RELAXED);
     ctx->fullscreen = 0;
     ctx->picture_decided = 0;
     ctx->picture_aspect = 0;
@@ -999,6 +1018,8 @@ int s32_cgl_is_fullscreen_window(NSWindow *window)
 {
     return [window isKindOfClass:[S32FullScreenWindow class]];
 }
+
+int s32_cgl_fullscreen_contexts(void) { return __atomic_load_n(&fullscreen_contexts, __ATOMIC_RELAXED); }
 
 /* A view this file put in a window to show a context's drawing */
 int s32_cgl_is_surface_view(NSView *view)
@@ -1038,10 +1059,10 @@ static void layout_fullscreen(struct cgl_ctx *ctx)
     run_on_main(^{
         if (!ctx->window) {
             NSScreen *screen = [NSScreen mainScreen];
-            NSWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
-                                                                      styleMask:NSWindowStyleMaskBorderless
-                                                                        backing:NSBackingStoreBuffered
-                                                                          defer:NO];
+            S32FullScreenWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
+                                                                                 styleMask:NSWindowStyleMaskBorderless
+                                                                                   backing:NSBackingStoreBuffered
+                                                                                     defer:NO];
             [window setBackgroundColor:[NSColor blackColor]];
             [window setOpaque:YES];
             [window setLevel:NSMainMenuWindowLevel + 1];
@@ -1051,8 +1072,9 @@ static void layout_fullscreen(struct cgl_ctx *ctx)
             ctx->window = window;
         }
         NSWindow *key = [NSApp keyWindow];
-        if (key && key != ctx->window && !carbon_window_for_ns(key)) [ctx->window orderFront:nil];
-        else [ctx->window makeKeyAndOrderFront:nil];
+        if (key && key != ctx->window)
+            ((S32FullScreenWindow *)ctx->window)->behind = s32_cgl_is_fullscreen_window(key) ? ((S32FullScreenWindow *)key)->behind : [key windowNumber];
+        [ctx->window makeKeyAndOrderFront:nil];
         NSView *content = [ctx->window contentView];
         GLint size[2] = {(GLint)w, (GLint)h};
         CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, size);
@@ -1087,6 +1109,7 @@ void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx, void *program)
     }
     leave_fullscreen(ctx);
     ctx->fullscreen = 1;
+    __atomic_add_fetch(&fullscreen_contexts, 1, __ATOMIC_RELAXED);
     ctx->vdf.offscreen_base = 0;
     forget_gone(ctx);
     if (program && !ctx->ns && !ctx->mgl && !s32_headless()) {
@@ -1124,10 +1147,11 @@ int s32_cgl_is_fullscreen(CGLContextObj host)
     return ctx && ctx->fullscreen;
 }
 
+/* Or leaves the program's memory that it drew into. */
 void s32_cgl_leave_fullscreen(CGLContextObj host, NSView *view)
 {
     struct cgl_ctx *ctx = clearing_own_view || s32_cgl_is_surface_view(view) ? NULL : s32_cgl_from_host(host);
-    if (ctx && (ctx->fullscreen || ctx->window)) s32_cgl_detach(ctx);
+    if (ctx && (ctx->fullscreen || ctx->window || (ctx->kind == DRAWABLE_VDF && ctx->vdf.offscreen_base))) s32_cgl_detach(ctx);
 }
 
 void s32_gl_drawable_cleared(CGLContextObj host)

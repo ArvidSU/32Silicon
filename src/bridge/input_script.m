@@ -1,6 +1,7 @@
 #import <AppKit/AppKit.h>
 #include <ctype.h>
 #include <math.h>
+#include <IOKit/hid/IOHIDUsageTables.h>
 #include <pthread.h>
 #include <objc/runtime.h>
 
@@ -15,6 +16,7 @@ void carbon_menu_script(const char *path);
 int carbon_menu_script_command(uint32_t command);
 int carbon_menu_bar_hit(double h, double v);
 
+int s32_cocoa_loop;
 static const char *script;
 static double script_start;
 static NSPoint pointer;
@@ -368,6 +370,7 @@ void s32_input_hold_button(uint32_t button, int down)
     if (down) held.buttons |= 1u << (button - 1);
     else held.buttons &= ~(1u << (button - 1));
     pthread_mutex_unlock(&held_lock);
+    s32_hid_feed(kHIDPage_Button, button, down != 0);
 }
 
 void s32_input_hold_key(uint32_t code, int down)
@@ -382,6 +385,7 @@ void s32_input_hold_key(uint32_t code, int down)
         if (held.keys[k >> 3] >> (k & 7) & 1) held.modifiers |= masks[k - 54];
     }
     pthread_mutex_unlock(&held_lock);
+    s32_hid_feed_key(code, down);
 }
 
 int s32_input_held(struct live_input *out)
@@ -431,8 +435,10 @@ void s32_input_post_mouse(uint32_t kind, uint32_t button, uint32_t modifiers, ui
     delta_h += dx;
     delta_v += dy;
     pthread_mutex_unlock(&delta_lock);
+    if (dx) s32_hid_feed(kHIDPage_GenericDesktop, kHIDUsage_GD_X, (int32_t)dx);
+    if (dy) s32_hid_feed(kHIDPage_GenericDesktop, kHIDUsage_GD_Y, (int32_t)dy);
     NSWindow *window = window_under_pointer();
-    if (window && !carbon_target(window)) {
+    if (window ? !carbon_target(window) : (s32_cocoa_loop || [NSApp isRunning]) && s32_cgl_fullscreen_contexts()) {
         static const NSEventType types[3][4] = {
             {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp, NSEventTypeMouseMoved, NSEventTypeLeftMouseDragged},
             {NSEventTypeRightMouseDown, NSEventTypeRightMouseUp, NSEventTypeMouseMoved, NSEventTypeRightMouseDragged},

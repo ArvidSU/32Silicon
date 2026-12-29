@@ -7,6 +7,7 @@ These are the 186 host-exported functions the generator left out because they op
 | `src/bridge/iokit.c` | shared helpers (`iokit.h`), `kIOMasterPortDefault`, `IOServiceClose` |
 | `src/bridge/iohid.c` | `IOHIDManager…`, `IOHIDDevice…`, `IOHIDElement…`, `IOHIDValue…`, `IOHIDQueue…`, `IOHIDTransaction…` |
 | `src/bridge/hid_pads.m` | newer game pads, shown as one that programs know |
+| `src/bridge/iohid_plugin.m` | `IOCreatePlugInInterfaceForService` for HID devices, and the mice and keyboards that follow the program's events |
 | `src/bridge/forcefeedback.c` | `FF…` |
 | `src/bridge/iokit_more.c` | `IOServiceOpen`, `IOConnect…`, notifications and messages, power, `IOCatalogue…`, the obsolete i386-only calls, `DADiskMountWithArguments` |
 | `src/bridge/iohidsystem.c` | the event system's settings: `NXOpenEventStatus`, `IOHIDGetAccelerationWithKey`, `IOHIDGetParameter`, `NXClickTime` … |
@@ -20,7 +21,8 @@ A real app opens devices: the bridges forward `IOHIDManagerOpen`, `IOHIDDeviceOp
 
 | Call | Headless result |
 |---|---|
-| `IOHIDManagerOpen`, `IOHIDDeviceOpen` | `kIOReturnNotPermitted` |
+| `IOHIDManagerOpen` | `kIOReturnSuccess`, no device opened |
+| `IOHIDDeviceOpen`, `open` of a plug-in | `kIOReturnNotPermitted`; success for mice and keyboards, which follow the program's events |
 | `IOHIDDeviceCreate` on a service | NULL |
 | `IOServiceOpen`, `IOServiceRequestProbe` on a service | `kIOReturnNotPermitted`, `*connect` unchanged |
 | `FFCreateDevice` on a service | `FFERR_NOINTERFACE`, the reference unchanged |
@@ -64,11 +66,16 @@ Programs of that time know game pads by vendor and product, from tables that end
 - Values wait in a queue of each device or `IOHIDQueue` until its run loop runs. A program that does not look for long loses steps in between, never the last state of a button.
 - Buttons without a counterpart, such as Share and the touchpad, do nothing.
 - A program that knows a newer pad itself, as some versions of SDL 2 do, sees the Xbox 360 controller too.
-- A program that asks to seize its devices gets them without that while one of them is a translated pad, because the runtime could no longer read the pad.
+- The I/O Registry leads a program to the pad as it is: the registry has its real name, vendor and product, and a plug-in interface or an `IOHIDDevice` made from its service gives the real elements, values and reports that belong to them, as on a real Mac. Only managers translate, so no program sees one pad's name with another's layout; one that uses both ways sees the pad twice.
+- A program that asks to seize a translated pad, or a manager's devices with one among them, gets them without that, because the runtime could no longer read the pad.
 - If macOS does not let the runtime open the pad, for example because another program has seized it, the log says so.
 - `S32_PADS=real` turns all of this off. In a headless run no connected pad is opened or translated.
 
 No pad was connected when this was written: the layouts come from published descriptors, and the tests use pads made of them (`S32_TEST_PADS`).
+### Mice, keyboards and the plug-in interfaces
+
+- **Mice and keyboards.** macOS 10.15 and later give their values only to programs with the Input Monitoring permission, which 10.6 did not have. Without it, `IOHIDManager`, `IOHIDDevice` and the plug-in interfaces report what the program's events say: buttons, movement, the wheel and keys, only while the program receives events. `IOHIDCheckAccess` decides, and it does not ask the person; a manager that matches only mice and keyboards, or those and translated pads, is not opened on the host, so macOS does not ask either. It is opened there once it has another device, when its matching callback or `IOHIDManagerCopyDevices` tells the program of it. `IOHIDQueue` and `IOHIDDeviceCopyValueMultiple` still go to the host only. A Mac has several, and other devices contain buttons or keys too. An event comes from one of the devices the program listens to, so a click is not counted twice: a device whose primary usage is mouse or keyboard goes before others, then the one opened first. Reading a value tells the button or key as it is now on every open device. What a device is and whether it follows the events is remembered with it, because programs read values one by one in every frame. Closing or unscheduling a manager does the same for these devices as for pads, and what a program has registered ends with the manager or device it belongs to.
+- **`IOCreatePlugInInterfaceForService`** makes the tables of `IOHIDLibObsolete.h` for `kIOHIDDeviceUserClientTypeID`: the device interface (its first three versions) and its queues. Other plug-in types return `kIOReturnUnsupported`. Mice and keyboards follow the program's events, also with the permission; other devices are the host's `IOHIDDevice` and `IOHIDQueue`. A queue outlives the program's last `Release` of its device, and `createAsyncEventSource` gives the caller a reference to the source. `createAsyncPort` is unsupported and `allocOutputTransaction` returns NULL.
 
 ## Event system settings
 

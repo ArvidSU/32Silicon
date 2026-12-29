@@ -27,13 +27,13 @@ uint32_t pad_type_id(const void *object);
 
 void pads_start(void);
 int pads_replace(IOHIDDeviceRef device);
+IOOptionBits pads_open_options(IOHIDDeviceRef device, IOOptionBits options);
 
 struct pad_client *pads_manager(IOHIDManagerRef manager);
 extern int pads_managers;
 void pads_manager_released(const void *manager);
 struct pad_client *pad_device_client(const void *device);
 struct pad_client *pad_queue_of(const void *object);
-void pads_each_listener(void (^each)(IOHIDManagerRef manager, struct iokit_target *target, CFRunLoopRef loop, CFStringRef mode));
 
 void pads_client_match(struct pad_client *client, CFArrayRef dictionaries);
 void pads_client_match_values(struct pad_client *client, CFArrayRef dictionaries);

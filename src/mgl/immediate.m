@@ -864,7 +864,7 @@ int mgl_client_arrays_needed(struct mgl_ctx *ctx)
     if (!ctx->ffp || ctx->ffp->shadowed) return 0;
     for (int k = 0; k < MGL_ATTRIBS; ++k) {
         const struct mgl_attrib *a = &ctx->vao->attribs[k];
-        if (a->enabled && ((!a->buffer && a->offset) || a->type == GL_DOUBLE)) return 1;
+        if (a->enabled && ((!a->buffer && a->offset) || mgl_attrib_turned(a))) return 1;
     }
     return 0;
 }
@@ -880,7 +880,7 @@ static int copy_structure(struct mgl_ctx *ctx, struct mgl_attrib *attribs, uint8
         src[k] = NULL;
         if (own[k] == COPIED) continue;
         const struct mgl_attrib *a = &attribs[own[k]];
-        if (a->stride != stride || a->buffer || a->type == GL_DOUBLE) continue;
+        if (a->stride != stride || a->buffer || mgl_attrib_turned(a)) continue;
         const uint8_t *at = element(a, lo), *start = MIN(from, at), *end = MAX(to, at + mgl_attrib_bytes(a));
         if (end - start > stride || (at - from) % 4) continue;
         src[k] = at;
@@ -920,7 +920,7 @@ int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi)
     int nown = 0, strided = 0;
     for (int k = 0; k < MGL_ATTRIBS; ++k) {
         const struct mgl_attrib *a = &v->attribs[k];
-        if (!a->enabled || !((!a->buffer && a->offset) || a->type == GL_DOUBLE)) continue;
+        if (!a->enabled || !((!a->buffer && a->offset) || mgl_attrib_turned(a))) continue;
         own[nown++] = (uint8_t)k;
         strided += a->stride != 0;
     }
@@ -940,12 +940,22 @@ int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi)
         }
         struct mgl_buffer *b = NULL;
         size_t off = 0;
-        if (a->type == GL_DOUBLE) {
+        if (mgl_attrib_turned(a)) {
             int n = a->size == GL_BGRA ? 4 : a->size;
-            float *dst = mgl_stream_alloc(ctx, count * (size_t)n * 4, &b, &off);
+            size_t there = count, all = count;
+            if (a->buffer) {
+                int instanced = a->divisor != 0;
+                if (instanced) src = element(a, 0);
+                size_t from = a->offset + (instanced ? 0 : (size_t)lo * (size_t)stride) + (size_t)size, end = (size_t)a->buffer->size;
+                size_t held = from > end ? 0 : (end - from) / (size_t)stride + 1;
+                if (instanced) all = MAX(held, 1);
+                there = MIN(held, all);
+            }
+            float *dst = mgl_stream_alloc(ctx, all * (size_t)n * 4, &b, &off);
             if (!dst) return 0;
-            for (size_t i = 0; i < count; ++i)
-                for (int c = 0; c < n; ++c) dst[i * (size_t)n + (size_t)c] = component(src + i * (size_t)stride, GL_DOUBLE, 0, c);
+            for (size_t i = 0; i < there; ++i)
+                for (int c = 0; c < n; ++c) dst[i * (size_t)n + (size_t)c] = component(src + i * (size_t)stride, a->type, a->normalized, c);
+            memset(dst + there * (size_t)n, 0, (all - there) * (size_t)n * 4);
             a->type = GL_FLOAT;
             a->stride = 4 * n;
         } else if (stride % 4 == 0 && stride <= 64) {
@@ -1033,8 +1043,8 @@ int mgl_picked_arrays(struct mgl_ctx *ctx, GLint base, const uint32_t *picks, GL
     for (int k = 0; k < MGL_ATTRIBS; ++k) {
         struct mgl_attrib *a = &f->shadow.attribs[k];
         if (!a->enabled) continue;
-        int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, doubles = a->type == GL_DOUBLE;
-        size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((doubles ? 4 * n : size) + 3) & ~(size_t)3, off;
+        int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, turned = mgl_attrib_turned(a);
+        size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((turned ? 4 * n : size) + 3) & ~(size_t)3, off;
         const uint8_t *from = element(a, 0);
         if (!from) {
             a->enabled = 0;
@@ -1047,10 +1057,10 @@ int mgl_picked_arrays(struct mgl_ctx *ctx, GLint base, const uint32_t *picks, GL
             size_t at = (size_t)((int64_t)picks[i] + base) * stride;
             uint8_t *dst = to + (size_t)i * out;
             if (a->buffer && a->offset + at + (size_t)size > (size_t)a->buffer->size) memset(dst, 0, out);
-            else if (!doubles) copy_vertex(dst, from + at, size);
-            else for (int c = 0; c < n; ++c) ((float *)dst)[c] = component(from + at, GL_DOUBLE, 0, c);
+            else if (!turned) copy_vertex(dst, from + at, size);
+            else for (int c = 0; c < n; ++c) ((float *)dst)[c] = component(from + at, a->type, a->normalized, c);
         }
-        if (doubles) a->type = GL_FLOAT;
+        if (turned) a->type = GL_FLOAT;
         a->buffer = b;
         a->offset = off;
         a->stride = (GLsizei)out;
@@ -1064,8 +1074,8 @@ int mgl_picked_arrays(struct mgl_ctx *ctx, GLint base, const uint32_t *picks, GL
 static int keep_array(struct mgl_attrib *a, GLint lo, size_t count, const uint32_t *picks, uint8_t **data, size_t *used)
 {
     if (!a->enabled) return 1;
-    int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, doubles = a->type == GL_DOUBLE;
-    size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((doubles ? 4 * n : size) + 3) & ~(size_t)3;
+    int size = mgl_attrib_bytes(a), n = a->size == GL_BGRA ? 4 : a->size, turned = mgl_attrib_turned(a);
+    size_t stride = (size_t)(a->stride ? a->stride : size), out = (size_t)((turned ? 4 * n : size) + 3) & ~(size_t)3;
     const uint8_t *from = element(a, lo);
     size_t last = count - 1;
     for (size_t k = 0; picks && k < count; ++k) last = MAX(k ? last : 0, picks[k]);
@@ -1078,10 +1088,10 @@ static int keep_array(struct mgl_attrib *a, GLint lo, size_t count, const uint32
     for (size_t k = 0; k < count; ++k) {
         uint8_t *to = *data + *used + k * out;
         size_t at = (picks ? picks[k] : k) * stride;
-        if (!doubles) memcpy(to, from + at, (size_t)size);
-        else for (int c = 0; c < n; ++c) ((float *)to)[c] = component(from + at, GL_DOUBLE, 0, c);
+        if (!turned) memcpy(to, from + at, (size_t)size);
+        else for (int c = 0; c < n; ++c) ((float *)to)[c] = component(from + at, a->type, a->normalized, c);
     }
-    if (doubles) a->type = GL_FLOAT;
+    if (turned) a->type = GL_FLOAT;
     a->offset = *used;
     a->stride = (GLsizei)out;
     *used += count * out;

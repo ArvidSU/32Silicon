@@ -155,6 +155,10 @@ bits in `ctx->detour` (`variants.m`), and a draw tests that word once.
 - `lines.m` draws lines that are wide, dashed or smooth, and polygons as
   outlines or corners. The program's vertex function runs once per corner of
   the quads and reads its attributes from the buffers itself.
+- Vertex arrays may lie at any address and stride in a buffer; what the address
+  is less aligned than the stride goes into the pipeline's vertex descriptor.
+  Arrays of doubles, and of 32-bit integers a shader reads as floats, are turned
+  into floats for each draw.
 - Depths to compare with are kept between 0 and 1 as GL does for 16 and 24 bits;
   textures of 32 bits get a variant that leaves them alone. Another variant
   applies `GL_DEPTH_TEXTURE_MODE` to `shadow2D`.

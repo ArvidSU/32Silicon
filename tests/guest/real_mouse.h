@@ -18,7 +18,8 @@ static void *real_mouse_thread(void *unused)
     for (int k = 0; k < real_mouse_count; ++k) {
         const RealMouse *m = &real_mouse_steps[k];
         CGMouseButton button = m->type == kCGEventRightMouseDown || m->type == kCGEventRightMouseUp ? kCGMouseButtonRight
-                                                                                                   : kCGMouseButtonLeft;
+                               : m->type == kCGEventOtherMouseDown || m->type == kCGEventOtherMouseUp ? kCGMouseButtonCenter
+                                                                                                      : kCGMouseButtonLeft;
         CGEventRef event = CGEventCreateMouseEvent(NULL, m->type, CGPointMake(m->x, m->y), button);
         CGEventPost(kCGHIDEventTap, event);
         CFRelease(event);

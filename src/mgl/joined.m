@@ -75,7 +75,7 @@ static int lay_out(struct mgl_ctx *ctx, struct mgl_joined *j)
         if (loc < 0 || loc >= MGL_ATTRIBS) continue;
         const struct mgl_attrib *a = &ctx->vao->attribs[loc];
         if (!a->enabled) continue;
-        if (a->buffer || !a->offset || a->type == GL_DOUBLE || a->divisor) return 0;
+        if (a->buffer || !a->offset || mgl_attrib_turned(a) || a->divisor) return 0;
         const uint8_t *from = (const uint8_t *)a->offset;
         int size = mgl_attrib_bytes(a), stride = a->stride ? a->stride : size, g = 0;
         for (; g < j->ngroups; ++g) {

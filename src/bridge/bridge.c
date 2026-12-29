@@ -453,7 +453,7 @@ static int provides(const char *name)
 {
     struct entry *e = find_bridge(name);
     if ((e && (e->def || (e->address && !e->missing))) || canonical_entry(name)) return 1;
-    return s32_host_open()->is_string_constant(name);
+    return s32_host_open()->is_constant(name);
 }
 
 /* what the program looked for and may do without, for the report when it calls an empty pointer after all */

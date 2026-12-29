@@ -97,6 +97,7 @@ void bridge_sound_system_register(void);
 void bridge_sound_converter_register(void);
 void bridge_sound_input_register(void);
 void bridge_openal_register(void);
+void bridge_alut_register(void);
 void bridge_music_register(void);
 
 #endif

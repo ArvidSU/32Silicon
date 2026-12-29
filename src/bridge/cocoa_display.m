@@ -203,16 +203,21 @@ static void mode_changed(void *unused)
     }
 }
 
+static const NSEventMask from_mouse = NSEventMaskLeftMouseDown | NSEventMaskLeftMouseUp | NSEventMaskLeftMouseDragged | NSEventMaskRightMouseDown |
+                                      NSEventMaskRightMouseUp | NSEventMaskRightMouseDragged | NSEventMaskOtherMouseDown | NSEventMaskOtherMouseUp |
+                                      NSEventMaskOtherMouseDragged | NSEventMaskMouseMoved | NSEventMaskMouseEntered | NSEventMaskMouseExited |
+                                      NSEventMaskScrollWheel;
+
 int s32_mode_answers(id target, SEL sel)
 {
-    int switched = s32_display_mode_switched();
-    if (!switched && !s32_mode_placed) return 0;
+    int switched = s32_display_mode_switched(), full = s32_cgl_fullscreen_contexts();
+    if (!switched && !s32_mode_placed && !full) return 0;
     if ([target isKindOfClass:[NSScreen class]]) return switched && [target isEqual:[[NSScreen screens] firstObject]];
     if ([target isKindOfClass:[NSEvent class]]) {
         NSEventType type = [(NSEvent *)target type];
         if (type == NSEventTypePeriodic) return 0;
         NSWindow *window = [(NSEvent *)target window];
-        return window && (state_of(window) || (switched && s32_cgl_is_fullscreen_window(window)));
+        return window ? state_of(window) || s32_cgl_is_fullscreen_window(window) : full && (from_mouse & NSEventMaskFromType(type)) != 0;
     }
     if (!s32_mode_placed) return 0;
     if ([target isKindOfClass:[NSWindow class]]) return state_of(target) != nil;
@@ -240,6 +245,7 @@ int s32_mode_answers(id target, SEL sel)
 }
 @end
 
+/* A full screen context has no window on a real Mac, and its events are at a point of the screen. */
 @implementation NSEvent (S32Mode)
 - (NSWindow *)s32_modeWindow
 {
@@ -249,12 +255,10 @@ int s32_mode_answers(id target, SEL sel)
 - (NSPoint)s32_modeLocationInWindow
 {
     NSPoint p = [self locationInWindow];
-    S32ModeWindow *state = state_of([self window]);
+    NSWindow *window = [self window];
+    S32ModeWindow *state = state_of(window);
     if (state) return NSMakePoint(p.x / state->scale, p.y / state->scale);
-    NSPoint host = [[self window] convertPointToScreen:p];
-    NSRect to = picture();
-    double scale = to.size.width / mode_size().width;
-    return NSMakePoint((host.x - to.origin.x) / scale, (host.y - to.origin.y) / scale);
+    return s32_guest_screen_point(window ? [window convertPointToScreen:p] : p);
 }
 @end
 

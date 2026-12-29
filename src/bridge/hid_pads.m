@@ -952,23 +952,6 @@ struct pad_client *pads_manager(IOHIDManagerRef manager)
     return c;
 }
 
-void pads_each_listener(void (^each)(IOHIDManagerRef manager, struct iokit_target *target, CFRunLoopRef loop, CFStringRef mode))
-{
-    NSMutableArray *calls = [[NSMutableArray alloc] init];
-    pthread_mutex_lock(&lock);
-    for (struct pad_client *c = clients; c; c = c->next) {
-        if (c->kind != PAD_MANAGER || !c->source || !c->targets[PAD_VALUE]) continue;
-        id manager = (id)c->owner, loop = (id)c->loop, mode = (id)c->mode;
-        struct iokit_target *t = c->targets[PAD_VALUE];
-        void (^call)(void) = [^{ each((IOHIDManagerRef)manager, t, (CFRunLoopRef)loop, (CFStringRef)mode); } copy];
-        [calls addObject:call];
-        [call release];
-    }
-    pthread_mutex_unlock(&lock);
-    for (void (^call)(void) in calls) call();
-    [calls release];
-}
-
 void pads_client_match(struct pad_client *c, CFArrayRef dictionaries)
 {
     pthread_mutex_lock(&lock);
@@ -1558,4 +1541,10 @@ void pads_start(void)
 int pads_replace(IOHIDDeviceRef device)
 {
     return translating() && !iokit_refuses_devices() && host_family(device) != FAMILY_OTHER;
+}
+
+/* A program that seizes a pad would also take it from the runtime, which reads it for the program. */
+IOOptionBits pads_open_options(IOHIDDeviceRef device, IOOptionBits options)
+{
+    return pads_replace(device) ? options & ~(IOOptionBits)kIOHIDOptionsTypeSeizeDevice : options;
 }

@@ -1,0 +1,29 @@
+colors of 3 byte: 0 of 128 wrong
+colors of 4 byte: 0 of 128 wrong
+colors of 3 unsigned byte: 0 of 128 wrong
+colors of 4 unsigned byte: 0 of 128 wrong
+colors of 3 short: 0 of 128 wrong
+colors of 4 short: 0 of 128 wrong
+colors of 3 unsigned short: 0 of 128 wrong
+colors of 4 unsigned short: 0 of 128 wrong
+colors of 3 int: 0 of 128 wrong
+colors of 4 int: 0 of 128 wrong
+colors of 3 unsigned int: 0 of 128 wrong
+colors of 4 unsigned int: 0 of 128 wrong
+colors of 3 float: 0 of 128 wrong
+colors of 4 float: 0 of 128 wrong
+colors of 3 double: 0 of 128 wrong
+colors of 4 double: 0 of 128 wrong
+positions of 2 short: 0 of 128 wrong
+positions of 3 short: 0 of 128 wrong
+positions of 4 short: 0 of 128 wrong
+positions of 2 int: 0 of 128 wrong
+positions of 3 int: 0 of 128 wrong
+positions of 4 int: 0 of 128 wrong
+positions of 2 float: 0 of 128 wrong
+positions of 3 float: 0 of 128 wrong
+positions of 4 float: 0 of 128 wrong
+positions of 2 double: 0 of 128 wrong
+positions of 3 double: 0 of 128 wrong
+positions of 4 double: 0 of 128 wrong
+error 0
