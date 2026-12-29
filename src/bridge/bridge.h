@@ -131,6 +131,8 @@ uint32_t s32_steamclient_symbol(const char *name);
 int s32_steamclient_dladdr(uint32_t address, uint32_t *fname, uint32_t *fbase, uint32_t *sname, uint32_t *saddr);
 void s32_input_script_init(void);
 int s32_iohid_key(uint32_t usage, int down);
+void s32_hid_feed(uint32_t page, uint32_t usage, int32_t value);
+void s32_hid_feed_key(uint32_t code, int down);
 int s32_event_poll_skip(void);
 void s32_event_poll_done(int got_event);
 void s32_event_poll_reset(void);

@@ -104,7 +104,6 @@ static const struct bridge_def ps_defs[] = {
     BFN("_IOPSCopyPowerSourcesInfo", b_IOPSCopyPowerSourcesInfo),
     BFN("_IOPSCopyPowerSourcesList", b_IOPSCopyPowerSourcesList),
     BFN("_IOPSGetPowerSourceDescription", b_IOPSGetPowerSourceDescription),
-    BFN("_IODestroyPlugInInterface", b_Zero),
 };
 
 void bridge_power_register(void)

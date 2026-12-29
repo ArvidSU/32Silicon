@@ -1,0 +1,18 @@
+another interface 80000004 0, the device's 0 1
+elements 0 button 1 x 1
+before open: value e00002cd close e00002cd
+open 0
+no such element e00002c2
+button 0 pressed 1 the right one too 1 let go 0
+queue 1 create 0 has 0 add 0 has 1 start 0
+nothing yet:, then e00002e7
+a click: 1 0, then e00002e7
+stopped:, then e00002e7
+dispose 0 release 0
+source 0 1 callout 0 1
+  called back: 1, then e00002e7
+  called back: 0, then e00002e7
+the callback's arguments 1
+close 0 release 0
+another interface 80000004 0, the device's 0 1
+space 0 pressed 1 let go 0

@@ -20,6 +20,7 @@ void iokit_connect_closed(uint32_t connect);
 CFDataRef iokit_serialize(CFTypeRef value);
 
 void bridge_iohid_register(void);
+void bridge_iohid_plugin_register(void);
 void bridge_forcefeedback_register(void);
 void bridge_iokit_more_register(void);
 void bridge_iokit_extra_register(void);
