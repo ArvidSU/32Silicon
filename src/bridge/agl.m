@@ -665,7 +665,7 @@ BRIDGE(b_aglSetFullScreen)
     if (width > 0 && height > 0) s32_display_switch((uint32_t)width, (uint32_t)height, 32);
     ctx->window = 0;
     ctx->port = 0;
-    s32_cgl_attach_fullscreen(ctx->cgl);
+    s32_cgl_attach_fullscreen(ctx->cgl, NULL);
     R32(c, GL_TRUE);
 }
 

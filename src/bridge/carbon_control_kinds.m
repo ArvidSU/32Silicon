@@ -19,7 +19,7 @@ int ctl_text_font_id(struct hiobject *v, int fallback)
     int16_t flags, font;
     memcpy(&flags, cv->font_style, 2);
     memcpy(&font, cv->font_style + 2, 2);
-    if ((flags & kControlUseThemeFontIDMask) && (flags & kControlUseFontMask)) return font;
+    if (flags & kControlUseThemeFontIDMask) return font;
     if (flags & kControlUseFontMask) {
         switch (font) {
         case kControlFontBigSystemFont: return kThemeSystemFont;

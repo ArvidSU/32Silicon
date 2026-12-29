@@ -3,6 +3,8 @@
 #include "cf.h"
 #include "panels.h"
 #include "window.h"
+#include "cgdisplay.h"
+#include "cocoa_display.h"
 #include "../log.h"
 #include "../record.h"
 #include "thread_alert.h"
@@ -2511,11 +2513,51 @@ static NSApplicationPresentationOptions presentation(id self, SEL _cmd)
 }
 
 static IMP original_enter_full_screen, original_exit_full_screen;
-static char full_screen_state, full_screen_content;
+static char full_screen_state, full_screen_content, full_screen_mode, full_screen_before;
 
-static BOOL headless_enter_full_screen(id self, SEL _cmd, id screen, id options)
+static BOOL headless_enter_full_screen(NSView *self, SEL _cmd, id screen, id options)
 {
+    uint32_t w = 0, h = 0;
+    s32_display_mode(&w, &h, NULL);
+    if (!objc_getAssociatedObject(self, &full_screen_before))
+        objc_setAssociatedObject(self, &full_screen_before, [NSValue valueWithRect:[self frame]], OBJC_ASSOCIATION_RETAIN);
+    [self setFrame:NSMakeRect(0, 0, w, h)];
     return YES;
+}
+
+static void headless_exit_full_screen(NSView *self, SEL _cmd, id options)
+{
+    NSValue *before = objc_getAssociatedObject(self, &full_screen_before);
+    if (!before) return;
+    [self setFrame:[before rectValue]];
+    objc_setAssociatedObject(self, &full_screen_before, nil, OBJC_ASSOCIATION_RETAIN);
+}
+
+/* The mode comes from our CGDisplay functions, so the switch is the emulated one too. */
+static BOOL switch_full_screen_mode(NSView *view, NSDictionary **options)
+{
+    NSDictionary *mode = [*options objectForKey:NSFullScreenModeSetting];
+    if (!mode) return NO;
+    NSMutableDictionary *rest = [[*options mutableCopy] autorelease];
+    [rest removeObjectForKey:NSFullScreenModeSetting];
+    *options = rest;
+    if (![mode isKindOfClass:[NSDictionary class]]) return NO;
+    uint32_t width = [[mode objectForKey:@"Width"] unsignedIntValue], height = [[mode objectForKey:@"Height"] unsignedIntValue];
+    uint32_t w = 0, h = 0, depth = 0;
+    s32_display_mode(&w, &h, &depth);
+    if (width < 160 || height < 120 || width > 8192 || height > 8192) return NO;
+    if (!objc_getAssociatedObject(view, &full_screen_mode))
+        objc_setAssociatedObject(view, &full_screen_mode, @[ @(w), @(h), @(depth) ], OBJC_ASSOCIATION_RETAIN);
+    s32_display_switch(width, height, [[mode objectForKey:@"BitsPerPixel"] unsignedIntValue]);
+    return YES;
+}
+
+static void restore_full_screen_mode(NSView *view)
+{
+    NSArray *mode = [[objc_getAssociatedObject(view, &full_screen_mode) retain] autorelease];
+    if (!mode) return;
+    objc_setAssociatedObject(view, &full_screen_mode, nil, OBJC_ASSOCIATION_RETAIN);
+    s32_display_switch([mode[0] unsignedIntValue], [mode[1] unsignedIntValue], [mode[2] unsignedIntValue]);
 }
 
 static void forget_full_screen(NSView *view, NSWindow *window)
@@ -2528,8 +2570,15 @@ static void forget_full_screen(NSView *view, NSWindow *window)
 static BOOL enter_full_screen(NSView *self, SEL _cmd, NSScreen *screen, NSDictionary *options)
 {
     NSWindow *window = [self window];
-    BOOL content = window && [window contentView] == self;
+    BOOL already = objc_getAssociatedObject(self, &full_screen_state) != nil;
+    BOOL content = !already && window && [window contentView] == self;
+    switch_full_screen_mode(self, &options);
+    int hides = s32_display_mode_switched() && !s32_headless();
+    if (hides) s32_mode_hide(1);
     BOOL entered = ((BOOL(*)(id, SEL, NSScreen *, NSDictionary *))original_enter_full_screen)(self, _cmd, screen, options);
+    if (hides) s32_mode_hide(0);
+    if (!entered && !already) restore_full_screen_mode(self);
+    else if (hides && [self window] != window) s32_mode_window_fill([self window], self);
     if (entered) {
         objc_setAssociatedObject(self, &full_screen_state, @1, OBJC_ASSOCIATION_RETAIN);
         if (content) objc_setAssociatedObject(window, &full_screen_content, self, OBJC_ASSOCIATION_RETAIN);
@@ -2545,7 +2594,9 @@ static void exit_full_screen(NSView *self, SEL _cmd, NSDictionary *options)
             if (objc_getAssociatedObject(window, &full_screen_content) == self) source = window;
         }
     }
+    s32_mode_window_leave([self window]);
     ((void (*)(id, SEL, NSDictionary *))original_exit_full_screen)(self, _cmd, options);
+    restore_full_screen_mode(self);
     if (source && [source contentView] != self) [source setContentView:self];
     forget_full_screen(self, source);
 }
@@ -2581,7 +2632,7 @@ static void install_full_screen(void)
     IMP enter = replace(view, @selector(enterFullScreenMode:withOptions:), (IMP)enter_full_screen);
     IMP exit = replace(view, @selector(exitFullScreenModeWithOptions:), (IMP)exit_full_screen);
     original_enter_full_screen = s32_headless() ? (IMP)headless_enter_full_screen : enter;
-    original_exit_full_screen = s32_headless() ? (IMP)no_op_arg : exit;
+    original_exit_full_screen = s32_headless() ? (IMP)headless_exit_full_screen : exit;
 }
 
 /* Titled windows have an NSThemeFrame around their content view, borderless ones an NSNextStepFrame */

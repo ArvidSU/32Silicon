@@ -1509,6 +1509,38 @@ static void write_system_version(void)
     else unlink(temp);
 }
 
+void s32_note_refused(const char *path)
+{
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    static uint32_t seen[32];
+    static int count;
+    int saved = errno;
+    if ((saved != EACCES && saved != EPERM && saved != EROFS) || !path || !*path) return;
+    uint32_t hash = 2166136261u;
+    for (const char *p = path; *p; ++p) hash = (hash ^ (uint8_t)*p) * 16777619u;
+    pthread_mutex_lock(&lock);
+    int fresh = count < 32;
+    for (int k = 0; k < count && fresh; ++k) fresh = seen[k] != hash;
+    if (fresh) seen[count++] = hash;
+    pthread_mutex_unlock(&lock);
+    if (fresh) s32_warn("no permission to change %s: %s", path, strerror(saved));
+    errno = saved;
+}
+
+void s32_note_unwritable(const char *path)
+{
+    char there[PATH_MAX];
+    int saved = errno;
+    snprintf(there, sizeof(there), "%s", path);
+    while (access(there, F_OK) != 0 && errno == ENOENT) {
+        char *slash = strrchr(there, '/');
+        if (!slash || slash == there) break;
+        *slash = 0;
+    }
+    if (access(there, W_OK) != 0) s32_note_refused(path);
+    errno = saved;
+}
+
 const char *s32_system_file(const char *path)
 {
     if (!path || path[0] != '/' || path[1] != 'S' || strcmp(path, system_version_path)) return path;
@@ -1519,6 +1551,7 @@ const char *s32_system_file(const char *path)
 BRIDGE(b_open)
 {
     int r = open(s32_system_file(AS(c, 0)), (int)A(c, 1), (int)A(c, 2));
+    if (r < 0 && (A(c, 1) & (O_ACCMODE | O_CREAT))) s32_note_refused(AS(c, 0));
     fail_errno(c, r);
 }
 BRIDGE(b_openat) { fail_errno(c, openat((int)A(c, 0), s32_system_file(AS(c, 1)), (int)A(c, 2), (int)A(c, 3))); }
@@ -1574,10 +1607,20 @@ BRIDGE(b_isatty)
     if (!r) guest_set_errno(errno);
     R32(c, (uint32_t)r);
 }
-BRIDGE(b_access) { fail_errno(c, access(s32_system_file(AS(c, 0)), (int)A(c, 1))); }
+BRIDGE(b_access)
+{
+    int r = access(s32_system_file(AS(c, 0)), (int)A(c, 1));
+    if (r < 0 && (A(c, 1) & W_OK)) s32_note_refused(AS(c, 0));
+    fail_errno(c, r);
+}
 BRIDGE(b_unlink) { fail_errno(c, unlink(AS(c, 0))); }
 BRIDGE(b_rmdir) { fail_errno(c, rmdir(AS(c, 0))); }
-BRIDGE(b_mkdir) { fail_errno(c, mkdir(AS(c, 0), (mode_t)A(c, 1))); }
+BRIDGE(b_mkdir)
+{
+    int r = mkdir(AS(c, 0), (mode_t)A(c, 1));
+    if (r < 0) s32_note_refused(AS(c, 0));
+    fail_errno(c, r);
+}
 BRIDGE(b_chdir) { fail_errno(c, chdir(AS(c, 0))); }
 BRIDGE(b_fchdir) { fail_errno(c, fchdir((int)A(c, 0))); }
 BRIDGE(b_chmod) { fail_errno(c, chmod(AS(c, 0), (mode_t)A(c, 1))); }

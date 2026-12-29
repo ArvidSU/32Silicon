@@ -1,0 +1,12 @@
+preflight: err 0, 800x600, desktop
+begin: err 0, 800x600, display 800x600, device 800x600
+moved: 0,0 800x600
+shown again: 0,0 800x600
+end: err 0, 800x600, desktop
+not a mode: err 0, 800x600, display 800x600, device 800x600
+window: 0,0 800x600
+captured 1
+end: err 0, 800x600, desktop
+captured 0
+no switch: err 0, 640x480, desktop
+events: err 0, the display's size 1

@@ -1,0 +1,11 @@
+file 700: err 0, privileges 00, access 7
+file 500: err 0, privileges 04, access 5
+file 600: err 0, privileges 00, access 6
+file 400: err 0, privileges 04, access 4
+file 200: err 0, privileges 03, access 2
+file 000: err 0, privileges 07, access 0
+folder 500: err 0, privileges 04, access 5
+folder 700: err 0, privileges 00, access 7
+system folder: err 0, privileges 84, access 5
+shared folder: err 0, privileges 80, access 7
+set permissions: err 0, mode 100640

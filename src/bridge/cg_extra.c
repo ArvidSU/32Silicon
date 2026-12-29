@@ -1062,8 +1062,26 @@ BRIDGE(b_CGConfigureDisplayMode)
     R32(c, (uint32_t)stage_mode(k, (uint32_t)w, (uint32_t)h, (uint32_t)depth));
 }
 
+/* A CGDisplayMode cannot be made. A size the display has no mode for is listed as the dictionary the older functions give. */
+static CFDictionaryRef listed_mode(CFTypeRef mode)
+{
+    return mode && CFGetTypeID(mode) == CFDictionaryGetTypeID() ? (CFDictionaryRef)mode : NULL;
+}
+
+static int is_mode(CFTypeRef mode)
+{
+    return mode && (listed_mode(mode) || CFGetTypeID(mode) == CGDisplayModeGetTypeID());
+}
+
+static uint32_t listed_int(CFTypeRef mode, CFStringRef key)
+{
+    int32_t v = 0;
+    return dictionary_int(listed_mode(mode), key, &v) ? (uint32_t)v : 0;
+}
+
 static uint32_t mode_depth(CGDisplayModeRef mode)
 {
+    if (listed_mode(mode)) return listed_int(mode, CFSTR("BitsPerPixel"));
     CFStringRef encoding = CGDisplayModeCopyPixelEncoding(mode);
     uint32_t depth = 32;
     if (encoding) {
@@ -1077,7 +1095,7 @@ static void mode_size(CGDisplayModeRef mode, uint32_t size[2]);
 
 static CGError stage_display_mode(struct config *k, CFTypeRef mode)
 {
-    if (!mode || CFGetTypeID(mode) != CGDisplayModeGetTypeID()) return kCGErrorFailure;
+    if (!is_mode(mode)) return kCGErrorFailure;
     CGDisplayModeRef m = (CGDisplayModeRef)mode;
     uint32_t size[2];
     mode_size(m, size);
@@ -1144,9 +1162,14 @@ BRIDGE(b_CGRestorePermanentDisplayConfiguration)
     s32_display_switch(w, h, 32);
 }
 
-/* The mode of the screen itself has the size S32_HEADLESS_SCREEN gives; a CGDisplayMode cannot be made. */
+/* The mode of the screen itself has the size S32_HEADLESS_SCREEN gives. */
 static void mode_size(CGDisplayModeRef mode, uint32_t size[2])
 {
+    if (listed_mode(mode)) {
+        size[0] = listed_int(mode, CFSTR("Width"));
+        size[1] = listed_int(mode, CFSTR("Height"));
+        return;
+    }
     size[0] = (uint32_t)CGDisplayModeGetWidth(mode);
     size[1] = (uint32_t)CGDisplayModeGetHeight(mode);
     if (!s32_headless() || !getenv("S32_HEADLESS_SCREEN")) return;
@@ -1158,7 +1181,7 @@ BRIDGE(b_CGDisplayModeGetWidth)
 {
     uint32_t size[2] = {0, 0};
     CFTypeRef mode = obj(c, 0);
-    if (mode && CFGetTypeID(mode) == CGDisplayModeGetTypeID()) mode_size((CGDisplayModeRef)mode, size);
+    if (is_mode(mode)) mode_size((CGDisplayModeRef)mode, size);
     R32(c, size[0]);
 }
 
@@ -1166,8 +1189,68 @@ BRIDGE(b_CGDisplayModeGetHeight)
 {
     uint32_t size[2] = {0, 0};
     CFTypeRef mode = obj(c, 0);
-    if (mode && CFGetTypeID(mode) == CGDisplayModeGetTypeID()) mode_size((CGDisplayModeRef)mode, size);
+    if (is_mode(mode)) mode_size((CGDisplayModeRef)mode, size);
     R32(c, size[1]);
+}
+
+BRIDGE(b_CGDisplayModeGetPixelWidth)
+{
+    CFTypeRef mode = obj(c, 0);
+    R32(c, listed_mode(mode) ? listed_int(mode, CFSTR("Width")) : is_mode(mode) ? (uint32_t)CGDisplayModeGetPixelWidth((CGDisplayModeRef)mode) : 0);
+}
+
+BRIDGE(b_CGDisplayModeGetPixelHeight)
+{
+    CFTypeRef mode = obj(c, 0);
+    R32(c, listed_mode(mode) ? listed_int(mode, CFSTR("Height")) : is_mode(mode) ? (uint32_t)CGDisplayModeGetPixelHeight((CGDisplayModeRef)mode) : 0);
+}
+
+BRIDGE(b_CGDisplayModeRetain)
+{
+    CFTypeRef mode = obj(c, 0);
+    if (is_mode(mode)) CFRetain(mode);
+    R32(c, A(c, 0));
+}
+
+BRIDGE(b_CGDisplayModeRelease)
+{
+    CFTypeRef mode = obj(c, 0);
+    if (is_mode(mode)) CFRelease(mode);
+}
+
+BRIDGE(b_CGDisplayModeGetRefreshRate)
+{
+    CFTypeRef mode = obj(c, 0);
+    RD(c, listed_mode(mode) ? listed_int(mode, CFSTR("RefreshRate")) : is_mode(mode) ? CGDisplayModeGetRefreshRate((CGDisplayModeRef)mode) : 0);
+}
+
+BRIDGE(b_CGDisplayModeCopyPixelEncoding)
+{
+    CFTypeRef mode = obj(c, 0);
+    CFStringRef encoding = NULL;
+    if (listed_mode(mode)) encoding = CFRetain(mode_depth((CGDisplayModeRef)mode) == 16 ? CFSTR(IO16BitDirectPixels) : CFSTR(IO32BitDirectPixels));
+    else if (is_mode(mode)) encoding = CGDisplayModeCopyPixelEncoding((CGDisplayModeRef)mode);
+    R32(c, encoding ? created(encoding) : 0);
+}
+
+BRIDGE(b_CGDisplayModeGetIOFlags)
+{
+    CFTypeRef mode = obj(c, 0);
+    R32(c, listed_mode(mode) ? listed_int(mode, CFSTR("IOFlags")) : is_mode(mode) ? CGDisplayModeGetIOFlags((CGDisplayModeRef)mode) : 0);
+}
+
+BRIDGE(b_CGDisplayModeGetIODisplayModeID)
+{
+    CFTypeRef mode = obj(c, 0);
+    R32(c, listed_mode(mode) ? 0x53330000u + listed_int(mode, CFSTR("IODisplayModeID"))
+           : is_mode(mode)   ? (uint32_t)CGDisplayModeGetIODisplayModeID((CGDisplayModeRef)mode)
+                             : 0);
+}
+
+BRIDGE(b_CGDisplayModeIsUsableForDesktopGUI)
+{
+    CFTypeRef mode = obj(c, 0);
+    R32(c, is_mode(mode) && (listed_mode(mode) || CGDisplayModeIsUsableForDesktopGUI((CGDisplayModeRef)mode)));
 }
 
 static int same_mode(CGDisplayModeRef a, CGDisplayModeRef b)
@@ -1200,6 +1283,18 @@ static CFArrayRef copy_modes(CGDirectDisplayID display, CFTypeRef asked)
         if (!seen) CFArrayAppendValue(modes, mode);
     }
     CFRelease(all);
+    uint32_t sizes[64][2], desktop[2];
+    s32_display_native(&desktop[0], &desktop[1]);
+    int n = s32_is_display(display) ? s32_display_sizes(sizes, 64) : 0;
+    for (int k = 0; k < n; ++k) {
+        int seen = sizes[k][0] > desktop[0] || sizes[k][1] > desktop[1];
+        for (CFIndex j = 0; j < CFArrayGetCount(modes) && !seen; ++j) {
+            uint32_t size[2];
+            mode_size((CGDisplayModeRef)CFArrayGetValueAtIndex(modes, j), size);
+            seen = size[0] == sizes[k][0] && size[1] == sizes[k][1];
+        }
+        if (!seen) CFArrayAppendValue(modes, s32_display_mode_dictionary(sizes[k][0], sizes[k][1], 32));
+    }
     return modes;
 }
 
@@ -1217,9 +1312,11 @@ BRIDGE(b_CGDisplayCopyDisplayMode)
     s32_display_mode(&width, &height, NULL);
     for (CFIndex k = 0; modes && k < CFArrayGetCount(modes); ++k) {
         CGDisplayModeRef other = (CGDisplayModeRef)CFArrayGetValueAtIndex(modes, k);
-        if (CGDisplayModeGetWidth(other) != width || CGDisplayModeGetHeight(other) != height) continue;
-        CGDisplayModeRelease(mode);
-        mode = CGDisplayModeRetain(other);
+        uint32_t size[2];
+        mode_size(other, size);
+        if (size[0] != width || size[1] != height) continue;
+        CFRelease(mode);
+        mode = (CGDisplayModeRef)CFRetain(other);
         break;
     }
     if (modes) CFRelease(modes);
@@ -1362,6 +1459,15 @@ static const struct bridge_def defs[] = {
     BFN("_CGDisplayCopyAllDisplayModes", b_CGDisplayCopyAllDisplayModes),
     BFN("_CGDisplayModeGetHeight", b_CGDisplayModeGetHeight),
     BFN("_CGDisplayModeGetWidth", b_CGDisplayModeGetWidth),
+    BFN("_CGDisplayModeGetPixelHeight", b_CGDisplayModeGetPixelHeight),
+    BFN("_CGDisplayModeGetPixelWidth", b_CGDisplayModeGetPixelWidth),
+    BFN("_CGDisplayModeGetRefreshRate", b_CGDisplayModeGetRefreshRate),
+    BFN("_CGDisplayModeCopyPixelEncoding", b_CGDisplayModeCopyPixelEncoding),
+    BFN("_CGDisplayModeGetIOFlags", b_CGDisplayModeGetIOFlags),
+    BFN("_CGDisplayModeGetIODisplayModeID", b_CGDisplayModeGetIODisplayModeID),
+    BFN("_CGDisplayModeIsUsableForDesktopGUI", b_CGDisplayModeIsUsableForDesktopGUI),
+    BFN("_CGDisplayModeRetain", b_CGDisplayModeRetain),
+    BFN("_CGDisplayModeRelease", b_CGDisplayModeRelease),
     BFN("_CGDisplayCopyDisplayMode", b_CGDisplayCopyDisplayMode),
     BFN("_CGDisplaySetDisplayMode", b_CGDisplaySetDisplayMode),
     BFN("_CGDisplaySetStereoOperation", b_CGDisplaySetStereoOperation),

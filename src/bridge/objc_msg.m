@@ -3,6 +3,8 @@
 #include <ptrauth.h>
 
 #include "window_surface.h"
+#include "cgdisplay.h"
+#include "cocoa_display.h"
 #include "objc_internal.h"
 #include "method_types.h"
 #include "glcontext.h"
@@ -53,6 +55,10 @@ enum {
     SP_UNCOVER,
     SP_PREDICATE,
     SP_KEYED,
+    SP_MODE,
+    SP_PLACE,
+    SP_PLACE_ORDER,
+    SP_WRITES,
 };
 
 struct parg {
@@ -222,7 +228,54 @@ static const struct special specials[] = {
     {"openURL:", SP_REPLACE, 0, -1, "s32_openURL:"},
     {"standardUserDefaults", SP_REPLACE, 0, -1, "s32_standardUserDefaults"},
     {"initWithAttributes:", SP_REPLACE, 0, -1, "s32_guestInitWithAttributes:"},
+    {"setView:", SP_REPLACE, 0, -1, "s32_guestSetView:"},
     {"mouseLocation", SP_REPLACE, 0, -1, "s32_guestMouseLocation"},
+    {"frame", SP_MODE, 0, -1, "s32_modeFrame"},
+    {"visibleFrame", SP_MODE, 0, -1, "s32_modeVisibleFrame"},
+    {"deviceDescription", SP_MODE, 0, -1, "s32_modeDeviceDescription"},
+    {"window", SP_MODE, 0, -1, "s32_modeWindow"},
+    {"locationInWindow", SP_MODE, 0, -1, "s32_modeLocationInWindow"},
+    {"convertBaseToScreen:", SP_MODE, 0, -1, "s32_modeConvertBaseToScreen:"},
+    {"convertScreenToBase:", SP_MODE, 0, -1, "s32_modeConvertScreenToBase:"},
+    {"convertRectToScreen:", SP_MODE, 0, -1, "s32_modeConvertRectToScreen:"},
+    {"convertRectFromScreen:", SP_MODE, 0, -1, "s32_modeConvertRectFromScreen:"},
+    {"mouseLocationOutsideOfEventStream", SP_MODE, 0, -1, "s32_modeMouseLocation"},
+    {"convertPoint:fromView:", SP_MODE, 0, -1, "s32_modeConvertPoint:fromView:"},
+    {"convertPoint:toView:", SP_MODE, 0, -1, "s32_modeConvertPoint:toView:"},
+    {"convertSize:fromView:", SP_MODE, 0, -1, "s32_modeConvertSize:fromView:"},
+    {"convertSize:toView:", SP_MODE, 0, -1, "s32_modeConvertSize:toView:"},
+    {"convertRect:fromView:", SP_MODE, 0, -1, "s32_modeConvertRect:fromView:"},
+    {"convertRect:toView:", SP_MODE, 0, -1, "s32_modeConvertRect:toView:"},
+    {"convertPointToBase:", SP_MODE, 0, -1, "s32_modeConvertPointToBase:"},
+    {"convertPointFromBase:", SP_MODE, 0, -1, "s32_modeConvertPointFromBase:"},
+    {"convertPointToBacking:", SP_MODE, 0, -1, "s32_modeConvertPointToBacking:"},
+    {"convertPointFromBacking:", SP_MODE, 0, -1, "s32_modeConvertPointFromBacking:"},
+    {"convertSizeToBase:", SP_MODE, 0, -1, "s32_modeConvertSizeToBase:"},
+    {"convertSizeFromBase:", SP_MODE, 0, -1, "s32_modeConvertSizeFromBase:"},
+    {"convertSizeToBacking:", SP_MODE, 0, -1, "s32_modeConvertSizeToBacking:"},
+    {"convertSizeFromBacking:", SP_MODE, 0, -1, "s32_modeConvertSizeFromBacking:"},
+    {"convertRectToBase:", SP_MODE, 0, -1, "s32_modeConvertRectToBase:"},
+    {"convertRectFromBase:", SP_MODE, 0, -1, "s32_modeConvertRectFromBase:"},
+    {"convertRectToBacking:", SP_MODE, 0, -1, "s32_modeConvertRectToBacking:"},
+    {"convertRectFromBacking:", SP_MODE, 0, -1, "s32_modeConvertRectFromBacking:"},
+    {"setFrame:display:", SP_PLACE, 0, -1, NULL},
+    {"setFrame:display:animate:", SP_PLACE, 0, -1, NULL},
+    {"setFrameOrigin:", SP_PLACE, 0, -1, NULL},
+    {"setFrameTopLeftPoint:", SP_PLACE, 0, -1, NULL},
+    {"setContentSize:", SP_PLACE, 0, -1, NULL},
+    {"setStyleMask:", SP_PLACE, 0, -1, NULL},
+    {"center", SP_PLACE, 0, -1, NULL},
+    {"makeKeyAndOrderFront:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderFront:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderFrontRegardless", SP_PLACE_ORDER, 0, -1, NULL},
+    {"orderWindow:relativeTo:", SP_PLACE_ORDER, 0, -1, NULL},
+    {"isWritableFileAtPath:", SP_WRITES, 0, -1, NULL},
+    {"createDirectoryAtPath:attributes:", SP_WRITES, 0, -1, NULL},
+    {"createDirectoryAtPath:withIntermediateDirectories:attributes:error:", SP_WRITES, 0, -1, NULL},
+    {"createFileAtPath:contents:attributes:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:atomically:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:options:error:", SP_WRITES, 0, -1, NULL},
+    {"writeToFile:atomically:encoding:error:", SP_WRITES, 0, -1, NULL},
     {"isActive", SP_REPLACE, 0, -1, "s32_guestIsActive"},
     {"graphicsContextWithWindow:", SP_REPLACE, 0, -1, "s32_guestGraphicsContextWithWindow:"},
     {"graphicsContext", SP_REPLACE, 0, -1, "s32_guestGraphicsContext"},
@@ -1728,13 +1781,31 @@ static int is_set_already(const struct plan *p, id target, SEL sel, uint32_t arg
     return 0;
 }
 
+/* A window that fills the switched mode is shown over its picture: it goes back to where the program put it, gets the
+   message there, and is placed again. */
+static void call_in_mode(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
+                         uint32_t hidden, int stret)
+{
+    int orders = p->special == SP_PLACE_ORDER, content = sel == @selector(setContentView:);
+    if ((!orders && p->special != SP_PLACE && !content) || !s32_display_mode_switched() || !pthread_main_np() || !is_window(target)) {
+        call_host(c, p, target, start, sel, args, hidden, stret, nil);
+        return;
+    }
+    if (orders) s32_mode_window_follow(target);
+    else s32_mode_window_leave(target);
+    if (content) s32_window_surface_uncover([target contentView], NULL);
+    call_host(c, p, target, start, sel, args, hidden, stret, nil);
+    if (sel == @selector(center)) s32_mode_window_centered(target);
+    s32_mode_window_follow(target);
+}
+
 static void call_on_main(struct gcall *c, const struct plan *p, id target, Class start, SEL sel, uint32_t args,
                          uint32_t hidden, int stret)
 {
     int waits = p->ret_kind != R_VOID;
     for (int i = 0; i < p->nargs; ++i) waits |= p->args[i].kind == K_BLOCK || p->args[i].kind == K_POINTER_CONVERT;
     if (waits) {
-        s32_main_now(^{ call_host(c, p, target, start, sel, args, hidden, stret, nil); });
+        s32_main_now(^{ call_in_mode(c, p, target, start, sel, args, hidden, stret); });
         return;
     }
     if (!left_to_main && is_set_already(p, target, sel, args)) return;
@@ -1750,7 +1821,7 @@ static void call_on_main(struct gcall *c, const struct plan *p, id target, Class
     dispatch_semaphore_t done = dispatch_semaphore_create(0);
     int busy = left_to_main++;
     s32_main_later(^{
-        call_host([state mutableBytes], p, target, start, sel, frame + before, hidden, stret, nil);
+        call_in_mode([state mutableBytes], p, target, start, sel, frame + before, hidden, stret);
         [held self];
         gfree(frame);
         --left_to_main;
@@ -2026,14 +2097,22 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         if (stret || p->nargs != p->special_arg + 1) return 0;
         SEL inner = sel_host(gr32(args));
         struct plan *other = inner ? plan_for(start ? start : object_getClass(target), inner, target) : NULL;
-        if (!other || other->special || other->nargs != p->special_arg) return 0;
+        int places = other && (other->special == SP_PLACE || other->special == SP_PLACE_ORDER);
+        if (!other || (other->special && !places) || other->nargs != p->special_arg) return 0;
         for (int i = 0; i < other->nargs; ++i)
             if (other->args[i].gsize != 4) return 0;
         if (!pthread_main_np() && changes_windows(inner) && is_window(target)) {
             call_on_main(c, other, target, start, inner, args + 4, hidden, 0);
         } else {
-            call_host(c, other, target, start, inner, args + 4, hidden, 0, nil);
+            call_in_mode(c, other, target, start, inner, args + 4, hidden, 0);
         }
+        return 1;
+    }
+    case SP_WRITES: {
+        id path = objc_from_guest(gr32(args));
+        call_host(c, p, target, start, sel, args, hidden, stret, nil);
+        if (p->ret_kind != R_VOID && !(c->eax & 0xff) && [path isKindOfClass:[NSString class]] && [path length])
+            s32_note_unwritable([path fileSystemRepresentation]);
         return 1;
     }
     case SP_CODE_VALUES: {
@@ -2056,7 +2135,16 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             surface_redraw(target, NULL);
         }
         return 0;
+    case SP_PLACE:
+    case SP_PLACE_ORDER:
+        if (!s32_display_mode_switched() || !pthread_main_np() || !is_window(target)) return 0;
+        call_in_mode(c, p, target, start, sel, args, hidden, stret);
+        return 1;
     case SP_UNCOVER:
+        if (sel == @selector(setContentView:) && s32_display_mode_switched() && pthread_main_np() && is_window(target)) {
+            call_in_mode(c, p, target, start, sel, args, hidden, stret);
+            return 1;
+        }
         if ([target isKindOfClass:[NSWindow class]]) s32_window_surface_uncover([target contentView], NULL);
         else if ([target isKindOfClass:[NSView class]] && (sel != @selector(setHidden:) || (uint8_t)gr32(args)))
             s32_window_surface_uncover(target, NULL);
@@ -2066,6 +2154,9 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
             c->eax = 1;
             return 1;
         }
+        /* fall through */
+    case SP_MODE:
+        if (p->special == SP_MODE && !s32_mode_answers(target, sel)) return 0;
         /* fall through */
     case SP_REPLACE:
         if (!p->replacement || ![target respondsToSelector:p->replacement]) return 0;
@@ -2934,6 +3025,10 @@ static uintptr_t shadow_int_imp(id self, SEL _cmd, uintptr_t a0, uintptr_t a1, u
             self, _cmd, a0, a1, a2, a3, a4, a5);
     }
     struct hplan *p = hplan_for(m);
+    if (s32_mode_placed && s32_mode_hides(self, _cmd, p->nargs == 1 && p->hleaf[0] == '@' ? (id)a0 : nil)) {
+        IMP imp = objc_native_imp(self, _cmd);
+        return imp ? ((uintptr_t(*)(id, SEL, uintptr_t, uintptr_t))imp)(self, _cmd, a0, a1) : 0;
+    }
     if (objc_trace) fprintf(stderr, "32silicon: objc: host calls guest -[%s %s]\n", object_getClassName(self), sel_getName(_cmd));
     if (_cmd == @selector(webView:decidePolicyForNavigationAction:request:frame:decisionListener:) ||
         _cmd == @selector(webView:decidePolicyForNewWindowAction:request:newFrameName:decisionListener:))
@@ -2995,6 +3090,13 @@ static void shadow_forward_invocation(id self, SEL _cmd, NSInvocation *invocatio
         if (imp) ((void (*)(id, SEL, NSInvocation *))imp)(self, _cmd, invocation);
         else [self doesNotRecognizeSelector:sel];
         return;
+    }
+    if (s32_mode_placed && s32_mode_hides(self, sel, nil)) {
+        IMP imp = objc_native_imp(self, sel);
+        if (imp) {
+            [invocation invokeUsingIMP:imp];
+            return;
+        }
     }
     struct hplan *p = hplan_for(m);
     NSMethodSignature *signature = [invocation methodSignature];
@@ -3341,7 +3443,7 @@ static void setter_call(ffi_cif *cif, void *ret, void **args, void *data)
     if (!strncmp(name, prefix, sizeof(prefix) - 1)) sel = sel_registerName(name + sizeof(prefix) - 1);
     uint32_t gself = 0;
     struct gmethod *m = guest_method_for(self, sel, &gself);
-    if (!m) {
+    if (!m || (s32_mode_placed && s32_mode_hides(self, sel, nil))) {
         IMP imp = objc_native_imp(self, sel);
         if (imp) ffi_call(cif, FFI_FN(imp), ret, args);
         return;

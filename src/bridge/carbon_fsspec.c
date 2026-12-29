@@ -372,7 +372,10 @@ static int16_t create_file(int16_t err, const char *path, uint32_t creator, uint
     if (err == noErr) return dupFNErr;
     if (err != fnfErr) return err;
     int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
-    if (fd < 0) return s32_errno_oserr(errno);
+    if (fd < 0) {
+        s32_note_refused(path);
+        return s32_errno_oserr(errno);
+    }
     close(fd);
     uint8_t finder[32] = {0};
     for (int k = 0; k < 4; ++k) {
@@ -387,7 +390,10 @@ static int16_t create_directory(int16_t err, const char *path, uint32_t id_out)
 {
     if (err == noErr) return dupFNErr;
     if (err != fnfErr) return err;
-    if (mkdir(path, 0755) != 0) return s32_errno_oserr(errno);
+    if (mkdir(path, 0755) != 0) {
+        s32_note_refused(path);
+        return s32_errno_oserr(errno);
+    }
     if (id_out) gw32(id_out, s32_path_node(path));
     return noErr;
 }

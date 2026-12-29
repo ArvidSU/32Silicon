@@ -52,6 +52,7 @@ void launch_log_to_file(const char *title, int helper)
     int read_by_another = helper && fstat(1, &out) == 0 && !S_ISCHR(out.st_mode);
     if (!freopen(path, "a", stderr)) return;
     setvbuf(stderr, NULL, _IONBF, 0);
+    s32_log_opened(path);
     if (read_by_another) return;
     dup2(2, 1);
     setvbuf(stdout, NULL, _IOLBF, 0);

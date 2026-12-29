@@ -1,0 +1,16 @@
+#ifndef S32_COCOA_DISPLAY_H
+#define S32_COCOA_DISPLAY_H
+
+#import <AppKit/AppKit.h>
+
+extern int s32_mode_placed; /* not 0 while a window is shown at another size than the program gave it */
+int s32_mode_answers(id target, SEL sel);
+int s32_mode_hides(id self, SEL sel, id argument); /* a message of AppKit's that the program's method is not to get */
+void s32_mode_hide(int on);                        /* on the main thread, around such changes */
+void s32_mode_window_follow(NSWindow *window);
+void s32_mode_window_leave(NSWindow *window);
+void s32_mode_window_centered(NSWindow *window);
+void s32_mode_window_fill(NSWindow *window, NSView *view);
+int s32_display_is_shield(NSWindow *window);
+
+#endif

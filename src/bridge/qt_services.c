@@ -5,6 +5,7 @@
 #include <strings.h>
 
 #include "cf.h"
+#include "cgdisplay.h"
 #include "qt_rest.h"
 
 #define SILENCE -200.0f
@@ -22,7 +23,11 @@ enum {
     MIME_DUMB = QT_FOURCC('d', 'u', 'm', 'b'),
     fullScreenHideCursor = 1 << 0,
     fullScreenDontChangeMenuBar = 1 << 2,
+    fullScreenAllowEvents = 1 << 1,
     fullScreenPreflightSize = 1 << 3,
+    fullScreenDontSwitchMonitorResolution = 1 << 4,
+    fullScreenCaptureDisplay = 1 << 5,
+    fullScreenCaptureAllDisplays = 1 << 6,
     kPlainWindowClass = 13,
     MAX_BANDS = 32,
     kMediaGetSoundLevelMeteringEnabledSelect = 0x0553,
@@ -717,8 +722,24 @@ BRIDGE(b_QTBandwidthRelease)
 
 struct full_state {
     uint32_t window;
-    int menu_hidden, cursor_hidden;
+    int menu_hidden, cursor_hidden, switched, captured;
+    uint32_t before[3];
 };
+
+/* The smallest mode with room for what is asked; 0 keeps the display's size. */
+static void full_screen_size(uint32_t size[2], int16_t width, int16_t height)
+{
+    uint32_t sizes[64][2], want[2] = {width > 0 ? (uint32_t)width : size[0], height > 0 ? (uint32_t)height : size[1]};
+    if (width <= 0 && height <= 0) return;
+    int n = s32_display_sizes(sizes, 64), best = -1;
+    for (int k = 0; k < n; ++k) {
+        if (sizes[k][0] < want[0] || sizes[k][1] < want[1]) continue;
+        if (best < 0 || (uint64_t)sizes[k][0] * sizes[k][1] < (uint64_t)sizes[best][0] * sizes[best][1]) best = k;
+    }
+    if (best < 0) return;
+    size[0] = sizes[best][0];
+    size[1] = sizes[best][1];
+}
 
 BRIDGE(b_BeginFullScreen)
 {
@@ -730,13 +751,27 @@ BRIDGE(b_BeginFullScreen)
     int16_t r[4] = {0, 0, 0, 0};
     if (gd && gr32(gd))
         for (int k = 0; k < 4; ++k) r[k] = (int16_t)gr16(gr32(gd) + 34 + 2 * (uint32_t)k);
-    if (width_at) gw16(width_at, (uint16_t)(r[3] - r[1]));
-    if (height_at) gw16(height_at, (uint16_t)(r[2] - r[0]));
+    uint32_t now[2] = {(uint32_t)(r[3] - r[1]), (uint32_t)(r[2] - r[0])}, size[2] = {now[0], now[1]};
+    if (!(flags & fullScreenAllowEvents))
+        full_screen_size(size, width_at ? (int16_t)gr16(width_at) : 0, height_at ? (int16_t)gr16(height_at) : 0);
+    if (width_at) gw16(width_at, (uint16_t)size[0]);
+    if (height_at) gw16(height_at, (uint16_t)size[1]);
     if (flags & fullScreenPreflightSize) {
         R32(c, noErr);
         return;
     }
-    struct full_state s = {0, 0, 0};
+    struct full_state s = {0, 0, 0, 0, 0, {0, 0, 0}};
+    if (flags & (fullScreenCaptureDisplay | fullScreenCaptureAllDisplays)) {
+        uint32_t display = s32_main_display_id();
+        s.captured = !s32_display_captured() && !qt_toolbox("_CGDisplayCapture", &display, 1);
+    }
+    if (!(flags & fullScreenDontSwitchMonitorResolution) && (size[0] != now[0] || size[1] != now[1])) {
+        s32_display_mode(&s.before[0], &s.before[1], &s.before[2]);
+        s32_display_switch(size[0], size[1], s.before[2]);
+        s.switched = 1;
+        r[2] = (int16_t)(r[0] + (int)size[1]);
+        r[3] = (int16_t)(r[1] + (int)size[0]);
+    }
     if (!(flags & fullScreenDontChangeMenuBar)) {
         qt_toolbox("_HideMenuBar", NULL, 0);
         s.menu_hidden = 1;
@@ -776,6 +811,11 @@ BRIDGE(b_EndFullScreen)
     struct full_state s;
     memcpy(&s, g2h(block), sizeof(s));
     if (s.window) qt_toolbox("_DisposeWindow", &s.window, 1);
+    if (s.switched) s32_display_switch(s.before[0], s.before[1], s.before[2]);
+    if (s.captured) {
+        uint32_t display = s32_main_display_id();
+        qt_toolbox("_CGDisplayRelease", &display, 1);
+    }
     if (s.menu_hidden) qt_toolbox("_ShowMenuBar", NULL, 0);
     if (s.cursor_hidden) qt_toolbox("_ShowCursor", NULL, 0);
     gfree(block);
