@@ -122,6 +122,8 @@ What is different from a Mac in 2.3:
 
 2.7 has the same limits. It also leaves out `ctypes`, `_ssl`, `_hashlib` (`hashlib` works without it), `sqlite3`, `multiprocessing`, the codecs for Chinese, Japanese and Korean, `lib2to3`, `ensurepip` and `cProfile`.
 
+A program made for 2.5 that replaces `__import__` gets five arguments instead of four when C code imports a module, as from Python 2.6 on. Blender 2.49b for Python 2.5 does this: it runs scripts and renders, but says that no Python is installed.
+
 ## OpenSSL
 
 Mac OS X had OpenSSL in `/usr/lib`: 0.9.7 from 10.3 on and 0.9.8 from 10.5 on. Current macOS has neither. `tools/build_runtime.py` builds 0.9.7m and 0.9.8zh from the OpenSSL project's source for i386 as `libcrypto` and `libssl` beside the guest libraries, with the settings in `runtime/openssl/opensslconf.h`, which keep the structures the size that Apple's headers gave them. The loader gives them to programs that ask for the libraries in `/usr/lib`, also through `dlopen`, where `libcrypto.dylib` and `libssl.dylib` mean 0.9.8. A program with its own copy inside its bundle gets that copy.
