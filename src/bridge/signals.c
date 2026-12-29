@@ -457,24 +457,22 @@ static int registered(struct gthread *t)
     return 0;
 }
 
-static void run_here(int sig)
+/* mask is that of the thread the signal was for */
+static void run_here(int sig, uint32_t mask)
 {
     struct gthread *t = gthread_attach_sized(512 * 1024);
     sigset_t all;
     sigfillset(&all);
-    t->sig_mask = 0;
+    t->sig_mask = mask & ~bit(sig);
     run_handler(t, sig);
+    s32_signal_deliver_nested(t);
     pthread_sigmask(SIG_BLOCK, &all, NULL);
     t->sig_mask = host_mask_now();
 }
 
 static void route(int sig)
 {
-    if (__atomic_add_fetch(&reroutes[sig], 1, __ATOMIC_RELAXED) > 4) {
-        __atomic_store_n(&reroutes[sig], 0, __ATOMIC_RELAXED);
-        run_here(sig);
-        return;
-    }
+    int often = __atomic_add_fetch(&reroutes[sig], 1, __ATOMIC_RELAXED) > 4;
     pthread_mutex_lock(&registry_lock);
     struct gthread *target = NULL;
     int active = 0;
@@ -491,13 +489,19 @@ static void route(int sig)
         if (t->depth > 0 && !(t->sig_mask & bit(sig))) target = t;
     }
     pthread_t host = target ? (pthread_t)target->host_thread : NULL;
+    uint32_t mask = target ? target->sig_mask : main_thread ? main_thread->sig_mask : 0;
     pthread_mutex_unlock(&registry_lock);
+    if (often) {
+        __atomic_store_n(&reroutes[sig], 0, __ATOMIC_RELAXED);
+        run_here(sig, mask);
+        return;
+    }
     if (host && pthread_kill(host, sig) == 0) return;
     if (active) {
         __atomic_fetch_or(&process_pending, bit(sig), __ATOMIC_SEQ_CST);
         return;
     }
-    run_here(sig);
+    run_here(sig, mask);
 }
 
 static void *delivery_main(void *unused)
@@ -543,12 +547,15 @@ static void *delivery_main(void *unused)
                 continue;
             }
             int sig = pending[j].sig, taken = 0;
+            uint32_t mask = 0;
             pthread_mutex_lock(&registry_lock);
-            if (registered(pending[j].thread))
+            if (registered(pending[j].thread)) {
+                mask = pending[j].thread->sig_mask;
                 taken = (__atomic_fetch_and(&pending[j].thread->sig_pending, ~bit(sig), __ATOMIC_SEQ_CST) & bit(sig)) != 0;
+            }
             pthread_mutex_unlock(&registry_lock);
             pending[j] = pending[--count];
-            if (taken) run_here(sig);
+            if (taken) run_here(sig, mask);
         }
     }
     return NULL;

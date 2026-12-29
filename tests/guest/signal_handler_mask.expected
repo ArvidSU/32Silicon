@@ -1,0 +1,6 @@
+handler: ALRM 1 USR1 1 USR2 1 TERM 0
+after: ALRM 0 USR1 1 USR2 0 TERM 0
+pending: ALRM 0 USR1 1 USR2 0 TERM 0
+main: sigwait 0 signal 30
+thread: sigwait 0 signal 30
+done
