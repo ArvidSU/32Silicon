@@ -1729,7 +1729,38 @@ static void run_dispatch_hooks(void)
     for (int k = 0; k < 4 && dispatch_hooks[k]; ++k) dispatch_hooks[k]();
 }
 
-static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
+/* On macOS CFRunLoopStop also ends a wait for an event, and only the innermost one. AppKit's wait does not notice it.
+   A run loop that the program runs inside a wait is a level too, and takes its stops itself. */
+static int wait_level, stopped_level, event_wait;
+
+int carbon_main_loop_enter(int for_event)
+{
+    int outer = __atomic_exchange_n(&event_wait, for_event, __ATOMIC_SEQ_CST);
+    int level = __atomic_add_fetch(&wait_level, 1, __ATOMIC_SEQ_CST);
+    __atomic_compare_exchange_n(&stopped_level, &level, 0, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    return outer;
+}
+
+void carbon_main_loop_leave(int outer)
+{
+    __atomic_sub_fetch(&wait_level, 1, __ATOMIC_SEQ_CST);
+    __atomic_store_n(&event_wait, outer, __ATOMIC_SEQ_CST);
+}
+
+void carbon_main_loop_stop(void)
+{
+    if (!__atomic_load_n(&event_wait, __ATOMIC_SEQ_CST)) return;
+    __atomic_store_n(&stopped_level, __atomic_load_n(&wait_level, __ATOMIC_SEQ_CST), __ATOMIC_SEQ_CST);
+    wake_event_wait();
+}
+
+static int wait_stopped(void)
+{
+    int level = wait_level;
+    return pthread_main_np() && __atomic_compare_exchange_n(&stopped_level, &level, 0, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+
+static int32_t wait_for_event(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
     double deadline = timeout < 0 ? INFINITY : now_seconds() + timeout;
     tell_active();
@@ -1740,7 +1771,7 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
             *out = event;
             return noErr;
         }
-        if (loop_quit || (quit && *quit)) return eventLoopQuitErr;
+        if (loop_quit || (quit && *quit) || wait_stopped()) return eventLoopQuitErr;
         double remaining = deadline - now_seconds();
         if (remaining <= 0) {
             carbon_present_dirty();
@@ -1759,6 +1790,15 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
         carbon_present_dirty();
         pump_one(isinf(remaining) ? -1 : remaining);
     }
+}
+
+static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
+{
+    if (!pthread_main_np()) return wait_for_event(count, list, timeout, pull, out, quit);
+    int outer = carbon_main_loop_enter(1);
+    int32_t status = wait_for_event(count, list, timeout, pull, out, quit);
+    carbon_main_loop_leave(outer);
+    return status;
 }
 
 static void dispatch_and_release(uint32_t event)
@@ -1803,16 +1843,19 @@ BRIDGE(b_QuitApplicationEventLoop)
 BRIDGE(b_RunCurrentEventLoop)
 {
     double deadline = now_seconds() + (AD(c, 0) < 0 ? 1e9 : AD(c, 0));
+    int main = pthread_main_np(), stopped = 0, outer = 0;
     loop_quit = 0;
     ensure_dispatcher();
-    while (!loop_quit) {
+    if (main) outer = carbon_main_loop_enter(1);
+    while (!loop_quit && !(stopped = wait_stopped())) {
         double remaining = deadline - now_seconds();
         run_dispatch_hooks();
         carbon_present_dirty();
         pump_one(remaining > 0 ? remaining : 0);
         if (remaining <= 0) break;
     }
-    int quit = loop_quit;
+    if (main) carbon_main_loop_leave(outer);
+    int quit = loop_quit || stopped;
     loop_quit = 0;
     R32(c, quit ? (uint32_t)eventLoopQuitErr : (uint32_t)eventLoopTimedOutErr);
 }

@@ -1,0 +1,6 @@
+wait without end: -9876, event 0
+wait of 5 seconds: -9876
+event loop: -9876
+stopped by its own timer: -9876, 1
+stopped before: -9875
+a run loop inside: -9875, itself 2

@@ -135,12 +135,26 @@ static void source_perform(void *info)
 BRIDGE(b_CFRunLoopGetTypeID) { R32(c, (uint32_t)CFRunLoopGetTypeID()); }
 BRIDGE(b_CFRunLoopGetCurrent) { RCF(c, CFRunLoopGetCurrent()); }
 BRIDGE(b_CFRunLoopGetMain) { RCF(c, CFRunLoopGetMain()); }
-BRIDGE(b_CFRunLoopRun) { (void)c; CFRunLoopRun(); }
+
+int carbon_main_loop_enter(int for_event);
+void carbon_main_loop_leave(int outer);
+void carbon_main_loop_stop(void);
+
+static int32_t run_loop(CFStringRef mode, double seconds, Boolean one_source)
+{
+    int main = pthread_main_np(), outer = main ? carbon_main_loop_enter(0) : 0, result = 0;
+    if (mode) result = CFRunLoopRunInMode(mode, seconds, one_source);
+    else CFRunLoopRun();
+    if (main) carbon_main_loop_leave(outer);
+    return result;
+}
+
+BRIDGE(b_CFRunLoopRun) { (void)c; run_loop(NULL, 0, false); }
 
 BRIDGE(b_CFRunLoopRunInMode)
 {
     CFStringRef mode = obj(c, 0);
-    R32(c, (uint32_t)CFRunLoopRunInMode(mode ? mode : kCFRunLoopDefaultMode, AD(c, 1), (Boolean)A(c, 3)));
+    R32(c, (uint32_t)run_loop(mode ? mode : kCFRunLoopDefaultMode, AD(c, 1), (Boolean)A(c, 3)));
 }
 
 #define LOOP(i) ((CFRunLoopRef)obj(c, i))
@@ -148,7 +162,9 @@ BRIDGE(b_CFRunLoopRunInMode)
 BRIDGE(b_CFRunLoopStop)
 {
     CFRunLoopRef rl = LOOP(0);
-    if (rl) CFRunLoopStop(rl);
+    if (!rl) return;
+    if (rl == CFRunLoopGetMain()) carbon_main_loop_stop();
+    CFRunLoopStop(rl);
 }
 
 BRIDGE(b_CFRunLoopWakeUp)
