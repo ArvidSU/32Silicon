@@ -444,6 +444,7 @@ static void clear_link(struct mgl_program *p)
     [p->points release];
     p->points = nil;
     mgl_lines_free(p->lines);
+    mgl_clip_release(p);
     p->lines = NULL;
     p->writes_point_size = 0;
     p->capture = NULL;

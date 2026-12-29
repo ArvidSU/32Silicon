@@ -211,11 +211,13 @@ static NSString *line_source(struct mgl_lines *l, const char *msl)
 
 const struct mgl_lines *mgl_program_lines(struct mgl_ctx *ctx, struct mgl_program *p)
 {
-    if (p->lines) return p->lines->function ? p->lines : NULL;
-    struct mgl_lines *l = p->lines = calloc(1, sizeof(*l));
+    int form = mgl_clip_form(ctx, p);
+    struct mgl_lines **made = form ? &p->clipped[form - 1].lines : &p->lines, *l = *made;
+    if (l) return l->function ? l : NULL;
+    l = *made = calloc(1, sizeof(*l));
     if (!p->sl.msl[MGL_VERTEX]) return NULL;
     @autoreleasepool {
-        NSString *source = line_source(l, p->sl.msl[MGL_VERTEX]);
+        NSString *source = line_source(l, mgl_vertex_text(ctx, p));
         if (source) l->function = mgl_compile_msl(ctx, source.UTF8String);
         if (!l->function) mgl_log("program %u cannot draw wide or dashed lines:\n%s", p->name, source ? source.UTF8String : p->sl.msl[MGL_VERTEX]);
     }

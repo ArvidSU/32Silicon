@@ -450,7 +450,7 @@ struct pipeline_key {
     int samples;
     int alpha_to_coverage;
     int alpha_test;
-    int coverage, alpha_to_one, points;
+    int coverage, alpha_to_one, points, clip;
     unsigned variant;
     struct {
         uint8_t enabled, mask;
@@ -709,6 +709,7 @@ static id<MTLRenderPipelineState> pipeline(struct mgl_ctx *ctx, struct mgl_progr
             key.variant &= ~(unsigned)(MGL_FRAGMENT_LOGIC | 15 << MGL_FRAGMENT_OP);
     }
     key.points = ctx->points_variant;
+    key.clip = ctx->clip_form;
     fill_attrs(ctx, p, key.attrs);
     struct pipeline_memo *memo = ctx->pipeline_memo;
     if (!memo) memo = ctx->pipeline_memo = calloc(1, sizeof(*memo));
@@ -724,6 +725,7 @@ static id<MTLRenderPipelineState> pipeline(struct mgl_ctx *ctx, struct mgl_progr
     }
     MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
     id<MTLFunction> points = key.points == 2 ? mgl_program_line_function(ctx, p) : key.points ? mgl_program_points(ctx, p) : nil;
+    if (!points && key.clip) points = mgl_clipped_function(ctx, p);
     d.vertexFunction = points ? points : p->functions[MGL_VERTEX];
     unsigned broadcast = 0;
     for (int k = 1; k < MGL_DRAW_BUFFERS; ++k)
@@ -1356,6 +1358,11 @@ static int prepare(struct mgl_ctx *ctx)
         }
     }
     if ((fp ? fp : p)->shadows && ctx->dirty & (MGL_DIRTY_TEXTURES | MGL_DIRTY_PIPELINE)) compare_depths(ctx, fp ? fp : p);
+    int form = ctx->ffp && ctx->ffp->s.clip_enabled ? mgl_clip_form(ctx, p) : 0;
+    if (form != ctx->clip_form) {
+        ctx->clip_form = form;
+        ctx->dirty |= MGL_DIRTY_PIPELINE;
+    }
     int colors = !(ctx->srgb_late || ctx->pass_dirty) || writes_color(ctx);
     settle(ctx, colors);
     refresh_twins(ctx, p);
@@ -1381,6 +1388,7 @@ static int prepare(struct mgl_ctx *ctx)
         }
     }
     if (!ctx->bound_pipeline) return 0;
+    if (form) mgl_clip_bind(ctx, p, form);
     if (ctx->dirty & MGL_DIRTY_DEPTH) {
         id<MTLDepthStencilState> ds = depth_state(ctx, depth_format(ctx, t) != MTLPixelFormatInvalid,
                                                   stencil_format(ctx, t) != MTLPixelFormatInvalid);

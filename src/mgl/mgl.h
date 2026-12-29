@@ -217,7 +217,7 @@ struct mgl_uniform_loc {
     int element;
 };
 
-enum { MGL_POINT_BUFFER = 13, MGL_CAPTURE_BUFFER = 14, MGL_COVERAGE_BUFFER = 30, MGL_STIPPLE_BUFFER = 29 };
+enum { MGL_CLIP_BUFFER = 12, MGL_POINT_BUFFER = 13, MGL_CAPTURE_BUFFER = 14, MGL_COVERAGE_BUFFER = 30, MGL_STIPPLE_BUFFER = 29 };
 
 /* What a draw has to look at before it can go to Metal directly. */
 enum { MGL_DETOUR_MODE = 1, MGL_DETOUR_FRAGMENT = 2, MGL_DETOUR_TRANSFORM = 4, MGL_DETOUR_POINTS = 8, MGL_DETOUR_LIST = 16, MGL_DETOUR_SKIP = 32, MGL_DETOUR_LINES = 64 };
@@ -242,6 +242,9 @@ struct mgl_capture {
         int components, element;
     } *outputs;
 };
+
+/* Which coordinates clip planes are held against; the planes are in eye space for MGL_CLIP_EYE. */
+enum { MGL_CLIP_NONE = 1, MGL_CLIP_VERTEX, MGL_CLIP_POSITION, MGL_CLIP_EYE };
 
 struct mgl_program {
     uint32_t name;
@@ -297,6 +300,13 @@ struct mgl_program {
     struct mgl_capture *capture;
     id<MTLFunction> points;
     struct mgl_lines *lines;
+    int clip_from;
+    struct mgl_clipped {
+        char *text;
+        struct mgl_build *build;
+        id<MTLFunction> function, points;
+        struct mgl_lines *lines;
+    } clipped[2];
     int writes_point_size;
     char **transform_names;
     int transform_count;
@@ -334,6 +344,7 @@ struct mgl_share {
     struct mgl_names buffers, textures, samplers, programs, shaders, renderbuffers, arb_programs, lists;
     uint32_t lists_end;
     uint32_t next_object;
+    int clip_begun[2];
     _Atomic unsigned buffer_deletes;
     uint32_t *leaving; /* buffers that the program has deleted and a worker hasn't yet */
     _Atomic uint32_t nleaving;
@@ -444,6 +455,8 @@ struct mgl_ctx {
     struct mgl_program *depth_program;
     unsigned fragment_variant, depth_variant;
     int points_variant, lines_variant, logic_on;
+    int clip_form;
+    float clip_planes[8][4];
     GLenum logic_op;
     unsigned begin_layout;
 
@@ -821,6 +834,11 @@ void mgl_swap_rows(struct mgl_ctx *ctx, GLsizei w, GLsizei h, GLenum format, GLe
 id<MTLCommandBuffer> mgl_between_passes(struct mgl_ctx *ctx);
 void mgl_polygon_stipple(struct mgl_ctx *ctx, const void *words);
 void mgl_fragment_draw(struct mgl_ctx *ctx, int kind);
+int mgl_clip_form(struct mgl_ctx *ctx, struct mgl_program *p);
+const char *mgl_vertex_text(struct mgl_ctx *ctx, struct mgl_program *p);
+id<MTLFunction> mgl_clipped_function(struct mgl_ctx *ctx, struct mgl_program *p);
+void mgl_clip_release(struct mgl_program *p);
+void mgl_clip_bind(struct mgl_ctx *ctx, struct mgl_program *p, int form);
 void mgl_capture_free(struct mgl_capture *c);
 int mgl_capture_find(const struct mgl_capture *c, const char *name, int element);
 int mgl_vertex_program(struct mgl_ctx *ctx, struct mgl_program **out);

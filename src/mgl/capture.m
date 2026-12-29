@@ -139,9 +139,11 @@ int mgl_program_writes_point_size(struct mgl_program *p)
 /* The program's vertex function with the point size from a buffer. */
 id<MTLFunction> mgl_program_points(struct mgl_ctx *ctx, struct mgl_program *p)
 {
-    if (p->points || !p->sl.msl[MGL_VERTEX]) return p->points;
+    int form = mgl_clip_form(ctx, p);
+    id<MTLFunction> *made = form ? &p->clipped[form - 1].points : &p->points;
+    if (*made || !p->sl.msl[MGL_VERTEX]) return *made;
     @autoreleasepool {
-        NSMutableString *s = [NSMutableString stringWithUTF8String:p->sl.msl[MGL_VERTEX]];
+        NSMutableString *s = [NSMutableString stringWithUTF8String:mgl_vertex_text(ctx, p)];
         NSRange start = [s rangeOfString:@"vertex main0_out main0("];
         if (start.location == NSNotFound) return nil;
         NSRange line = [s lineRangeForRange:start], sized = [s rangeOfString:@"[[point_size]]"];
@@ -155,9 +157,9 @@ id<MTLFunction> mgl_program_points(struct mgl_ctx *ctx, struct mgl_program *p)
         if (sized.location == NSNotFound)
             [s replaceOccurrencesOfString:@"struct main0_out\n{\n" withString:@"struct main0_out\n{\n    float mgl_point_size [[point_size]];\n" options:0
                                     range:NSMakeRange(0, s.length)];
-        p->points = mgl_compile_msl(ctx, s.UTF8String);
+        *made = mgl_compile_msl(ctx, s.UTF8String);
     }
-    return p->points;
+    return *made;
 }
 
 /* Whether a vertex function writes the two colours for back faces. */

@@ -460,6 +460,7 @@ static struct mgl_program *build(struct mgl_ctx *ctx, struct arb_combo *c)
         mgl_program_release(ctx, p);
         return NULL;
     }
+    if (c->stage[MGL_VERTEX] && c->stage[MGL_VERTEX]->glsl) p->clip_from = c->stage[MGL_VERTEX]->info.position_invariant ? MGL_CLIP_EYE : MGL_CLIP_NONE;
     for (int k = 0; k < p->nsampled; ++k) {
         struct mgl_sl_uniform *u = &p->sl.uniforms[p->sampled[k]];
         if (!strncmp(u->name, "mgl_Texture", 11)) p->sampler_units[u->slot] = atoi(u->name + 11);

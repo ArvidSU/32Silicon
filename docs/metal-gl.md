@@ -56,6 +56,10 @@ Known differences from Apple's GL:
 - The pattern of `glLineStipple` starts again at each segment of a strip when a vertex program or
   shader draws it.
 - `glMap1*` and `glMap2*` are not kept in display lists, and `glDepthBoundsEXT` does not limit drawing.
+- `glClipPlane` holds for `gl_ClipVertex`, or for `gl_Position` in a shader that does not write that, as OpenGL's
+  specification has it; Apple's GL ignores the planes in the second case. Valve's games count on it with an ATI card, the
+  kind we report: without it a portal shows what stands behind the wall of the other one. A program gets a second vertex
+  function for this (`clip.m`), made when it is first drawn with a plane on.
 - `GL_CLAMP` never blends with the border, as on ATI's cards, and a border has one of Metal's three
   colours: clear, black or white.
 - `GL_TEXTURE_LOD_BIAS` needs macOS 26.
