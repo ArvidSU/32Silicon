@@ -7,6 +7,8 @@ You need the Xcode Command Line Tools.
 ```
 make              # build/arm64/32silicon and libs32host.dylib, which belongs beside it
 make test         # build the i386 test programs and run them
+make check        # the same, and one variant of each program on the x86_64 build: before every push
+make test-all     # every variant on every backend: before a release
 make unit         # check the x87 and SSE/MMX units against the recorded hardware results
 make fuzz         # check the interpreter against 900,000 recorded random instruction cases
 make games        # boot the game bundles in build/games headless and muted

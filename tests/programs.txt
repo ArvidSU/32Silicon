@@ -1,0 +1,11 @@
+# What tests/run_tests.py has to know about a program: NAME KIND, then why.
+# quiet    its answer depends on time: it runs at the end with nothing beside it
+# single   its variants use the same names or files: never two of them at once
+# arm64    runs on Apple silicon only
+# varies   its answer is a different one each time under Rosetta: not run there
+program_at_zero arm64 programs at address 0 need it
+jit_held_state varies threads are stopped at places of Rosetta's choosing
+audio_devices quiet waits for the sound system
+carbon_help_tags quiet a help tag has to open in time
+qc_render quiet counts frames
+qtkit_file_name quiet waits for a film to load

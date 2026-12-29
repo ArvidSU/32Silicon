@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 
+from changed import Record, state
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, 'vendor', 'FFmpeg')
 SHIM = os.path.join(ROOT, 'src', 'oldcodecs')
@@ -62,9 +64,13 @@ def build(arch, work):
 
 
 def main():
+    record = Record(os.path.join(ROOT, 'build', 'runtime', 'oldcodecs.json'))
+    target = os.path.join(OUT, 'liboldcodecs.dylib')
+    inputs = state([os.path.abspath(__file__)] + sorted(glob.glob(os.path.join(SHIM, '*'))))
+    if record.fresh(target, COMMIT) and record.made[target][2] == inputs:
+        return
     fetch()
     os.makedirs(OUT, exist_ok=True)
-    target = os.path.join(OUT, 'liboldcodecs.dylib')
     with tempfile.TemporaryDirectory(prefix='oldcodecs', dir='/private/tmp') as work:
         os.symlink(SOURCE, os.path.join(work, 'source'))
         with concurrent.futures.ThreadPoolExecutor() as pool:
@@ -73,6 +79,8 @@ def main():
     subprocess.run(['codesign', '--force', '--sign', '-', target + '.new'], check=True, capture_output=True)
     os.replace(target + '.new', target)
     shutil.copy2(os.path.join(SOURCE, 'COPYING.LGPLv2.1'), os.path.join(OUT, 'liboldcodecs-licence.txt'))
+    record.note(target, COMMIT, inputs)
+    record.save()
     print(os.path.relpath(target, ROOT))
 
 

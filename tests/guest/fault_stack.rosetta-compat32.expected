@@ -1,0 +1,195 @@
+load into a full expression: ok
+store after a rounded store: ok
+integer load after a rounded store: ok
+plain load after a rounded integer: ok
+integer store after an exchange: ok
+add after a compare: ok
+load over popped values: ok
+mm load: ok
+mm store: ok
+store after emms: ok
+xmm load: ok
+compare after a rounding: ok
+load across a page boundary: ok
+store across a page boundary: ok
+load after a loop: ok
+loop with a sum: ok
+loop with mm registers: ok
+loop with integer stores: ok
+loop with stores: ok
+copies of a sum, run 1: 0 faults
+copies of a sum, run 1: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of a sum, run 1: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copies of a sum, run 1: memory differs
+copies of a sum, run 3: 0 faults
+copies of a sum, run 3: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of a sum, run 3: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copies of a sum, run 3: memory differs
+copies of a sum, run 5: 0 faults
+copies of a sum, run 5: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of a sum, run 5: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copies of a sum, run 5: memory differs
+copies of a sum: WRONG
+copies of the register written, run 1: 0 faults
+copies of the register written, run 1: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of the register written, run 1: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm1
+copies of the register written, run 1: memory differs
+copies of the register written, run 3: 0 faults
+copies of the register written, run 3: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of the register written, run 3: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm1
+copies of the register written, run 3: memory differs
+copies of the register written, run 5: 0 faults
+copies of the register written, run 5: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copies of the register written, run 5: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm1
+copies of the register written, run 5: memory differs
+copies of the register written: WRONG
+scalar copies: ok
+store of a copy, run 1: 0 faults
+store of a copy, run 1: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+store of a copy, run 1: memory differs
+store of a copy, run 3: 0 faults
+store of a copy, run 3: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+store of a copy, run 3: memory differs
+store of a copy, run 5: 0 faults
+store of a copy, run 5: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+store of a copy, run 5: memory differs
+store of a copy: WRONG
+copy of a scalar result, run 1: 0 faults
+copy of a scalar result, run 1: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copy of a scalar result, run 1: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copy of a scalar result, run 1: memory differs
+copy of a scalar result, run 3: 0 faults
+copy of a scalar result, run 3: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copy of a scalar result, run 3: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copy of a scalar result, run 3: memory differs
+copy of a scalar result, run 5: 0 faults
+copy of a scalar result, run 5: the state at the fault differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm0
+  xmm1
+  xmm2
+  xmm3
+  xmm4
+  xmm5
+  xmm6
+  xmm7
+copy of a scalar result, run 5: the state at the end differs
+  cw 037f 037f sw 0000 0000 tags 00 00
+  xmm2
+copy of a scalar result, run 5: memory differs
+copy of a scalar result: WRONG

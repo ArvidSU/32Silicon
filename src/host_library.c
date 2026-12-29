@@ -4,6 +4,11 @@
 #include "bridge/cgdisplay.h"
 #include "bridge/directories.h"
 #include "bridge/longtail.h"
+#include "bridge/window.h"
+
+#include <dlfcn.h>
+#include <stdbool.h>
+#include <stdlib.h>
 
 int s32_selftest_main(int argc, char **argv);
 int launch_from_bundle(struct launch *out);
@@ -29,8 +34,17 @@ void bridge_dns_records_register(void);
 void bridge_resolver_register(void);
 void bridge_bonjour_register(void);
 
+/* every program that uses the window server leaves a port behind in it (macOS 27), so tests that can do without do */
+static void refuse_window_server(void)
+{
+    if (!s32_headless() || !getenv("S32_NO_WINDOW_SERVER")) return;
+    void (*deny)(bool) = (void (*)(bool))dlsym(RTLD_DEFAULT, "CGSSetDenyWindowServerConnections");
+    if (deny) deny(true);
+}
+
 static void register_bridges(void)
 {
+    refuse_window_server();
     s32_input_script_init();
     bridge_generated_register();
     bridge_iokit_register();

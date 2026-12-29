@@ -4,12 +4,11 @@ and the start program for Team Fortress 2.
 
 The sources are Apple's, LLVM's, OpenSSL's and Python's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
-i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/,
+i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/ if anything in it changed,
 where the loader picks them up in place of the system libraries of the same
 name. Python's standard library goes beside them as python23.zip.
 """
 import argparse
-import concurrent.futures
 import glob
 import os
 import re
@@ -18,11 +17,14 @@ import subprocess
 import sys
 import zipfile
 
+from changed import Record, together
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR = os.path.join(ROOT, 'vendor')
 SHIMS = os.path.join(ROOT, 'runtime', 'include')
 OUT = os.path.join(ROOT, 'build', 'runtime')
 LINKER = os.path.join(ROOT, 'tools', 'i386ld.py')
+record = Record(os.path.join(OUT, 'made.json'))
 
 TARGET = ['-target', 'i386-apple-macos10.7']
 COMMON = ['-O2', '-fexceptions', '-femit-dwarf-unwind=always', '-D_FORTIFY_SOURCE=0',
@@ -139,7 +141,7 @@ def openssl_headers(version):
     for folder in [f for part in ('crypto', 'fips-1.0', 'ssl') for f in openssl_parts(version, part)]:
         headers += [h for h in openssl_makefile(folder, 'EXHEADER') if os.path.basename(h) != 'opensslconf.h']
     for header in headers:
-        shutil.copy(header, os.path.join(include, 'openssl'))
+        shutil.copy2(header, os.path.join(include, 'openssl'))
     return include
 
 
@@ -248,56 +250,29 @@ def libraries():
     ]
 
 
-def compile_one(source, objects, flags, cxxflags, sysroot):
-    base = os.path.basename(source)
-    obj = os.path.join(objects, base + '.o')
-    command = ['clang'] + TARGET + ['-isysroot', sysroot] + COMMON + ['-I' + SHIMS, '-I' + os.path.dirname(source)] + flags
-    if source.endswith(('.cc', '.cxx', '.cpp')):
-        command += ['-x', 'c++'] + cxxflags
-    command += ['-c', source, '-o', obj]
-    result = subprocess.run(command, capture_output=True, text=True)
-    return source, obj, result.returncode, result.stderr
+def compile_one(job):
+    library, source, extra, sysroot = job
+    cxx = source.endswith(('.cc', '.cxx', '.cpp'))
+    obj = os.path.join(OUT, 'obj', library['name'], os.path.basename(source) + '.o')
+    command = (['clang'] + TARGET + ['-isysroot', sysroot] + COMMON + ['-I' + SHIMS, '-I' + os.path.dirname(source)] +
+               library['flags'] + (['-x', 'c++'] + library['cxxflags'] * (not extra) if cxx else []) + extra +
+               ['-MMD', '-MF', obj + '.d', '-c', source, '-o', obj])
+    record.make(command, obj, [source], obj + '.d')
+    return obj
 
 
-def build(library, sysroot, jobs, verbose):
-    objects = os.path.join(OUT, 'obj', library['name'])
-    os.makedirs(objects, exist_ok=True)
-    failures = []
-    built = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(compile_one, s, objects, library['flags'], library['cxxflags'], sysroot)
-                   for s in library['sources']]
-        futures += [pool.submit(compile_one, s, objects, library['flags'] + ['-fvisibility=hidden'], [], sysroot)
-                    for s in library.get('hidden', ())]
-        for future in futures:
-            source, obj, code, errors = future.result()
-            if code:
-                failures.append((source, errors))
-            else:
-                built.append(obj)
-    for source, errors in failures:
-        lines = [l for l in errors.splitlines() if 'error' in l]
-        print('  %s: %s' % (os.path.basename(source), '; '.join(lines[:3]) if not verbose else errors))
-    if failures:
-        return False
+def link(library, objects):
     output = os.path.join(OUT, 'i386', library['name'])
-    os.makedirs(os.path.dirname(output), exist_ok=True)
-    command = [sys.executable, LINKER, '--format', 'compressed'] + built
+    command = [sys.executable, LINKER, '--format', 'compressed'] + objects
     if 'install' in library:
         command += ['-dylib', '-install_name', library['install']]
-    for dependency in library['links']:
-        command += ['-dylib_file', '/usr/lib/%s=%s' % (dependency, os.path.join(OUT, 'i386', dependency))]
-    command += ['-o', output]
-    result = subprocess.run(command, capture_output=True, text=True)
-    if result.returncode:
-        print('  link failed: %s' % result.stderr.strip()[-2000:])
-        return False
-    print('  %s (%d objects)' % (os.path.relpath(output, ROOT), len(built)))
-    return True
-
-
-def vendor_available():
-    return os.path.isdir(os.path.join(VENDOR, 'libstdcxx'))
+    dependencies = [os.path.join(OUT, 'i386', name) for name in library['links']]
+    for path in dependencies:
+        command += ['-dylib_file', '/usr/lib/%s=%s' % (os.path.basename(path), path)]
+    if record.make(command + ['-o', output], output, [LINKER] + objects + dependencies):
+        print('  %s (%d objects)' % (os.path.relpath(output, ROOT), len(objects)))
+        return True
+    return False
 
 
 def main():
@@ -308,19 +283,27 @@ def main():
     options = parser.parse_args()
     if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python', 'OpenSSL-0.9.7', 'OpenSSL-0.9.8')):
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fetch_runtime_sources.py')], check=True)
-    sysroot = sdk()
-    ok = True
-    for library in libraries():
-        if options.only and library['name'] not in options.only:
-            continue
-        print(library['name'])
-        ok = build(library, sysroot, options.jobs, options.verbose) and ok
-        if library['name'] == 'Python2.3':
-            python_library(os.path.join(OUT, 'i386'))
-            python_licence(os.path.join(OUT, 'i386'))
-        if library['name'].startswith('libcrypto'):
-            openssl_licence(os.path.join(OUT, 'i386'))
-    return 0 if ok else 1
+    record.verbose = options.verbose
+    sysroot = os.path.realpath(sdk())
+    chosen = [l for l in libraries() if not options.only or l['name'] in options.only]
+    jobs = [(l, s, extra, sysroot) for l in chosen
+            for sources, extra in ((l['sources'], []), (l.get('hidden', ()), ['-fvisibility=hidden'])) for s in sources]
+    folder = os.path.join(OUT, 'i386')
+    os.makedirs(folder, exist_ok=True)
+    try:
+        objects = {}
+        for job, obj in zip(jobs, together(compile_one, jobs, options.jobs)):
+            objects.setdefault(job[0]['name'], []).append(obj)
+        for library in chosen:
+            new = link(library, objects[library['name']])
+            if library['name'] == 'Python2.3' and (new or not os.path.exists(os.path.join(folder, 'python23.zip'))):
+                python_library(folder)
+                python_licence(folder)
+            if library['name'].startswith('libcrypto') and (new or not os.path.exists(os.path.join(folder, 'OpenSSL-licence.txt'))):
+                openssl_licence(folder)
+    finally:
+        record.save()
+    return 0
 
 
 if __name__ == '__main__':

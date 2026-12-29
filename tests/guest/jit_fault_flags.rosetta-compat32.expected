@@ -1,0 +1,21 @@
+shl_: 8d5 for 0 891 for 44 854 for 81 851 for 84 8d5 for 0 854 for 81
+shr_: 8d1 for 4 891 for 44 8d0 for 5 8d4 for 1 8d5 for 0 8d0 for 5
+sar_: 851 for 84 891 for 44 890 for 45 891 for 44 891 for 44 850 for 85
+shl_cl: 8d5 for 0 ok 850 for 85 8d1 for 4 8d1 for 4 850 for 85
+shl_byte: 8d5 for 0 891 for 44 850 for 85 854 for 81 8d4 for 1 850 for 85
+shl_memory: 8d5 for 0 891 for 44 850 for 85 8d4 for 1 8d5 for 0 850 for 85
+shld_: 8d5 for 0 891 for 44 850 for 85 8d5 for 0 8d1 for 4 850 for 85
+imul_: d4 for 801 8d5 for 0 8d5 for 0 d4 for 801 8d5 for 0 8d5 for 0
+mul_: d4 for 801 8d5 for 0 d4 for 801 d4 for 801 8d5 for 0 d4 for 801
+divided: 891 for 44 891 for 44 8d0 for 5 8d4 for 1 891 for 44 8d4 for 1
+add_: 855 for 80 891 for 44 8c4 for 11 855 for 80 8c1 for 14 890 for 45
+sub_: c5 for 810 891 for 44 50 for 885 8d0 for 5 891 for 44 855 for 80
+and_: 8d5 for 0 891 for 44 8d1 for 4 8d5 for 0 8d1 for 4 8d5 for 0
+cmp_: ok ok ok ok ok ok
+cmp_byte: 814 for 95 ok 4 for 84 ok ok ok
+inc_: 854 for 80 8d5 for 1 40 for 894 8d5 for 1 8d0 for 4 855 for 81
+neg_: 8c0 for 15 891 for 44 844 for 91 840 for 95 844 for 91 8d4 for 1
+copied: 8d1 for 4 891 for 44 8d0 for 5 8d1 for 4 891 for 44 8d0 for 5
+test_shr: 1 for 0 45 for 44 5 for 4 1 for 0 5 for 4 1 for 0
+cmp_mul: ok ok ok ok ok ok
+pushed: d0 for 805 891 for 44 8d0 for 5 8d1 for 4 8d4 for 1 d5 for 800

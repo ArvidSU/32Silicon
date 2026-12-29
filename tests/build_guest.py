@@ -39,6 +39,8 @@ tools/i386ld.py in both output formats:
   build/guest/NAME.classic          build/guest/NAME.compressed
   build/guest/NAME-nopic.classic    build/guest/NAME-nopic.compressed
 
+Only what changed is built again: build/tests/guests.json remembers the command and the files behind every output.
+
 uses_* programs load @executable_path/libdemo.dylib. build/guest/libdemo.dylib
 is the classic dylib, so the top-level uses_*.compressed binaries also
 exercise a compressed program loading a classic dylib. For same-format pairs
@@ -56,12 +58,16 @@ usage: python3 tests/build_guest.py [-v] [--clean] [NAME...]    (only the named 
 
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from changed import Record, state, together  # noqa: E402
+
 GUEST = os.path.join(ROOT, 'tests', 'guest')
 OUT = os.path.join(ROOT, 'build', 'guest')
 LINKER = os.path.join(ROOT, 'tools', 'i386ld.py')
@@ -74,16 +80,10 @@ SDK_10_6 = os.environ.get('S32_SDK_10_6') or os.path.join(os.path.dirname(ROOT),
                                                           'MacOSX10.6.sdk')
 DYLIB = 'libdemo'
 
-verbose = False
 only = set()
-
-
-def run(cmd):
-    if verbose:
-        print(' '.join(cmd))
-    result = subprocess.run(cmd)
-    if result.returncode:
-        sys.exit('build_guest: failed: %s' % ' '.join(cmd))
+record = Record(os.path.join(ROOT, 'build', 'tests', 'guests.json'))
+run = record.run
+make = record.make
 
 
 def wants_sdk(src):
@@ -119,14 +119,15 @@ def compile_sources(sources, objdir, extra):
     for src in sources:
         obj = os.path.join(objdir, os.path.splitext(os.path.basename(src))[0] + '.o')
         language = OBJCFLAGS if src.endswith('.m') else []
-        run(['clang'] + CFLAGS + sdk_flags(src) + language + extra + ['-c', src, '-o', obj])
+        make(['clang'] + CFLAGS + sdk_flags(src) + language + extra + ['-MMD', '-MF', obj + '.d', '-c', src, '-o', obj],
+             obj, [src], obj + '.d')
         objects.append(obj)
     return objects
 
 
 def link(objects, output, fmt, extra=()):
-    os.makedirs(os.path.dirname(output), exist_ok=True)
-    run([sys.executable, LINKER, '--format', fmt] + list(extra) + objects + ['-o', output])
+    cmd = [sys.executable, LINKER, '--format', fmt] + list(extra) + objects + ['-o', output]
+    make(cmd, output, [LINKER] + [f for f in (w.split('=', 1)[-1] for w in cmd[4:-2]) if os.path.isfile(f)])
 
 
 RUNTIME = os.path.join(ROOT, 'build', 'runtime', 'i386')
@@ -160,19 +161,19 @@ def build_cxx(count):
     if not all(os.path.exists(os.path.join(RUNTIME, n)) for n in RUNTIME_LIBS + LIBCXX_LIBS) or not os.path.isdir(STDCXX):
         print('build_guest: skipping C++ programs (run tools/build_runtime.py first)')
         return count
-    for src in sources:
+    def one(src):
         name = os.path.basename(src)[:-3]
         if only and name not in only or unbuildable([src], name):
-            continue
-        objdir = os.path.join(OUT, 'obj', name)
-        os.makedirs(objdir, exist_ok=True)
-        obj = os.path.join(objdir, name + '.o')
-        run(['clang'] + CFLAGS + sdk_flags(src) + (LIBCXXFLAGS if wants_libcxx(src) else CXXFLAGS) + ['-c', src, '-o', obj])
+            return 0
+        obj = os.path.join(OUT, 'obj', name, name + '.o')
+        make(['clang'] + CFLAGS + sdk_flags(src) + (LIBCXXFLAGS if wants_libcxx(src) else CXXFLAGS) +
+             ['-MMD', '-MF', obj + '.d', '-c', src, '-o', obj], obj, [src], obj + '.d')
         for fmt in FORMATS:
             link([obj], os.path.join(OUT, '%s.%s' % (name, fmt)), fmt,
                  runtime_link_flags(LIBCXX_LIBS if wants_libcxx(src) else RUNTIME_LIBS))
-            count += 1
-    return count
+        return len(FORMATS)
+
+    return count + sum(together(one, sources))
 
 
 def find_programs():
@@ -224,15 +225,15 @@ def resource_file(spec):
 
 
 def build_apps(count):
-    for path in sorted(glob.glob(os.path.join(GUEST, 'app_*', ''))):
+    def one(path):
         path = path.rstrip('/')
         name = os.path.basename(path)
         if only and name not in only:
-            continue
+            return 0
         bundle = os.path.join(OUT, name + '.app', 'Contents')
         sources = sorted(glob.glob(os.path.join(path, '*.c')) + glob.glob(os.path.join(path, '*.m')))
         if unbuildable(sources, name):
-            continue
+            return 0
         objects = compile_sources(sources, os.path.join(OUT, 'obj', name), [])
         frameworks = [build_framework(f, bundle, name) for f in sorted(glob.glob(os.path.join(path, '*.framework')))]
         link(objects + frameworks, os.path.join(bundle, 'MacOS', name), 'classic')
@@ -249,11 +250,13 @@ def build_apps(count):
                 f.write(resource_file(spec))
         if os.path.exists(os.path.join(path, 'main.applescript')):
             os.makedirs(os.path.join(bundle, 'Resources', 'Scripts'), exist_ok=True)
-            run(['osacompile', '-o', os.path.join(bundle, 'Resources', 'Scripts', 'main.scpt'), os.path.join(path, 'main.applescript')])
+            script, source = os.path.join(bundle, 'Resources', 'Scripts', 'main.scpt'), os.path.join(path, 'main.applescript')
+            make(['osacompile', '-o', script, source], script, [source])
         for nib in glob.glob(os.path.join(path, '*.nib')):
             shutil.copytree(nib, os.path.join(bundle, 'Resources', os.path.basename(nib)), dirs_exist_ok=True)
-        count += 1
-    return count
+        return 1
+
+    return count + sum(together(one, sorted(glob.glob(os.path.join(GUEST, 'app_*', '')))))
 
 
 def build_framework(source, bundle, app):
@@ -287,9 +290,9 @@ def build_host_libraries():
     for path in sorted(glob.glob(os.path.join(GUEST, 'host_*', ''))):
         name = os.path.basename(path.rstrip('/'))[len('host_'):]
         output = os.path.join(OUT, name, name + '.dylib')
-        os.makedirs(os.path.dirname(output), exist_ok=True)
-        run(['clang', '-arch', 'arm64', '-arch', 'x86_64', '-dynamiclib', '-O1', '-Wall', '-Wno-unused-parameter',
-             '-o', output] + sorted(glob.glob(os.path.join(path, '*.c'))))
+        sources = sorted(glob.glob(os.path.join(path, '*.c')))
+        make(['clang', '-arch', 'arm64', '-arch', 'x86_64', '-dynamiclib', '-O1', '-Wall', '-Wno-unused-parameter',
+              '-o', output] + sources, output, sources + glob.glob(os.path.join(path, '*.h')))
         count += 1
     return count
 
@@ -319,13 +322,14 @@ def build_dylib():
             path = os.path.join(outdir, DYLIB + '.dylib')
             link(objects, path, fmt, ['-dylib', '-install_name', '%s/%s.dylib' % (install, DYLIB)])
             built[(fmt, install)] = path
-    shutil.copyfile(built[('classic', '@executable_path')], os.path.join(OUT, DYLIB + '.dylib'))
+    first, copy = built[('classic', '@executable_path')], os.path.join(OUT, DYLIB + '.dylib')
+    if not os.path.exists(copy) or open(first, 'rb').read() != open(copy, 'rb').read():
+        shutil.copyfile(first, copy)
     return built
 
 
 def main(argv):
-    global verbose
-    verbose = '-v' in argv
+    record.verbose = '-v' in argv
     only.update(a for a in argv if not a.startswith('-'))
     if '--clean' in argv and os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -333,10 +337,11 @@ def main(argv):
     dylibs = build_dylib()
     hosts = build_host_libraries()
     build_plugs()
-    count = 0
-    for name, sources in find_programs():
+
+    def one(program):
+        name, sources = program
         if unbuildable(sources, name):
-            continue
+            return 0
         uses_dylib = name.startswith('uses_')
         includes = ['-I' + os.path.join(GUEST, DYLIB)] if uses_dylib else []
         for suffix, flags in VARIANTS:
@@ -344,7 +349,6 @@ def main(argv):
             for fmt in FORMATS:
                 if not uses_dylib:
                     link(objects, os.path.join(OUT, '%s%s.%s' % (name, suffix, fmt)), fmt, link_flags(sources[0]))
-                    count += 1
                     continue
                 link(objects + [os.path.join(OUT, DYLIB + '.dylib')],
                      os.path.join(OUT, '%s%s.%s' % (name, suffix, fmt)), fmt)
@@ -352,13 +356,25 @@ def main(argv):
                      os.path.join(OUT, fmt, name + suffix), fmt)
                 link(objects + [dylibs[(fmt, '@rpath')]],
                      os.path.join(OUT, 'rpath', fmt, name + suffix), fmt, ['-rpath', '@executable_path'])
-                count += 3
-    for xib in sorted(glob.glob(os.path.join(GUEST, '*.xib'))):
+        return len(VARIANTS) * len(FORMATS) * (3 if uses_dylib else 1)
+
+    def nib(xib):
+        output = os.path.join(OUT, os.path.basename(xib)[:-4] + '.nib')
+        if record.fresh(output, 'nib'):
+            return
+        before = state([xib])
         with tempfile.TemporaryDirectory() as folder:
             run(['xcrun', 'ibtool', '--minimum-deployment-target', '10.6', '--compile', folder + '/a.nib', xib])
-            shutil.copyfile(folder + '/a.nib/keyedobjects.nib', os.path.join(OUT, os.path.basename(xib)[:-4] + '.nib'))
-    count = build_cxx(count)
-    count = build_apps(count)
+            shutil.copyfile(folder + '/a.nib/keyedobjects.nib', output)
+        record.note(output, 'nib', before)
+
+    try:
+        count = sum(together(one, find_programs()))
+        together(nib, sorted(glob.glob(os.path.join(GUEST, '*.xib'))))
+        count = build_cxx(count)
+        count = build_apps(count)
+    finally:
+        record.save()
     print('build_guest: linked %d programs, %d dylibs and %d host dylibs into %s' % (count, len(dylibs), hosts, OUT))
     return 0
 

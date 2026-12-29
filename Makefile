@@ -2,7 +2,7 @@ CLANG := $(shell xcrun --find clang)
 SDK := $(shell xcrun --sdk macosx --show-sdk-path)
 BUILD := build
 WARN := -Wall -Wextra -Werror -Wno-unused-parameter
-COMMON := -isysroot $(SDK) -O2 -g -std=gnu11 $(WARN)
+COMMON := -isysroot $(SDK) -O2 -g -fdebug-compilation-dir=. -std=gnu11 $(WARN)
 
 SOURCES := src/main.c src/host.c src/host_library.c src/launch.c src/imports.c src/check.c src/log.c src/record.c src/gmem.c src/selftest.c \
 	src/loader/loader.c \
@@ -77,7 +77,11 @@ FRAMEWORKS := -framework CoreFoundation -framework Foundation -framework AppKit 
 NO_HUGE := $(shell printf 'int main(void){return 0;}\n' | $(CLANG) -arch x86_64 -isysroot $(SDK) -x c - -Wl,-no_huge -o /dev/null >/dev/null 2>&1 && echo ,-no_huge)
 X86_LAYOUT := -Wl,-no_pie,-pagezero_size,0x1000,-segaddr,__TEXT,0x100000000,-segaddr,__LEGACY,0x1000,-segprot,__LEGACY,rwx,rwx,-segaddr,__LINKEDIT,0x110000000$(NO_HUGE)
 
-.PHONY: all x86_64 arm64 both clean guests test test-all unit unit-live fuzz fuzz-live reference runtime games
+# the same source gives the same files in every folder
+export ZERO_AR_DATE := 1
+RELATIVE := -Wl,-oso_prefix,"$(CURDIR)/"
+
+.PHONY: all x86_64 arm64 both clean guests test check test-all app unit unit-live fuzz fuzz-live reference runtime games
 
 all: arm64
 both: x86_64 arm64
@@ -100,18 +104,22 @@ $(BUILD)/arm64/objects/%.o: src/% Makefile
 -include $(patsubst %.o,%.d,$(call objects,x86_64,$(SOURCES)) $(call objects,arm64,$(SOURCES) $(MGL_SOURCES)))
 
 $(BUILD)/x86_64/32silicon: $(call objects,x86_64,$(SOURCES)) Makefile
-	$(X86_64) $(X86_LAYOUT) $(call objects,x86_64,$(SOURCES)) $(FRAMEWORKS) -o $@
+	$(X86_64) $(X86_LAYOUT) $(RELATIVE) $(call objects,x86_64,$(SOURCES)) $(FRAMEWORKS) -o $@
 	@legacy=$$(otool -l $@ | awk '/segname __LEGACY$$/ { getline; getline; print $$2; exit }'); \
 	if [ -z "$$legacy" ] || [ $$((legacy)) -eq 0 ]; then \
 		echo "32silicon: the linker moved the low-memory reservation; this build would be killed at launch" >&2; \
 		rm -f $@; exit 1; \
 	fi
 	codesign --force --sign - $@
+	$(NEXT_SECOND)
 
-JOIN := $(ARM64) -r -nostdlib -Wl,-keep_private_externs
+# make compares whole seconds: a change right after a build would look as old as the build
+NEXT_SECOND := @python3 -c 'import time; time.sleep(1 - time.time() % 1)'
+
+JOIN := $(ARM64) $(RELATIVE) -r -nostdlib -Wl,-keep_private_externs
 LINK := $(BUILD)/arm64/link
-CORE_LINK := $(ARM64) $(LINK)/engine.o $(LINK)/bridges.o -lobjc
-HOST_LINK = $(ARM64) $(LINK)/host.o $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
+CORE_LINK := $(ARM64) $(RELATIVE) $(LINK)/engine.o $(LINK)/bridges.o -lobjc
+HOST_LINK = $(ARM64) $(RELATIVE) $(LINK)/host.o $(SHADER_LIB) -lc++ $(FRAMEWORKS) -framework Metal -bundle -bundle_loader $(LINK)/32silicon \
 	-Wl,-sectcreate,__TEXT,__core_uuid,$(LINK)/uuid
 TRIAL := -Wl,-no_fixup_chains -o $(LINK)/trial
 
@@ -129,6 +137,7 @@ $(BUILD)/arm64/32silicon: $(call objects,arm64,$(CORE_SOURCES) $(HOST_SOURCES)) 
 	$(HOST_LINK) $(LINK)/host_imports.S -o $(LINK)/libs32host.dylib
 	codesign --force --sign - $(LINK)/32silicon $(LINK)/libs32host.dylib
 	mv -f $(LINK)/libs32host.dylib $(LINK)/32silicon $(BUILD)/arm64/
+	$(NEXT_SECOND)
 
 vendor/shader-tools.mk: tools/fetch_shader_tools.py
 	python3 tools/fetch_shader_tools.py
@@ -156,11 +165,19 @@ guests: runtime
 games: arm64 runtime
 	python3 tests/games.py
 
+# test: this change on Apple silicon; check: before every push; test-all: before a release
+AGAINST := $(if $(wildcard $(PUBLISHED)),--against $(PUBLISHED))
 test: arm64 guests
-	python3 tests/run_tests.py
+	python3 tests/run_tests.py $(AGAINST)
+
+check: both guests
+	python3 tests/run_tests.py --both $(AGAINST)
 
 test-all: both guests
-	python3 tests/run_tests.py --all-backends
+	python3 tests/run_tests.py --all-backends $(AGAINST)
+
+app:
+	python3 tools/build_app.py --universal
 
 unit:
 	$(MAKE) -C tests/unit build/x87_test_arm64
