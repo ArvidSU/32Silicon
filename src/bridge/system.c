@@ -2442,11 +2442,11 @@ BRIDGE(b_semaphore_create)
 BRIDGE(b_semaphore_destroy) { R32(c, (uint32_t)semaphore_destroy(A(c, 0), A(c, 1))); }
 BRIDGE(b_semaphore_signal) { R32(c, (uint32_t)semaphore_signal(A(c, 0))); }
 BRIDGE(b_semaphore_signal_all) { R32(c, (uint32_t)semaphore_signal_all(A(c, 0))); }
-BRIDGE(b_semaphore_wait) { R32(c, (uint32_t)semaphore_wait(A(c, 0))); }
+BRIDGE(b_semaphore_wait) { R32(c, (uint32_t)s32_semaphore_wait(A(c, 0), NULL)); }
 BRIDGE(b_semaphore_timedwait)
 {
     mach_timespec_t t = {A(c, 1), (clock_res_t)A(c, 2)};
-    R32(c, (uint32_t)semaphore_timedwait(A(c, 0), t));
+    R32(c, (uint32_t)s32_semaphore_wait(A(c, 0), &t));
 }
 BRIDGE(b_mach_error_string)
 {

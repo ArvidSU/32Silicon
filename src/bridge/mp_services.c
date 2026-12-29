@@ -163,11 +163,21 @@ static int32_t wait_for(uint32_t id, int kind, int32_t duration, struct message 
     if (!o) return kMPInvalidIDErr;
     uint64_t until = duration == kDurationImmediate ? 0 : deadline(duration);
     int32_t err = noErr;
-    int point = bridge_cancel_point_begin();
+    int point = bridge_cancel_point_begin(), serves = until && pthread_main_np();
+    if (serves) s32_main_waits(&o->mutex, &o->cond);
     pthread_mutex_lock(&o->mutex);
     pthread_cleanup_push(unlock_object, o);
-    while (!o->deleted && !ready(o) && !err)
+    while (!o->deleted && !ready(o) && !err) {
+        if (serves && s32_main_has_work()) {
+            pthread_mutex_unlock(&o->mutex);
+            s32_main_waits(NULL, NULL);
+            s32_main_work();
+            s32_main_waits(&o->mutex, &o->cond);
+            pthread_mutex_lock(&o->mutex);
+            continue;
+        }
         if (!until || (wait_until(o, until) == ETIMEDOUT && !ready(o))) err = kMPTimeoutErr;
+    }
     if (o->deleted) err = kMPDeletedErr;
     if (!err && kind == S32_MP_SEMAPHORE) {
         --o->semaphore.count;
@@ -180,6 +190,7 @@ static int32_t wait_for(uint32_t id, int kind, int32_t duration, struct message 
         --o->queue.count;
     }
     pthread_cleanup_pop(1);
+    if (serves) s32_main_waits(NULL, NULL);
     bridge_cancel_point_end(point);
     return err;
 }

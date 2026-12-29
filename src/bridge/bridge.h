@@ -6,6 +6,8 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <mach/mach_types.h>
+#include <mach/clock_types.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <string.h>
@@ -228,6 +230,10 @@ void s32_main_later(void (^block)(void));
 void s32_main_now(void (^block)(void)); /* waits for it */
 int s32_main_lock(pthread_mutex_t *mutex);
 void s32_main_unlocked(void);
+void s32_main_waits(pthread_mutex_t *mutex, pthread_cond_t *cond);
+int s32_main_has_work(void);
+int s32_main_work(void);
+kern_return_t s32_semaphore_wait(semaphore_t semaphore, const mach_timespec_t *limit);
 extern pthread_mutex_t *s32_main_wants;
 void s32_bridge_on_main(struct gcall *c, bridge_fn fn);
 /* name_main runs the bridge name on the main thread, whichever thread calls it */

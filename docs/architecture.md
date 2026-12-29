@@ -68,6 +68,8 @@ Each host thread that runs guest code has a `struct gthread`. It holds:
 
 `pthread_create` starts a real host thread and enters the guest start routine with `cpu_call`. Guest mutexes, condition variables and rwlocks map to host objects by guest address, including statically initialised ones. `pthread_once`, keys and the `OSAtomic`/`OSSpinLock` families operate on guest memory.
 
+Mac OS X let any thread make and change windows; today only the main thread may. Such a call from another thread is handed to the main thread, and the caller waits for it (`bridge/main_jobs.c`). The main thread may itself be waiting for that caller at the time, so it does the work from inside its waits for a mutex, a Mach semaphore or a Multiprocessing Services object and then goes on waiting; the program sees no extra wakeup. A wait for a condition variable or for the end of a thread doesn't do this yet.
+
 ## Loader
 
 `loader.c` maps segments, then rebases a slid image. Compressed images are rebased with their rebase opcodes; classic ones with local relocations, including scattered ones, and with local indirect pointers. It then binds:
