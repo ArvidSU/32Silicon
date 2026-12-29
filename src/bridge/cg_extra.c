@@ -216,7 +216,7 @@ BRIDGE(b_CGContextSetStrokePattern) { set_pattern(c, 1); }
 
 BRIDGE(b_CGGradientCreateWithColors)
 {
-    CFArrayRef colors = (CFArrayRef)obj(c, 1);
+    CFArrayRef colors = cf_array_of_objects((CFArrayRef)obj(c, 1));
     if (!colors) {
         R32(c, 0);
         return;
@@ -226,6 +226,7 @@ BRIDGE(b_CGGradientCreateWithColors)
     if (locations) floats_in(A(c, 2), (size_t)n, locations);
     R32(c, created(CGGradientCreateWithColors((CGColorSpaceRef)obj(c, 0), colors, locations)));
     free(locations);
+    CFRelease(colors);
 }
 
 BRIDGE(b_CGImageCreateWithMaskingColors)

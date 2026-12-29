@@ -458,7 +458,7 @@ BRIDGE(b_CFPreferencesGetAppIntegerValue)
 
 BRIDGE(b_CFPreferencesCopyMultiple)
 {
-    CFArrayRef wanted = obj(c, 0);
+    CFArrayRef wanted = cf_array_of_objects(obj(c, 0));
     CFStringRef app = obj(c, 1), user = obj(c, 2), host = obj(c, 3);
     CFMutableDictionaryRef out = CFDictionaryCreateMutable(cf_guest_allocator(), 0, &kCFTypeDictionaryKeyCallBacks,
                                                            &kCFTypeDictionaryValueCallBacks);
@@ -480,6 +480,7 @@ BRIDGE(b_CFPreferencesCopyMultiple)
         free(values);
     }
     pthread_mutex_unlock(&lock);
+    if (wanted) CFRelease(wanted);
     RCF(c, out);
 }
 
@@ -492,12 +493,13 @@ static void set_one(const void *key, const void *value, void *context)
 BRIDGE(b_CFPreferencesSetMultiple)
 {
     CFDictionaryRef set = obj(c, 0);
-    CFArrayRef remove = obj(c, 1);
+    CFArrayRef remove = cf_array_of_objects(obj(c, 1));
     CFStringRef where[3] = {obj(c, 2), obj(c, 3), obj(c, 4)};
     if (set) CFDictionaryApplyFunction(set, set_one, where);
     if (remove) {
         for (CFIndex k = 0; k < CFArrayGetCount(remove); ++k)
             s32_prefs_set_value(CFArrayGetValueAtIndex(remove, k), NULL, where[0], where[1], where[2]);
+        CFRelease(remove);
     }
 }
 

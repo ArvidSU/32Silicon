@@ -394,14 +394,17 @@ BRIDGE(b_CFBundleCopyLocalizedString)
 
 BRIDGE(b_CFBundleCopyPreferredLocalizationsFromArray)
 {
-    CFArrayRef a = obj(c, 0);
+    CFArrayRef a = cf_array_of_objects(obj(c, 0));
     RGIVE(c, a ? CFBundleCopyPreferredLocalizationsFromArray(a) : NULL);
+    if (a) CFRelease(a);
 }
 
 BRIDGE(b_CFBundleCopyLocalizationsForPreferences)
 {
-    CFArrayRef a = obj(c, 0);
-    RGIVE(c, a ? CFBundleCopyLocalizationsForPreferences(a, CFA(c, 1)) : NULL);
+    CFArrayRef a = cf_array_of_objects(obj(c, 0)), wanted = cf_array_of_objects(CFA(c, 1));
+    RGIVE(c, a ? CFBundleCopyLocalizationsForPreferences(a, wanted) : NULL);
+    if (a) CFRelease(a);
+    if (wanted) CFRelease(wanted);
 }
 
 BRIDGE(b_CFBundleCopyInfoDictionaryInDirectory)
@@ -474,13 +477,14 @@ static uint32_t symbol_in(CFBundleRef b, CFStringRef name, int data)
 static void symbols_in(struct gcall *c, int data)
 {
     CFBundleRef b = BUNDLE(0);
-    CFArrayRef names = obj(c, 1);
-    if (!names || !A(c, 2)) return;
+    CFArrayRef names = A(c, 2) ? cf_array_of_objects(obj(c, 1)) : NULL;
+    if (!names) return;
     CFIndex n = CFArrayGetCount(names);
     for (CFIndex k = 0; k < n; ++k) {
         CFStringRef name = CFArrayGetValueAtIndex(names, k);
         gw32(A(c, 2) + 4 * (uint32_t)k, symbol_in(b, name, data));
     }
+    CFRelease(names);
 }
 
 BRIDGE(b_CFBundleGetFunctionPointerForName) { R32(c, symbol_in(BUNDLE(0), obj(c, 1), 0)); }

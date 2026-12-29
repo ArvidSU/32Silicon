@@ -291,7 +291,8 @@ static void stream_callback(ConstFSEventStreamRef ref, void *info, size_t n, voi
 static void create_stream(struct gcall *c, int device)
 {
     unsigned paths = device ? 4 : 3, since = paths + 1, latency = since + 2, flags = latency + 2;
-    if (!A(c, 1) || !CFA(c, paths)) {
+    CFArrayRef watched = A(c, 1) ? cf_array_of_objects(CFA(c, paths)) : NULL;
+    if (!watched) {
         R32(c, 0);
         return;
     }
@@ -303,15 +304,24 @@ static void create_stream(struct gcall *c, int device)
     FSEventStreamContext cx = {0, s, stream_retain, stream_release, s->context[4] ? stream_describe : NULL};
     FSEventStreamEventId start = (uint64_t)AQ(c, since);
     FSEventStreamRef ref =
-        device ? FSEventStreamCreateRelativeToDevice(cf_allocator_in(A(c, 0)), stream_callback, &cx, (dev_t)A(c, 3), CFA(c, paths),
+        device ? FSEventStreamCreateRelativeToDevice(cf_allocator_in(A(c, 0)), stream_callback, &cx, (dev_t)A(c, 3), watched,
                                                      start, AD(c, latency), A(c, flags))
-               : FSEventStreamCreate(cf_allocator_in(A(c, 0)), stream_callback, &cx, CFA(c, paths), start, AD(c, latency), A(c, flags));
+               : FSEventStreamCreate(cf_allocator_in(A(c, 0)), stream_callback, &cx, watched, start, AD(c, latency), A(c, flags));
+    CFRelease(watched);
     if (!__atomic_load_n(&s->references, __ATOMIC_ACQUIRE)) free(s);
     R32(c, ref ? handle_for_opaque(ref) : 0);
 }
 
 BRIDGE(b_FSEventStreamCreate) { create_stream(c, 0); }
 BRIDGE(b_FSEventStreamCreateRelativeToDevice) { create_stream(c, 1); }
+
+BRIDGE(b_FSEventStreamSetExclusionPaths)
+{
+    FSEventStreamRef ref = opaque(A(c, 0));
+    CFArrayRef paths = cf_array_of_objects(CFA(c, 1));
+    RBOOL(c, ref && paths && FSEventStreamSetExclusionPaths(ref, paths));
+    if (paths) CFRelease(paths);
+}
 
 BRIDGE(b_FSEventStreamSetDispatchQueue)
 {
@@ -608,6 +618,7 @@ static const struct bridge_def defs[] = {
     BFN("_FSMountServerVolumeAsync", b_FSMountServerVolumeAsync),
     BFN("_FSEventStreamCreate", b_FSEventStreamCreate),
     BFN("_FSEventStreamCreateRelativeToDevice", b_FSEventStreamCreateRelativeToDevice),
+    BFN("_FSEventStreamSetExclusionPaths", b_FSEventStreamSetExclusionPaths),
     BFN("_FSEventStreamSetDispatchQueue", b_FSEventStreamSetDispatchQueue),
     BFN("_FSFileSecurityCreateWithFSPermissionInfo", b_FSFileSecurityCreateWithFSPermissionInfo),
     BFN("_FSFileSecurityGetOwner", b_FSFileSecurityGetOwner),

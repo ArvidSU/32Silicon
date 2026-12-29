@@ -60,6 +60,7 @@ struct prepared {
     uint8_t retain_release;
     uint8_t direct;
     uint8_t keeps_errno;
+    uint8_t takes_numbers;
 };
 
 static struct prepared prepared[COUNT];
@@ -179,6 +180,8 @@ static void classify(struct prepared *p, int index)
     size_t length = strlen(name);
     if (!strcmp(sig, "vo") && length > 7 && !strcmp(name + length - 7, "Release")) p->retain_release = RR_RELEASE;
     if (!strcmp(sig, "oo") && length > 6 && !strcmp(name + length - 6, "Retain")) p->retain_release = RR_RETAIN;
+    /* Their arrays hold window numbers. */
+    p->takes_numbers = !strncmp(name, "_CGWindowListCreate", 19);
     p->quiet = suppression(name);
     p->keeps_errno = generated_functions[index].keeps_errno != 0;
     p->direct = p->quiet ? DIRECT_NONE : (uint8_t)direct_shape(p);
@@ -505,8 +508,40 @@ typedef uint64_t (*direct_int_fp)(DIRECT_INT_PARAMS, DIRECT_FLOAT_PARAMS);
 typedef float (*direct_float)(DIRECT_INT_PARAMS, DIRECT_FLOAT_PARAMS);
 typedef double (*direct_double)(DIRECT_INT_PARAMS, DIRECT_FLOAT_PARAMS);
 
+/* The arrays that stood in for the program's own during one call. */
+struct stand_ins {
+    CFArrayRef arrays[MAX_ARGS];
+    unsigned count;
+};
+
+static const void *array_argument(const void *object, struct stand_ins *made) __attribute__((noinline));
+
+static const void *array_argument(const void *object, struct stand_ins *made)
+{
+    if (CFGetTypeID(object) != CFArrayGetTypeID()) return object;
+    CFArrayRef array = cf_array_of_objects(object);
+    if (!array) return object;
+    made->arrays[made->count++] = array;
+    return array;
+}
+
+/* An array made without callbacks holds the program's 32-bit values, which the host would follow as pointers, so the
+   host gets one of the objects they stand for. Such an array is always in guest memory. */
+static inline const void *object_argument(const struct prepared *p, uint32_t value, struct stand_ins *made)
+{
+    const void *object = s32_cf_from_guest(value);
+    return object && !p->takes_numbers && h_in_guest(object) ? array_argument(object, made) : object;
+}
+
+static inline void release_stand_ins(const struct stand_ins *made)
+{
+    for (unsigned k = 0; k < made->count; ++k) CFRelease(made->arrays[k]);
+}
+
 static void direct_call(struct gcall *c, const struct prepared *p)
 {
+    struct stand_ins made;
+    made.count = 0;
     uint64_t ints[DIRECT_INTS] = {0};
     double floats[DIRECT_FLOATS] = {0};
     unsigned ni = 0, nf = 0, at = 0;
@@ -522,7 +557,7 @@ static void direct_call(struct gcall *c, const struct prepared *p)
         case 'I': case 'L': ints[ni++] = a; break;
         case 'q': case 'Q': ints[ni++] = (uint64_t)AQ(c, at - 1); ++at; break;
         case 'p': ints[ni++] = (uintptr_t)gp(a); break;
-        case 'o': ints[ni++] = (uintptr_t)s32_cf_from_guest(a); break;
+        case 'o': ints[ni++] = (uintptr_t)object_argument(p, a, &made); break;
         case 'h': ints[ni++] = (uintptr_t)handle_host(a); break;
         case 'F': ints[ni++] = (uintptr_t)closure_code(a, t->a); break;
         case 'G': ints[ni++] = a ? (uintptr_t)closure_any(a) : 0; break;
@@ -562,6 +597,7 @@ static void direct_call(struct gcall *c, const struct prepared *p)
     case 'Y': R32(c, pointer && h_in_guest(pointer) ? h2g(pointer) : s32_static_string(pointer)); break;
     case 'k': RGIVE(c, pointer); break;
     }
+    release_stand_ins(&made);
 }
 
 static void general_call(struct gcall *c, struct prepared *p, int index) __attribute__((noinline));
@@ -617,6 +653,8 @@ static void general_call(struct gcall *c, struct prepared *p, int index)
     long ranges[MAX_ARGS][2];
     uint32_t guest[MAX_ARGS];
     unsigned nouts = 0;
+    struct stand_ins made;
+    made.count = 0;
     for (unsigned k = 0; k < p->nargs; ++k) {
         union value *v = &values[k];
         const struct token *t = &tokens[k + 1];
@@ -653,7 +691,7 @@ static void general_call(struct gcall *c, struct prepared *p, int index)
             v->p = a ? ranges[k] : NULL;
             ++at;
             break;
-        case 'o': v->p = (void *)s32_cf_from_guest(a); ++at; break;
+        case 'o': v->p = (void *)object_argument(p, a, &made); ++at; break;
         case 'K':
             v->p = (void *)s32_cf_from_guest(a);
             if (v->p) CFRetain(v->p);
@@ -722,6 +760,7 @@ static void general_call(struct gcall *c, struct prepared *p, int index)
     if (quiet) {
         R32(c, result == 'i' ? quiet->result : 0);
         for (unsigned k = 0; k < p->nargs; ++k) free(scratch[k]);
+        release_stand_ins(&made);
         return;
     }
     union value r;
@@ -777,6 +816,7 @@ static void general_call(struct gcall *c, struct prepared *p, int index)
         R32(c, c->args[0]);
         break;
     }
+    release_stand_ins(&made);
 }
 
 static struct bridge_def definitions[COUNT];
