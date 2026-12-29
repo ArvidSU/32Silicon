@@ -714,7 +714,7 @@ static void dump_cocoa_windows(const char *dir)
         for (NSWindow *window in [NSApp windows]) {
             NSView *view = [[window contentView] superview] ? [[window contentView] superview] : [window contentView];
             NSRect bounds = [view bounds];
-            if (!view || bounds.size.width < 1 || bounds.size.height < 1) continue;
+            if (!view || bounds.size.width < 1 || bounds.size.height < 1 || s32_display_is_shield(window)) continue;
             NSBitmapImageRep *rep = [view bitmapImageRepForCachingDisplayInRect:bounds];
             if (!rep) continue;
             [view cacheDisplayInRect:bounds toBitmapImageRep:rep];

@@ -5,6 +5,7 @@
 #include <pthread.h>
 #include <objc/runtime.h>
 
+#include "cocoa_display.h"
 #include "hid_pads.h"
 #include "carbon_ui.h"
 #include "panels.h"
@@ -72,7 +73,7 @@ static NSWindow *app_window(void)
     double area = 0;
     for (NSWindow *window in [NSApp windows]) {
         NSRect frame = [window frame];
-        if ((!s32_headless() && [window windowNumber] <= 0) || ![window contentView] ||
+        if ((!s32_headless() && [window windowNumber] <= 0) || ![window contentView] || s32_display_is_shield(window) ||
             frame.size.width * frame.size.height <= area) {
             continue;
         }
@@ -95,7 +96,7 @@ static NSWindow *titled_window(const char *title)
 static NSWindow *window_under_pointer(void)
 {
     for (NSWindow *window in [NSApp orderedWindows]) {
-        if ([window windowNumber] > 0 && NSPointInRect(pointer, [window frame])) return window;
+        if ([window windowNumber] > 0 && NSPointInRect(pointer, [window frame]) && !s32_display_is_shield(window)) return window;
     }
     if (!s32_headless()) return nil;
     NSWindow *window = app_window();
