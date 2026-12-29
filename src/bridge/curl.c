@@ -163,32 +163,10 @@ static curl_socket_t on_opensocket(void *context, curlsocktype purpose, struct c
 }
 
 /* A connection that stays open in a multi or share handle calls this after its easy handle is gone. */
-struct closer {
-    struct closer *next;
-    uint32_t function, data;
-};
-
-static struct closer *closer_for(uint32_t function, uint32_t data)
-{
-    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
-    static struct closer *closers;
-    pthread_mutex_lock(&lock);
-    struct closer *k = closers;
-    while (k && (k->function != function || k->data != data)) k = k->next;
-    if (!k) {
-        k = malloc(sizeof(*k));
-        *k = (struct closer){closers, function, data};
-        closers = k;
-    }
-    pthread_mutex_unlock(&lock);
-    return k;
-}
-
 static int on_closesocket(void *context, curl_socket_t s)
 {
-    const struct closer *k = context;
-    const uint32_t args[] = {k->data, (uint32_t)s};
-    return (int)cpu_call(k->function, args, 2);
+    const uint32_t args[] = {(uint32_t)(uintptr_t)context, (uint32_t)s};
+    return (int)cpu_call((uint32_t)((uintptr_t)context >> 32), args, 2);
 }
 
 static curl_socket_t open_loopback(void *context, curlsocktype purpose, struct curl_sockaddr *address)
@@ -217,6 +195,12 @@ static int refused(struct easy *e)
     return stop;
 }
 
+static void set_callback_data(struct easy *e, int which)
+{
+    void *context = which == CLOSESOCKET ? (void *)((uintptr_t)e->function[which] << 32 | e->data[which]) : e;
+    curl_easy_setopt(e->host, (CURLoption)callback_options[which].data, context);
+}
+
 static void set_callback(struct easy *e, int which)
 {
     static void *const functions[CALLBACKS] = {
@@ -228,14 +212,16 @@ static void set_callback(struct easy *e, int which)
     int always = which == WRITE || which == READ || which == HEADER;
     curl_easy_setopt(e->host, (CURLoption)callback_options[which].function, always || e->function[which] ? functions[which] : NULL);
     if (which == OPENSOCKET && s32_network_disabled()) curl_easy_setopt(e->host, CURLOPT_OPENSOCKETFUNCTION, open_loopback);
-    void *context = which == CLOSESOCKET && e->function[which] ? (void *)closer_for(e->function[which], e->data[which]) : e;
-    curl_easy_setopt(e->host, (CURLoption)callback_options[which].data, context);
+    set_callback_data(e, which);
 }
 
 static void set_up(struct easy *e)
 {
     curl_easy_setopt(e->host, CURLOPT_PRIVATE, e);
-    for (int k = 0; k < CALLBACKS; ++k) set_callback(e, k);
+    for (int k = 0; k < CALLBACKS; ++k) {
+        if (k == WRITE || k == READ || k == HEADER || k == OPENSOCKET) set_callback(e, k);
+        else set_callback_data(e, k);
+    }
 }
 
 static struct easy *easy_of_host(CURL *host)
@@ -358,7 +344,7 @@ static int set_known_pointer(struct easy *e, int option, uint32_t value, CURLcod
     for (int k = 0; k < CALLBACKS; ++k) {
         if (option != callback_options[k].data) continue;
         e->data[k] = value;
-        if (k == CLOSESOCKET) set_callback(e, k);
+        if (k == CLOSESOCKET) set_callback_data(e, k);
         known = 1;
     }
     if (known) return 1;

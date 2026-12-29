@@ -1,6 +1,7 @@
 set 0 0 0
 easy: 0, 11 bytes, progress 11 sent 0, closed 0
 after cleanup: closed 1, open 0
+a copy: 0, 11 bytes, its progress 1, the first one's 0, table 0
 nothing to wait for: 0 ready 0
 a pipe: 0 ready 1 events 1
 multi: 11 bytes, few waits 1, woken by data 1

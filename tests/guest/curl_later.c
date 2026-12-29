@@ -65,6 +65,12 @@ static int transferred(void *context, curl_off_t total, curl_off_t now, curl_off
     return 0;
 }
 
+static int counted(void *context, double total, double now, double up_total, double up)
+{
+    ++*(int *)context;
+    return 0;
+}
+
 static CURL *request(size_t *size)
 {
     char url[64];
@@ -104,6 +110,24 @@ int main(void)
     printf("easy: %d, %d bytes, progress %d sent %d, closed %d\n", done, (int)size, (int)last[0], (int)last[1], closed.count);
     curl_easy_cleanup(curl);
     printf("after cleanup: closed %d, open %d\n", closed.count, closed.last >= 0 && write(closed.last, "", 0) == 0);
+
+    /* libcurl writes its table of progress to stderr when a handle has no progress function */
+    int calls[2] = {0, 0}, errors = dup(2);
+    FILE *table = tmpfile();
+    size = 0;
+    curl = request(&size);
+    curl_easy_setopt(curl, CURLOPT_PROGRESSFUNCTION, counted);
+    curl_easy_setopt(curl, CURLOPT_PROGRESSDATA, &calls[0]);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+    CURL *copy = curl_easy_duphandle(curl);
+    curl_easy_setopt(copy, CURLOPT_PROGRESSDATA, &calls[1]);
+    dup2(fileno(table), 2);
+    done = (int)curl_easy_perform(copy);
+    dup2(errors, 2);
+    printf("a copy: %d, %d bytes, its progress %d, the first one's %d, table %d\n", done, (int)size, calls[1] > 0, calls[0],
+           (int)lseek(fileno(table), 0, SEEK_END));
+    curl_easy_cleanup(copy);
+    curl_easy_cleanup(curl);
 
     CURLMcode (*wait_for)(CURLM *, struct waitfd *, unsigned, int, int *) = dlsym(RTLD_DEFAULT, "curl_multi_wait");
     if (!wait_for) return 2;
