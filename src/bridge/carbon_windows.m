@@ -5254,7 +5254,7 @@ static char delegate_pair_key;
 - (NSRect)constrainFrameRect:(NSRect)frame toScreen:(NSScreen *)screen
 {
     struct cwindow *w = carbon_window(self.windowRef);
-    if (w && (w->applying || (w->attributes & kWindowNoConstrainAttribute))) return frame;
+    if (w && (w->applying || (w->attributes & kWindowNoConstrainAttribute) || s32_display_mode_switched() || !menu_bar_visible())) return frame;
     return [super constrainFrameRect:frame toScreen:screen];
 }
 @end
