@@ -1,0 +1,42 @@
+in main, pthread_join: 12 right, 0 wrong
+in main, a condition: 12 right, 0 wrong
+in main, a condition, waited for once: 12 right, 0 wrong
+in main, a condition with a limit: 12 right, 0 wrong
+in main, usleep: 12 right, 0 wrong
+in main, sched_yield: 12 right, 0 wrong
+in main, a loop: 12 right, 0 wrong
+in main, sem_wait: 12 right, 0 wrong
+in main, semaphore_wait: 12 right, 0 wrong
+in main, dispatch_semaphore_wait: 12 right, 0 wrong
+in main, dispatch_semaphore_wait with a limit: 12 right, 0 wrong
+in main, MPWaitOnSemaphore: 12 right, 0 wrong
+in main, MPWaitOnQueue: 12 right, 0 wrong
+in main, a thread that starts suspended: 12 right, 0 wrong
+in main, dispatch_sync_f: 12 right, 0 wrong
+in main, dispatch_sync: 12 right, 0 wrong
+in main, dispatch_apply_f: 12 right, 0 wrong
+in main, dispatch_group_wait: 12 right, 0 wrong
+in main, performSelector:onThread:: 12 right, 0 wrong
+in main, NSOperationQueue: 12 right, 0 wrong
+in main, a run loop: 12 right, 0 wrong
+in a callback, pthread_join: 12 right, 0 wrong
+in a callback, a condition: 12 right, 0 wrong
+in a callback, a condition, waited for once: 12 right, 0 wrong
+in a callback, a condition with a limit: 12 right, 0 wrong
+in a callback, usleep: 12 right, 0 wrong
+in a callback, sched_yield: 12 right, 0 wrong
+in a callback, a loop: 12 right, 0 wrong
+in a callback, sem_wait: 12 right, 0 wrong
+in a callback, semaphore_wait: 12 right, 0 wrong
+in a callback, dispatch_semaphore_wait: 12 right, 0 wrong
+in a callback, dispatch_semaphore_wait with a limit: 12 right, 0 wrong
+in a callback, MPWaitOnSemaphore: 12 right, 0 wrong
+in a callback, MPWaitOnQueue: 12 right, 0 wrong
+in a callback, a thread that starts suspended: 12 right, 0 wrong
+in a callback, dispatch_sync_f: 12 right, 0 wrong
+in a callback, dispatch_sync: 12 right, 0 wrong
+in a callback, dispatch_apply_f: 12 right, 0 wrong
+in a callback, dispatch_group_wait: 12 right, 0 wrong
+in a callback, performSelector:onThread:: 12 right, 0 wrong
+in a callback, NSOperationQueue: 12 right, 0 wrong
+in a callback, a run loop: 12 right, 0 wrong
