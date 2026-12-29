@@ -87,19 +87,20 @@ struct pv_scan {
     int32_t lowest;         /* of the slots reached through ebp */
     int32_t esp;            /* where the prologue leaves it, from ebp */
     uint32_t low, high;
-    uint32_t work[PV_WORK_MAX];
     unsigned nwork;
     unsigned nseen;
-    uint8_t bitmap[2 * PV_CODE_MAX / 8]; /* around the entry */
-    uint8_t target[2 * PV_CODE_MAX / 8]; /* what jumps go to */
-    uint8_t walked[2 * PV_CODE_MAX / 8];
     uint32_t origin;
     int buffer;             /* it makes one of variable size */
     uint32_t buffer_end;    /* the mov esp, r of the one at hand */
+    unsigned nspans;
+    uint32_t marked[2];     /* the first and the last bit set in bitmap and target, which are empty again after a scan */
     struct {
         uint32_t from, to;
     } spans[PV_SPANS];      /* code that was taken to run from its start */
-    unsigned nspans;
+    uint32_t work[PV_WORK_MAX];
+    uint8_t bitmap[2 * PV_CODE_MAX / 8]; /* around the entry */
+    uint8_t target[2 * PV_CODE_MAX / 8]; /* what jumps go to */
+    uint8_t walked[2 * PV_CODE_MAX / 8];
 };
 
 /* an instruction; since: the one that began to make the space above esp that it reads or writes, or 0 */
@@ -107,12 +108,19 @@ struct pv_code {
     uint32_t eip, since;
 };
 
+static void pv_mark(struct pv_scan *s, uint8_t *bits, uint32_t at)
+{
+    bits[at >> 3] |= (uint8_t)(1u << (at & 7));
+    if (at < s->marked[0]) s->marked[0] = at;
+    if (at > s->marked[1]) s->marked[1] = at;
+}
+
 static int pv_visit(struct pv_scan *s, uint32_t eip)
 {
     uint32_t at = eip - s->origin;
     if (at >= 2 * PV_CODE_MAX) return -1;
     if (s->bitmap[at >> 3] >> (at & 7) & 1) return 0;
-    s->bitmap[at >> 3] |= (uint8_t)(1u << (at & 7));
+    pv_mark(s, s->bitmap, at);
     return 1;
 }
 
@@ -429,9 +437,13 @@ static void pv_function(uint32_t entry)
         void *table = mmap(NULL, sizeof(*pv_pages) << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
         if (table != MAP_FAILED) __atomic_store_n(&pv_pages, table, __ATOMIC_RELEASE);
     }
-    struct pv_scan *s = pv_pages && !pv_at(entry) ? calloc(1, sizeof(*s)) : NULL;
-    struct pv_code *seen = s ? malloc(PV_CODE_MAX * sizeof(*seen)) : NULL;
-    if (!seen) goto out;
+    static struct pv_scan *s;
+    static struct pv_code *seen;
+    if (!s) s = calloc(1, sizeof(*s));
+    if (!seen) seen = malloc(PV_CODE_MAX * sizeof(*seen));
+    if (!pv_pages || !s || !seen || pv_at(entry)) goto out;
+    memset(s, 0, offsetof(struct pv_scan, spans));
+    s->marked[0] = UINT32_MAX;
     s->locals = s->args = s->out = 1;
     s->low = s->high = entry;
     s->origin = entry - PV_CODE_MAX;
@@ -461,7 +473,7 @@ static void pv_function(uint32_t entry)
             state = pv_step(s, eip, &in);
             for (unsigned k = before; k < s->nwork; ++k) {
                 uint32_t at = s->work[k] - s->origin;
-                if (at < 2 * PV_CODE_MAX) s->target[at >> 3] |= (uint8_t)(1u << (at & 7));
+                if (at < 2 * PV_CODE_MAX) pv_mark(s, s->target, at);
             }
             eip = in.next;
         }
@@ -469,7 +481,7 @@ static void pv_function(uint32_t entry)
     if (pv_count == pv_cap) {
         size_t cap = pv_cap ? 2 * pv_cap : 1024;
         struct pv_function *more = realloc(pv_functions, cap * sizeof(*more));
-        if (!more) goto out;
+        if (!more) goto done;
         pv_functions = more;
         pv_cap = cap;
     }
@@ -483,10 +495,14 @@ static void pv_function(uint32_t entry)
         unsigned flags = PV_SEEN | (state != PV_FAIL && interp_decode(eip, &in) > 0 && pv_private(s, &in, eip, seen[k].since) ? PV_OWN : 0), have = pv_at(eip);
         pv_put(eip, have ? flags & have : flags);
     }
+done:
+    if (s->marked[0] <= s->marked[1]) {
+        uint32_t from = s->marked[0] >> 3, bytes = (s->marked[1] >> 3) - from + 1;
+        memset(s->bitmap + from, 0, bytes);
+        memset(s->target + from, 0, bytes);
+    }
 out:
     pthread_mutex_unlock(&pv_lock);
-    free(seen);
-    free(s);
 }
 
 /* whether only this thread can reach the stack slot [base + disp] of the instruction at eip */
