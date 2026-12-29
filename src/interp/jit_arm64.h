@@ -26,7 +26,7 @@ enum { JX = 27, JMB = 28, JZR = 31 };
 enum { CEQ, CNE, CHS, CLO, CMI, CPL, CVS, CVC, CHI, CLS, CGE, CLT, CGT, CLE };
 enum { JC_NONE = -1, JC_ALWAYS = 14, JC_NEVER = 16, JC_REG = 17 };
 
-enum { FK_UNKNOWN, FK_ADD, FK_ADC, FK_SUB, FK_SBB, FK_LOGIC, FK_INC, FK_DEC, FK_SZP, FK_FCMP, FK_EFL };
+enum { FK_UNKNOWN, FK_ADD, FK_ADC, FK_SUB, FK_SBB, FK_LOGIC, FK_INC, FK_DEC, FK_SZP, FK_FCMP, FK_EFL, FK_ANY };
 
 _Static_assert(offsetof(struct icpu, lf_op) == offsetof(struct icpu, lf_word) &&
                    offsetof(struct icpu, lf_size) == offsetof(struct icpu, lf_word) + 1 &&
@@ -382,6 +382,8 @@ static inline uint32_t a_add_xw(int sign, unsigned rd, unsigned rn, unsigned rm,
 static inline uint32_t a_rbit(unsigned rd, unsigned rn) { return 0x5AC00000u | rn << 5 | rd; }
 static inline uint32_t a_clz(unsigned rd, unsigned rn) { return 0x5AC01000u | rn << 5 | rd; }
 static inline uint32_t a_mrs_fpcr(unsigned rt) { return 0xD53B4400u | rt; }
+static inline uint32_t a_msr_nzcv(unsigned rt) { return 0xD51B4200u | rt; }
+static inline uint32_t a_rmif(unsigned rn, unsigned shift, unsigned mask) { return 0xBA000400u | shift << 15 | rn << 5 | mask; }
 static inline uint32_t a_msr_fpcr(unsigned rt) { return 0xD51B4400u | rt; }
 
 /* ---- translation context ---- */
@@ -1615,7 +1617,7 @@ static const int8_t cmap_szp[16] = {JC_NONE, JC_NONE, JC_NONE, JC_NONE, CEQ, CNE
 static int cmap(int fk, unsigned cc)
 {
     switch (fk) {
-    case FK_SUB: case FK_SBB: return cmap_sub[cc];
+    case FK_SUB: case FK_SBB: case FK_ANY: return cmap_sub[cc];
     case FK_ADD: case FK_ADC: return cmap_add[cc];
     case FK_LOGIC: return cmap_logic[cc];
     case FK_INC: case FK_DEC: return cmap_incdec[cc];
@@ -1625,9 +1627,58 @@ static int cmap(int fk, unsigned cc)
     }
 }
 
+static uint32_t jit_nzcv_helper(struct icpu *c)
+{
+    uint32_t f = interp_flags(c);
+    return (f & (F_SF | F_ZF)) << 24 | (~f & F_CF) << 29 | (f & F_OF) << 17;
+}
+
+/* NZCV as a 32-bit compare would leave it, from the lazy state of an earlier block. A logic result counts as compared
+   with zero, which clears carry and overflow; flags that lie in eflags are moved over; other kinds are left to C. */
+static void j_nzcv_lazy(struct jctx *j)
+{
+    uint32_t enc = 0;
+    jw(j, a_ldp(0, 1, 0, 3, JX, (int)COFS(lf_word)));
+    jw(j, a_ldst(2, 1, 2, JX, COFS(lf_a)));
+    jw(j, a_addi(0, AS_SUB, 0, 0, LF_SUB | 4 << 8, 0));
+    jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_LOGIC - LF_SUB, 0));
+    jw(j, a_csel(0, 0, 2, 3, 2, CEQ));
+    jw(j, a_ccmpi(0, 0, 0, 4, CNE));
+    uint32_t *common = j->p;
+    jw(j, a_bcond(0, CEQ));
+    jw(j, a_ldst(0, 1, 0, JX, COFS(lf_op)));
+    uint32_t *other = j->p;
+    jw(j, a_cbz(1, 0, 0));
+    jw(j, a_ldst(2, 1, 0, JX, COFS(eflags)));
+    bitmask_enc(F_CF, 0, &enc);
+    jw(j, a_logi(0, LG_EOR, 0, 0, enc));
+    jw(j, a_rmif(0, 4, 12));
+    jw(j, a_rmif(0, 63, 2));
+    jw(j, a_rmif(0, 11, 1));
+    uint32_t *folded = j->p;
+    jw(j, a_b(0));
+    *other = a_cbz(1, jdist(other, j->p), 0);
+    j_count_helper(j, 1);
+    j_glue_keep(j, jit_stub_pure, (uint64_t)(uintptr_t)jit_nzcv_helper);
+    jw(j, a_msr_nzcv(0));
+    uint32_t *helped = j->p;
+    jw(j, a_b(0));
+    *common = a_bcond(jdist(common, j->p), CEQ);
+    jw(j, a_addr(0, AS_SUB, 3, 2, 3, 0, 0));
+    jw(j, a_addr(0, AS_SUBS, JZR, 2, 3, 0, 0));
+    *folded = a_b(jdist(folded, j->p));
+    *helped = a_b(jdist(helped, j->p));
+    j->fk = FK_ANY;
+    j->nzcv = 1;
+}
+
 /* Rebuilds NZCV from the lazy fields an earlier uop of this block stored. */
 static int j_renzcv(struct jctx *j)
 {
+    if (j->fk == FK_ANY) {
+        j_nzcv_lazy(j);
+        return 1;
+    }
     unsigned sh = 32 - 8 * j->fsz, g;
     if ((j->fk == FK_LOGIC || j->fk == FK_SZP) && (g = j_vn_reg(j, j->fres.id)) < 8 && j->vn[g].off == j->fres.off) {
         jw(j, a_logr(0, LG_ANDS, 0, JZR, JG(g), JG(g), 0, 0));
@@ -1698,8 +1749,6 @@ static int j_cond_efl(struct jctx *j, unsigned cc)
     return (cc & 1) ? CEQ : CNE;
 }
 
-static int j_cond_lazy(struct jctx *j, unsigned cc);
-
 /* Evaluates condition cc: returns an arm64 condition, JC_ALWAYS, JC_NEVER, or JC_REG with the result in w0. */
 static int j_cond(struct jctx *j, unsigned cc)
 {
@@ -1717,7 +1766,7 @@ static int j_cond(struct jctx *j, unsigned cc)
     if (j->nzcv && (r = cmap(j->fk, cc)) != JC_NONE) return r;
     if (!j->nzcv && cmap(j->fk, cc) != JC_NONE && j_renzcv(j)) return cmap(j->fk, cc);
     j_lz_use(j);
-    if ((cc >> 1) == 5 && j->fk != FK_UNKNOWN && j->fk != FK_FCMP) {
+    if ((cc >> 1) == 5 && j->fk != FK_UNKNOWN && j->fk != FK_ANY && j->fk != FK_FCMP) {
         uint32_t enc = 0;
         bitmask_enc(1, 0, &enc);
         jw(j, a_ldst(0, 1, 0, JX, COFS(lf_res)));
@@ -1728,10 +1777,30 @@ static int j_cond(struct jctx *j, unsigned cc)
         j->nzcv = 0;
         return (cc & 1) ? CNE : CEQ;
     }
-    if (j->fk == FK_UNKNOWN && cmap_sub[cc] != JC_NONE && cmap_logic[cc] != JC_NONE) return j_cond_lazy(j, cc);
+    if (j->fk == FK_UNKNOWN && cmap_sub[cc] != JC_NONE) {
+        j_nzcv_lazy(j);
+        return cmap_sub[cc];
+    }
+    uint32_t *stored = NULL, *done = NULL;
+    if ((cc >> 1) == 5 && (j->fk == FK_UNKNOWN || j->fk == FK_ANY)) {
+        jw(j, a_ldst(0, 1, 0, JX, COFS(lf_op)));
+        stored = j->p;
+        jw(j, a_cbz(1, 0, 0));
+        jw(j, a_ldst(2, 1, 0, JX, COFS(eflags)));
+        jw(j, a_bfm(0, BF_UBFM, 0, 0, 2, 2));
+        if (cc & 1) {
+            uint32_t enc = 0;
+            bitmask_enc(1, 0, &enc);
+            jw(j, a_logi(0, LG_EOR, 0, 0, enc));
+        }
+        done = j->p;
+        jw(j, a_b(0));
+        *stored = a_cbz(1, jdist(stored, j->p), 0);
+    }
     jw(j, a_movw(0, A_MOVZ, 1, cc, 0));
     j_count_helper(j, 1);
     j_glue_keep(j, jit_stub_pure, (uint64_t)(uintptr_t)jit_cond_helper);
+    if (done) *done = a_b(jdist(done, j->p));
     return JC_REG;
 }
 
@@ -1739,7 +1808,7 @@ static void j_getcf(struct jctx *j, unsigned rd)
 {
     if (j->nzcv) {
         switch (j->fk) {
-        case FK_SUB: case FK_SBB: jw(j, a_csel(0, 1, rd, JZR, JZR, CHS)); return;
+        case FK_SUB: case FK_SBB: case FK_ANY: jw(j, a_csel(0, 1, rd, JZR, JZR, CHS)); return;
         case FK_ADD: case FK_ADC: jw(j, a_csel(0, 1, rd, JZR, JZR, CLO)); return;
         default: break;
         }
@@ -2046,83 +2115,6 @@ static void j_branch2(struct jctx *j, int cond, uint32_t target, uint32_t next)
     j_branch2_on(j, cond == JC_REG ? a_cbz(1, 0, 0) : a_bcond(0, (unsigned)cond), target, next);
 }
 
-/* jcc on flags an earlier block left: 32-bit sub and logic results are tested inline */
-static void j_branch_lazy(struct jctx *j, unsigned cc, uint32_t target, uint32_t next)
-{
-    uint32_t *to_taken[8], *to_fall[8];
-    unsigned nt = 0, nf = 0;
-    j_lz_use(j);
-    jw(j, a_ldst(2, 1, 0, JX, COFS(lf_word)));
-    jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_SUB | 4 << 8, 0));
-    uint32_t *not_sub = j->p;
-    jw(j, a_bcond(0, CNE));
-    jw(j, a_ldp(0, 1, 3, 2, JX, (int)COFS(lf_res)));
-    jw(j, a_addr(0, AS_SUB, 3, 2, 3, 0, 0));
-    jw(j, a_addr(0, AS_SUBS, JZR, 2, 3, 0, 0));
-    to_taken[nt++] = j->p;
-    jw(j, a_bcond(0, (unsigned)cmap_sub[cc]));
-    to_fall[nf++] = j->p;
-    jw(j, a_b(0));
-    *not_sub = a_bcond(jdist(not_sub, j->p), CNE);
-    jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_LOGIC | 4 << 8, 0));
-    uint32_t *not_logic = j->p;
-    jw(j, a_bcond(0, CNE));
-    jw(j, a_ldst(2, 1, 2, JX, COFS(lf_res)));
-    jw(j, a_logr(0, LG_ANDS, 0, JZR, 2, 2, 0, 0));
-    int lc = cmap_logic[cc];
-    if (lc == JC_ALWAYS) {
-        to_taken[nt++] = j->p;
-        jw(j, a_b(0));
-    } else if (lc == JC_NEVER) {
-        to_fall[nf++] = j->p;
-        jw(j, a_b(0));
-    } else {
-        to_taken[nt++] = j->p;
-        jw(j, a_bcond(0, (unsigned)lc));
-        to_fall[nf++] = j->p;
-        jw(j, a_b(0));
-    }
-    *not_logic = a_bcond(jdist(not_logic, j->p), CNE);
-    static const uint8_t arith_ops[3] = {LF_ADD, LF_INC, LF_DEC};
-    for (unsigned a = 0; a < 3; ++a) {
-        int c = a ? cmap_incdec[cc] : cmap_add[cc];
-        if (c == JC_NONE) continue;
-        jw(j, a_addi(0, AS_SUBS, JZR, 0, arith_ops[a] | 4 << 8, 0));
-        uint32_t *not_this = j->p;
-        jw(j, a_bcond(0, CNE));
-        jw(j, a_ldp(0, 1, 3, 2, JX, (int)COFS(lf_res)));
-        if (a) {
-            jw(j, a_addi(0, a == 2 ? AS_SUBS : AS_ADDS, JZR, 2, 1, 0));
-        } else {
-            jw(j, a_addr(0, AS_SUB, 3, 3, 2, 0, 0));
-            jw(j, a_addr(0, AS_ADDS, JZR, 2, 3, 0, 0));
-        }
-        to_taken[nt++] = j->p;
-        jw(j, a_bcond(0, (unsigned)c));
-        to_fall[nf++] = j->p;
-        jw(j, a_b(0));
-        *not_this = a_bcond(jdist(not_this, j->p), CNE);
-    }
-    jw(j, a_movw(0, A_MOVZ, 1, cc, 0));
-    j_count_helper(j, 1);
-    j_glue_keep(j, jit_stub_pure, (uint64_t)(uintptr_t)jit_cond_helper);
-    to_taken[nt++] = j->p;
-    jw(j, a_cbz(1, 0, 0));
-    uint32_t *fall_site = j->p;
-    j_dep_goto(j, 2, next);
-    uint32_t *taken_site = j->p;
-    j_dep_goto(j, 1, target);
-    for (unsigned k = 0; k < nf; ++k) *to_fall[k] = a_b(jdist(to_fall[k], fall_site));
-    for (unsigned k = 0; k < nt; ++k) {
-        uint32_t w = *to_taken[k];
-        int32_t dist = jdist(to_taken[k], taken_site);
-        if ((w & 0xff000010u) == 0x54000000u) *to_taken[k] = a_bcond(dist, w & 15u);
-        else if ((w & 0x7f000000u) == 0x35000000u) *to_taken[k] = a_cbz(1, dist, 0);
-        else *to_taken[k] = a_b(dist);
-    }
-    j->nzcv = 0;
-}
-
 /* the return-stack entry for a return address stored at the guest esp, loaded or stored: entries are indexed by esp,
    so a call and its return find the same one without a stack pointer of their own. An entry whose eip has bit 63 set
    holds a slot with the code to go on at; one without, the address after a host bl or blr. */
@@ -2134,63 +2126,6 @@ static void j_ras_ldst(struct jctx *j, int load, unsigned eip, unsigned at)
     jw(j, a_logi(0, LG_AND, 2, JG(R_ESP), enc));
     jw(j, a_addr(1, AS_ADD, 3, JX, 2, SH_LSL, 2));
     jw(j, a_ldp(1, load, eip, at, 3, OFS(jras)));
-}
-
-/* condition cc from the flags an earlier block left, into w0: 32-bit sub and logic results inline, others in C */
-static int j_cond_lazy(struct jctx *j, unsigned cc)
-{
-    uint32_t *done[6];
-    unsigned nd = 0;
-    jw(j, a_ldst(2, 1, 0, JX, COFS(lf_word)));
-    jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_SUB | 4 << 8, 0));
-    uint32_t *not_sub = j->p;
-    jw(j, a_bcond(0, CNE));
-    jw(j, a_ldp(0, 1, 3, 2, JX, (int)COFS(lf_res)));
-    jw(j, a_addr(0, AS_SUB, 3, 2, 3, 0, 0));
-    jw(j, a_addr(0, AS_SUBS, JZR, 2, 3, 0, 0));
-    jw(j, a_csel(0, 1, 0, JZR, JZR, (unsigned)cmap_sub[cc] ^ 1));
-    done[nd++] = j->p;
-    jw(j, a_b(0));
-    *not_sub = a_bcond(jdist(not_sub, j->p), CNE);
-    jw(j, a_addi(0, AS_SUBS, JZR, 0, LF_LOGIC | 4 << 8, 0));
-    uint32_t *not_logic = j->p;
-    jw(j, a_bcond(0, CNE));
-    int lc = cmap_logic[cc];
-    if (lc == JC_ALWAYS || lc == JC_NEVER) {
-        jw(j, a_movw(0, A_MOVZ, 0, lc == JC_ALWAYS, 0));
-    } else {
-        jw(j, a_ldst(2, 1, 2, JX, COFS(lf_res)));
-        jw(j, a_logr(0, LG_ANDS, 0, JZR, 2, 2, 0, 0));
-        jw(j, a_csel(0, 1, 0, JZR, JZR, (unsigned)lc ^ 1));
-    }
-    done[nd++] = j->p;
-    jw(j, a_b(0));
-    *not_logic = a_bcond(jdist(not_logic, j->p), CNE);
-    static const uint8_t arith_ops[3] = {LF_ADD, LF_INC, LF_DEC};
-    for (unsigned a = 0; a < 3; ++a) {
-        int c = a ? cmap_incdec[cc] : cmap_add[cc];
-        if (c == JC_NONE) continue;
-        jw(j, a_addi(0, AS_SUBS, JZR, 0, arith_ops[a] | 4 << 8, 0));
-        uint32_t *not_this = j->p;
-        jw(j, a_bcond(0, CNE));
-        jw(j, a_ldp(0, 1, 3, 2, JX, (int)COFS(lf_res)));
-        if (a) {
-            jw(j, a_addi(0, a == 2 ? AS_SUBS : AS_ADDS, JZR, 2, 1, 0));
-        } else {
-            jw(j, a_addr(0, AS_SUB, 3, 3, 2, 0, 0));
-            jw(j, a_addr(0, AS_ADDS, JZR, 2, 3, 0, 0));
-        }
-        jw(j, a_csel(0, 1, 0, JZR, JZR, (unsigned)c ^ 1));
-        done[nd++] = j->p;
-        jw(j, a_b(0));
-        *not_this = a_bcond(jdist(not_this, j->p), CNE);
-    }
-    jw(j, a_movw(0, A_MOVZ, 1, cc, 0));
-    j_count_helper(j, 1);
-    j_glue_keep(j, jit_stub_pure, (uint64_t)(uintptr_t)jit_cond_helper);
-    for (unsigned k = 0; k < nd; ++k) *done[k] = a_b(jdist(done[k], j->p));
-    j->nzcv = 0;
-    return JC_REG;
 }
 
 static void j_ras_slot(struct jctx *j, void **slot)
@@ -4424,6 +4359,25 @@ static int j_generic_alu(struct jctx *j, const struct uop *u)
     uint32_t enc = 0;
     bitmask_enc(MASK(sz), 0, &enc);
     unsigned lop;
+    if (!incdec && (test || k7 == 7)) {
+        unsigned sh = 32 - 8 * sz;
+        if (test) jw(j, a_logr(0, LG_AND, 0, 2, 0, 1, 0, 0));
+        if (j_lazy_on(j)) {
+            if (!test) {
+                jw(j, a_addr(0, AS_SUB, 2, 0, 1, 0, 0));
+                jw(j, a_logi(0, LG_AND, 2, 2, enc));
+                j_lazy_a(j, 0, 0);
+            }
+            j_lazy_res(j, test ? LF_LOGIC : LF_SUB, sz, 2);
+        }
+        jw(j, a_bfm(0, BF_UBFM, 3, test ? 2 : 0, 32 - sh, 31 - sh));
+        if (test) jw(j, a_logr(0, LG_ANDS, 0, JZR, 3, 3, 0, 0));
+        else jw(j, a_addr(0, AS_SUBS, JZR, 3, 1, SH_LSL, sh));
+        j->fk = test ? FK_LOGIC : FK_SUB;
+        j->fsz = sz;
+        j->nzcv = 1;
+        return 1;
+    }
     if (incdec) {
         jw(j, a_addi(0, incdec == 1 ? AS_ADD : AS_SUB, 2, 0, 1, 0));
         jw(j, a_logi(0, LG_AND, 2, 2, enc));
@@ -4444,7 +4398,7 @@ static int j_generic_alu(struct jctx *j, const struct uop *u)
         default: jw(j, a_addr(0, AS_SUB, 2, 0, 1, 0, 0)); break;
         }
         jw(j, a_logi(0, LG_AND, 2, 2, enc));
-        if (mem && !test && k7 != 7 && (a_form <= 1 || a_form == 6)) j_st(j, msz, 2, ea);
+        if (mem && (a_form <= 1 || a_form == 6)) j_st(j, msz, 2, ea);
         static const uint8_t lops[8] = {LF_ADD, LF_LOGIC, LF_ADC, LF_SBB, LF_LOGIC, LF_SUB, LF_LOGIC, LF_SUB};
         static const uint8_t fks[8] = {FK_ADD, FK_LOGIC, FK_ADC, FK_SBB, FK_LOGIC, FK_SUB, FK_LOGIC, FK_SUB};
         lop = lops[k7];
@@ -4455,7 +4409,6 @@ static int j_generic_alu(struct jctx *j, const struct uop *u)
     }
     j->fsz = sz;
     j->nzcv = 0;
-    if (test || (!incdec && k7 == 7)) return 1;
     switch (a_form) {
     case 0: case 1: case 6: case 8:
         if (!mem) j_sreg(j, in->rm, sz, 2);
@@ -4914,10 +4867,6 @@ static int j_uop(struct jctx *j, const struct uop *u, uop_fn *fn, const struct j
         j_goto(j, u->next);
         return 1;
     case K_JCC: {
-        if (j->fk == FK_UNKNOWN && (d->b >> 1) != 5) {
-            j_branch_lazy(j, d->b, u->br.target, u->next);
-            return 1;
-        }
         int cond = j_cond(j, d->b);
         j_branch2(j, cond, u->br.target, u->next);
         return 1;
