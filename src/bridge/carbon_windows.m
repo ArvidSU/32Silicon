@@ -5232,6 +5232,20 @@ static char delegate_pair_key;
 {
     return [self collectionBehavior] & ~NSWindowCollectionBehaviorFullScreenNone;
 }
+/* Current AppKit makes the window itself the first responder when its frame view changes, as in full screen. Keys that arrive there
+   beep, and Esc ends full screen. Carbon windows did neither: the program has had its Carbon event by then. */
+- (void)takeKeysBack
+{
+    struct cwindow *w = carbon_window_for_ns(self);
+    if (w && w->content && [self firstResponder] == self) [self makeFirstResponder:w->content];
+}
+- (void)setStyleMask:(NSWindowStyleMask)mask
+{
+    [super setStyleMask:mask];
+    [self takeKeysBack];
+}
+- (void)keyDown:(NSEvent *)event { (void)event; }
+- (void)cancelOperation:(id)sender { (void)sender; }
 - (BOOL)canBecomeKeyWindow
 {
     struct cwindow *w = carbon_window_for_ns(self);
@@ -5277,6 +5291,14 @@ static void host_bounds_changed(struct cwindow *w, uint32_t user)
     struct cwindow *w = carbon_window_for_ns(sender);
     if (w) carbon_post_window_event(w->ref, kEventWindowClose);
     return NO;
+}
+- (void)windowDidEnterFullScreen:(NSNotification *)note
+{
+    if (carbon_window_for_ns([note object])) [(S32CarbonWindow *)[note object] takeKeysBack];
+}
+- (void)windowDidExitFullScreen:(NSNotification *)note
+{
+    if (carbon_window_for_ns([note object])) [(S32CarbonWindow *)[note object] takeKeysBack];
 }
 - (void)windowDidBecomeKey:(NSNotification *)note
 {
