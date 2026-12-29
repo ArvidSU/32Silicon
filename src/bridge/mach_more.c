@@ -525,19 +525,21 @@ BRIDGE(b_mach_ports_register)
     R32(c, (uint32_t)mach_ports_register(mach_task_self(), AP(c, 1), A(c, 2)));
 }
 
-BRIDGE(b_semaphore_signal_thread) { R32(c, (uint32_t)semaphore_signal_thread(A(c, 0), A(c, 1))); }
+BRIDGE(b_semaphore_signal_thread) { R32(c, (uint32_t)s32_semaphore_signal_thread(A(c, 0), A(c, 1))); }
 BRIDGE(b_semaphore_wait_signal)
 {
+    semaphore_t signal = A(c, 1);
     int point = bridge_cancel_point_begin();
-    kern_return_t r = semaphore_wait_signal(A(c, 0), A(c, 1));
+    kern_return_t r = s32_semaphore_wait(A(c, 0), &signal, NULL);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)r);
 }
 BRIDGE(b_semaphore_timedwait_signal)
 {
     mach_timespec_t t = {A(c, 2), (clock_res_t)A(c, 3)};
+    semaphore_t signal = A(c, 1);
     int point = bridge_cancel_point_begin();
-    kern_return_t r = semaphore_timedwait_signal(A(c, 0), A(c, 1), t);
+    kern_return_t r = s32_semaphore_wait(A(c, 0), &signal, &t);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)r);
 }

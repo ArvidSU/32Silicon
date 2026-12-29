@@ -233,7 +233,9 @@ void s32_main_unlocked(void);
 void s32_main_waits(pthread_mutex_t *mutex, pthread_cond_t *cond);
 int s32_main_has_work(void);
 int s32_main_work(void);
-kern_return_t s32_semaphore_wait(semaphore_t semaphore, const mach_timespec_t *limit);
+kern_return_t s32_semaphore_wait(semaphore_t semaphore, const semaphore_t *signal, const mach_timespec_t *limit);
+kern_return_t s32_semaphore_signal_all(semaphore_t semaphore);
+kern_return_t s32_semaphore_signal_thread(semaphore_t semaphore, thread_t thread);
 extern pthread_mutex_t *s32_main_wants;
 void s32_bridge_on_main(struct gcall *c, bridge_fn fn);
 /* name_main runs the bridge name on the main thread, whichever thread calls it */

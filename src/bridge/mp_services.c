@@ -157,6 +157,18 @@ static int ready(struct object *o)
     }
 }
 
+/* What the main thread does for others before it waits again, the object's mutex held */
+static int main_worked(struct object *o)
+{
+    if (!s32_main_has_work()) return 0;
+    pthread_mutex_unlock(&o->mutex);
+    s32_main_waits(NULL, NULL);
+    s32_main_work();
+    s32_main_waits(&o->mutex, &o->cond);
+    pthread_mutex_lock(&o->mutex);
+    return 1;
+}
+
 static int32_t wait_for(uint32_t id, int kind, int32_t duration, struct message *out)
 {
     struct object *o = object_of(id, kind);
@@ -168,14 +180,7 @@ static int32_t wait_for(uint32_t id, int kind, int32_t duration, struct message 
     pthread_mutex_lock(&o->mutex);
     pthread_cleanup_push(unlock_object, o);
     while (!o->deleted && !ready(o) && !err) {
-        if (serves && s32_main_has_work()) {
-            pthread_mutex_unlock(&o->mutex);
-            s32_main_waits(NULL, NULL);
-            s32_main_work();
-            s32_main_waits(&o->mutex, &o->cond);
-            pthread_mutex_lock(&o->mutex);
-            continue;
-        }
+        if (serves && main_worked(o)) continue;
         if (!until || (wait_until(o, until) == ETIMEDOUT && !ready(o))) err = kMPTimeoutErr;
     }
     if (o->deleted) err = kMPDeletedErr;
@@ -332,16 +337,20 @@ BRIDGE(b_MPEnterCriticalRegion)
     if (region_take(o, self)) FAIL(c, noErr);
     if (duration == kDurationImmediate) FAIL(c, kMPTimeoutErr);
     uint64_t until = deadline(duration);
-    int point = bridge_cancel_point_begin();
+    int point = bridge_cancel_point_begin(), serves = pthread_main_np();
+    if (serves) s32_main_waits(&o->mutex, &o->cond);
     pthread_mutex_lock(&o->mutex);
     atomic_fetch_add(&o->region.waiters, 1);
     pthread_cleanup_push(region_leave_wait, o);
     int taken = 0;
-    while (!o->deleted && !(taken = region_take(o, self)) && !err)
+    while (!o->deleted && !(taken = region_take(o, self)) && !err) {
+        if (serves && main_worked(o)) continue;
         if (wait_until(o, until) == ETIMEDOUT) err = kMPTimeoutErr;
+    }
     if (taken) err = noErr;
     else if (o->deleted) err = kMPTaskAbortedErr;
     pthread_cleanup_pop(1);
+    if (serves) s32_main_waits(NULL, NULL);
     bridge_cancel_point_end(point);
     R32(c, (uint32_t)err);
 }
