@@ -5665,7 +5665,7 @@ static void jit_reset(struct ithread *t)
 static int jit_thread_setup(struct ithread *t)
 {
     if (!jit_enabled) return 0;
-    void *base = mmap(NULL, JIT_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
+    void *base = mmap(NULL, JIT_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, S32_VM(S32_VM_TRANSLATED), 0);
     if (base == MAP_FAILED) return 0;
     /* the indirect targets take the end of the arena, aligned to their size */
     size_t table = JJC_SIZE * sizeof(*t->jjc);

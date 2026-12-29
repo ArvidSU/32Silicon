@@ -22,6 +22,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "footprint.h"
 #include "record.h"
 #include "fixes/fixes.h"
 
@@ -420,6 +421,7 @@ int main(int argc, char **argv)
         s32_record_start(program, bundle);
     }
     if (gmem_init() != 0) return 71;
+    s32_memory_start();
     if (cpu_init(choose_cpu(cpu)) != 0) return 71;
     bridge_init();
     struct rlimit files;

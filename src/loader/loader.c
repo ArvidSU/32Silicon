@@ -3,6 +3,7 @@
 #include "../cpu/cpu.h"
 #include "../gmem.h"
 #include "../log.h"
+#include "../footprint.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -365,6 +366,8 @@ static int map_image(struct gimage *image, int fixed)
         uint32_t size = ((address + s->vmsize + GMEM_PAGE - 1) & ~(uint32_t)(GMEM_PAGE - 1)) - start;
         gmem_map(start, size, GPROT_RW, 1);
         if (gmem_page_prot(start) < 0) return fail(image->path, "could not map a segment");
+        gmem_retag(start, size, S32_VM_GUEST_IMAGES);
+        gmem_note(start, size, !strcmp(s->name, SEG_LINKEDIT) ? GKIND_LINKEDIT : s->initprot & VM_PROT_WRITE ? GKIND_DATA : GKIND_CODE);
         if (s->filesize) memcpy(g2h(address), image->file + s->fileoff, s->filesize);
         if (s->fileoff == 0 && s->filesize) image->header = address;
     }

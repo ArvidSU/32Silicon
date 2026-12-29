@@ -19,8 +19,8 @@
 struct limit {
     GLenum pname;
     int count;
-    GLint64 value[4];
-    GLfloat fvalue[4];
+    GLint64 value[16];
+    GLfloat fvalue[16];
 };
 
 struct profile_info {
@@ -129,7 +129,12 @@ void mgl_capture_limits(int core)
             l->pname == GL_SMOOTH_LINE_WIDTH_RANGE || l->pname == GL_POINT_SIZE_RANGE || l->pname == 0x846D ||
             l->pname == 0x8A10)
             l->count = 2;
-        for (int j = 0; j < 4; ++j) {
+        if (l->pname == GL_COMPRESSED_TEXTURE_FORMATS) {
+            GLint formats = 0;
+            glGetIntegerv(GL_NUM_COMPRESSED_TEXTURE_FORMATS, &formats);
+            l->count = formats < 0 ? 0 : formats > 16 ? 16 : formats;
+        }
+        for (int j = 0; j < 16; ++j) {
             l->value[j] = v[j];
             l->fvalue[j] = f[j];
         }

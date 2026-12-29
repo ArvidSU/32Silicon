@@ -43,6 +43,13 @@ int main(void)
 {
     printf("context %d\n", offscreen_open(32, 32, 0, 0));
     GLuint t[6], buffer;
+    GLint listed[17], count = 0;
+    memset(listed, 0xee, sizeof(listed));
+    glGetIntegerv(GL_NUM_COMPRESSED_TEXTURE_FORMATS_ARB, &count);
+    glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS_ARB, listed);
+    printf("formats %d:", count);
+    for (int k = 0; k <= count && k < 17; ++k) printf(" %x", listed[k]);
+    printf(" error %x\n", glGetError());
     glGenTextures(6, t);
     memset(out, 0xee, sizeof(out));
 

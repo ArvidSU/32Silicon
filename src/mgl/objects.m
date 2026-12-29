@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/mman.h>
 
+#include "../footprint.h"
 #include "../gmem.h"
 #include "../log.h"
 #include "transfer.h"
@@ -187,11 +188,12 @@ static struct dead_storage *find_storage(struct mgl_ctx *ctx, GLsizeiptr size)
     if (d) return d;
     uint32_t guest = gmem_reserve(0, reserved, HOST_PAGE, PROT_READ | PROT_WRITE, 0);
     void *host = guest ? g2h(guest) : NULL;
-    if (host && mmap(host, reserved, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0) == MAP_FAILED) {
+    if (host && mmap(host, reserved, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, S32_VM(S32_VM_GL_BUFFERS), 0) == MAP_FAILED) {
         gmem_forget(guest, reserved);
         host = NULL;
     }
     if (!host) return NULL;
+    gmem_note(guest, reserved, GKIND_GL);
     d = calloc(1, sizeof(*d));
     d->mtl = [ctx->device newBufferWithBytesNoCopy:host length:reserved options:MTLResourceStorageModeShared deallocator:nil];
     d->guest = guest;

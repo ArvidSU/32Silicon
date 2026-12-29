@@ -89,7 +89,7 @@ static void jit_solo_begin(struct ithread *t)
     if (!jit_order || jit_order_always) return;
     pthread_mutex_lock(&jit_solo_lock);
     if (!jit_shared && !jit_solo_map) {
-        void *map = mmap(NULL, JIT_SOLO_WORDS * 4 + 64, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        void *map = mmap(NULL, JIT_SOLO_WORDS * 4 + 64, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, S32_VM(S32_VM_TRANSLATOR_TABLES), 0);
         if (map != MAP_FAILED) {
             jit_solo_map = map;
             __atomic_store_n(&jit_solo, t, __ATOMIC_SEQ_CST);

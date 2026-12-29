@@ -4,6 +4,7 @@
 #include "format.h"
 #include "handles.h"
 #include "longtail.h"
+#include "../footprint.h"
 #include "../log.h"
 
 #include <syslog.h>
@@ -82,7 +83,7 @@ static int host_prot(int prot)
 
 static void host_blank(uint64_t start, uint64_t size)
 {
-    mmap(g2h((uint32_t)start), (size_t)size, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+    mmap(g2h((uint32_t)start), (size_t)size, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
 }
 
 static void add_mapping(struct gmapping m)
@@ -246,6 +247,7 @@ static uint32_t guest_mmap(uint32_t address, uint32_t length, int prot, int flag
             void *mapped = mmap(target, (size_t)span, host_prot(prot),
                                 MAP_FIXED | (shared ? MAP_SHARED : MAP_PRIVATE), fd, (off_t)offset);
             if (mapped == target) {
+                gmem_note(result, (uint32_t)span, GKIND_FILE);
                 pthread_mutex_lock(&mappings_lock);
                 add_mapping((struct gmapping){result, (uint32_t)span, MAP_KIND_HOST, -1, 0, offset});
                 uint32_t used = (uint32_t)round_up(length, GMEM_PAGE);
@@ -1458,7 +1460,7 @@ BRIDGE(b_vm_allocate)
     uint32_t used = (size + GMEM_PAGE - 1) & ~(uint32_t)(GMEM_PAGE - 1);
     if (span && result == hint && host_page > GMEM_PAGE) {
         /* one fresh piece: a memory entry ends at the first seam */
-        mmap(g2h(result), span, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+        mmap(g2h(result), span, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
         if (span > used) gmem_spare(result + used, span - used);
     }
     if (!result) {
