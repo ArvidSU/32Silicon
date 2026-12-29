@@ -119,7 +119,7 @@ struct pad_client *pad_queue_of(const void *object)
 
 uint32_t pad_type_id(const void *object)
 {
-    if (!object || cf_is_tagged(object)) return 0;
+    if (!pad_count || !object || cf_is_tagged(object)) return 0;
     Class kind = object_getClass((id)object);
     if (kind == [S32PadDevice class]) return (uint32_t)IOHIDDeviceGetTypeID();
     if (kind == [S32PadElement class]) return (uint32_t)IOHIDElementGetTypeID();
@@ -1220,8 +1220,8 @@ static void host_found(void *context, IOReturn result, void *sender, IOHIDDevice
     IOHIDDeviceRegisterInputReportCallback(d, p->host_report, sizeof(p->host_report), host_report, p);
     if (again) connect_pad(p, 1);
     else add_pad(p);
-    s32_debug("hid: a pad with vendor %04x and product %04x is shown as a wired Xbox 360 controller", host_number(d, kIOHIDVendorIDKey),
-              host_number(d, kIOHIDProductIDKey));
+    s32_warn("hid: the game pad %04x:%04x is shown to the program as a wired Xbox 360 controller (S32_PADS=real shows it as it is)",
+             host_number(d, kIOHIDVendorIDKey), host_number(d, kIOHIDProductIDKey));
 }
 
 static void host_lost(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
