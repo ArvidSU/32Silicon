@@ -1334,6 +1334,12 @@ static uint32_t items_covered(const struct plan *p, const struct parg *a, uint32
     return count ? count : 1;
 }
 
+/* What an out-parameter holds before the call may never have been set: the handle of an object that is gone reads as nil. */
+static void drop_gone_object(const struct parg *a, uint32_t g, void *host)
+{
+    if (*a->hpointee == '@' && handle_object_gone(gr32(g))) memset(host, 0, a->pointee_hsize);
+}
+
 static int marshal_args(const struct plan *p, uint32_t args, uint8_t *arena, size_t *offsets, void **temps, uint32_t *counts, id target)
 {
     size_t used = 0;
@@ -1383,11 +1389,15 @@ static int marshal_args(const struct plan *p, uint32_t args, uint8_t *arena, siz
                 }
                 if (count > 1u << 20) count = 1u << 20;
                 counts[i] = count;
-                host = calloc(count < 16 ? 16 : count, a->pointee_hsize);
+                uint32_t items = count < 16 ? 16 : count;
+                int compared = !a->readonly && !a->out_only;
+                host = calloc(items, (size_t)a->pointee_hsize * (compared ? 2 : 1));
                 for (uint32_t k = 0; k < count && !a->out_only; ++k) {
                     otype_g2h(a->gpointee, g2h(g + k * a->pointee_gsize), a->hpointee,
                               (uint8_t *)host + k * a->pointee_hsize);
                 }
+                if (count == 1 && compared) drop_gone_object(a, g, host);
+                if (compared) memcpy((uint8_t *)host + (size_t)items * a->pointee_hsize, host, (size_t)count * a->pointee_hsize);
                 temps[i] = host;
             }
             memcpy(h, &host, sizeof(host));
@@ -1399,16 +1409,23 @@ static int marshal_args(const struct plan *p, uint32_t args, uint8_t *arena, siz
     return 0;
 }
 
+static int stands_for_nil(const struct parg *a, const void *host)
+{
+    return *a->hpointee == '@' && !*(void *const *)host;
+}
+
 static void unmarshal_args(const struct plan *p, uint32_t args, void **temps, const uint32_t *counts)
 {
     for (int i = 0; i < p->nargs; ++i) {
         const struct parg *a = &p->args[i];
         if (!temps[i]) continue;
         if (!a->readonly) {
-            uint32_t g = gr32(args + a->goff);
+            uint32_t g = gr32(args + a->goff), size = a->pointee_hsize;
+            const uint8_t *after = temps[i], *before = a->out_only ? NULL : after + (size_t)(counts[i] < 16 ? 16 : counts[i]) * size;
             for (uint32_t k = 0; k < counts[i]; ++k) {
-                otype_h2g(a->hpointee, (uint8_t *)temps[i] + k * a->pointee_hsize, a->gpointee,
-                          g2h(g + k * a->pointee_gsize));
+                const uint8_t *item = after + (size_t)k * size;
+                if (before && !memcmp(item, before + (size_t)k * size, size) && !stands_for_nil(a, item)) continue;
+                otype_h2g(a->hpointee, item, a->gpointee, g2h(g + k * a->pointee_gsize));
             }
         }
         free(temps[i]);

@@ -2,11 +2,15 @@
 #include "../gmem.h"
 #include "../log.h"
 
+#include <dlfcn.h>
+#include <malloc/malloc.h>
+#include <objc/runtime.h>
 #include <pthread.h>
 #include <stdlib.h>
 
 struct slot {
     const void *host;
+    const void *isa;
     uint32_t handle;
     uint32_t opaque;
     const struct handle_class *cls;
@@ -151,6 +155,16 @@ uint32_t handle_for_opaque(const void *host)
     return make_handle(host, 0, NULL);
 }
 
+static Class class_of(const void *host)
+{
+    return object_getClass((id)(uintptr_t)host);
+}
+
+static int related(Class a, Class b)
+{
+    return a == b || class_getSuperclass(a) == b || class_getSuperclass(b) == a;
+}
+
 static uint32_t make_handle(const void *host, int object, int *created)
 {
     if (!host) return 0;
@@ -158,6 +172,12 @@ static uint32_t make_handle(const void *host, int object, int *created)
     struct slot *s = find_locked(host);
     if (s && !(object && s->opaque)) {
         uint32_t handle = s->handle;
+        Class now = object && !s->opaque && s->isa ? class_of(host) : NULL;
+        if (now && now != (Class)s->isa) {
+            /* another object lives there now */
+            if (!related(now, (Class)s->isa) && isa_provider) gw32(handle, isa_provider(host));
+            s->isa = now;
+        }
         pthread_mutex_unlock(&lock);
         return handle;
     }
@@ -172,6 +192,7 @@ static uint32_t make_handle(const void *host, int object, int *created)
     uint32_t h = hash_pointer(host) & (table_capacity - 1);
     while (table[h].host) h = (h + 1) & (table_capacity - 1);
     table[h].host = host;
+    table[h].isa = object && isa_provider ? class_of(host) : NULL;
     table[h].handle = handle;
     table[h].opaque = !object;
     table[h].cls = NULL;
@@ -193,6 +214,38 @@ void *handle_host(uint32_t handle)
     if (!handle_is(handle)) return handle && object_to_host ? object_to_host(handle) : NULL;
     const void **cell = host_cell(handle, 0);
     return cell ? (void *)__atomic_load_n(cell, __ATOMIC_ACQUIRE) : NULL;
+}
+
+static int is_tagged(const void *p)
+{
+#if defined(__arm64__) || defined(__aarch64__)
+    return (intptr_t)p < 0;
+#else
+    return ((uintptr_t)p & 1) != 0;
+#endif
+}
+
+static int mapped_by_an_image(const void *p)
+{
+    Dl_info info;
+    return dladdr(p, &info) != 0;
+}
+
+/* The object behind a handle was freed, or its memory holds something else by now. */
+int handle_object_gone(uint32_t handle)
+{
+    if (!handle_is(handle)) return 0;
+    pthread_mutex_lock(&lock);
+    const void **cell = host_cell(handle, 0);
+    const void *host = cell ? *cell : NULL;
+    struct slot *s = host ? find_locked(host) : NULL;
+    const void *isa = s && s->handle == handle && !s->opaque ? s->isa : NULL;
+    pthread_mutex_unlock(&lock);
+    if (!isa || is_tagged(host) || h_in_guest(host) || mapped_by_an_image(host)) return 0;
+    if (!malloc_size(host)) return 1;
+    const void *now = class_of(host);
+    if (now == isa) return 0;
+    return !now || (!malloc_size(now) && !mapped_by_an_image(now)) || !related((Class)now, (Class)isa);
 }
 
 int handle_is_opaque(uint32_t handle)
