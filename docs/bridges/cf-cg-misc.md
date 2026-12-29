@@ -136,6 +136,7 @@ Mode changes never reach the host display. The configuration calls act on the em
 - **`CGRestorePermanentDisplayConfiguration`** returns the emulated display to the native size, as releasing a captured display does.
 - **One display.** The display is the main display, at (0, 0): `CGConfigureDisplayOrigin` succeeds and changes nothing; mirroring can only be turned off (`kCGNullDirectDisplay`), and any master is `kCGErrorIllegalArgument`; stereo is not supported (`kCGErrorRangeCheck` for stereo on, success for off, as the header describes); the fade effect is accepted, and no fade is drawn, as `CGDisplayFade` already does. Any other display ID is `kCGErrorIllegalArgument`.
 - **`CGSetDisplayTransferByByteTable`** turns the byte tables into floats (/255) and calls the emulated `CGSetDisplayTransferByTable`, so `CGGetDisplayTransferByTable` reads them back; nothing reaches the host gamma.
+- **The pointer in Cocoa windows.** `NSScreen` and window frames keep the host's coordinates while the mode is switched, but `+[NSEvent mouseLocation]` gives the emulated display's. So the guest's `convertScreenToBase:`, `convertBaseToScreen:`, `convertRectFromScreen:` and `convertRectToScreen:` take and give the emulated display's too, and the pointer falls where it is in the window.
 
 ### Full-screen pictures
 

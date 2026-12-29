@@ -141,18 +141,44 @@ void carbon_screen_to_global(NSPoint p, double *h, double *v)
     *v = w->guest[0] + local.y;
 }
 
+/* Between the host's screen and the screen a program sees, both from the bottom left: they differ while it has switched the mode. */
+static NSPoint host_to_guest_screen(NSPoint p)
+{
+    if (!s32_display_mode_switched()) return p;
+    double h, v;
+    carbon_screen_to_global(p, &h, &v);
+    uint32_t height = 0;
+    s32_display_mode(NULL, &height, NULL);
+    return NSMakePoint(h, (double)height - v);
+}
+
+static NSPoint guest_to_host_screen(NSPoint p)
+{
+    if (!s32_display_mode_switched()) return p;
+    uint32_t height = 0;
+    s32_display_mode(NULL, &height, NULL);
+    return carbon_global_to_screen(p.x, (double)height - p.y);
+}
+
+static NSRect rect_between(NSRect r, NSPoint (*convert)(NSPoint p))
+{
+    NSPoint a = convert(r.origin), b = convert(NSMakePoint(NSMaxX(r), NSMaxY(r)));
+    return NSMakeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+}
+
 @implementation NSEvent (S32Guest)
 + (NSPoint)s32_guestMouseLocation
 {
     s32_settle_pointer();
-    NSPoint host = [NSEvent mouseLocation];
-    if (!s32_display_mode_switched()) return host;
-    double h, v;
-    carbon_screen_to_global(host, &h, &v);
-    uint32_t width = 0, height = 0;
-    s32_display_mode(&width, &height, NULL);
-    return NSMakePoint(h, (double)height - v);
+    return host_to_guest_screen([NSEvent mouseLocation]);
 }
+@end
+
+@implementation NSWindow (S32GuestScreen)
+- (NSPoint)s32_guestConvertScreenToBase:(NSPoint)p { return [self convertPointFromScreen:guest_to_host_screen(p)]; }
+- (NSPoint)s32_guestConvertBaseToScreen:(NSPoint)p { return host_to_guest_screen([self convertPointToScreen:p]); }
+- (NSRect)s32_guestConvertRectFromScreen:(NSRect)r { return [self convertRectFromScreen:rect_between(r, guest_to_host_screen)]; }
+- (NSRect)s32_guestConvertRectToScreen:(NSRect)r { return rect_between([self convertRectToScreen:r], host_to_guest_screen); }
 @end
 
 static NSRect content_rect_from_qd(int16_t top, int16_t left, int16_t bottom, int16_t right)
