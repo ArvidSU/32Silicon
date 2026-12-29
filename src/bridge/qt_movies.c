@@ -584,7 +584,14 @@ static int32_t media_write(struct qt_media *md, uint32_t dref, const void *bytes
             d->owned = 1;
         }
         uint32_t at = s32_handle_size(h);
-        if (!h || s32_handle_resize(h, at + size)) return memFullErr;
+        if (!h) return memFullErr;
+        /* a long sound comes in thousands of samples: room for more than this one saves moving it each time */
+        if (at >= 65536 && at <= INT32_MAX / 2 && (at + size > d->room || qt_handle_data(h) != d->block)) {
+            uint32_t room = at + size + at / 4;
+            if (!s32_handle_resize(h, room)) d->room = room;
+            d->block = qt_handle_data(h);
+        }
+        if (s32_handle_resize(h, at + size)) return memFullErr;
         if (size) memcpy((uint8_t *)qt_handle_data(h) + at, bytes, size);
         *offset = at;
         return noErr;

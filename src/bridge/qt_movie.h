@@ -32,6 +32,8 @@ struct qt_dref {
     int fd;
     int has_path;
     char path[PATH_MAX];
+    const void *block; /* a growing handle's memory, and the size it has room for */
+    uint32_t room;
 };
 
 struct qt_edit {
