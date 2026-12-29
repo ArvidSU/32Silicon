@@ -55,6 +55,22 @@ int main(void)
     tell("in a view", full);
     [full clearDrawable];
     [full release];
+
+    NSOpenGLContext *own = [view openGLContext];
+    [own setView:view];
+    CGDisplayCapture(display);
+    CGDisplaySwitchToMode(display, CGDisplayBestModeForParameters(display, 32, 1024, 768, NULL));
+    [own setFullScreen];
+    [[view openGLContext] makeCurrentContext];
+    tell("the view's context", own);
+    [window orderFront:nil];
+    [view display];
+    tell("the view displayed", own);
+    CGDisplayRelease(display);
+    [own clearDrawable];
+    [own setView:view];
+    [own makeCurrentContext];
+    tell("back in the view", own);
     [view release];
     [window close];
     [pool release];

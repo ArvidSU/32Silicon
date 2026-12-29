@@ -227,6 +227,7 @@ static const struct special specials[] = {
     {"openURL:", SP_REPLACE, 0, -1, "s32_openURL:"},
     {"standardUserDefaults", SP_REPLACE, 0, -1, "s32_standardUserDefaults"},
     {"initWithAttributes:", SP_REPLACE, 0, -1, "s32_guestInitWithAttributes:"},
+    {"setView:", SP_REPLACE, 0, -1, "s32_guestSetView:"},
     {"mouseLocation", SP_REPLACE, 0, -1, "s32_guestMouseLocation"},
     {"frame", SP_MODE, 0, -1, "s32_modeFrame"},
     {"visibleFrame", SP_MODE, 0, -1, "s32_modeVisibleFrame"},

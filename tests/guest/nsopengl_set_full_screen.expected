@@ -5,3 +5,6 @@ corner 0 255 0, error 0
 cleared: drawable 0, view 0, viewport -1x-1
 full screen again: drawable 1, view 0, viewport -1x-1
 in a view: drawable 1, view 1, viewport -1x-1
+the view's context: drawable 1, view 0, viewport 640x400
+the view displayed: drawable 1, view 0, viewport 640x400
+back in the view: drawable 1, view 1, viewport 640x400

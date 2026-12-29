@@ -273,8 +273,8 @@ static void replacement_update(id self, SEL _cmd)
 
 static void replacement_set_view(id self, SEL _cmd, NSView *view)
 {
+    if (s32_cgl_is_fullscreen([(NSOpenGLContext *)self CGLContextObj]) && !s32_cgl_is_surface_view(view)) return;
     s32_gl_changed();
-    s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], view);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
@@ -305,6 +305,15 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
     watch_view(self, view);
     tell_view(self, view);
 }
+
+/* An OpenGL view that is displayed takes its context to itself: only the program ends the full screen. */
+@implementation NSOpenGLContext (S32Guest)
+- (void)s32_guestSetView:(NSView *)view
+{
+    s32_cgl_leave_fullscreen([self CGLContextObj], view);
+    [self setView:view];
+}
+@end
 
 static void replacement_set_full_screen(id self, SEL _cmd)
 {
@@ -376,7 +385,8 @@ static id (*original_view_context)(id, SEL);
 static id replacement_view_context(id self, SEL _cmd)
 {
     id context = original_view_context(self, _cmd);
-    if (context && s32_headless() && objc_getAssociatedObject(context, &headless_view) != self) {
+    if (context && s32_headless() && objc_getAssociatedObject(context, &headless_view) != self &&
+        !s32_cgl_is_fullscreen([(NSOpenGLContext *)context CGLContextObj])) {
         objc_setAssociatedObject(context, &headless_view, self, OBJC_ASSOCIATION_ASSIGN);
         attach_headless(context, self);
         watch_view(context, self);

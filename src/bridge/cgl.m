@@ -1092,6 +1092,12 @@ void s32_cgl_detach(struct cgl_ctx *ctx)
     ctx->kind = DRAWABLE_NONE;
 }
 
+int s32_cgl_is_fullscreen(CGLContextObj host)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host(host);
+    return ctx && ctx->fullscreen;
+}
+
 void s32_cgl_leave_fullscreen(CGLContextObj host, NSView *view)
 {
     struct cgl_ctx *ctx = clearing_own_view || s32_cgl_is_surface_view(view) ? NULL : s32_cgl_from_host(host);
