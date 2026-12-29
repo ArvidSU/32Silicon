@@ -2519,7 +2519,8 @@ static BOOL headless_enter_full_screen(NSView *self, SEL _cmd, id screen, id opt
 {
     uint32_t w = 0, h = 0;
     s32_display_mode(&w, &h, NULL);
-    objc_setAssociatedObject(self, &full_screen_before, [NSValue valueWithRect:[self frame]], OBJC_ASSOCIATION_RETAIN);
+    if (!objc_getAssociatedObject(self, &full_screen_before))
+        objc_setAssociatedObject(self, &full_screen_before, [NSValue valueWithRect:[self frame]], OBJC_ASSOCIATION_RETAIN);
     [self setFrame:NSMakeRect(0, 0, w, h)];
     return YES;
 }
@@ -2545,7 +2546,8 @@ static BOOL switch_full_screen_mode(NSView *view, NSDictionary **options)
     uint32_t w = 0, h = 0, depth = 0;
     s32_display_mode(&w, &h, &depth);
     if (width < 160 || height < 120 || width > 8192 || height > 8192) return NO;
-    objc_setAssociatedObject(view, &full_screen_mode, @[ @(w), @(h), @(depth) ], OBJC_ASSOCIATION_RETAIN);
+    if (!objc_getAssociatedObject(view, &full_screen_mode))
+        objc_setAssociatedObject(view, &full_screen_mode, @[ @(w), @(h), @(depth) ], OBJC_ASSOCIATION_RETAIN);
     s32_display_switch(width, height, [[mode objectForKey:@"BitsPerPixel"] unsignedIntValue]);
     return YES;
 }
@@ -2568,11 +2570,15 @@ static void forget_full_screen(NSView *view, NSWindow *window)
 static BOOL enter_full_screen(NSView *self, SEL _cmd, NSScreen *screen, NSDictionary *options)
 {
     NSWindow *window = [self window];
-    BOOL content = window && [window contentView] == self;
+    BOOL already = objc_getAssociatedObject(self, &full_screen_state) != nil;
+    BOOL content = !already && window && [window contentView] == self;
     switch_full_screen_mode(self, &options);
+    int hides = s32_display_mode_switched() && !s32_headless();
+    if (hides) s32_mode_hide(1);
     BOOL entered = ((BOOL(*)(id, SEL, NSScreen *, NSDictionary *))original_enter_full_screen)(self, _cmd, screen, options);
-    if (!entered) restore_full_screen_mode(self);
-    else if (s32_display_mode_switched() && !s32_headless() && [self window] != window) s32_mode_window_fill([self window], self);
+    if (hides) s32_mode_hide(0);
+    if (!entered && !already) restore_full_screen_mode(self);
+    else if (hides && [self window] != window) s32_mode_window_fill([self window], self);
     if (entered) {
         objc_setAssociatedObject(self, &full_screen_state, @1, OBJC_ASSOCIATION_RETAIN);
         if (content) objc_setAssociatedObject(window, &full_screen_content, self, OBJC_ASSOCIATION_RETAIN);

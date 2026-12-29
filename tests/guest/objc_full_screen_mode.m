@@ -28,6 +28,7 @@ int main(void)
     [options setObject:[NSNumber numberWithBool:NO] forKey:NSFullScreenModeAllScreens];
     printf("entered %d\n", [view enterFullScreenMode:[NSScreen mainScreen] withOptions:options]);
     tell("full screen", view);
+    [view enterFullScreenMode:[NSScreen mainScreen] withOptions:options];
     printf("options kept %d\n", [options objectForKey:NSFullScreenModeSetting] == (id)mode);
     [view exitFullScreenModeWithOptions:nil];
     tell("back", view);

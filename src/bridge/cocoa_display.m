@@ -16,7 +16,8 @@ int carbon_menu_bar_visible(void);
 IMP objc_native_imp(id self, SEL sel);
 
 /* A window that fills the screen of the mode the program switched to is shown over the picture of that mode: the program goes
-   on seeing its frame in that mode, the content view's bounds do the scaling. */
+   on seeing its frame in that mode, the content view's bounds do the scaling. The program did not ask for that size, so none
+   of its code is told of it. */
 @interface S32ModeWindow : NSObject {
 @public
     NSRect guest;
@@ -30,13 +31,27 @@ IMP objc_native_imp(id self, SEL sel);
 @end
 
 static char placed_key;
-static int placed, moving;
+static int busy, moving;
+int s32_mode_placed;
 
 #define NATIVE(result, self, sel, ...) ((result(*)(id, SEL, ##__VA_ARGS__))objc_native_imp(self, sel))
 
 static S32ModeWindow *state_of(NSWindow *window)
 {
-    return placed && window ? objc_getAssociatedObject(window, &placed_key) : nil;
+    return s32_mode_placed && window ? objc_getAssociatedObject(window, &placed_key) : nil;
+}
+
+/* Another thread may ask while the main thread takes the window back. */
+static NSRect guest_frame(NSWindow *window)
+{
+    S32ModeWindow *state = state_of(window);
+    return state ? state->guest : [window frame];
+}
+
+static double scale_of(NSWindow *window)
+{
+    S32ModeWindow *state = state_of(window);
+    return state ? state->scale : 1;
 }
 
 static NSSize mode_size(void)
@@ -62,37 +77,53 @@ static BOOL fills_mode(NSRect r)
            fabs(r.size.height - size.height) <= 1;
 }
 
-static void set_frame(NSWindow *window, NSRect frame, BOOL resize_subviews)
+static void set_frame(NSWindow *window, NSRect frame)
 {
-    NSView *content = [window contentView];
-    BOOL resizes = [content autoresizesSubviews];
-    if (!resize_subviews) [content setAutoresizesSubviews:NO];
-    ++moving;
+    ++busy;
     NATIVE(void, window, @selector(setFrame:display:), NSRect, BOOL)(window, @selector(setFrame:display:), frame, NO);
-    --moving;
-    if (!resize_subviews) [content setAutoresizesSubviews:resizes];
+    --busy;
 }
 
-static void scale_content(NSWindow *window, S32ModeWindow *state)
+void s32_mode_hide(int on)
+{
+    moving += on ? 1 : -1;
+    s32_mode_placed += on ? 1 : -1;
+}
+
+static void move(NSWindow *window, NSRect frame, NSSize bounds)
 {
     NSView *content = [window contentView];
-    NSSize size = [window contentRectForFrameRect:state->guest].size;
-    state->content = content;
-    BOOL resizes = [content autoresizesSubviews];
+    BOOL resizes = [content autoresizesSubviews], posts = [content postsFrameChangedNotifications];
+    s32_mode_hide(1);
     [content setAutoresizesSubviews:NO];
-    [content setBoundsSize:size];
+    [content setPostsFrameChangedNotifications:NO];
+    set_frame(window, frame);
+    [content setBoundsSize:bounds];
+    [content setPostsFrameChangedNotifications:posts];
     [content setAutoresizesSubviews:resizes];
+    if (posts) [[NSNotificationCenter defaultCenter] postNotificationName:NSViewFrameDidChangeNotification object:content];
     [content setNeedsDisplay:YES];
+    s32_mode_hide(0);
 }
 
-static void unscale_content(S32ModeWindow *state, NSWindow *window)
+int s32_mode_hides(id self, SEL sel, id argument)
 {
-    NSView *content = state->content;
-    if (!content || content != [window contentView]) return;
-    BOOL resizes = [content autoresizesSubviews];
-    [content setAutoresizesSubviews:NO];
-    [content setBoundsSize:[content frame].size];
-    [content setAutoresizesSubviews:resizes];
+    if (sel == @selector(frame)) {
+        if ([self isKindOfClass:[NSWindow class]]) return state_of(self) != nil;
+        S32ModeWindow *state = [self isKindOfClass:[NSView class]] ? state_of([(NSView *)self window]) : nil;
+        return state && state->content == self;
+    }
+    if (!moving || !pthread_main_np()) return 0;
+    if ([argument isKindOfClass:[NSNotification class]]) {
+        id object = [(NSNotification *)argument object];
+        return [object isKindOfClass:[NSWindow class]] || [object isKindOfClass:[NSView class]];
+    }
+    if (![self isKindOfClass:[NSView class]]) return 0;
+    static const char *const names[] = {"setFrame", "setBounds", "setAutoresizesSubviews", "setPostsFrame", "setNeedsDisplay", "resize", "reshape", "update"};
+    const char *name = sel_getName(sel);
+    int found = 0;
+    for (size_t k = 0; k < sizeof(names) / sizeof(names[0]) && !found; ++k) found = !strncmp(name, names[k], strlen(names[k]));
+    return found;
 }
 
 void s32_mode_window_leave(NSWindow *window)
@@ -100,10 +131,9 @@ void s32_mode_window_leave(NSWindow *window)
     S32ModeWindow *state = state_of(window);
     if (!state) return;
     [state retain];
-    objc_setAssociatedObject(window, &placed_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    --placed;
-    unscale_content(state, window);
-    set_frame(window, state->guest, NO);
+    move(window, state->guest, [window contentRectForFrameRect:state->guest].size);
+    objc_setAssociatedObject(window, &placed_key, nil, OBJC_ASSOCIATION_RETAIN);
+    --s32_mode_placed;
     [state release];
 }
 
@@ -115,15 +145,16 @@ static BOOL is_program_window(NSWindow *window)
 
 static void place(NSWindow *window, NSRect guest, BOOL full)
 {
+    if (state_of(window)) return;
     S32ModeWindow *state = [[[S32ModeWindow alloc] init] autorelease];
     NSRect to = picture();
     state->guest = guest;
     state->scale = to.size.width / mode_size().width;
     state->full = full;
-    objc_setAssociatedObject(window, &placed_key, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    ++placed;
-    set_frame(window, [window frameRectForContentRect:to], NO);
-    scale_content(window, state);
+    state->content = [window contentView];
+    ++s32_mode_placed;
+    objc_setAssociatedObject(window, &placed_key, state, OBJC_ASSOCIATION_RETAIN);
+    move(window, [window frameRectForContentRect:to], [window contentRectForFrameRect:guest].size);
     s32_debug("display: window %p of %.0fx%.0f is shown at %.0fx%.0f", (void *)window, guest.size.width, guest.size.height,
               to.size.width, to.size.height);
     s32_display_check_cover();
@@ -131,7 +162,7 @@ static void place(NSWindow *window, NSRect guest, BOOL full)
 
 void s32_mode_window_follow(NSWindow *window)
 {
-    if (moving || !pthread_main_np() || !s32_display_mode_switched() || state_of(window) || !is_program_window(window)) return;
+    if (busy || !pthread_main_np() || !s32_display_mode_switched() || state_of(window) || !is_program_window(window)) return;
     NSRect frame = [window frame];
     if (fills_mode([window contentRectForFrameRect:frame])) place(window, frame, NO);
 }
@@ -142,16 +173,17 @@ void s32_mode_window_centered(NSWindow *window)
     NSRect content = [window contentRectForFrameRect:[window frame]];
     NSSize size = mode_size();
     content.origin = NSMakePoint(floor((size.width - content.size.width) / 2), floor((size.height - content.size.height) / 2));
-    if (fills_mode(content)) set_frame(window, [window frameRectForContentRect:content], NO);
+    if (fills_mode(content)) set_frame(window, [window frameRectForContentRect:content]);
 }
 
 void s32_mode_window_fill(NSWindow *window, NSView *view)
 {
-    S32ModeWindow *state = state_of(window);
-    if (state) return;
+    if (!window || state_of(window)) return;
     NSSize size = mode_size();
-    if ([window contentView] != view) [view setFrameSize:size];
-    place(window, NSMakeRect(0, 0, size.width, size.height), YES);
+    NSRect guest = NSMakeRect(0, 0, size.width, size.height);
+    if ([window contentView] == view) set_frame(window, [window frameRectForContentRect:guest]);
+    else [view setFrameSize:size];
+    place(window, [window frameRectForContentRect:guest], YES);
 }
 
 static void mode_changed(void *unused)
@@ -166,22 +198,23 @@ static void mode_changed(void *unused)
         NSView *full = state && state->full ? state->content : nil;
         s32_mode_window_leave(window);
         if (full && s32_display_mode_switched()) s32_mode_window_fill(window, full);
-        else if (full) set_frame(window, [[window screen] ?: [NSScreen mainScreen] frame], YES);
+        else if (full) set_frame(window, [[window screen] ?: [NSScreen mainScreen] frame]);
         else s32_mode_window_follow(window);
     }
 }
 
 int s32_mode_answers(id target, SEL sel)
 {
-    if (!s32_display_mode_switched()) return 0;
-    if ([target isKindOfClass:[NSScreen class]]) return [target isEqual:[[NSScreen screens] firstObject]];
+    int switched = s32_display_mode_switched();
+    if (!switched && !s32_mode_placed) return 0;
+    if ([target isKindOfClass:[NSScreen class]]) return switched && [target isEqual:[[NSScreen screens] firstObject]];
     if ([target isKindOfClass:[NSEvent class]]) {
         NSEventType type = [(NSEvent *)target type];
         if (type == NSEventTypePeriodic) return 0;
         NSWindow *window = [(NSEvent *)target window];
-        return window && (state_of(window) || s32_cgl_is_fullscreen_window(window));
+        return window && (state_of(window) || (switched && s32_cgl_is_fullscreen_window(window)));
     }
-    if (!placed) return 0;
+    if (!s32_mode_placed) return 0;
     if ([target isKindOfClass:[NSWindow class]]) return state_of(target) != nil;
     if (![target isKindOfClass:[NSView class]]) return 0;
     S32ModeWindow *state = state_of([(NSView *)target window]);
@@ -226,31 +259,31 @@ int s32_mode_answers(id target, SEL sel)
 @end
 
 @implementation NSWindow (S32Mode)
-- (NSRect)s32_modeFrame { return state_of(self)->guest; }
+- (NSRect)s32_modeFrame { return guest_frame(self); }
 - (NSPoint)s32_modeConvertBaseToScreen:(NSPoint)p
 {
-    NSPoint origin = state_of(self)->guest.origin;
+    NSPoint origin = guest_frame(self).origin;
     return NSMakePoint(p.x + origin.x, p.y + origin.y);
 }
 - (NSPoint)s32_modeConvertScreenToBase:(NSPoint)p
 {
-    NSPoint origin = state_of(self)->guest.origin;
+    NSPoint origin = guest_frame(self).origin;
     return NSMakePoint(p.x - origin.x, p.y - origin.y);
 }
 - (NSRect)s32_modeConvertRectToScreen:(NSRect)r
 {
-    NSPoint origin = state_of(self)->guest.origin;
+    NSPoint origin = guest_frame(self).origin;
     return NSOffsetRect(r, origin.x, origin.y);
 }
 - (NSRect)s32_modeConvertRectFromScreen:(NSRect)r
 {
-    NSPoint origin = state_of(self)->guest.origin;
+    NSPoint origin = guest_frame(self).origin;
     return NSOffsetRect(r, -origin.x, -origin.y);
 }
 - (NSPoint)s32_modeMouseLocation
 {
     NSPoint p = [self mouseLocationOutsideOfEventStream];
-    double scale = state_of(self)->scale;
+    double scale = scale_of(self);
     return NSMakePoint(p.x / scale, p.y / scale);
 }
 @end
@@ -262,38 +295,50 @@ static NSRect rect_times(NSRect r, double scale) { return (NSRect){times(r.origi
 @implementation NSView (S32Mode)
 - (NSRect)s32_modeFrame
 {
-    return (NSRect){NSZeroPoint, [[self window] contentRectForFrameRect:state_of([self window])->guest].size};
+    return (NSRect){NSZeroPoint, [[self window] contentRectForFrameRect:guest_frame([self window])].size};
 }
 - (NSPoint)s32_modeConvertPoint:(NSPoint)p fromView:(NSView *)view
 {
-    if (!view) p = times(p, state_of([self window])->scale);
+    if (!view) p = times(p, scale_of([self window]));
     return NATIVE(NSPoint, self, @selector(convertPoint:fromView:), NSPoint, NSView *)(self, @selector(convertPoint:fromView:), p, view);
 }
 - (NSPoint)s32_modeConvertPoint:(NSPoint)p toView:(NSView *)view
 {
     p = NATIVE(NSPoint, self, @selector(convertPoint:toView:), NSPoint, NSView *)(self, @selector(convertPoint:toView:), p, view);
-    return view ? p : times(p, 1 / state_of([self window])->scale);
+    return view ? p : times(p, 1 / scale_of([self window]));
 }
 - (NSSize)s32_modeConvertSize:(NSSize)s fromView:(NSView *)view
 {
-    if (!view) s = size_times(s, state_of([self window])->scale);
+    if (!view) s = size_times(s, scale_of([self window]));
     return NATIVE(NSSize, self, @selector(convertSize:fromView:), NSSize, NSView *)(self, @selector(convertSize:fromView:), s, view);
 }
 - (NSSize)s32_modeConvertSize:(NSSize)s toView:(NSView *)view
 {
     s = NATIVE(NSSize, self, @selector(convertSize:toView:), NSSize, NSView *)(self, @selector(convertSize:toView:), s, view);
-    return view ? s : size_times(s, 1 / state_of([self window])->scale);
+    return view ? s : size_times(s, 1 / scale_of([self window]));
 }
 - (NSRect)s32_modeConvertRect:(NSRect)r fromView:(NSView *)view
 {
-    if (!view) r = rect_times(r, state_of([self window])->scale);
+    if (!view) r = rect_times(r, scale_of([self window]));
     return NATIVE(NSRect, self, @selector(convertRect:fromView:), NSRect, NSView *)(self, @selector(convertRect:fromView:), r, view);
 }
 - (NSRect)s32_modeConvertRect:(NSRect)r toView:(NSView *)view
 {
     r = NATIVE(NSRect, self, @selector(convertRect:toView:), NSRect, NSView *)(self, @selector(convertRect:toView:), r, view);
-    return view ? r : rect_times(r, 1 / state_of([self window])->scale);
+    return view ? r : rect_times(r, 1 / scale_of([self window]));
 }
+- (NSPoint)s32_modeConvertPointToBase:(NSPoint)v { return times(NATIVE(NSPoint, self, @selector(convertPointToBase:), NSPoint)(self, @selector(convertPointToBase:), v), 1 / scale_of([self window])); }
+- (NSPoint)s32_modeConvertPointToBacking:(NSPoint)v { return times(NATIVE(NSPoint, self, @selector(convertPointToBacking:), NSPoint)(self, @selector(convertPointToBacking:), v), 1 / scale_of([self window])); }
+- (NSPoint)s32_modeConvertPointFromBase:(NSPoint)v { return NATIVE(NSPoint, self, @selector(convertPointFromBase:), NSPoint)(self, @selector(convertPointFromBase:), times(v, scale_of([self window]))); }
+- (NSPoint)s32_modeConvertPointFromBacking:(NSPoint)v { return NATIVE(NSPoint, self, @selector(convertPointFromBacking:), NSPoint)(self, @selector(convertPointFromBacking:), times(v, scale_of([self window]))); }
+- (NSSize)s32_modeConvertSizeToBase:(NSSize)v { return size_times(NATIVE(NSSize, self, @selector(convertSizeToBase:), NSSize)(self, @selector(convertSizeToBase:), v), 1 / scale_of([self window])); }
+- (NSSize)s32_modeConvertSizeToBacking:(NSSize)v { return size_times(NATIVE(NSSize, self, @selector(convertSizeToBacking:), NSSize)(self, @selector(convertSizeToBacking:), v), 1 / scale_of([self window])); }
+- (NSSize)s32_modeConvertSizeFromBase:(NSSize)v { return NATIVE(NSSize, self, @selector(convertSizeFromBase:), NSSize)(self, @selector(convertSizeFromBase:), size_times(v, scale_of([self window]))); }
+- (NSSize)s32_modeConvertSizeFromBacking:(NSSize)v { return NATIVE(NSSize, self, @selector(convertSizeFromBacking:), NSSize)(self, @selector(convertSizeFromBacking:), size_times(v, scale_of([self window]))); }
+- (NSRect)s32_modeConvertRectToBase:(NSRect)v { return rect_times(NATIVE(NSRect, self, @selector(convertRectToBase:), NSRect)(self, @selector(convertRectToBase:), v), 1 / scale_of([self window])); }
+- (NSRect)s32_modeConvertRectToBacking:(NSRect)v { return rect_times(NATIVE(NSRect, self, @selector(convertRectToBacking:), NSRect)(self, @selector(convertRectToBacking:), v), 1 / scale_of([self window])); }
+- (NSRect)s32_modeConvertRectFromBase:(NSRect)v { return NATIVE(NSRect, self, @selector(convertRectFromBase:), NSRect)(self, @selector(convertRectFromBase:), rect_times(v, scale_of([self window]))); }
+- (NSRect)s32_modeConvertRectFromBacking:(NSRect)v { return NATIVE(NSRect, self, @selector(convertRectFromBacking:), NSRect)(self, @selector(convertRectFromBacking:), rect_times(v, scale_of([self window]))); }
 @end
 
 static NSRect (*original_constrain)(id, SEL, NSRect, NSScreen *);
