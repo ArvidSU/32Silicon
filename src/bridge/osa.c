@@ -39,6 +39,8 @@ struct osa {
     struct procs procs;
 };
 
+void applet_register(void);
+
 static struct osa *wrapped[64];
 static int wrapped_count;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
@@ -931,4 +933,5 @@ void osa_register(void)
 {
     bridge_register(defs, sizeof(defs) / sizeof(defs[0]));
     register_components();
+    applet_register();
 }

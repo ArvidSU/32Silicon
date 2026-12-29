@@ -1,0 +1,4 @@
+applet 1
+result 0
+script: run from app_applet.app
+script: two and three make 5

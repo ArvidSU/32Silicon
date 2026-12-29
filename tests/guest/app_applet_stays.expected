@@ -1,0 +1,5 @@
+applet 1
+script: run
+script: idle 1
+script: idle 2
+script: quit

@@ -13,6 +13,7 @@ Sources in tests/guest/:
                   becomes Contents/Resources/app_NAME.rsrc, one resource per line:
                   TYPE ID [name]: hex bytes. Each app_NAME/FW.framework/ (sources and a
                   Resources folder) becomes Contents/Frameworks/FW.framework, linked by the app
+                  A main.applescript is compiled to Contents/Resources/Scripts/main.scpt
   host_NAME/      a host dylib (arm64 and x86_64) built from every host_NAME/*.c into
                   build/guest/NAME/NAME.dylib, for programs that load a host library
                   through a bridge
@@ -246,6 +247,9 @@ def build_apps(count):
         if os.path.exists(spec):
             with open(os.path.join(bundle, 'Resources', name + '.rsrc'), 'wb') as f:
                 f.write(resource_file(spec))
+        if os.path.exists(os.path.join(path, 'main.applescript')):
+            os.makedirs(os.path.join(bundle, 'Resources', 'Scripts'), exist_ok=True)
+            run(['osacompile', '-o', os.path.join(bundle, 'Resources', 'Scripts', 'main.scpt'), os.path.join(path, 'main.applescript')])
         for nib in glob.glob(os.path.join(path, '*.nib')):
             shutil.copytree(nib, os.path.join(bundle, 'Resources', os.path.basename(nib)), dirs_exist_ok=True)
         count += 1
