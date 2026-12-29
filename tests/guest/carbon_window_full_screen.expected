@@ -1,0 +1,12 @@
+functions 1 1
+without the attribute 1 0
+attribute 0 1
+toggle 0
+content size, window 1, full screen 0, a size 1, main thread 1
+enter started, window 1, full screen 0, main thread 1
+enter completed, window 1, full screen 1, main thread 1
+full screen 1
+exit started, window 1, full screen 1, main thread 1
+exit completed, window 1, full screen 0, main thread 1
+from another thread 0, full screen 0
+no window -5600 0
