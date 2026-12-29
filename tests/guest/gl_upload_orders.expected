@@ -1,0 +1,121 @@
+context 1
+8058 rgba            1 231cefb9 03284d72 error 0
+8058 rgba           10 4a471acb 03284d72 error 0
+8058 rgba           19 163b8a85 03284d72 error 0
+8058 rgba           28 39d17f46 03284d72 error 0
+8058 rgba           37 cb9f2317 03284d72 error 0
+8058 bgra            1 d5a4cd85 4d280372 error 0
+8058 bgra           10 c6362b1b 4d280372 error 0
+8058 bgra           19 f1fb95a5 4d280372 error 0
+8058 bgra           28 10d613ee 4d280372 error 0
+8058 bgra           37 2a844c13 4d280372 error 0
+8058 rgba reversed   1 231cefb9 03284d72 error 0
+8058 rgba reversed  10 4a471acb 03284d72 error 0
+8058 rgba reversed  19 163b8a85 03284d72 error 0
+8058 rgba reversed  28 39d17f46 03284d72 error 0
+8058 rgba reversed  37 cb9f2317 03284d72 error 0
+8058 bgra reversed   1 d5a4cd85 4d280372 error 0
+8058 bgra reversed  10 c6362b1b 4d280372 error 0
+8058 bgra reversed  19 f1fb95a5 4d280372 error 0
+8058 bgra reversed  28 10d613ee 4d280372 error 0
+8058 bgra reversed  37 2a844c13 4d280372 error 0
+8058 rgba packed     1 24631e19 724d2803 error 0
+8058 rgba packed    10 b172a18b 724d2803 error 0
+8058 rgba packed    19 e5cde9ed 724d2803 error 0
+8058 rgba packed    28 c3a7bb7c 724d2803 error 0
+8058 rgba packed    37 1a2106df 724d2803 error 0
+8058 bgra packed     1 28756159 284d7203 error 0
+8058 bgra packed    10 83b47327 284d7203 error 0
+8058 bgra packed    19 5fdf1ca9 284d7203 error 0
+8058 bgra packed    28 4247e980 284d7203 error 0
+8058 bgra packed    37 0729bbe3 284d7203 error 0
+8058 rgb             1 b7ffc8ba 03284dff error 0
+8058 rgb            10 a4561d69 03284dff error 0
+8058 rgb            19 7790fdc0 03284dff error 0
+8058 rgb            28 4070d93c 03284dff error 0
+8058 rgb            37 5898c899 03284dff error 0
+8058 bgr             1 e758da72 4d2803ff error 0
+8058 bgr            10 a0440de1 4d2803ff error 0
+8058 bgr            19 4c1aa3d8 4d2803ff error 0
+8058 bgr            28 b961538c 4d2803ff error 0
+8058 bgr            37 6d999005 4d2803ff error 0
+8051 rgba            1 99956f2d 03284dff error 0
+8051 rgba           10 f9f16d47 03284dff error 0
+8051 rgba           19 c727af02 03284dff error 0
+8051 rgba           28 b0a4b943 03284dff error 0
+8051 rgba           37 aa580a39 03284dff error 0
+8051 bgra            1 650ea401 4d2803ff error 0
+8051 bgra           10 01f561d7 4d2803ff error 0
+8051 bgra           19 f8d3c9b2 4d2803ff error 0
+8051 bgra           28 49a3dbeb 4d2803ff error 0
+8051 bgra           37 60de8ced 4d2803ff error 0
+8051 rgba reversed   1 99956f2d 03284dff error 0
+8051 rgba reversed  10 f9f16d47 03284dff error 0
+8051 rgba reversed  19 c727af02 03284dff error 0
+8051 rgba reversed  28 b0a4b943 03284dff error 0
+8051 rgba reversed  37 aa580a39 03284dff error 0
+8051 bgra reversed   1 650ea401 4d2803ff error 0
+8051 bgra reversed  10 01f561d7 4d2803ff error 0
+8051 bgra reversed  19 f8d3c9b2 4d2803ff error 0
+8051 bgra reversed  28 49a3dbeb 4d2803ff error 0
+8051 bgra reversed  37 60de8ced 4d2803ff error 0
+8051 rgba packed     1 a677e498 724d28ff error 0
+8051 rgba packed    10 213e68b9 724d28ff error 0
+8051 rgba packed    19 3f5591c1 724d28ff error 0
+8051 rgba packed    28 27280fca 724d28ff error 0
+8051 rgba packed    37 b1e6846a 724d28ff error 0
+8051 bgra packed     1 fea0cd78 284d72ff error 0
+8051 bgra packed    10 f94c4cbd 284d72ff error 0
+8051 bgra packed    19 48960f85 284d72ff error 0
+8051 bgra packed    28 7b6c4ab6 284d72ff error 0
+8051 bgra packed    37 259ca44e 284d72ff error 0
+8051 rgb             1 b7ffc8ba 03284dff error 0
+8051 rgb            10 a4561d69 03284dff error 0
+8051 rgb            19 7790fdc0 03284dff error 0
+8051 rgb            28 4070d93c 03284dff error 0
+8051 rgb            37 5898c899 03284dff error 0
+8051 bgr             1 e758da72 4d2803ff error 0
+8051 bgr            10 a0440de1 4d2803ff error 0
+8051 bgr            19 4c1aa3d8 4d2803ff error 0
+8051 bgr            28 b961538c 4d2803ff error 0
+8051 bgr            37 6d999005 4d2803ff error 0
+8c43 rgba            1 231cefb9 03284d72 error 0
+8c43 rgba           10 4a471acb 03284d72 error 0
+8c43 rgba           19 163b8a85 03284d72 error 0
+8c43 rgba           28 39d17f46 03284d72 error 0
+8c43 rgba           37 cb9f2317 03284d72 error 0
+8c43 bgra            1 d5a4cd85 4d280372 error 0
+8c43 bgra           10 c6362b1b 4d280372 error 0
+8c43 bgra           19 f1fb95a5 4d280372 error 0
+8c43 bgra           28 10d613ee 4d280372 error 0
+8c43 bgra           37 2a844c13 4d280372 error 0
+8c43 rgba reversed   1 231cefb9 03284d72 error 0
+8c43 rgba reversed  10 4a471acb 03284d72 error 0
+8c43 rgba reversed  19 163b8a85 03284d72 error 0
+8c43 rgba reversed  28 39d17f46 03284d72 error 0
+8c43 rgba reversed  37 cb9f2317 03284d72 error 0
+8c43 bgra reversed   1 d5a4cd85 4d280372 error 0
+8c43 bgra reversed  10 c6362b1b 4d280372 error 0
+8c43 bgra reversed  19 f1fb95a5 4d280372 error 0
+8c43 bgra reversed  28 10d613ee 4d280372 error 0
+8c43 bgra reversed  37 2a844c13 4d280372 error 0
+8c43 rgba packed     1 24631e19 724d2803 error 0
+8c43 rgba packed    10 b172a18b 724d2803 error 0
+8c43 rgba packed    19 e5cde9ed 724d2803 error 0
+8c43 rgba packed    28 c3a7bb7c 724d2803 error 0
+8c43 rgba packed    37 1a2106df 724d2803 error 0
+8c43 bgra packed     1 28756159 284d7203 error 0
+8c43 bgra packed    10 83b47327 284d7203 error 0
+8c43 bgra packed    19 5fdf1ca9 284d7203 error 0
+8c43 bgra packed    28 4247e980 284d7203 error 0
+8c43 bgra packed    37 0729bbe3 284d7203 error 0
+8c43 rgb             1 b7ffc8ba 03284dff error 0
+8c43 rgb            10 a4561d69 03284dff error 0
+8c43 rgb            19 7790fdc0 03284dff error 0
+8c43 rgb            28 4070d93c 03284dff error 0
+8c43 rgb            37 5898c899 03284dff error 0
+8c43 bgr             1 e758da72 4d2803ff error 0
+8c43 bgr            10 a0440de1 4d2803ff error 0
+8c43 bgr            19 4c1aa3d8 4d2803ff error 0
+8c43 bgr            28 b961538c 4d2803ff error 0
+8c43 bgr            37 6d999005 4d2803ff error 0

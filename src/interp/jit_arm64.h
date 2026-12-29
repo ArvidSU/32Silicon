@@ -2793,6 +2793,35 @@ static void *jstats_thread(void *arg)
     return NULL;
 }
 
+static void *jcost_thread(void *arg)
+{
+    FILE *f = arg;
+    mach_timebase_info_data_t tb;
+    mach_timebase_info(&tb);
+    for (unsigned k = 0;; ++k) {
+        fprintf(f, "%.1f", k * 0.5);
+        for (unsigned i = 0; i < JCOST_KINDS; ++i)
+            fprintf(f, " %llu %.3f %llu", (unsigned long long)jcost_sum[i].count,
+                    (double)jcost_sum[i].ticks * tb.numer / tb.denom / 1e6, (unsigned long long)jcost_sum[i].bytes);
+        fprintf(f, "\n");
+        fflush(f);
+        usleep(500000);
+    }
+    return NULL;
+}
+
+static void jcost_init(void)
+{
+    const char *path = getenv("S32_JIT_COST");
+    FILE *f = path && *path ? fopen(path, "w") : NULL;
+    if (!f) return;
+    void *seen = mmap(NULL, 512u << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (seen == MAP_FAILED) return;
+    jcost = seen;
+    pthread_t th;
+    if (!pthread_create(&th, NULL, jcost_thread, f)) pthread_detach(th);
+}
+
 static void jstats_init(void)
 {
     const char *path = getenv("S32_JIT_STATS");
@@ -5980,7 +6009,7 @@ static void jit_solo_clear_block(struct ithread *t, const struct jctx *j, size_t
 }
 
 /* Translates block b; returns its code, or JIT_FAIL / JIT_RETRY (the arena was reset) cast to a pointer. */
-static void *jit_compile(struct ithread *t, struct block *b)
+static void *jit_compile_block(struct ithread *t, struct block *b)
 {
     unsigned n = b->nuop, fx_uops = 0;
     for (unsigned k = 0; k < n; ++k) {
@@ -6459,6 +6488,17 @@ static void *jit_compile(struct ithread *t, struct block *b)
         pthread_mutex_unlock(&jit_dump_lock);
     }
     return b->jit;
+}
+
+static void *jit_compile(struct ithread *t, struct block *b)
+{
+    if (__builtin_expect(!jcost, 1)) return jit_compile_block(t, b);
+    uint64_t began = mach_absolute_time();
+    void *code = jit_compile_block(t, b);
+    int done = (uintptr_t)code != JIT_FAIL && (uintptr_t)code != JIT_RETRY;
+    uint8_t bit = (uint8_t)(1u << (b->start & 7)), had = __atomic_fetch_or(&jcost[b->start >> 3], bit, __ATOMIC_RELAXED);
+    jcost_add(had & bit ? JCOST_AGAIN : JCOST_FIRST, began, done ? b->jmap->len : 0);
+    return code;
 }
 
 /* the entries of the older translations branch to the new one's, none of them by way of another */
@@ -7077,6 +7117,7 @@ static void jit_init(void)
     jd_init();
     jit_fake_init();
     jstats_init();
+    jcost_init();
     if (jit_enabled) jwp_init();
     if (jit_enabled) gmem_share_hook = jit_share;
 }

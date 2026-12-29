@@ -34,6 +34,7 @@ build/arm64/32silicon "Some App.app"                          # runs the bundle'
 | `S32_EMPTY_BLOCKS=1` | Empty every large block that `malloc` hands out again, also for programs linked for 10.6 or later, which got them back as they were; to find out whether a program depends on it |
 | `S32_ORDER=1` | Give them x86's order from the start, also while the program has a single thread and shares no memory |
 | `S32_JIT_THRESHOLD=n` | Translate a block once it has run n times on the interpreter (default 0: on its first run) |
+| `S32_JIT_COST=file` | Every half second, write what translating has taken so far: the seconds since the start, then number, milliseconds and bytes of blocks decoded, of blocks translated for the first time, and of blocks translated again (for another thread, or after a change) |
 | `S32_JIT_DUMP=file` | Write every translated block, with its guest bytes, the offset of each guest instruction's code and its arm64 code in hex, to `file` |
 | `S32_FLAGS_ABI=0` | Keep the arithmetic flags live across calls and returns. By default they are taken as dead there, as compiled code leaves them (except across a call to the next instruction or to a `mov (%esp), reg; ret` thunk, which only read the program counter), so the flags of an instruction before a call or a return are not computed or stored; `call` or `ret` limits it to that side |
 | `S32_TRACE_CALLS=name,name` | Log every call into a bridged function whose name contains one of the texts, with its first five arguments, its caller and its result |

@@ -1544,6 +1544,33 @@ static int is_unorm(MTLPixelFormat f)
            f == MTLPixelFormatRGBA16Unorm;
 }
 
+static int convert_bytes(uint8_t *restrict out, const uint8_t *restrict in, int width, GLenum format, int size, int bgra_out)
+{
+    int bgra = format == GL_BGRA || format == GL_BGRA_INTEGER || format == GL_BGR;
+    int first = bgra == bgra_out ? 0 : 2;
+    if (format == GL_RGBA || format == GL_RGBA_INTEGER || format == GL_BGRA || format == GL_BGRA_INTEGER) {
+        if (!first) {
+            memcpy(out, in, (size_t)width * 4);
+            return 1;
+        }
+        for (int x = 0; x < width; ++x) {
+            uint32_t v;
+            memcpy(&v, in + 4 * x, 4);
+            v = (v & 0xff00ff00) | (v >> 16 & 0xff) | (v & 0xff) << 16;
+            memcpy(out + 4 * x, &v, 4);
+        }
+        return 1;
+    }
+    if (size != 3 || (format != GL_RGB && format != GL_RGB_INTEGER && format != GL_BGR)) return 0;
+    for (int x = 0; x < width; ++x) {
+        out[4 * x] = in[3 * x + first];
+        out[4 * x + 1] = in[3 * x + 1];
+        out[4 * x + 2] = in[3 * x + 2 - first];
+        out[4 * x + 3] = 255;
+    }
+    return 1;
+}
+
 static int convert_row(MTLPixelFormat dst, uint8_t *out, const uint8_t *in, int width, GLenum format, GLenum type)
 {
     if (format == 0x85B9 /* GL_YCBCR_422_APPLE */) {
@@ -1560,6 +1587,7 @@ static int convert_row(MTLPixelFormat dst, uint8_t *out, const uint8_t *in, int 
     if (dst == MTLPixelFormatRGBA8Unorm || dst == MTLPixelFormatRGBA8Unorm_sRGB || dst == MTLPixelFormatBGRA8Unorm ||
         dst == MTLPixelFormatRGBA8Snorm || dst == MTLPixelFormatRGBA8Uint || dst == MTLPixelFormatRGBA8Sint) {
         int bgra_out = dst == MTLPixelFormatBGRA8Unorm;
+        if ((type == GL_UNSIGNED_BYTE || type == GL_UNSIGNED_INT_8_8_8_8_REV) && convert_bytes(out, in, width, format, sz, bgra_out)) return 1;
         for (int x = 0; x < width; ++x) {
             const uint8_t *p = in + x * sz;
             uint8_t r = 0, g = 0, b = 0, a = 255;
