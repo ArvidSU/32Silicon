@@ -161,7 +161,12 @@ static CAMetalLayer *take_layer(void)
 @end
 #endif
 
-@interface S32FullScreenWindow : NSWindow
+struct cwindow *carbon_window_for_ns(NSWindow *ns);
+
+@interface S32FullScreenWindow : NSWindow {
+@public
+    NSInteger behind; /* the program's key window: a real full screen context leaves it the keyboard */
+}
 @end
 
 @implementation S32FullScreenWindow
@@ -172,6 +177,18 @@ static CAMetalLayer *take_layer(void)
 - (BOOL)canBecomeMainWindow
 {
     return YES;
+}
+- (void)sendEvent:(NSEvent *)event
+{
+    NSEventType type = [event type];
+    if (type == NSEventTypeKeyDown || type == NSEventTypeKeyUp || type == NSEventTypeFlagsChanged) {
+        NSWindow *window = behind > 0 ? [NSApp windowWithWindowNumber:behind] : nil;
+        if (window && window != self && [window isVisible] && !carbon_window_for_ns(window)) {
+            [window sendEvent:event];
+            return;
+        }
+    }
+    [super sendEvent:event];
 }
 @end
 
@@ -1024,16 +1041,17 @@ static void layout_fullscreen(struct cgl_ctx *ctx)
     run_on_main(^{
         if (!ctx->window) {
             NSScreen *screen = [NSScreen mainScreen];
-            NSWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
-                                                                      styleMask:NSWindowStyleMaskBorderless
-                                                                        backing:NSBackingStoreBuffered
-                                                                          defer:NO];
+            S32FullScreenWindow *window = [[S32FullScreenWindow alloc] initWithContentRect:[screen frame]
+                                                                                 styleMask:NSWindowStyleMaskBorderless
+                                                                                   backing:NSBackingStoreBuffered
+                                                                                     defer:NO];
             [window setBackgroundColor:[NSColor blackColor]];
             [window setOpaque:YES];
             [window setLevel:NSMainMenuWindowLevel + 1];
             [window setHidesOnDeactivate:YES];
             [window setReleasedWhenClosed:NO];
             [window setAcceptsMouseMovedEvents:YES];
+            window->behind = [[NSApp keyWindow] windowNumber];
             ctx->window = window;
         }
         [ctx->window makeKeyAndOrderFront:nil];
