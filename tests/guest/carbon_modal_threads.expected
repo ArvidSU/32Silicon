@@ -1,0 +1,13 @@
+quit from the main thread 1 0
+modal loop ended 0
+quit from the second thread's handler 1 0
+modal loop ended 0
+window disposed
+modal loop ended 0
+quit of the outer window 0
+quit from the main thread 1 0
+inner loop ended 0
+outer loop ended 0
+still waiting, at rest 1
+application loop of the second thread ended
+polls while the main thread is busy 400000, little memory 1

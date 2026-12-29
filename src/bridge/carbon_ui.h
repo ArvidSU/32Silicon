@@ -425,6 +425,7 @@ void carbon_queue_remove_event(uint32_t event, int note);
 int carbon_queue_cancel(int remove);
 void carbon_pump(double wait);
 void carbon_wake_main(void);
+void carbon_modal_window_gone(uint32_t window);
 int carbon_windows_need_present(void);
 int s32_cooperative_thread(void);
 uint32_t carbon_current_event(void);

@@ -97,17 +97,23 @@ struct evloop {
     uint32_t *events;
     int count, capacity;
     int quit, depth, unused;
+    int app_loops, app_quit;
     CFRunLoopRef run_loop;
     CFRunLoopSourceRef wake;
     struct evloop *next;
 };
 
+struct modal_loop {
+    uint32_t window;
+    int quit;
+    struct evloop *loop;
+    struct modal_loop *next;
+};
+
 static struct evloop main_events;
 static __thread struct evloop *thread_events;
 static pthread_mutex_t events_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
-static int app_loop_quit, modal_quit;
-static int app_loop_depth;
-static uint32_t modal_window;
+static struct modal_loop *modal_loops;
 static int coalescing = 1;
 static uint32_t current_user_event;
 static struct carbon_input input;
@@ -266,7 +272,7 @@ static struct evloop *this_evloop(void)
         l->next = main_events.next;
         main_events.next = l;
     }
-    l->unused = l->quit = l->depth = 0;
+    l->unused = l->quit = l->depth = l->app_loops = 0;
     l->run_loop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
     CFRunLoopSourceContext context = {.perform = nothing_to_do};
     l->wake = CFRunLoopSourceCreate(NULL, 0, &context);
@@ -1269,6 +1275,19 @@ static void send_app_quit(void)
     carbon_event_release(event);
 }
 
+static void quit_app_loops(void)
+{
+    pthread_mutex_lock(&events_lock);
+    for (struct evloop *l = main_events.next; l; l = l->next) {
+        if (l->unused || !l->app_loops) continue;
+        l->app_quit = 1;
+        evloop_wake(l);
+    }
+    pthread_mutex_unlock(&events_lock);
+    main_events.app_quit = 1;
+    evloop_wake(&main_events);
+}
+
 void carbon_request_quit(void)
 {
     if (ae_find(kCoreEventClass, kAEQuitApplication)) ae_process(kCoreEventClass, kAEQuitApplication, kAEDirectCall);
@@ -1357,8 +1376,7 @@ static int32_t application_builtin(uint32_t target, uint32_t event, void *data)
         }
     }
     if (app_standard && e->cls == kEventClassApplication && e->kind == kEventAppQuit) {
-        app_loop_quit = 1;
-        carbon_wake_main();
+        quit_app_loops();
         return noErr;
     }
     if (app_standard && e->cls == kEventClassAppleEvent && e->kind == kEventAppleEvent)
@@ -1853,17 +1871,23 @@ static void evloop_wait(struct evloop *l, double wait)
 
 static void present_from_main(void)
 {
-    if (carbon_windows_need_present()) s32_main_later(^{ carbon_present_dirty(); });
+    static int waiting;
+    if (__atomic_load_n(&waiting, __ATOMIC_ACQUIRE) || !carbon_windows_need_present()) return;
+    if (__atomic_exchange_n(&waiting, 1, __ATOMIC_ACQ_REL)) return;
+    s32_main_later(^{
+        __atomic_store_n(&waiting, 0, __ATOMIC_SEQ_CST);
+        carbon_present_dirty();
+    });
 }
 
 /* Every thread has an event loop and a queue. Windows, menus and input belong to the main one. */
-static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out)
+static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
     double deadline = timeout < 0 ? INFINITY : now_seconds() + timeout;
     present_from_main();
     for (int waited = 0;; waited = 1) {
         if ((*out = find_matching(l, count, list, pull))) return noErr;
-        if (l->quit) return eventLoopQuitErr;
+        if (l->quit || (quit && *quit)) return eventLoopQuitErr;
         double remaining = deadline - now_seconds();
         if (remaining <= 0 && waited) return eventLoopTimedOutErr;
         evloop_wait(l, remaining);
@@ -1873,7 +1897,7 @@ static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, dou
 static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
     struct evloop *l = this_evloop();
-    if (l != &main_events) return receive_here(l, count, list, timeout, pull, out);
+    if (l != &main_events) return receive_here(l, count, list, timeout, pull, out, quit);
     double deadline = timeout < 0 ? INFINITY : now_seconds() + timeout;
     tell_active();
     for (;;) {
@@ -1908,7 +1932,8 @@ static void dispatch_and_release(uint32_t event)
 {
     carbon_send(event, ensure_dispatcher(), 0);
     carbon_event_release(event);
-    carbon_present_dirty();
+    if (this_evloop() == &main_events) carbon_present_dirty();
+    else present_from_main();
 }
 
 BRIDGE(b_ReceiveNextEvent)
@@ -1924,18 +1949,19 @@ BRIDGE(b_RunApplicationEventLoop)
 {
     carbon_ui_ensure_app();
     ensure_dispatcher();
-    app_loop_quit = 0;
-    ++app_loop_depth;
+    struct evloop *l = this_evloop();
+    l->app_quit = 0;
+    ++l->app_loops;
     ++app_standard;
-    while (!app_loop_quit) {
+    while (!l->app_quit) {
         uint32_t event = 0;
-        int32_t status = receive(0, 0, -1, 1, &event, &app_loop_quit);
+        int32_t status = receive(0, 0, -1, 1, &event, &l->app_quit);
         if (status == noErr) dispatch_and_release(event);
-        else if (status == eventLoopQuitErr) main_events.quit = 0;
+        else if (status == eventLoopQuitErr) l->quit = 0;
     }
     --app_standard;
-    --app_loop_depth;
-    app_loop_quit = 0;
+    --l->app_loops;
+    l->app_quit = 0;
 }
 
 BRIDGE(b_QuitApplicationEventLoop)
@@ -1990,28 +2016,60 @@ BRIDGE(b_RunAppModalLoopForWindow)
         return;
     }
     ensure_dispatcher();
-    uint32_t outer = modal_window;
-    modal_window = A(c, 0);
-    int began = carbon_begin_app_modal(modal_window) == noErr;
-    modal_quit = 0;
-    while (!modal_quit) {
+    struct evloop *l = this_evloop();
+    struct modal_loop *m = calloc(1, sizeof(*m)), **at;
+    m->window = A(c, 0);
+    m->loop = l;
+    int began = carbon_begin_app_modal(m->window) == noErr;
+    pthread_mutex_lock(&events_lock);
+    m->next = modal_loops;
+    modal_loops = m;
+    pthread_mutex_unlock(&events_lock);
+    while (!m->quit) {
         uint32_t event = 0;
-        int32_t status = receive(0, 0, -1, 1, &event, &modal_quit);
+        int32_t status = receive(0, 0, -1, 1, &event, &m->quit);
         if (status == noErr) dispatch_and_release(event);
-        else if (status == eventLoopQuitErr) main_events.quit = 0;
+        else if (status == eventLoopQuitErr) l->quit = 0;
         if (!carbon_window(A(c, 0))) break;
     }
     if (began && carbon_window(A(c, 0))) carbon_end_app_modal(A(c, 0));
-    modal_window = outer;
-    modal_quit = 0;
+    pthread_mutex_lock(&events_lock);
+    for (at = &modal_loops; *at != m;) at = &(*at)->next;
+    *at = m->next;
+    free(m);
+    /* a loop around this one that was told to end meanwhile: this one took the wakeup */
+    int more = l->quit || l->app_quit;
+    for (m = modal_loops; m; m = m->next) more |= m->loop == l && m->quit;
+    pthread_mutex_unlock(&events_lock);
+    if (more) evloop_wake(l);
     R32(c, noErr);
 }
 
 BRIDGE(b_QuitAppModalLoopForWindow)
 {
-    modal_quit = 1;
-    carbon_wake_main();
+    pthread_mutex_lock(&events_lock);
+    struct modal_loop *m = modal_loops;
+    while (m && m->window != A(c, 0)) m = m->next;
+    if (!m) m = modal_loops;
+    if (m) m->quit = 1;
+    struct evloop *l = m ? m->loop : NULL;
+    pthread_mutex_unlock(&events_lock);
+    if (l) evloop_wake(l);
     R32(c, noErr);
+}
+
+void carbon_modal_window_gone(uint32_t window)
+{
+    int of_main = 0;
+    pthread_mutex_lock(&events_lock);
+    for (struct modal_loop *m = modal_loops; m; m = m->next) {
+        if (m->window != window) continue;
+        m->quit = 1;
+        if (m->loop == &main_events) of_main = 1;
+        else evloop_wake(m->loop);
+    }
+    pthread_mutex_unlock(&events_lock);
+    if (of_main) carbon_wake_main();
 }
 
 static void name_main_events(void)
@@ -3206,6 +3264,7 @@ static void timer_fired(CFRunLoopTimerRef timer, void *info)
     }
     uint32_t args[2] = {t->ref, t->user};
     cpu_call(t->proc, args, 2);
+    if (this_evloop() != &main_events) present_from_main();
 }
 
 static CFAbsoluteTime fire_date(double delay)

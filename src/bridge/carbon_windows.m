@@ -1890,6 +1890,7 @@ static void window_teardown(struct hiobject *o)
     struct cwindow *next = activatable_after(w);
     carbon_queue_forget_window(ref, 0);
     w->disposed = 1;
+    carbon_modal_window_gone(ref);
     if (w->group) group_remove(w->group, w);
     w->group = NULL;
     unlink_window(w);
