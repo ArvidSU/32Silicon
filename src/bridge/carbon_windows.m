@@ -5450,7 +5450,8 @@ static uint64_t available_attributes(uint32_t window_class)
         utility = window_class == kUtilityWindowClass, movable_modal = window_class == kMovableModalWindowClass;
     if (doc || floating || utility || movable_modal) a |= ATTR(kHIWindowBitCloseBox) | kWindowFullZoomAttribute;
     if (doc) a |= ATTR(kHIWindowBitCollapseBox);
-    if (doc || movable_modal || floating || utility || window_class == kSheetWindowClass) a |= ATTR(kHIWindowBitResizable);
+    if (doc || movable_modal || floating || utility || window_class == kSheetWindowClass || window_class == kDrawerWindowClass)
+        a |= ATTR(kHIWindowBitResizable);
     if (floating || utility) a |= ATTR(kHIWindowBitSideTitlebar);
     if (doc) a |= ATTR(kHIWindowBitUnifiedTitleAndToolbar) | ATTR(kHIWindowBitInWindowMenu);
     if (doc || floating || utility) a |= ATTR(kHIWindowBitToolbarButton);
