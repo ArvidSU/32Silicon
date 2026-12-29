@@ -1421,7 +1421,8 @@ static const struct os_release *reported_release(void)
         uint32_t sdk, least = main_version_min(&sdk);
         int least_minor = least >> 16 == 10 ? (int)(least >> 8 & 0xff) : 0;
         int sdk_minor = sdk >> 16 == 10 ? (int)(sdk >> 8 & 0xff) : 0;
-        const char *path = loader_process.executable_path, *end = path ? strstr(path, "/Contents/MacOS/") : NULL;
+        const char *path = loader_process.executable_path, *end = NULL;
+        for (const char *found = path; found && (found = strstr(found, "/Contents/MacOS/")); ++found) end = found;
         if (end) {
             char bundle[PATH_MAX];
             int asked = 0, made_with = 0;

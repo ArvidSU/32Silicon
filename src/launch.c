@@ -199,7 +199,7 @@ int launch_script_prepared(const char *bundle)
 
 static int release_in(CFDictionaryRef info, CFStringRef key, const char *before)
 {
-    CFTypeRef value = CFDictionaryGetValue(info, key);
+    CFTypeRef value = info && CFGetTypeID(info) == CFDictionaryGetTypeID() ? CFDictionaryGetValue(info, key) : NULL;
     char text[64];
     size_t skip = strlen(before);
     if (!value || CFGetTypeID(value) != CFStringGetTypeID() ||
@@ -220,6 +220,7 @@ void launch_bundle_releases(const char *bundle, int *least, int *sdk)
         CFDictionaryRef info = url ? CFBundleCopyInfoDictionaryInDirectory(url) : NULL;
         if (url) CFRelease(url);
         if (!info) continue;
+        if (!*least) *least = release_in(CFDictionaryGetValue(info, CFSTR("LSMinimumSystemVersionByArchitecture")), CFSTR("i386"), "10.");
         if (!*least) *least = release_in(info, CFSTR("S32MinimumSystemVersion"), "10.");
         if (!*least) *least = release_in(info, CFSTR("LSMinimumSystemVersion"), "10.");
         if (!*sdk) *sdk = release_in(info, CFSTR("DTSDKName"), "macosx10.");
