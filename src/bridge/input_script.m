@@ -4,6 +4,7 @@
 #include <pthread.h>
 #include <objc/runtime.h>
 
+#include "hid_pads.h"
 #include "carbon_ui.h"
 #include "panels.h"
 #include "../log.h"
@@ -709,6 +710,12 @@ static void perform(const char *action, const char *argument)
         int delivered = s32_iohid_key(usage, 1);
         s32_debug("input script: hidkey 0x%x reached %d HID listener%s", usage, delivered, delivered == 1 ? "" : "s");
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 12), dispatch_get_main_queue(), ^{ s32_iohid_key(usage, 0); });
+    } else if (!strcmp(action, "pad")) {
+        char what[32];
+        const char *comma = strchr(argument, ',');
+        snprintf(what, sizeof(what), "%.*s", comma ? (int)(comma - argument) : (int)strlen(argument), argument);
+        int pressed = pads_test_press(what, comma ? atof(comma + 1) : 1.0 / 12);
+        s32_debug("input script: pad %s %s", argument, pressed ? "pressed" : "found no test pad or no such button");
     } else if (!strcmp(action, "type")) {
         type_text(argument);
     } else if (!strcmp(action, "press")) {

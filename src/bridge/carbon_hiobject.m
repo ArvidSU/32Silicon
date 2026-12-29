@@ -60,13 +60,15 @@ static int32_t object_builtin(uint32_t target, uint32_t event, void *data);
 @end
 
 uint32_t s32_guest_type_id_archive(const void *host);
+uint32_t pad_type_id(const void *object);
 
 uint32_t s32_guest_type_id(const void *host)
 {
     id object = (id)host;
     if (!host || cf_is_tagged(host)) return 0;
     if (object_getClass(object) && [object isKindOfClass:[S32HIObject class]]) return TYPE_ID_HIOBJECT;
-    return s32_guest_type_id_archive(host);
+    uint32_t pad = pad_type_id(host);
+    return pad ? pad : s32_guest_type_id_archive(host);
 }
 
 struct hiclass *hiclass_root(void)

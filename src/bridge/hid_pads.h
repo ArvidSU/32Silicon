@@ -1,0 +1,78 @@
+#ifndef S32_HID_PADS_H
+#define S32_HID_PADS_H
+
+#include "iokit.h"
+
+#include <CoreFoundation/CoreFoundation.h>
+#include <IOKit/hid/IOHIDLib.h>
+
+/* Game pads that the runtime itself presents to the program, beside the host's IOHID objects. */
+
+struct pad;
+
+struct pad_element {
+    const void *object;
+    struct pad *pad;
+    uint32_t cookie, type, collection, page, usage, report, offset, size, count, unit, flags;
+    int32_t logical_min, logical_max, physical_min, physical_max, unit_exponent;
+    int parent;
+    CFMutableDictionaryRef properties;
+};
+
+struct pad_client;
+enum pad_client_kind { PAD_MANAGER, PAD_DEVICE, PAD_QUEUE };
+enum pad_callback { PAD_FOUND, PAD_LOST, PAD_VALUE, PAD_REPORT, PAD_AVAILABLE, PAD_CALLBACKS };
+
+struct pad *pad_of(const void *object);
+struct pad_element *pad_element_of(const void *object);
+int pad_is_value(const void *object);
+struct pad_client *pad_queue_of(const void *object);
+uint32_t pad_type_id(const void *object);
+
+void pads_start(void);
+int pads_replace(IOHIDDeviceRef device);
+
+struct pad_client *pads_client(const void *owner, enum pad_client_kind kind, int create);
+void pads_client_match(struct pad_client *client, CFArrayRef dictionaries);
+void pads_client_match_values(struct pad_client *client, CFArrayRef dictionaries);
+void pads_client_callback(struct pad_client *client, enum pad_callback kind, struct iokit_target *target);
+void pads_client_buffer(struct pad_client *client, uint32_t buffer, CFIndex size);
+void pads_client_open(struct pad_client *client, int open);
+void pads_client_schedule(struct pad_client *client, CFRunLoopRef loop, CFStringRef mode, int on);
+CFSetRef pads_copy_devices(struct pad_client *client, CFSetRef host);
+
+const void *pad_object(struct pad *pad);
+CFTypeRef pad_property(struct pad *pad, CFStringRef key);
+void pad_set_property(struct pad *pad, CFStringRef key, CFTypeRef value);
+int pad_conforms(struct pad *pad, uint32_t page, uint32_t usage);
+CFArrayRef pad_copy_elements(struct pad *pad, CFDictionaryRef matching);
+IOReturn pad_get_report(struct pad *pad, uint32_t type, uint32_t report, uint8_t *bytes, CFIndex *length);
+const void *pad_copy_value(struct pad_element *element);
+const void *pad_element_parent(struct pad_element *element);
+CFArrayRef pad_element_children(struct pad_element *element);
+
+const void *pad_value_create(struct pad_element *element, uint64_t time, const uint8_t *bytes, CFIndex length);
+const void *pad_value_create_integer(struct pad_element *element, uint64_t time, int32_t integer);
+struct pad_element *pad_value_element(const void *value);
+uint64_t pad_value_time(const void *value);
+CFDataRef pad_value_bytes(const void *value);
+int32_t pad_value_integer(const void *value);
+double pad_value_scaled(const void *value, uint32_t scale);
+
+const void *pad_queue_create(struct pad *pad, CFIndex depth);
+struct pad *pad_queue_pad(struct pad_client *queue);
+CFIndex pad_queue_depth(struct pad_client *queue, CFIndex set);
+void pad_queue_element(struct pad_client *queue, struct pad_element *element, int add);
+int pad_queue_contains(struct pad_client *queue, struct pad_element *element);
+const void *pad_queue_copy_next(struct pad_client *queue, double timeout);
+
+int pads_test_press(const char *what, double seconds);
+int pads_test_report(uint32_t index, const uint8_t *bytes, CFIndex length);
+int pads_test_connect(uint32_t index, int connected);
+
+/* Made by iohid.c: calls the program. */
+void pads_call(struct iokit_target *target, enum pad_callback kind, const void *sender, const void *item);
+void pads_call_report(struct iokit_target *target, const void *sender, uint32_t report, uint32_t buffer, CFIndex size,
+                      const uint8_t *bytes, CFIndex length);
+
+#endif
