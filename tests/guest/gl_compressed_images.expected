@@ -1,4 +1,5 @@
 context 1
+formats 3: 83f0 83f2 83f3 eeeeeeee error 0
 one dimension error 500
 one dimension, generic error 500
 one dimension, not compressed error 500
