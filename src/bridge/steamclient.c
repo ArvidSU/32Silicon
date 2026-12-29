@@ -678,15 +678,7 @@ static const struct {
     {"Breakpad_SteamWriteMiniDumpUsingExceptionInfoWithBuildId", b_breakpad},
 };
 
-static void leave(void) { s32_exit(0); }
-
 static void keep_preferences(void) { CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication); }
-
-static void terminating(CFNotificationCenterRef center, void *observer, CFNotificationName name, const void *object, CFDictionaryRef info)
-{
-    (void)center; (void)observer; (void)name; (void)object; (void)info;
-    atexit(leave);
-}
 
 uint32_t s32_steamclient_open(const char *path)
 {
@@ -700,8 +692,6 @@ uint32_t s32_steamclient_open(const char *path)
             host_path = strdup(path);
             s32_leave_early();
             s32_at_exit(keep_preferences);
-            CFNotificationCenterAddObserver(CFNotificationCenterGetLocalCenter(), NULL, terminating, CFSTR("NSApplicationWillTerminateNotification"),
-                                            NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
             s32_debug("steamclient: bridging %s", path);
         }
     }

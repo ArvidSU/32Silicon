@@ -786,6 +786,8 @@ static void perform(const char *action, const char *argument)
         uint32_t code = (uint32_t)(uint8_t)argument[0] << 24 | (uint32_t)(uint8_t)argument[1] << 16 |
                         (uint32_t)(uint8_t)argument[2] << 8 | (uint8_t)argument[3];
         if (!carbon_menu_script_command(code)) carbon_post_focus_command(code);
+    } else if (!strcmp(action, "quit")) {
+        [NSApp performSelector:@selector(terminate:) withObject:nil afterDelay:0];
     } else {
         s32_warn("input script: unknown action %s", action);
     }

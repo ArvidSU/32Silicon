@@ -190,7 +190,7 @@ class Test:
         with open(folder + '.out', 'w+b') as out, open(folder + '.err', 'w+b') as err:
             process = subprocess.Popen((command or self.command) + [self.path], stdout=out, stderr=err,
                                        cwd=os.path.dirname(self.path), env=env)
-            limit = threading.Timer(60, lambda: (late.append(1), process.kill()))
+            limit = threading.Timer(20 if self.refused and not command else 60, lambda: (late.append(1), process.kill()))
             limit.start()
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)

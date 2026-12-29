@@ -64,9 +64,9 @@ static struct exit_handler *exit_handlers;
 static int exit_handler_count, exit_handler_room;
 static pthread_mutex_t exit_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 
-__attribute__((noreturn)) static void guest_exit(int status)
+static void end_program(const char *how, int status)
 {
-    s32_record_exit("exit", status);
+    s32_record_exit(how, status);
     s32_tlv_exit();
     pthread_mutex_lock(&exit_lock);
     while (exit_handler_count > 0) {
@@ -77,8 +77,22 @@ __attribute__((noreturn)) static void guest_exit(int status)
     loader_run_terminators();
     pthread_mutex_unlock(&exit_lock);
     bridge_report_unused();
+}
+
+__attribute__((noreturn)) static void guest_exit(int status)
+{
+    end_program("exit", status);
     s32_exit(status);
 }
+
+/* [NSApp terminate:] ends in the host's exit() */
+static void after_terminate(void)
+{
+    end_program("terminate", 0);
+    if (s32_leaves_early()) s32_exit(0);
+}
+
+void bridge_app_terminating(void) { atexit(after_terminate); }
 
 void bridge_guest_exit(int status)
 {

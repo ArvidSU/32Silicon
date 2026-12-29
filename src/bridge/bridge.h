@@ -152,6 +152,7 @@ int bridge_cancel_point_begin(void);
 void bridge_cancel_point_end(int enabled);
 int s32_thread_start(uint32_t (*run)(void *), void (*finished)(void *), void *opaque, uint32_t stack_size, pthread_t *out);
 void bridge_report_unused(void);
+void bridge_app_terminating(void);
 int bridge_imported(const char *name);
 void bridge_list(FILE *out);
 

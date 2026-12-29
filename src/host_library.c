@@ -6,6 +6,7 @@
 #include "bridge/longtail.h"
 #include "bridge/window.h"
 
+#include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -42,9 +43,17 @@ static void refuse_window_server(void)
     if (deny) deny(true);
 }
 
+static void terminating(CFNotificationCenterRef center, void *observer, CFNotificationName name, const void *object, CFDictionaryRef info)
+{
+    (void)center; (void)observer; (void)name; (void)object; (void)info;
+    bridge_app_terminating();
+}
+
 static void register_bridges(void)
 {
     refuse_window_server();
+    CFNotificationCenterAddObserver(CFNotificationCenterGetLocalCenter(), NULL, terminating, CFSTR("NSApplicationWillTerminateNotification"),
+                                    NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
     s32_input_script_init();
     bridge_generated_register();
     bridge_iokit_register();

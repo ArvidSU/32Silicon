@@ -58,6 +58,7 @@ void s32_at_exit(void (*work)(void)); /* our own atexit, which s32_exit runs in 
 /* Steam's library takes itself apart in exit() while its thread still works in it; with this, the process ends without
    the frameworks' own handlers. */
 void s32_leave_early(void);
+int s32_leaves_early(void);
 __attribute__((noreturn)) void s32_exit(int status);
 void *s32_symbol(const char *name);
 #define S32_SYMBOL(type, name) (*({ static type *at; if (!at) at = s32_symbol(name); at; }))

@@ -68,6 +68,7 @@ void s32_at_exit(void (*work)(void))
 }
 
 void s32_leave_early(void) { leave_early = 1; }
+int s32_leaves_early(void) { return leave_early; }
 
 void s32_exit(int status)
 {
