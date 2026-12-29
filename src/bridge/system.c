@@ -1421,6 +1421,15 @@ static const struct os_release *reported_release(void)
         uint32_t sdk, least = main_version_min(&sdk);
         int least_minor = least >> 16 == 10 ? (int)(least >> 8 & 0xff) : 0;
         int sdk_minor = sdk >> 16 == 10 ? (int)(sdk >> 8 & 0xff) : 0;
+        const char *path = loader_process.executable_path, *end = path ? strstr(path, "/Contents/MacOS/") : NULL;
+        if (end) {
+            char bundle[PATH_MAX];
+            int asked = 0, made_with = 0;
+            snprintf(bundle, sizeof(bundle), "%.*s", (int)(end - path), path);
+            s32_host_open()->bundle_releases(bundle, &asked, &made_with);
+            if (asked > least_minor) least_minor = asked;
+            if (!sdk_minor) sdk_minor = made_with;
+        }
         minor = least_minor > sdk_minor ? least_minor : sdk_minor;
     } else {
         return &os_releases[0];

@@ -1,0 +1,1 @@
+<key>LSMinimumSystemVersion</key><string>10.7.5</string>
