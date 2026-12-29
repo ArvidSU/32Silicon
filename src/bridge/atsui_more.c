@@ -2183,20 +2183,22 @@ static void put_glyph(uint32_t e, const struct glyph_record *g, double next)
     gw16(e + 26, (uint16_t)(int16_t)lround(next));
 }
 
-uint32_t atsu_changed_glyphs(uint32_t handle, uint32_t start, uint32_t count)
+/* The glyphs that a layout callback changed, placed from the line's start as p says; 0 when there are none */
+uint32_t atsu_changed_glyphs(uint32_t handle, uint32_t start, uint32_t count, struct placement *p)
 {
     struct layout *l = L(handle);
     uint32_t from, to;
     atsu_line_around(l, start, &from, &to);
     struct laid_line *line = lay_line(l, from, to);
-    if (!line || !line->changed) return 0;
+    CTLineRef unchanged = line && line->changed ? atsu_make_line(l, from, to - from, black4) : NULL;
+    if (!unchanged) return 0;
+    atsu_place(l, from, unchanged, p);
+    CFRelease(unchanged);
     uint32_t array = gcalloc(1, 8 + 28 * (size_t)(line->count + 1)), n = 0;
-    double left = laid_x(line, start);
     for (int k = 0; k < line->count; ++k) {
-        struct glyph_record g = line->glyphs[k];
-        if (g.offset < start || g.offset >= start + count) continue;
-        g.x -= left;
-        put_glyph(array + 8 + 28 * n++, &g, k + 1 < line->count ? line->glyphs[k + 1].x - left : line->width - left);
+        const struct glyph_record *g = &line->glyphs[k];
+        if (g->offset < start || g->offset >= start + count) continue;
+        put_glyph(array + 8 + 28 * n++, g, k + 1 < line->count ? g[1].x : line->width);
     }
     gw32(array, handle);
     gw32(array + 4, n);

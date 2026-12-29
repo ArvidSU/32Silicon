@@ -1,0 +1,14 @@
+as laid out
+  at the left: measured where drawn in a port 1, in a context 1
+  centred: measured where drawn in a port 1, in a context 1
+  turned: measured where drawn in a port 1, in a context 1
+  centred and turned: measured where drawn in a port 1, in a context 1
+  the end: measured where drawn in a port 1, in a context 1
+changed by a callback
+  at the left: measured where drawn in a port 1, in a context 1
+  centred: measured where drawn in a port 1, in a context 1
+  turned: measured where drawn in a port 1, in a context 1
+  centred and turned: measured where drawn in a port 1, in a context 1
+  the end: measured where drawn in a port 1, in a context 1
+  raised: measured where drawn in a port 1, in a context 1
+higher by 10
