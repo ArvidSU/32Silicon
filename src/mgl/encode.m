@@ -11,6 +11,7 @@
 #include "encode.h"
 #include "mgl.h"
 #include "../cpu/cpu.h"
+#include "../footprint.h"
 
 enum {
     OP_WRAP = 1,
@@ -703,7 +704,7 @@ struct mgl_exec *mgl_exec_create(id<MTLCommandQueue> queue)
 {
     struct mgl_exec *x = calloc(1, sizeof(*x));
     x->size = 16u << 20;
-    x->ring = mmap(NULL, x->size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    x->ring = mmap(NULL, x->size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, S32_VM(S32_VM_GL_COMMANDS), 0);
     if (x->ring == MAP_FAILED) {
         free(x);
         return NULL;

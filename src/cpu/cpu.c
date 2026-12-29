@@ -1,6 +1,7 @@
 #include "../record.h"
 #include "backend.h"
 #include "../bridge/bridge.h"
+#include "../footprint.h"
 #include "../gmem.h"
 #include "../loader/loader.h"
 #include "../log.h"
@@ -103,6 +104,7 @@ static struct gthread *attach_with_stack(uint32_t stack_size)
     stack_size = (stack_size + 0xffff) & ~0xffffu;
     uint32_t region = gmem_map_top_down(stack_size + 0x10000, GMEM_STACK_TOP, GPROT_RW);
     if (!region) s32_fatal("out of guest address space for a thread stack");
+    gmem_note(region, stack_size + 0x10000, GKIND_STACK);
     gmem_protect(region, 0x10000, GPROT_NONE);
     t->stack_low = region + 0x10000;
     t->stack_high = region + 0x10000 + stack_size;

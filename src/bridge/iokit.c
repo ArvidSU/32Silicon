@@ -2,6 +2,7 @@
 #include "handles.h"
 #include "iokit.h"
 #include "window.h"
+#include "../footprint.h"
 #include "../log.h"
 
 #include <CoreFoundation/CoreFoundation.h>
@@ -77,7 +78,7 @@ uint32_t iokit_alias(uint64_t host, uint64_t size, uint32_t want, int fixed, int
 void iokit_alias_release(uint32_t start, uint32_t span)
 {
     if (!start || !span) return;
-    mmap(g2h(start), span, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+    mmap(g2h(start), span, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
     gmem_forget(start, span);
 }
 

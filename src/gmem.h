@@ -64,6 +64,7 @@ static inline int h_in_guest(const void *pointer)
 uint32_t gmem_map(uint32_t address, uint32_t size, int prot, int fixed);
 uint32_t gmem_map_top_down(uint32_t size, uint32_t below, int prot);
 int gmem_unmap(uint32_t address, uint32_t size);
+void gmem_retag(uint32_t address, uint32_t size, int tag);
 uint32_t gmem_reserve(uint32_t address, uint32_t size, uint32_t align, int prot, int fixed);
 void gmem_forget(uint32_t address, uint32_t size);
 /* keeps those pages out of use for as long as anything else is mapped on their host page */

@@ -5,6 +5,7 @@
 #include "../cpu/backend.h"
 #include "../host.h"
 #include "../log.h"
+#include "../footprint.h"
 
 #include <math.h>
 #include <stddef.h>
@@ -4221,7 +4222,7 @@ static uint8_t *arena_take(void)
         uint8_t *spare = __atomic_exchange_n(&spare_arenas[k], NULL, __ATOMIC_ACQUIRE);
         if (spare) return spare;
     }
-    void *arena = mmap(NULL, ARENA_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    void *arena = mmap(NULL, ARENA_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, S32_VM(S32_VM_MICRO_OPS), 0);
     return arena == MAP_FAILED ? NULL : arena;
 }
 
@@ -4233,6 +4234,12 @@ static void arena_give(struct ithread *t)
     }
     munmap(t->arena, ARENA_SIZE);
 }
+
+#if S32_JIT
+#include "report.h"
+#else
+static void reported_thread(struct ithread *t, int added) {}
+#endif
 
 static void ithread_destroy(struct ithread *t)
 {
@@ -4267,6 +4274,7 @@ static int interp_thread_init(struct gthread *g)
     t->owner = g;
     g->backend = t;
     current = t;
+    reported_thread(t, 1);
     sampler_register(pthread_self(), 1);
     return 0;
 }
@@ -4277,6 +4285,7 @@ static void interp_thread_free(struct gthread *g)
     if (!t) return;
     sampler_register(pthread_self(), 0);
     if (current == t) current = NULL;
+    reported_thread(t, 0);
     ithread_destroy(t);
     g->backend = NULL;
 }

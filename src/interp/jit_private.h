@@ -426,7 +426,7 @@ static void pv_function(uint32_t entry)
     if (!jit_private || !jit_order || pv_at(entry) || !pv_entry(entry)) return;
     pthread_mutex_lock(&pv_lock);
     if (!pv_pages) {
-        void *table = mmap(NULL, sizeof(*pv_pages) << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        void *table = mmap(NULL, sizeof(*pv_pages) << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, S32_VM(S32_VM_TRANSLATOR_TABLES), 0);
         if (table != MAP_FAILED) __atomic_store_n(&pv_pages, table, __ATOMIC_RELEASE);
     }
     struct pv_scan *s = pv_pages && !pv_at(entry) ? calloc(1, sizeof(*s)) : NULL;

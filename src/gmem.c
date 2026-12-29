@@ -1,5 +1,6 @@
 #include "gmem.h"
 #include "log.h"
+#include "footprint.h"
 
 #include <errno.h>
 #include <os/lock.h>
@@ -185,7 +186,7 @@ int gmem_init(void)
 #endif
     size_t size = GMEM_GUARD_BELOW + (size_t)guest_window() + GMEM_GUARD_ABOVE;
     /* 4 GB aligned, so the low half of a host pointer into the window is the guest address */
-    uint8_t *window = mmap(NULL, size + (size_t)guest_window(), PROT_NONE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    uint8_t *window = mmap(NULL, size + (size_t)guest_window(), PROT_NONE, MAP_ANON | MAP_PRIVATE, S32_VM(S32_VM_GUEST), 0);
     if (window == MAP_FAILED) {
         s32_log_errno("gmem: reserve 4 GiB guest window");
         return -1;
@@ -363,7 +364,7 @@ static int host_commit(uint32_t address, uint32_t size, int prot)
     if (identity_mode) {
         void *target = (void *)(uintptr_t)address;
         void *result = mmap(target, size, host_prot(prot),
-                            MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+                            MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
         return result == target ? 0 : -1;
     }
     uintptr_t start = (uintptr_t)g2h(address) & ~(uintptr_t)(host_page - 1);
@@ -381,14 +382,14 @@ static void host_blank_run(uint32_t first, uint32_t end)
 {
     if (first >= end) return;
     void *target = (void *)((uintptr_t)gmem_base + (uint64_t)first * host_page);
-    mmap(target, (size_t)(end - first) * host_page, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+    mmap(target, (size_t)(end - first) * host_page, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
 }
 
 static void host_release(uint32_t address, uint32_t size)
 {
     if (identity_mode) {
         mmap((void *)(uintptr_t)address, size, PROT_NONE,
-             MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
+             MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(S32_VM_GUEST), 0);
         return;
     }
     uint32_t first = (address >> 12) / guest_per_host();
@@ -489,8 +490,18 @@ static uint32_t map_locked(uint32_t address, uint32_t size, int prot)
     if (address < GMEM_LOW) open_low_locked();
     if (host_commit(address, size, prot) != 0) return 0;
     memset(pages + (address >> 12), PAGE_MAPPED | (prot & 7), size >> 12);
+    if (gmem_kinds) gmem_note(address, size, GKIND_OTHER);
     if (gmem_enforced && !(prot & GPROT_W)) enforce_locked(address, size);
     return address;
+}
+
+/* for fresh, writable memory that nobody uses yet */
+void gmem_retag(uint32_t address, uint32_t size, int tag)
+{
+    uintptr_t from = ((uintptr_t)g2h(address) + host_page - 1) & ~(uintptr_t)(host_page - 1);
+    uintptr_t to = ((uintptr_t)g2h(address) + size) & ~(uintptr_t)(host_page - 1);
+    int prot = identity_mode ? host_prot(GPROT_RW) : PROT_READ | PROT_WRITE;
+    if (from < to) mmap((void *)from, to - from, prot, MAP_ANON | MAP_PRIVATE | MAP_FIXED, S32_VM(tag), 0);
 }
 
 static void drop_spare(uint32_t host)
@@ -659,6 +670,7 @@ uint32_t gmem_reserve(uint32_t address, uint32_t size, uint32_t align, int prot,
         } while (!result && release_all_parked_locked());
     }
     if (result) memset(pages + (result >> 12), PAGE_MAPPED | (prot & 7), size >> 12);
+    if (result && gmem_kinds) gmem_note(result, size, GKIND_OTHER);
     os_unfair_lock_unlock(&map_lock);
     if (result && !fixed && gmem_code_hook) gmem_code_hook(result, size, 0);
     return result;
@@ -828,11 +840,85 @@ static struct heap_large_header *large_header(struct heap_header *header)
     return (struct heap_large_header *)((uint8_t *)header - offsetof(struct heap_large_header, header));
 }
 
+static uint32_t heap_arenas[1024];
+static unsigned heap_arena_count;
+
+static void heap_arena_added(uint32_t arena)
+{
+    if (!gmem_kinds) return;
+    gmem_note(arena, HEAP_ARENA, GKIND_HEAP);
+    if (heap_arena_count < 1024) heap_arenas[heap_arena_count++] = arena;
+}
+
+/* how much of the arenas lies in whole host pages without a live block */
+void gheap_report(FILE *f)
+{
+    static uint64_t live[HEAP_CLASSES], asked[HEAP_CLASSES], dead[HEAP_CLASSES];
+    static uint32_t capacities[HEAP_CLASSES];
+    uint64_t live_bytes = 0, dead_bytes = 0, headers = 0, wasted = 0, whole = 0, whole_block = 0, tail = 0;
+    memset(live, 0, sizeof(live));
+    memset(asked, 0, sizeof(asked));
+    memset(dead, 0, sizeof(dead));
+    take_heap_lock();
+    for (unsigned k = 0; k < heap_arena_count; ++k) {
+        uint32_t at = heap_arenas[k], end = at + HEAP_ARENA, gap = at;
+        int current_arena = heap_limit == end;
+        if (current_arena) {
+            tail += end - heap_cursor;
+            end = heap_cursor;
+        }
+        uint32_t mask = (uint32_t)host_page - 1;
+        while (at + HEAP_HEADER < end) {
+            const struct heap_header *h = g2h(at);
+            if (h->magic != HEAP_LIVE && h->magic != HEAP_FREE) break;
+            uint32_t capacity, next;
+            unsigned cls = heap_class(h->capacity, &capacity);
+            next = at + HEAP_HEADER + capacity;
+            capacities[cls] = capacity;
+            headers += HEAP_HEADER;
+            if (h->magic == HEAP_LIVE) {
+                ++live[cls];
+                asked[cls] += h->requested;
+                live_bytes += capacity;
+                wasted += capacity - h->requested;
+                uint32_t from = (gap + mask) & ~mask, to = at & ~mask;
+                if (to > from) whole += to - from;
+                gap = next;
+            } else {
+                ++dead[cls];
+                dead_bytes += capacity;
+                uint32_t from = (at + HEAP_HEADER + 4 + mask) & ~mask, to = next & ~mask;
+                if (to > from) whole_block += to - from;
+            }
+            at = next;
+        }
+        uint32_t from = (gap + mask) & ~mask, to = at & ~mask;
+        if (to > from) whole += to - from;
+    }
+    unsigned arenas = heap_arena_count;
+    os_unfair_lock_unlock(&heap_lock);
+    os_unfair_lock_lock(&map_lock);
+    struct heap_tally large = heap_large;
+    uint32_t parked = heap_parked_bytes;
+    os_unfair_lock_unlock(&map_lock);
+    const double mb = 1 << 20;
+    fprintf(f, "[memory] guest heap: %u arenas of 4 MB, live %.1f MB (%.1f not asked for), free %.1f, headers %.1f, never used %.1f\n", arenas,
+            live_bytes / mb, wasted / mb, dead_bytes / mb, headers / mb, tail / mb);
+    fprintf(f, "[memory]   whole free host pages: %.1f MB, inside single free blocks %.1f MB\n", whole / mb, whole_block / mb);
+    fprintf(f, "[memory]   large: %llu blocks, %.1f MB, parked %.1f MB\n", large.blocks, large.reserved / mb, parked / mb);
+    for (unsigned k = 0; k < HEAP_CLASSES; ++k)
+        if ((live[k] + dead[k]) * (uint64_t)capacities[k] >= 1 << 20)
+            fprintf(f, "[memory]   blocks of %6u: %8llu live %7.1f MB (asked for %7.1f), %8llu free %7.1f MB\n", capacities[k], live[k],
+                    live[k] * capacities[k] / mb, asked[k] / mb, dead[k], dead[k] * capacities[k] / mb);
+}
+
 static uint32_t heap_carve_locked(uint32_t total)
 {
     if (heap_cursor + total > heap_limit || heap_cursor == 0) {
         uint32_t arena = gmem_map(0, HEAP_ARENA, GPROT_RW, 0);
         if (!arena) return 0;
+        gmem_retag(arena, HEAP_ARENA, S32_VM_GUEST_HEAP);
+        heap_arena_added(arena);
         heap_small.reserved += HEAP_ARENA;
         heap_cursor = arena;
         heap_limit = arena + HEAP_ARENA;
@@ -950,6 +1036,7 @@ static uint32_t heap_alloc(size_t size, size_t alignment, enum heap_content cont
     if (!reused) {
         region = gmem_map(0, whole, GPROT_RW, 0);
         if (!region) return 0;
+        if (gmem_kinds) gmem_note(region, whole, GKIND_LARGE);
         os_unfair_lock_lock(&map_lock);
         heap_large.reserved += whole;
         heap_count_locked(&heap_large, good);
