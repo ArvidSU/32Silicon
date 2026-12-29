@@ -111,7 +111,7 @@ Movies with Sorenson Video 1 and 3 pictures and QDesign Music 1 and 2 sound are 
 
 Mac OS X 10.4 to 10.6 had Python 2.3 as `Python.framework/Versions/2.3`, and some games run their scripts with it. `tools/build_runtime.py` builds Python 2.3.5 from python.org's source for i386 as `Python2.3`, beside the guest libraries, with the standard library as `python23.zip`. The configuration is in `runtime/python`. The loader gives it to programs that ask for version 2.3 of the framework or `/usr/lib/libpython2.3.dylib`, and to no others. It exports everything that the 10.6 SDK lists for this library.
 
-Later systems had 2.5, 2.6 and 2.7, and the last ones for 32-bit programs had 2.7 alone, with links from 2.5, 2.6 and `Current` to it. So a program that asks for any of these, by the framework or by `/usr/lib/libpython2.x.dylib`, gets Python 2.7.18, built the same way as `Python2.7` with `python27.zip`; its configuration is in `runtime/python27`.
+Later systems had 2.5, 2.6 and 2.7, and the last ones for 32-bit programs had 2.7 alone, with links from 2.5, 2.6 and `Current` to it. So a program that asks for any of these, by the framework or by `/usr/lib/libpython2.x.dylib`, gets Python 2.7.18, built the same way as `Python2.7` with `python27.zip`; its configuration is in `runtime/python27`. It lacks some names that the 10.6 SDK lists for 2.5 and 2.6: those for QuickTime objects, such as `MovieObj_New`, and a few that Python itself had dropped or made macros by 2.7, such as `PyOS_GetLastModificationTime`.
 
 What is different from a Mac in 2.3:
 

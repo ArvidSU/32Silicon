@@ -10,8 +10,8 @@ The [MIT License](LICENSE.md) covers everything in this repository except the tw
 | [glslang](https://github.com/KhronosGroup/glslang) | vulkan-sdk-1.4.357.0 | Reading OpenGL shaders | BSD 3-Clause, BSD 2-Clause, MIT, Apache 2.0 and others, see its `LICENSE.txt` |
 | [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | vulkan-sdk-1.4.357.0 | Writing Metal shaders | Apache 2.0 |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg) | n9.1 | Sorenson Video and QDesign Music | LGPL 2.1 or later |
-| [Python](https://www.python.org/downloads/release/python-235/) | 2.3.5 | The Python 2.3 of Mac OS X, for 32-bit programs with scripts | Python Software Foundation License; some parts have open licences of their own |
-| [Python](https://www.python.org/downloads/release/python-2718/) | 2.7.18 | The Python 2.5 to 2.7 of Mac OS X, for 32-bit programs with scripts | Python Software Foundation License; some parts have open licences of their own |
+| [Python](https://www.python.org/downloads/release/python-235/) | 2.3.5 | The Python 2.3 of Mac OS X, for 32-bit programs with scripts | Python Software Foundation License; some parts have other open licences |
+| [Python](https://www.python.org/downloads/release/python-2718/) | 2.7.18 | The Python 2.5 to 2.7 of Mac OS X, for 32-bit programs with scripts | Python Software Foundation License; some parts have other open licences |
 | [OpenSSL](https://github.com/openssl/openssl) | 0.9.7m and 0.9.8zh | The libcrypto and libssl of Mac OS X, for 32-bit programs | OpenSSL License and SSLeay License |
 
 This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/). This product includes cryptographic software written by Eric Young (eay@cryptsoft.com). This product includes software written by Tim Hudson (tjh@cryptsoft.com).
