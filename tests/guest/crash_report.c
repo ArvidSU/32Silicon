@@ -6,7 +6,11 @@
 #include <string.h>
 #include <unistd.h>
 
-void *reads_nothing(void *argument) { return *(void **)argument; }
+void *reads_nothing(void *argument)
+{
+    usleep(200000);
+    return *(void **)argument;
+}
 
 void __attribute__((noinline)) starts_a_thread(void)
 {
