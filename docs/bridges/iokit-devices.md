@@ -6,6 +6,7 @@ These are the 186 host-exported functions the generator left out because they op
 |---|---|
 | `src/bridge/iokit.c` | shared helpers (`iokit.h`), `kIOMasterPortDefault`, `IOServiceClose` |
 | `src/bridge/iohid.c` | `IOHIDManager…`, `IOHIDDevice…`, `IOHIDElement…`, `IOHIDValue…`, `IOHIDQueue…`, `IOHIDTransaction…` |
+| `src/bridge/hid_pads.m` | newer game pads, shown as one that programs know |
 | `src/bridge/forcefeedback.c` | `FF…` |
 | `src/bridge/iokit_more.c` | `IOServiceOpen`, `IOConnect…`, notifications and messages, power, `IOCatalogue…`, the obsolete i386-only calls, `DADiskMountWithArguments` |
 | `src/bridge/iohidsystem.c` | the event system's settings: `NXOpenEventStatus`, `IOHIDGetAccelerationWithKey`, `IOHIDGetParameter`, `NXClickTime` … |
@@ -44,6 +45,26 @@ A real app opens devices: the bridges forward `IOHIDManagerOpen`, `IOHIDDeviceOp
 - **`IOHIDDeviceGetReportWithCallback` with a NULL callback** calls `IOHIDDeviceGetReport`: the 10.6 header allows NULL there, the host header declares the callback non-null. The timeout is lost in that case.
 - **`IOHIDValueGetBytePtr`.** A value made with `IOHIDValueCreateWithBytesNoCopy` over guest memory returns the guest's own pointer. Otherwise the bytes are copied into guest memory once per value with `cf_guest_copy`, which frees the copy when the value dies.
 - **Run loops.** `…ScheduleWithRunLoop`/`…UnscheduleFromRunLoop` pass the host run loop and mode. `IOHIDTransactionScheduleWithRunLoop` is deprecated on the host but still forwarded.
+
+### Game pads
+
+Programs of that time know game pads by vendor and product, from tables that end around 2014. Feral's games are an example: their launcher reads a property list per pad (`InputDevices`), and a pad without one is attached and named, but every value it sends is dropped. Newer pads worked in them no better on a real Mac.
+
+`src/bridge/hid_pads.m` therefore shows newer pads to every program as the wired Xbox 360 controller of the 360Controller driver, which was how Macs had an Xbox pad then: vendor `0x045e`, product `0x028e`, "©Microsoft Corporation", "Controller", no version number, the driver's elements (sticks from -32768 to 32767 with up and left negative, triggers from 0 to 255, 15 buttons) and its 20-byte reports.
+
+| Pad | Vendor and product |
+|---|---|
+| Xbox Wireless Controller and Elite Series 2 over Bluetooth | `045e`: `02e0`, `02fd`, `0b05`, `0b0c`, `0b13`, `0b20`, `0b21`, `0b22` |
+| DualShock 4 (second version) and its USB adapter, DualSense, DualSense Edge | `054c`: `09cc`, `0ba0`, `0ce6`, `0df2` |
+
+- Every other device goes to the program as it is.
+- The host's device is left out of the program's managers while the translated pad is there. The I/O Registry still shows it, `IOHIDDeviceGetService` returns 0 for the translated pad, and output reports, values set by the program and transactions are refused (`kIOReturnUnsupported`), so there is no rumble.
+- The runtime opens the pad itself and reads its raw reports on a separate thread, using the pad's report descriptor. Sony's pads change to a longer report over Bluetooth once a host asks for it (`0x31`, or `0x11` for the DualShock 4). The descriptor calls that vendor data, so its layout is written out in `decode_full`.
+- Values wait in a queue of each manager, device or `IOHIDQueue` until its run loop runs. A program that does not look for long loses steps in between, never the last state of a button.
+- Buttons without a counterpart, such as Share and the touchpad, do nothing.
+- `S32_PADS=real` turns all of this off. In a headless run no connected pad is opened or translated.
+
+No pad was connected when this was written: the layouts come from published descriptors, and the tests use pads made of them (`S32_TEST_PADS`).
 
 ## Event system settings
 
@@ -94,13 +115,15 @@ Outputs are left unchanged and the host is not called.
 
 ## Tests
 
-`tests/guest/iokit_hid.c`, `iokit_ff.c`, `iokit_connect.c` and `iokit_surface.c`. Forwarded results come from the same calls made natively (the non-i386 parts of `iokit_connect.c` and `iokit_surface.c` compile and run natively unchanged). No test opens a device, mounts, or changes a setting: HID managers match no device, IOKit connections are `MACH_PORT_NULL`, and FF calls use a NULL device or no service.
+`tests/guest/iokit_hid.c`, `hid_pad_translated.c`, `hid_pad_real.c`, `iokit_ff.c`, `iokit_connect.c` and `iokit_surface.c`. Forwarded results come from the same calls made natively (the non-i386 parts of `iokit_connect.c` and `iokit_surface.c` compile and run natively unchanged). No test opens a device, mounts, or changes a setting: HID managers match no device, IOKit connections are `MACH_PORT_NULL`, and FF calls use a NULL device or no service.
 
-Three runtime-private test entry points call the trampolines with host-made arguments, since no host call reaches them without a device:
+Runtime-private test entry points call the trampolines with host-made arguments, or stand in for a device, since no host call reaches them without one:
 
 | Entry point | Exercises |
 |---|---|
 | `s32_iohid_test_callback(kind, fn, ctx, sender, item, result, report, length)` | the five HID trampolines; kind 4 passes the guest's report buffer, kind 5 a host copy |
+| `s32_iohid_test_report(pad, report, length)` | a raw report from a test pad (`S32_TEST_PADS`) |
+| `s32_iohid_test_connect(pad, connected)` | a test pad disconnected or connected again |
 | `s32_ff_test_convert(kind, structure, text, size)` | `FFEFFECT` in and out (kind 1 as a custom force) and `FFEFFESCAPE` (kind 2), describing the host structure |
 | `s32_iokit_test_callout(kind, fn, ctx, a, b, c)` | the async reference rewrite and its `IOAsyncCallback` trampoline, the interest trampoline, and the DiskArbitration mount trampoline |
 
