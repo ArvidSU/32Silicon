@@ -971,6 +971,15 @@ int s32_cgl_is_fullscreen_window(NSWindow *window)
     return [window isKindOfClass:[S32FullScreenWindow class]];
 }
 
+/* A view this file put in a window to show a context's drawing */
+int s32_cgl_is_surface_view(NSView *view)
+{
+#ifdef S32_MGL
+    if ([view isKindOfClass:[S32MetalView class]]) return 1;
+#endif
+    return [view isKindOfClass:[S32GLView class]];
+}
+
 void s32_cgl_attach_offscreen(struct cgl_ctx *ctx, int width, int height)
 {
     leave_fullscreen(ctx);

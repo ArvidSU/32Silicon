@@ -5,6 +5,7 @@
 #include "cf.h"
 #include "cgdisplay.h"
 #include "thread_alert.h"
+#include "window_surface.h"
 
 #include "../loader/loader.h"
 #include "../log.h"
@@ -2049,6 +2050,8 @@ struct cocoa_window {
     id resize_observer;
     struct observer observers[8];
     int nobservers;
+    uint32_t pixels; /* what QuickDraw last had */
+    int width, height;
 };
 
 static struct cocoa_window *cocoa_window(uint32_t ref)
@@ -3166,6 +3169,7 @@ int s32_window_port_bounds(uint32_t port_ref, int16_t r[4])
     struct cocoa_window *cocoa = w ? NULL : cocoa_window_for_port(port_ref);
     if (cocoa) {
         cocoa_port_rect(cocoa, r);
+        qd_window_record_size(port_ref, r[3], r[2]);
         return 1;
     }
     if (!w) return 0;
@@ -3355,8 +3359,23 @@ uint32_t carbon_main_device(void)
 BRIDGE(b_GetMainDevice) { R32(c, carbon_main_device()); }
 BRIDGE(b_GetDeviceList) { R32(c, carbon_main_device()); }
 
+/* OpenGL's surface lies over what else is in the window. */
+static BOOL opengl_over(NSView *view)
+{
+    if (s32_cgl_is_surface_view(view)) return YES;
+    for (NSView *v in [view subviews])
+        if (![v isHidden] && opengl_over(v)) return YES;
+    return NO;
+}
+
+static void cocoa_port_drawn(struct cocoa_window *w, BOOL flush)
+{
+    s32_window_surface_drawn(w->ns, flush, w->nobservers || opengl_over([w->ns contentView]));
+}
+
 int s32_window_port_opaque(uint32_t port_ref)
 {
+    if (cocoa_window_for_port(port_ref)) return 1;
     struct cport *port = port_for(port_ref);
     struct cwindow *w = port ? carbon_window(port->window) : NULL;
     return w && w->window_class != kOverlayWindowClass;
@@ -3364,6 +3383,20 @@ int s32_window_port_opaque(uint32_t port_ref)
 
 uint8_t *s32_window_port_pixels(uint32_t port_ref, int32_t *row_bytes, int *width, int *height)
 {
+    struct cocoa_window *cocoa = cocoa_window_for_port(port_ref);
+    if (cocoa) {
+        uint32_t pixels = s32_window_surface_pixels(cocoa->ns, row_bytes, width, height);
+        if (!pixels) return NULL;
+        if (pixels != cocoa->pixels || *width != cocoa->width || *height != cocoa->height) {
+            cocoa->pixels = pixels;
+            cocoa->width = *width;
+            cocoa->height = *height;
+            qd_window_pixels(port_ref, pixels, *row_bytes, *width, *height);
+        }
+        int16_t r[4];
+        s32_window_port_bounds(port_ref, r);
+        return g2h(pixels);
+    }
     struct cport *port = port_for(port_ref);
     if (!port || !carbon_window(port->window) || begin_context(port_ref)) return NULL;
     *row_bytes = (int32_t)CGBitmapContextGetBytesPerRow(port->context);
@@ -3374,6 +3407,11 @@ uint8_t *s32_window_port_pixels(uint32_t port_ref, int32_t *row_bytes, int *widt
 
 void s32_window_port_flush(uint32_t port_ref)
 {
+    struct cocoa_window *cocoa = cocoa_window_for_port(port_ref);
+    if (cocoa) {
+        cocoa_port_drawn(cocoa, NO);
+        return;
+    }
     struct cport *port = port_for(port_ref);
     struct cwindow *w = port ? carbon_window(port->window) : NULL;
     if (!w) return;
@@ -3396,6 +3434,11 @@ CGContextRef s32_window_port_context(uint32_t port_ref)
 BRIDGE(b_QDFlushPortBuffer)
 {
     if (qt_port_flush(A(c, 0), A(c, 1))) return;
+    struct cocoa_window *cocoa = cocoa_window_for_port(A(c, 0));
+    if (cocoa) {
+        cocoa_port_drawn(cocoa, YES);
+        return;
+    }
     struct cport *port = port_for(A(c, 0));
     struct cwindow *w = port ? carbon_window(port->window) : NULL;
     if (!w) return;
@@ -9263,6 +9306,7 @@ static char cocoa_window_key;
     struct cocoa_window *w = record;
     if (w->resize_observer) [[NSNotificationCenter defaultCenter] removeObserver:w->resize_observer];
     [w->resize_observer release];
+    qt_forget_port(w->port_ref);
     w->ns = nil;
     w->magic = 0;
     w->port.magic = 0;
@@ -9298,6 +9342,9 @@ static void cocoa_window_changed(struct cocoa_window *w)
     w->port.window = w;
     w->ref = handle_for_opaque(w);
     w->port_ref = handle_for_opaque(&w->port);
+    int16_t r[4];
+    cocoa_port_rect(w, r);
+    qd_window_record_new(w->port_ref, r[3], r[2]);
     w->resize_observer = [[[NSNotificationCenter defaultCenter]
         addObserverForName:NSWindowDidResizeNotification object:self queue:nil
                 usingBlock:^(NSNotification *note) { cocoa_window_changed(w); }] retain];
