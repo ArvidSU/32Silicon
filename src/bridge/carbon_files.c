@@ -416,6 +416,7 @@ BRIDGE(b_FSCreateFileUnicode)
     }
     int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
     if (fd < 0) {
+        s32_note_refused(path);
         R32(c, (uint32_t)errno_to_oserr(errno));
         return;
     }
@@ -435,6 +436,7 @@ BRIDGE(b_FSCreateDirectoryUnicode)
         return;
     }
     if (mkdir(path, 0755) != 0) {
+        s32_note_refused(path);
         R32(c, (uint32_t)errno_to_oserr(errno));
         return;
     }
