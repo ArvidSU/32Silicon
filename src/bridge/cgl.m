@@ -210,7 +210,7 @@ struct cgl_ctx {
     struct guest_lock lock; /* CGLLockContext's; a context on Metal has no use for the host context's */
     id metal_surface;
     int metal_best;
-    int surface_size[2], pixel_size[2];
+    int surface_size[2], pixel_size[2], covers_screen;
     int swap_interval;
     struct cgl_ctx *next;
 };
@@ -746,8 +746,11 @@ static void metal_measure(struct cgl_ctx *ctx)
     NSWindow *window = [view window];
     NSSize pixels = window ? [window convertRectToBacking:[view convertRect:(NSRect){NSZeroPoint, points} toView:nil]].size
                            : [view convertSizeToBacking:points];
+    NSScreen *screen = [window screen];
+    int covers = screen && ([window styleMask] & NSWindowStyleMaskFullScreen || NSContainsRect([window frame], [screen frame]));
     [view release];
     pthread_mutex_lock(&lock);
+    ctx->covers_screen = covers;
     ctx->pixel_size[0] = (int)lround(pixels.width);
     ctx->pixel_size[1] = (int)lround(pixels.height);
     ctx->surface_size[0] = ctx->metal_best ? ctx->pixel_size[0] : (int)lround(points.width);
@@ -1552,7 +1555,7 @@ static void present_mgl(struct cgl_ctx *ctx)
         id layer = nil;
         metal_surface(ctx, &sw, &sh, &dw, &dh, &layer);
         if (!layer) return;
-        s32_mgl_present_layer(ctx->mgl, layer, dw, dh, sync);
+        s32_mgl_present_layer(ctx->mgl, layer, dw, dh, sync ? 1 : ctx->covers_screen ? -1 : 0);
         [layer release];
         if (sw > 0 && sh > 0) {
             GLint depth = 24, stencil = 8, samples = 0;

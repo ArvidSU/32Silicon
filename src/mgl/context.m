@@ -647,7 +647,7 @@ struct mgl_presenter {
         uint64_t serial;
         int drawing, copying;
     } frames[SHOWN_FRAMES];
-    int newest, pending, busy, changed;
+    int newest, pending, busy, changed, every;
     uint64_t shown;
 };
 
@@ -661,6 +661,15 @@ static void commit_layer(void)
 static int next_shown(struct mgl_presenter *p)
 {
     int best = p->newest;
+    if (p->every) {
+        int waiting = 0, next = best;
+        for (int k = 0; k < SHOWN_FRAMES; ++k) {
+            if (p->frames[k].drawing || !p->frames[k].picture || p->frames[k].serial <= p->shown) continue;
+            ++waiting;
+            if (p->frames[k].serial < p->frames[next].serial) next = k;
+        }
+        if (waiting < SHOWN_FRAMES - 1) return next;
+    }
     uint64_t done = p->event.signaledValue;
     if (p->frames[best].serial <= done) return best;
     for (int k = 0; k < SHOWN_FRAMES; ++k) {
@@ -721,7 +730,7 @@ static void presenter_run(void *opaque)
     }
 }
 
-static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int changed)
+static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int changed, int every)
 {
     struct mgl_presenter *p = ctx->presenter;
     if (!p) {
@@ -763,6 +772,7 @@ static void present_later(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, i
     [p->layer release];
     p->layer = [layer retain];
     p->pending = 1;
+    p->every = every;
     p->changed |= changed;
     int start = !p->busy;
     p->busy = 1;
@@ -789,6 +799,16 @@ static void drop_presenter(struct mgl_presenter *p)
     dispatch_release(queue);
 }
 
+static int every_frame_off(void)
+{
+    static int off = -1;
+    if (off < 0) {
+        const char *text = getenv("S32_MGL_EVERY_FRAME");
+        off = text && !atoi(text);
+    }
+    return off;
+}
+
 void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int height, int sync)
 {
     ctx->showing = 1;
@@ -807,11 +827,13 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
             layer.drawableSize = size;
             changed = 1;
         }
-        /* Without V-Sync the presenter's thread waits for the display, not the game. The layer stays in step with the
-           display even so: out of step it gets no more frames shown, and the window system needs far more of the GPU for
-           each. Two drawables instead of three take a refresh off the time until a frame is seen. */
-        if (!layer.displaySyncEnabled) layer.displaySyncEnabled = YES;
-        NSUInteger drawables = sync ? 3 : 2;
+        /* Without V-Sync a game that covers the screen (sync < 0) hands over every frame. In a window macOS takes one per
+           refresh in any case, and out of step with the display each costs far more of the GPU; two drawables instead of
+           three take a refresh off the time until a frame is seen there. */
+        int every = sync < 0 && !every_frame_off();
+        if (sync < 0) sync = 0;
+        if (layer.displaySyncEnabled == every) layer.displaySyncEnabled = !every;
+        NSUInteger drawables = sync || every ? 3 : 2;
         if (layer.maximumDrawableCount != drawables) {
             layer.maximumDrawableCount = drawables;
             changed = 1;
@@ -820,7 +842,7 @@ void mgl_present_layer(struct mgl_ctx *ctx, CAMetalLayer *layer, int width, int 
         mgl_gpu_frame(ctx);
         int show = ctx->fb0_color && width > 0 && height > 0;
         if (show && !sync) {
-            present_later(ctx, layer, width, height, changed);
+            present_later(ctx, layer, width, height, changed, every);
         } else {
             id<CAMetalDrawable> drawable = show ? [layer nextDrawable] : nil;
             if (changed) commit_layer();

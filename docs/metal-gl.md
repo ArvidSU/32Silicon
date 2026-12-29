@@ -88,7 +88,9 @@ moves (or with `0` turns off) the translation cache in
 `~/Library/Caches/32Silicon/mgl-shaders`; the cache ignores comments and drops
 what no game used for two weeks. `S32_MGL_FRAMES_AHEAD` (default 2)
 is how many presented frames may still be on the GPU when a present returns.
-Without V-Sync the game draws as fast as it can and a queue of its own copies the
+Without V-Sync the game draws as fast as it can. When it covers the screen, every frame
+is handed over as soon as the GPU has finished it, without waiting for the display;
+`S32_MGL_EVERY_FRAME=0` turns that off. In a window, a separate queue copies the
 newest frame that the GPU has finished to the screen, once per refresh. In the
 game's own queue that copy waited behind the frames drawn since, and a busy GPU
 missed up to a third of the refreshes (Deus Ex: 82 to 112 of 144 a second shown).
