@@ -15,6 +15,7 @@ int s32_headless(void);
 #ifdef __OBJC__
 int s32_cgl_is_fullscreen_window(NSWindow *window);
 int s32_cgl_is_surface_view(NSView *view);
+int s32_nsopengl_draws_in(NSView *view);
 #endif
 int s32_muted(void);
 

@@ -212,11 +212,13 @@ static BOOL painted(S32WindowSurface *s)
     return NO;
 }
 
+static BOOL shows_opengl(NSView *view) { return s32_cgl_is_surface_view(view) || s32_nsopengl_draws_in(view); }
+
 static void find_holes(NSView *view, NSView *content, NSRect *holes, int *count)
 {
     for (NSView *v in [view subviews]) {
         if ([v isHidden]) continue;
-        if (!s32_cgl_is_surface_view(v)) find_holes(v, content, holes, count);
+        if (!shows_opengl(v)) find_holes(v, content, holes, count);
         else if (*count < HOLES_MAX) holes[(*count)++] = [v convertRect:[v bounds] toView:content];
     }
 }
@@ -227,7 +229,9 @@ static void cut_holes(S32WindowSurface *s, uint8_t *copy, int width, int height)
     NSRect holes[HOLES_MAX];
     int count = 0;
     if ([NSThread isMainThread]) {
-        find_holes([s->window contentView], [s->window contentView], holes, &count);
+        NSView *content = [s->window contentView];
+        if (shows_opengl(content)) holes[count++] = [content bounds];
+        else find_holes(content, content, holes, &count);
         pthread_mutex_lock(&lock);
         memcpy(s->holes, holes, sizeof(holes[0]) * (size_t)count);
         s->hole_count = count;
@@ -520,8 +524,9 @@ static void end_focus(void)
 
 static BOOL under_opengl(NSView *view)
 {
+    if (s32_nsopengl_draws_in(view)) return YES;
     for (NSView *v in [view subviews])
-        if (s32_cgl_is_surface_view(v) && ![v isHidden] && NSContainsRect([v frame], [view visibleRect])) return YES;
+        if (shows_opengl(v) && ![v isHidden] && NSContainsRect([v frame], [view visibleRect])) return YES;
     return NO;
 }
 

@@ -856,8 +856,10 @@ static void view_release(struct cgl_ctx *ctx)
         [ns clearDrawable];
         clearing_own_view = 0;
         [ns release];
+        NSWindow *shown = [view window];
         [view removeFromSuperview];
         [view release];
+        s32_window_surface_opengl_changed(shown);
         [window orderOut:nil];
         [window release];
     });
@@ -934,6 +936,7 @@ static void place_view(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fi
         ctx->view_live = visible;
     }
     [ctx->ns update];
+    s32_window_surface_opengl_changed([parent window]);
 }
 
 static void leave_fullscreen(struct cgl_ctx *ctx)

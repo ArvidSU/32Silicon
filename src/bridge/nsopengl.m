@@ -7,6 +7,7 @@
 #include "glcontext.h"
 #include "handles.h"
 #include "window.h"
+#include "window_surface.h"
 #include "../gmem.h"
 
 @implementation NSOpenGLPixelFormat (S32Guest)
@@ -217,6 +218,31 @@ static void tell_view(NSOpenGLContext *context, NSView *view)
     [context release];
 }
 
+static char contexts_in_view;
+
+/* Whether AppKit shows a context's drawing in a view itself. Without this file's views, nothing else marks where it lies. */
+int s32_nsopengl_draws_in(NSView *view)
+{
+    for (NSOpenGLContext *c in (NSHashTable *)objc_getAssociatedObject(view, &contexts_in_view))
+        if (original_view(c, @selector(view)) == view) return 1;
+    return 0;
+}
+
+static void note_drawn_view(NSOpenGLContext *context, NSView *before, NSView *view)
+{
+    if (view) {
+        NSHashTable *contexts = objc_getAssociatedObject(view, &contexts_in_view);
+        if (!contexts) {
+            contexts = [NSHashTable weakObjectsHashTable];
+            objc_setAssociatedObject(view, &contexts_in_view, contexts, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        [contexts addObject:context];
+    }
+    NSWindow *old = [before window], *now = [view window];
+    if (old && old != now) s32_window_surface_opengl_changed(old);
+    if (now && before != view) s32_window_surface_opengl_changed(now);
+}
+
 static void replacement_update(id self, SEL _cmd)
 {
     s32_gl_changed();
@@ -262,8 +288,10 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
 #endif
     if (!s32_headless()) {
         on_main(^{
+            NSView *before = original_view(self, @selector(view));
             default_resolution(view);
             original_set_view(self, _cmd, view);
+            note_drawn_view(self, before, view);
             watch_view(self, view);
             note_view_size(self, view);
         });
@@ -305,7 +333,9 @@ static void replacement_clear_drawable(id self, SEL _cmd)
     }
 #endif
     if (!s32_headless()) watch_view(self, nil);
+    NSView *before = s32_headless() || !pthread_main_np() ? nil : [[original_view(self, @selector(view)) retain] autorelease];
     original_clear_drawable(self, _cmd);
+    if (before) note_drawn_view(self, before, nil);
     if (s32_headless()) objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
     s32_gl_drawable_cleared([(NSOpenGLContext *)self CGLContextObj]);
 }
