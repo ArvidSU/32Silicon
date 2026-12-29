@@ -18,3 +18,5 @@ buffer normals by index: d6d6d6 d6d6d6 error 0
 buffer in a list: ffffff ffffff error 0
 shader: 800040 800040 error 0
 shader by index: 800040 800040 error 0
+the last of 12 instances: fc0000 fc0000 error 0
+the last of 3 from the second corner on: 000000 2e0000 error 0

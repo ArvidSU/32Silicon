@@ -942,16 +942,20 @@ int mgl_client_arrays(struct mgl_ctx *ctx, GLint lo, GLint hi)
         size_t off = 0;
         if (mgl_attrib_turned(a)) {
             int n = a->size == GL_BGRA ? 4 : a->size;
-            size_t there = count;
+            size_t there = count, all = count;
             if (a->buffer) {
-                size_t from = a->offset + (size_t)lo * (size_t)stride + (size_t)size, end = (size_t)a->buffer->size;
-                there = from > end ? 0 : MIN(count, (end - from) / (size_t)stride + 1);
+                int instanced = a->divisor != 0;
+                if (instanced) src = element(a, 0);
+                size_t from = a->offset + (instanced ? 0 : (size_t)lo * (size_t)stride) + (size_t)size, end = (size_t)a->buffer->size;
+                size_t held = from > end ? 0 : (end - from) / (size_t)stride + 1;
+                if (instanced) all = MAX(held, 1);
+                there = MIN(held, all);
             }
-            float *dst = mgl_stream_alloc(ctx, count * (size_t)n * 4, &b, &off);
+            float *dst = mgl_stream_alloc(ctx, all * (size_t)n * 4, &b, &off);
             if (!dst) return 0;
             for (size_t i = 0; i < there; ++i)
                 for (int c = 0; c < n; ++c) dst[i * (size_t)n + (size_t)c] = component(src + i * (size_t)stride, a->type, a->normalized, c);
-            memset(dst + there * (size_t)n, 0, (count - there) * (size_t)n * 4);
+            memset(dst + there * (size_t)n, 0, (all - there) * (size_t)n * 4);
             a->type = GL_FLOAT;
             a->stride = 4 * n;
         } else if (stride % 4 == 0 && stride <= 64) {

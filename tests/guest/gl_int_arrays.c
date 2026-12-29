@@ -148,5 +148,17 @@ int main(void)
     glVertexAttribPointer(1, 4, GL_UNSIGNED_INT, GL_FALSE, sizeof(struct vertex), ((struct vertex *)NULL)->plain);
     glVertexAttribPointer(2, 4, GL_INT, GL_TRUE, sizeof(struct vertex), ((struct vertex *)NULL)->normal);
     draw("shader");
+    enum { TIMES = 12 };
+    GLuint each[TIMES][4];
+    memset(each, 0, sizeof(each));
+    for (int k = 0; k < TIMES; ++k) each[k][0] = k * 9;
+    glBindBuffer(GL_ARRAY_BUFFER, buffers[1]);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(each), each, GL_STATIC_DRAW);
+    glVertexAttribPointer(1, 4, GL_UNSIGNED_INT, GL_FALSE, 0, NULL);
+    glVertexAttribDivisorARB(1, 1);
+    glDrawArraysInstancedARB(GL_TRIANGLE_STRIP, 0, 4, TIMES);
+    pixel("the last of 12 instances");
+    glDrawArraysInstancedARB(GL_TRIANGLE_STRIP, 1, 3, 3);
+    pixel("the last of 3 from the second corner on");
     return 0;
 }
