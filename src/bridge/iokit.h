@@ -18,6 +18,7 @@ uint32_t iokit_alias(uint64_t host, uint64_t size, uint32_t want, int fixed, int
 void iokit_alias_release(uint32_t start, uint32_t span);
 void iokit_connect_closed(uint32_t connect);
 CFDataRef iokit_serialize(CFTypeRef value);
+int s32_hid_command_tab(uint32_t value); /* whether a value of IOHIDManager is a Tab pressed while Command is down */
 
 void bridge_iohid_register(void);
 void bridge_forcefeedback_register(void);
