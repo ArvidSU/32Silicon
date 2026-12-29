@@ -96,7 +96,7 @@ enum Guest {
     }
 
     /// The program beside what it was signed with, before Info.plist changes: some games ask macOS whether they are still as their maker signed them.
-    static func keepSignedFiles(of source: URL, in contents: URL) throws {
+    static func keepSignedFiles(of source: URL, in contents: URL, programs: String = "../../..") throws {
         let fileManager = FileManager.default
         let support = contents.appendingPathComponent("SharedSupport/32Silicon"), folder = support.appendingPathComponent("Original")
         if fileManager.fileExists(atPath: folder.path) { try fileManager.removeItem(at: folder) }
@@ -109,7 +109,7 @@ enum Guest {
         try fileManager.copyItem(at: list, to: folder.appendingPathComponent("Contents/_CodeSignature/CodeResources"))
         try fileManager.copyItem(at: source.appendingPathComponent("Contents/Info.plist"), to: folder.appendingPathComponent("Contents/Info.plist"))
         try fileManager.createSymbolicLink(atPath: folder.appendingPathComponent("Contents/MacOS/\(name)").path,
-                                           withDestinationPath: "../../../\(name)")
+                                           withDestinationPath: "\(programs)/\(name)")
     }
 
     static func isScript(_ url: URL) -> Bool {
@@ -158,21 +158,23 @@ enum Guest {
     }
 
     /// Everything else in an app that a shell could start: programs outside Contents/MacOS, and whole apps.
-    static func wrapHelpers(in bundle: URL, progress: (String) -> Void) throws {
+    @discardableResult
+    static func wrapHelpers(in bundle: URL, progress: (String) -> Void) throws -> Int {
         try wrapHelpers(under: bundle.appendingPathComponent("Contents"), progress: progress)
     }
 
-    private static func wrapHelpers(under directory: URL, progress: (String) -> Void) throws {
+    private static func wrapHelpers(under directory: URL, progress: (String) -> Void) throws -> Int {
         let fileManager = FileManager.default
+        var count = 0
         for name in ((try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? []).sorted() where name != "32Silicon" {
             let item = directory.appendingPathComponent(name)
             guard let values = try? item.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]),
                   values.isSymbolicLink != true else { continue }
             if values.isDirectory == true {
                 if name.hasSuffix(".app") {
-                    try wrapApp(item, progress: progress)
+                    count += try wrapApp(item, progress: progress)
                 } else if !["framework", "bundle", "plugin"].contains(item.pathExtension) {
-                    try wrapHelpers(under: item, progress: progress)
+                    count += try wrapHelpers(under: item, progress: progress)
                 }
             } else if values.isRegularFile == true, fileManager.isExecutableFile(atPath: item.path), MachOFile.isMachO(item),
                       let info = MachOFile.inspect(item), info.isProgram, info.isLegacyIntel, !info.runsNatively,
@@ -184,13 +186,15 @@ enum Guest {
                 try fileManager.removeItem(at: item)
                 try fileManager.copyItem(at: Runtime.executable, to: item)
                 try Runtime.installLibraries(beside: support)
+                count += 1
             }
         }
+        return count
     }
 
-    private static func wrapApp(_ app: URL, progress: (String) -> Void) throws {
-        guard let info = BundleInfo(app), let name = info.executableName, let executable = info.executableURL else { return }
-        try wrapPrograms(in: app, progress: progress)
+    private static func wrapApp(_ app: URL, progress: (String) -> Void) throws -> Int {
+        guard let info = BundleInfo(app), let name = info.executableName, let executable = info.executableURL else { return 0 }
+        var count = try wrapPrograms(in: app, progress: progress)
         if let machO = MachOFile.inspect(executable), machO.isLegacyIntel, !machO.runsNatively {
             progress("Preparing \(app.lastPathComponent)…")
             let contents = app.appendingPathComponent("Contents")
@@ -203,8 +207,9 @@ enum Guest {
             plist["S32Treatment"] = Treatment.plain.key
             BundleInfo.allowOnThisMac(&plist)
             try BundleInfo.write(plist, to: app)
+            count += 1
         }
-        try wrapHelpers(in: app, progress: progress)
+        return try count + wrapHelpers(in: app, progress: progress)
     }
 
     static func scriptReferences(of bundle: URL) -> [String] {

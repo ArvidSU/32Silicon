@@ -499,13 +499,26 @@ SIGNED = r'''#include <CoreFoundation/CoreFoundation.h>
 extern int SecCodeCopySelf(uint32_t, CFTypeRef *);
 extern int SecCodeCheckValidity(CFTypeRef, uint32_t, CFTypeRef);
 extern int SecRequirementCreateWithString(CFStringRef, uint32_t, CFTypeRef *);
+extern int SecStaticCodeCreateWithPath(CFURLRef, uint32_t, CFTypeRef *);
+extern int SecStaticCodeCheckValidity(CFTypeRef, uint32_t, CFTypeRef);
+extern int SecCodeCopyGuestWithAttributes(CFTypeRef, CFDictionaryRef, uint32_t, CFTypeRef *);
+extern const CFStringRef kSecGuestAttributePid;
+#include <unistd.h>
 int main(void)
 {
-    CFTypeRef code = NULL, mine = NULL, other = NULL;
+    CFTypeRef code = NULL, mine = NULL, other = NULL, bundle = NULL, process = NULL;
     SecCodeCopySelf(0, &code);
     SecRequirementCreateWithString(CFSTR("identifier example.s32.Signed"), 0, &mine);
     SecRequirementCreateWithString(CFSTR("identifier example.s32.other"), 0, &other);
     printf("%d %d %d\n", SecCodeCheckValidity(code, 0, NULL), SecCodeCheckValidity(code, 0, mine), SecCodeCheckValidity(code, 0, other));
+    int pid = getpid();
+    CFNumberRef number = CFNumberCreate(NULL, kCFNumberIntType, &pid);
+    CFDictionaryRef attributes = CFDictionaryCreate(NULL, (const void **)&kSecGuestAttributePid, (const void **)&number, 1,
+                                                    &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    SecStaticCodeCreateWithPath(CFBundleCopyBundleURL(CFBundleGetMainBundle()), 0, &bundle);
+    SecCodeCopyGuestWithAttributes(NULL, attributes, 0, &process);
+    printf("%d %d, %d %d\n", SecStaticCodeCheckValidity(bundle, 0, mine), SecStaticCodeCheckValidity(bundle, 0, other),
+           SecCodeCheckValidity(process, 0, mine), SecCodeCheckValidity(process, 0, other));
     return 0;
 }
 '''
@@ -514,15 +527,26 @@ int main(void)
 def check_signed(shop):
     """a program that asks for its own signature hears about the original one, and only as long as nobody changed that"""
     program = shop.build('signed', SIGNED, room='400')
-    contents = shop.app('Signed', program)
-    subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
-    exported = shop.root / 'Exported signed.app'
-    shop.run(TOOL, '--export', contents.parent, exported)
-    if (said := shop.run(exported / 'Contents/MacOS/Exported signed')) != '0 0 -67050\n':
-        raise SystemExit(f'the exported signed app says {said}')
-    shop.run(TOOL, '--patch', contents.parent)
-    if (said := shop.run(contents / 'MacOS/Game')) != '0 0 -67050\n':
-        raise SystemExit(f'the patched signed app says {said}')
+    right = '0 0 -67050\n0 -67050, 0 -67050\n'
+    helper = shop.build('helper', 'int main(void) { return 0; }\n')
+    for more in ('nothing', 'a program', 'an app'):
+        contents = shop.common / more / 'Signed.app/Contents'
+        shop.app('Signed', program).parent.parent.rename(shop.common / more)
+        if more == 'a program':
+            shutil.copy2(helper, contents / 'MacOS/Helper')
+            subprocess.run(['codesign', '--force', '--sign', '-', contents / 'MacOS/Helper'], check=True, capture_output=True)
+        if more == 'an app':
+            (contents / 'Helpers').mkdir()
+            shop.app('Inner', helper).parent.rename(contents / 'Helpers/Inner.app')
+            subprocess.run(['codesign', '--force', '--sign', '-', contents / 'Helpers/Inner.app'], check=True, capture_output=True)
+        subprocess.run(['codesign', '--force', '--sign', '-', contents.parent], check=True, capture_output=True)
+        exported = shop.root / f'Exported signed with {more}.app'
+        shop.run(TOOL, '--export', contents.parent, exported)
+        if (said := shop.run(exported / 'Contents/MacOS' / exported.stem)) != right:
+            raise SystemExit(f'the exported signed app with {more} says {said}')
+        shop.run(TOOL, '--patch', contents.parent)
+        if (said := shop.run(contents / 'MacOS/Game')) != right:
+            raise SystemExit(f'the patched signed app with {more} says {said}')
     image = contents / 'SharedSupport/32Silicon/Game'
     code = bytearray(image.read_bytes())
     at = code.index(b'identifier example.s32.other')

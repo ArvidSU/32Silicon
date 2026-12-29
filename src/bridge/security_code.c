@@ -15,6 +15,7 @@
 
 static SecCodeRef self;       /* this process, which the program is given */
 static SecStaticCodeRef own;  /* what every question about it is answered from */
+static int patched;           /* own is the original of a bundle that 32Silicon changed */
 static pthread_once_t once = PTHREAD_ONCE_INIT;
 
 static CFURLRef url_of(const char *path) { return CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), false); }
@@ -38,13 +39,85 @@ static void find_own(void)
 {
     char program[PATH_MAX], original[PATH_MAX];
     if (!loader_main || !realpath(loader_main->path, program)) return;
-    snprintf(original, sizeof(original), "%.*s/Original", (int)(strrchr(program, '/') - program), program);
-    if (access(original, R_OK) == 0) own = code_at(original);
+    static const char *const places[] = {"Original", "../SharedSupport/32Silicon/Original"};
+    for (int k = 0; k < 2 && !own; ++k) {
+        snprintf(original, sizeof(original), "%.*s/%s", (int)(strrchr(program, '/') - program), program, places[k]);
+        if (access(original, R_OK) == 0) own = code_at(original);
+    }
+    patched = own != NULL;
     if (!own) own = code_at(program);
     if (own) SecCodeCopySelf(kSecCSDefaultFlags, &self);
 }
 
 static int is_own(CFTypeRef code) { return code && (code == (CFTypeRef)self || code == (CFTypeRef)own); }
+
+/* the bundle this program is in, or the program itself if it is in none */
+static CFURLRef own_url(void)
+{
+    const char *path = loader_process.executable_path ? loader_process.executable_path : loader_main->path, *end = strstr(path, ".app/Contents/MacOS/");
+    char bundle[PATH_MAX];
+    snprintf(bundle, sizeof(bundle), "%.*s", end ? (int)(end + 4 - path) : (int)strlen(path), path);
+    return CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)bundle, (CFIndex)strlen(bundle), end != NULL);
+}
+
+static int same_file(CFURLRef a, CFURLRef b)
+{
+    char left[PATH_MAX], right[PATH_MAX], x[PATH_MAX], y[PATH_MAX];
+    return CFURLGetFileSystemRepresentation(a, true, (UInt8 *)left, sizeof(left)) && realpath(left, x) &&
+           CFURLGetFileSystemRepresentation(b, true, (UInt8 *)right, sizeof(right)) && realpath(right, y) && !strcmp(x, y);
+}
+
+static int is_patched_self(CFURLRef url)
+{
+    pthread_once(&once, find_own);
+    if (!patched || !url || CFGetTypeID(url) != CFURLGetTypeID()) return 0;
+    CFURLRef bundle = own_url();
+    CFURLRef program = url_of(loader_process.executable_path ? loader_process.executable_path : loader_main->path);
+    int same = (bundle && same_file(url, bundle)) || (program && same_file(url, program));
+    if (bundle) CFRelease(bundle);
+    if (program) CFRelease(program);
+    return same;
+}
+
+BRIDGE(b_SecStaticCodeCreateWithPath)
+{
+    CFURLRef url = (CFURLRef)CFA(c, 0);
+    SecStaticCodeRef code = NULL;
+    OSStatus s = errSecSuccess;
+    if (!A(c, 2)) s = errSecCSObjectRequired;
+    else if (is_patched_self(url)) code = (SecStaticCodeRef)CFRetain(own);
+    else s = SecStaticCodeCreateWithPath(url, A(c, 1), &code);
+    if (code) gw32(A(c, 2), cf_give(code));
+    R32(c, (uint32_t)s);
+}
+
+BRIDGE(b_SecStaticCodeCreateWithPathAndAttributes)
+{
+    CFURLRef url = (CFURLRef)CFA(c, 0);
+    SecStaticCodeRef code = NULL;
+    OSStatus s = errSecSuccess;
+    if (!A(c, 3)) s = errSecCSObjectRequired;
+    else if (is_patched_self(url)) code = (SecStaticCodeRef)CFRetain(own);
+    else s = SecStaticCodeCreateWithPathAndAttributes(url, A(c, 1), (CFDictionaryRef)CFA(c, 2), &code);
+    if (code) gw32(A(c, 3), cf_give(code));
+    R32(c, (uint32_t)s);
+}
+
+BRIDGE(b_SecCodeCopyGuestWithAttributes)
+{
+    pthread_once(&once, find_own);
+    CFDictionaryRef attributes = (CFDictionaryRef)CFA(c, 1);
+    CFNumberRef pid = attributes && CFGetTypeID(attributes) == CFDictionaryGetTypeID() ? CFDictionaryGetValue(attributes, kSecGuestAttributePid) : NULL;
+    int32_t value = 0;
+    if (pid && CFGetTypeID(pid) == CFNumberGetTypeID()) CFNumberGetValue(pid, kCFNumberSInt32Type, &value);
+    SecCodeRef code = NULL;
+    OSStatus s = errSecSuccess;
+    if (!A(c, 3)) s = errSecCSObjectRequired;
+    else if (self && !A(c, 0) && value == getpid()) code = (SecCodeRef)CFRetain(self);
+    else s = SecCodeCopyGuestWithAttributes((SecCodeRef)CFA(c, 0), attributes, A(c, 2), &code);
+    if (code) gw32(A(c, 3), cf_give(code));
+    R32(c, (uint32_t)s);
+}
 
 BRIDGE(b_SecCodeCopySelf)
 {
@@ -67,6 +140,25 @@ static OSStatus check(CFTypeRef code, SecCSFlags flags, SecRequirementRef requir
         return SecStaticCodeCheckValidityWithErrors(own, (flags & (SecCSFlags)kSecCSConsiderExpiration) | kSecCSDoNotValidateResources,
                                                     requirement, error);
     return SecCodeCheckValidityWithErrors((SecCodeRef)code, flags, requirement, error);
+}
+
+static OSStatus check_static(CFTypeRef code, SecCSFlags flags, SecRequirementRef requirement, CFErrorRef *error)
+{
+    if (code && patched && code == (CFTypeRef)own) flags |= kSecCSDoNotValidateResources;
+    return SecStaticCodeCheckValidityWithErrors((SecStaticCodeRef)code, flags, requirement, error);
+}
+
+BRIDGE(b_SecStaticCodeCheckValidity)
+{
+    R32(c, (uint32_t)check_static(CFA(c, 0), A(c, 1), (SecRequirementRef)CFA(c, 2), NULL));
+}
+
+BRIDGE(b_SecStaticCodeCheckValidityWithErrors)
+{
+    CFErrorRef error = NULL;
+    OSStatus s = check_static(CFA(c, 0), A(c, 1), (SecRequirementRef)CFA(c, 2), A(c, 3) ? &error : NULL);
+    if (error) gw32(A(c, 3), cf_give(error));
+    R32(c, (uint32_t)s);
 }
 
 BRIDGE(b_SecCodeCheckValidity)
@@ -99,10 +191,7 @@ BRIDGE(b_SecCodeCopyPath)
     CFURLRef url = NULL;
     OSStatus s = errSecSuccess;
     if (is_own(code)) {
-        const char *path = loader_process.executable_path ? loader_process.executable_path : loader_main->path, *end = strstr(path, ".app/Contents/MacOS/");
-        char bundle[PATH_MAX];
-        snprintf(bundle, sizeof(bundle), "%.*s", end ? (int)(end + 4 - path) : (int)strlen(path), path);
-        url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)bundle, (CFIndex)strlen(bundle), end != NULL);
+        url = own_url();
     } else {
         s = SecCodeCopyPath((SecStaticCodeRef)code, A(c, 1), &url);
     }
@@ -126,6 +215,11 @@ static const struct bridge_def defs[] = {
     BFN("_SecCodeCopyStaticCode", b_SecCodeCopyStaticCode),
     BFN("_SecCodeCopyPath", b_SecCodeCopyPath),
     BFN("_SecCodeCopySigningInformation", b_SecCodeCopySigningInformation),
+    BFN("_SecCodeCopyGuestWithAttributes", b_SecCodeCopyGuestWithAttributes),
+    BFN("_SecStaticCodeCreateWithPath", b_SecStaticCodeCreateWithPath),
+    BFN("_SecStaticCodeCreateWithPathAndAttributes", b_SecStaticCodeCreateWithPathAndAttributes),
+    BFN("_SecStaticCodeCheckValidity", b_SecStaticCodeCheckValidity),
+    BFN("_SecStaticCodeCheckValidityWithErrors", b_SecStaticCodeCheckValidityWithErrors),
 };
 
 void sec_code_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }
