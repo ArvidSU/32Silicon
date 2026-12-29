@@ -412,6 +412,24 @@ BRIDGE(b_clSetMemObjectDestructorAPPLE)
     R32(c, (uint32_t)error);
 }
 
+static void event_reached(cl_event event, cl_int status, void *user)
+{
+    struct notice *n = user;
+    (void)event;
+    uint32_t args[] = {n->object, (uint32_t)status, n->user};
+    cpu_call(n->function, args, 3);
+    free(n);
+}
+
+BRIDGE(b_clSetEventCallback)
+{
+    cl_int (*set)(cl_event, cl_int, void (*)(cl_event, cl_int, void *), void *) = (void *)symbol("clSetEventCallback");
+    struct notice *n = notice(A(c, 2), A(c, 3), A(c, 0));
+    cl_int error = set && n ? set(OBJECT(c, 0), (cl_int)A(c, 1), event_reached, n) : CL_INVALID_VALUE;
+    if (error) free(n);
+    R32(c, (uint32_t)error);
+}
+
 /* programs and kernels */
 
 BRIDGE(b_clCreateProgramWithSource)
@@ -819,7 +837,7 @@ static const struct bridge_def defs[] = {
     E(clLogMessagesToStdoutAPPLE), E(clLogMessagesToSystemLogAPPLE), E(clReleaseCommandQueue), E(clReleaseContext), E(clReleaseEvent),
     E(clReleaseKernel), E(clReleaseMemObject), E(clReleaseProgram), E(clReleaseSampler), E(clRetainCommandQueue), E(clRetainContext),
     E(clRetainEvent), E(clRetainKernel), E(clRetainMemObject), E(clRetainProgram), E(clRetainSampler), E(clSetCommandQueueProperty),
-    E(clSetKernelArg), E(clSetMemObjectDestructorAPPLE), E(clUnloadCompiler), E(clWaitForEvents),
+    E(clSetEventCallback), E(clSetKernelArg), E(clSetMemObjectDestructorAPPLE), E(clUnloadCompiler), E(clWaitForEvents),
 };
 
 void bridge_opencl_register(void) { bridge_register(defs, sizeof(defs) / sizeof(defs[0])); }

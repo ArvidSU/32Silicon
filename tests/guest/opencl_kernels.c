@@ -1,6 +1,7 @@
 // sdk: 10.6
 // framework: OpenCL
 #include <OpenCL/opencl.h>
+#include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -84,6 +85,13 @@ static cl_program build(const char *text)
     clGetProgramBuildInfo(program, device, CL_PROGRAM_BUILD_LOG, 0, NULL, &size);
     printf(" log %d\n", size > 1);
     return program;
+}
+
+static volatile int events_done, event_status = 99;
+static void event_done(cl_event event, cl_int status, void *user)
+{
+    event_status = status;
+    events_done += event && *(cl_event *)user == event;
 }
 
 int main(void)
@@ -179,6 +187,10 @@ int main(void)
     printf(" read %d", clEnqueueReadBuffer(queue, b, CL_FALSE, 0, sizeof(out), out, 1, &event, &second));
     printf(" wait %d", clWaitForEvents(1, &second));
     printf(" result %g %g %g\n", out[0], out[1], out[63]);
+    cl_int (*when)(cl_event, cl_int, void (*)(cl_event, cl_int, void *), void *) = dlsym(RTLD_DEFAULT, "clSetEventCallback"); /* 10.7 */
+    printf("event callback %d", when(second, CL_COMPLETE, event_done, &second));
+    for (int k = 0; k < 200 && !events_done; ++k) usleep(10000);
+    printf(" called %d status %d\n", events_done, event_status);
     event_facts("kernel", event);
     event_facts("read", second);
 

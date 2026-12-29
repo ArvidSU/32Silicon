@@ -41,6 +41,7 @@ SEC_OIDS(INIT_OID)
 SEC_GUIDS(INIT_GUID)
 SEC_STRINGS(INIT_STRING)
 
-static const struct bridge_def data_defs[] = {SEC_OIDS(DEF_OID) SEC_GUIDS(DEF_GUID) SEC_STRINGS(DEF_STRING)};
+static const struct bridge_def data_defs[] = {SEC_OIDS(DEF_OID) SEC_GUIDS(DEF_GUID) SEC_STRINGS(DEF_STRING)
+                                             BDATA("_kSecRandomDefault", 4, NULL)};
 
 void sec_data_register(void) { bridge_register(data_defs, sizeof(data_defs) / sizeof(data_defs[0])); }
