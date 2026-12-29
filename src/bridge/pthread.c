@@ -593,6 +593,7 @@ struct start_context {
     void *opaque;
     uint32_t function;
     uint32_t argument;
+    uint32_t caller;
     uint32_t stack_size;
     uint32_t guest_id;
     int detached;
@@ -718,6 +719,9 @@ static void *thread_main(void *opaque)
     struct start_context *context = opaque;
     struct gthread *t = gthread_attach_sized(context->stack_size);
     uint32_t function = context->function, argument = context->argument;
+    t->start_function = function;
+    t->start_argument = argument;
+    t->start_caller = context->caller;
     uint32_t (*run)(void *) = context->run;
     body_finished = context->finished;
     body_opaque = context->opaque;
@@ -781,6 +785,7 @@ static void create_thread(struct gcall *c, int suspended)
     struct start_context *context = calloc(1, sizeof(*context));
     context->function = A(c, 2);
     context->argument = A(c, 3);
+    context->caller = c->ret;
     context->stack_size = stack_size;
     context->detached = detached;
     context->suspended = suspended;

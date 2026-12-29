@@ -53,6 +53,10 @@ struct gthread {
     int sig_sleep;
     int sched_policy;
     int sched_priority;
+    int main;
+    uint32_t start_function; /* what pthread_create was given, and who called it */
+    uint32_t start_argument;
+    uint32_t start_caller;
 };
 
 int cpu_init(enum cpu_kind kind);
