@@ -31,5 +31,6 @@ int main(void)
     NSSymbol key = qc ? NSLookupSymbolInImage(qc, "_kCIInputImageKey", NSLOOKUPSYMBOLINIMAGE_OPTION_RETURN_ON_ERROR) : NULL;
     CFStringRef image_key = key ? *(CFStringRef *)NSAddressOfSymbol(key) : NULL;
     printf("string constant %d\n", image_key && CFEqual(image_key, CFSTR("inputImage")));
+    printf("dyld present %d\n", _dyld_present());
     return 0;
 }

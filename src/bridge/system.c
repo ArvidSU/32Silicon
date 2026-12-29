@@ -236,6 +236,7 @@ BRIDGE(b_dyld_func_lookup)
 }
 
 BRIDGE(b_dyld_image_count) { R32(c, loader_image_count()); }
+BRIDGE(b_dyld_present) { R32(c, 1); }
 BRIDGE(b_dyld_get_image_header)
 {
     struct gimage *image = loader_image_index(A(c, 0));
@@ -2548,6 +2549,7 @@ static const struct bridge_def defs[] = {
     BFN("__dyld_make_delayed_module_initializer_calls", b_dyld_nop),
     BFN("__dyld_mod_term_funcs", b_dyld_mod_term_funcs_lookup),
     BFN("__dyld_image_count", b_dyld_image_count),
+    BFN("__dyld_present", b_dyld_present),
     BFN("__dyld_get_image_header", b_dyld_get_image_header),
     BFN("_getsectdata", b_getsectdata),
     BFN("_getsectdatafromheader", b_getsectdatafromheader),

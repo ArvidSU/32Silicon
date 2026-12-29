@@ -1,6 +1,7 @@
 """Run after tests/build_guest.py and tools/build_app.py. Scans, patches, runs and restores made-up Steam games in a
 temporary folder: loose programs beside libraries, damaged frameworks, and helpers that a shell starts."""
 import concurrent.futures
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -13,6 +14,7 @@ import build_guest
 
 ROOT = Path(build_guest.ROOT)
 TOOL = os.environ.get('S32_APP_TOOL') or ROOT / 'build/32Silicon.app/Contents/MacOS/32Silicon'
+RUNTIME = ROOT / 'build/arm64/32silicon'
 
 HELLO = r'''#include <stdio.h>
 extern int answer(void);
@@ -566,8 +568,28 @@ def check_python(shop):
     print('Python passed')
 
 
+CONSTANTS = r'''#include <CoreServices/CoreServices.h>
+#include <mach-o/dyld.h>
+#include <stdio.h>
+int main(void)
+{
+    printf("%.0f %d %d\n", kCFAbsoluteTimeIntervalSince1904, _dyld_present(), kCFStreamSSLLevel != NULL);
+    return 0;
+}
+'''
+
+
+def check_missing_names(shop):
+    """--check must not call constants missing that a program finds when it runs"""
+    program = shop.build('constants', CONSTANTS)
+    report = json.loads(shop.run(RUNTIME, '--check', program))
+    if report['missing'] or shop.run(RUNTIME, program) != '3061152000 1 1\n':
+        raise SystemExit(f'the check calls {[m["name"] for m in report["missing"]]} missing')
+    print('names that the check calls missing passed')
+
+
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python, check_missing_names]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

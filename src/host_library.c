@@ -17,6 +17,7 @@ char *launch_bundle_executable(const char *path);
 int launch_script_prepared(const char *bundle);
 void launch_bundle_info(const char *bundle, char *identifier, size_t identifier_size, char *version, size_t version_size);
 uint32_t s32_recorded_constant(const char *symbol);
+int s32_is_recorded_constant(const char *symbol);
 uint32_t s32_objc_host_string_constant(const char *symbol);
 void objc_longtail_image_loaded(void);
 #ifdef S32_MGL
@@ -141,6 +142,7 @@ const struct s32_host s32_host_table = {
     .quicktime_prewarm = bridge_quicktime_prewarm,
     .frameworks_loaded = objc_longtail_image_loaded,
     .recorded_constant = s32_recorded_constant,
+    .is_recorded_constant = s32_is_recorded_constant,
     .string_constant = s32_objc_host_string_constant,
     .is_string_constant = s32_objc_is_host_string_constant,
     .fold_name = s32_fold_name,
