@@ -42,6 +42,7 @@ static struct {
     unsigned windows;
     struct {
         char name[128];
+        char library[160];
         unsigned count;
     } missing[MAX_MISSING];
     unsigned nmissing;
@@ -203,14 +204,25 @@ void s32_record_start(const char *program, const char *bundle)
     s32_at_exit(at_exit);
 }
 
-void s32_record_missing(const char *name)
+int s32_record_missing(const char *name)
 {
-    if (!r.active) return;
+    int first = 0;
+    if (!r.active) return 0;
     pthread_mutex_lock(&lock);
     unsigned k = 0;
     while (k < r.nmissing && strcmp(r.missing[k].name, name)) ++k;
     if (k == r.nmissing && k < MAX_MISSING) copy(r.missing[r.nmissing++].name, sizeof(r.missing[0].name), name);
-    if (k < r.nmissing) ++r.missing[k].count;
+    if (k < r.nmissing) first = !r.missing[k].count++;
+    pthread_mutex_unlock(&lock);
+    return first;
+}
+
+void s32_record_missing_library(const char *name, const char *library)
+{
+    pthread_mutex_lock(&lock);
+    for (unsigned k = 0; library && k < r.nmissing; ++k) {
+        if (!strcmp(r.missing[k].name, name)) copy(r.missing[k].library, sizeof(r.missing[k].library), library);
+    }
     pthread_mutex_unlock(&lock);
 }
 
@@ -312,6 +324,14 @@ void s32_record_write(void)
         if (k) fprintf(f, ", ");
         put_string(f, r.missing[k].name);
         fprintf(f, ": %u", r.missing[k].count);
+    }
+    fprintf(f, "}, \"missing_from\": {");
+    for (unsigned k = 0, any = 0; k < r.nmissing; ++k) {
+        if (!r.missing[k].library[0]) continue;
+        if (any++) fprintf(f, ", ");
+        put_string(f, r.missing[k].name);
+        fprintf(f, ": ");
+        put_string(f, r.missing[k].library);
     }
     fprintf(f, "}, \"alerts\": [");
     for (unsigned k = 0; k < r.nalerts; ++k) {
