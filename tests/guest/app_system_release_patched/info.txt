@@ -1,0 +1,2 @@
+<key>LSMinimumSystemVersion</key><string>10.15</string>
+<key>S32MinimumSystemVersion</key><string>10.8.5</string>

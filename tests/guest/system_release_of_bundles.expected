@@ -1,0 +1,5 @@
+made with the 10.9 SDK: 10.9.5
+asks for 10.8.3 on i386: 10.8.5
+asks for 10.9: 10.9.5
+inside that, asks for 10.7.5: 10.7.5
+inside that, asks for nothing: 10.6.8

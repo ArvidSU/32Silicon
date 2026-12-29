@@ -622,10 +622,14 @@ CFRange cf_checked_range(struct gcall *c, unsigned i, CFIndex length)
 {
     CFRange r = ARANGE(c, i);
     if (r.location >= 0 && r.length >= 0 && r.location <= length && r.length <= length - r.location) return r;
-    uint32_t offset = 0;
-    const char *caller = loader_symbol_for(c->ret, &offset);
-    s32_warn("%s: range {%ld, %ld} is outside 0..%ld (from %s+0x%x); clamping", bridge_current_name(c), (long)r.location,
-             (long)r.length, (long)length, caller ? caller : "?", offset);
+    static uint32_t told;
+    if (told != c->ret || s32_verbose) {
+        uint32_t offset = 0;
+        const char *caller = loader_symbol_for(c->ret, &offset);
+        s32_warn("%s: range {%ld, %ld} is outside 0..%ld (from %s+0x%x); clamping", bridge_current_name(c), (long)r.location,
+                 (long)r.length, (long)length, caller ? caller : "?", offset);
+        told = c->ret;
+    }
     if (r.location < 0) r.location = 0;
     if (r.location > length) r.location = length;
     if (r.length < 0) r.length = 0;

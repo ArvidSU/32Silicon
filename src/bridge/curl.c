@@ -14,7 +14,7 @@
 #include <strings.h>
 #include <unistd.h>
 
-enum { WRITE, READ, HEADER, PROGRESS, DEBUG, IOCTL, SOCKOPT, OPENSOCKET, SEEK, CALLBACKS };
+enum { WRITE, READ, HEADER, PROGRESS, DEBUG, IOCTL, SOCKOPT, OPENSOCKET, SEEK, XFERINFO, CLOSESOCKET, CALLBACKS };
 enum { KIND_LONG, KIND_POINTER, KIND_FUNCTION, KIND_OFFSET };
 
 struct easy {
@@ -43,7 +43,8 @@ static const struct {
     [HEADER] = {CURLOPT_HEADERFUNCTION, CURLOPT_HEADERDATA},       [PROGRESS] = {CURLOPT_PROGRESSFUNCTION, CURLOPT_PROGRESSDATA},
     [DEBUG] = {CURLOPT_DEBUGFUNCTION, CURLOPT_DEBUGDATA},          [IOCTL] = {CURLOPT_IOCTLFUNCTION, CURLOPT_IOCTLDATA},
     [SOCKOPT] = {CURLOPT_SOCKOPTFUNCTION, CURLOPT_SOCKOPTDATA},    [OPENSOCKET] = {CURLOPT_OPENSOCKETFUNCTION, CURLOPT_OPENSOCKETDATA},
-    [SEEK] = {CURLOPT_SEEKFUNCTION, CURLOPT_SEEKDATA},
+    [SEEK] = {CURLOPT_SEEKFUNCTION, CURLOPT_SEEKDATA},             [XFERINFO] = {CURLOPT_XFERINFOFUNCTION, CURLOPT_XFERINFODATA},
+    [CLOSESOCKET] = {CURLOPT_CLOSESOCKETFUNCTION, CURLOPT_CLOSESOCKETDATA},
 };
 
 static const int list_options[] = {CURLOPT_HTTPHEADER, CURLOPT_QUOTE, CURLOPT_POSTQUOTE, CURLOPT_TELNETOPTIONS,
@@ -69,7 +70,7 @@ static size_t deliver(struct easy *e, uint32_t function, uint32_t data, const ch
         return file ? fwrite(bytes, size, count, file) : 0;
     }
     const uint32_t args[] = {copy_in(e, bytes, size * count), (uint32_t)size, (uint32_t)count, data};
-    return cpu_call(function, args, 4);
+    return (uint32_t)cpu_call(function, args, 4);
 }
 
 static size_t on_write(char *bytes, size_t size, size_t count, void *context)
@@ -105,6 +106,15 @@ static int on_progress(void *context, double down_total, double down, double up_
     const double values[] = {down_total, down, up_total, up};
     memcpy(args + 1, values, sizeof(values));
     return (int)cpu_call(e->function[PROGRESS], args, 9);
+}
+
+static int on_xferinfo(void *context, curl_off_t down_total, curl_off_t down, curl_off_t up_total, curl_off_t up)
+{
+    struct easy *e = context;
+    uint32_t args[9] = {e->data[XFERINFO]};
+    const curl_off_t values[] = {down_total, down, up_total, up};
+    memcpy(args + 1, values, sizeof(values));
+    return (int)cpu_call(e->function[XFERINFO], args, 9);
 }
 
 static int on_debug(CURL *host, curl_infotype type, char *bytes, size_t size, void *context)
@@ -152,6 +162,13 @@ static curl_socket_t on_opensocket(void *context, curlsocktype purpose, struct c
     return s;
 }
 
+/* A connection that stays open in a multi or share handle calls this after its easy handle is gone. */
+static int on_closesocket(void *context, curl_socket_t s)
+{
+    const uint32_t args[] = {(uint32_t)(uintptr_t)context, (uint32_t)s};
+    return (int)cpu_call((uint32_t)((uintptr_t)context >> 32), args, 2);
+}
+
 static curl_socket_t open_loopback(void *context, curlsocktype purpose, struct curl_sockaddr *address)
 {
     struct easy *e = context;
@@ -178,23 +195,33 @@ static int refused(struct easy *e)
     return stop;
 }
 
+static void set_callback_data(struct easy *e, int which)
+{
+    void *context = which == CLOSESOCKET ? (void *)((uintptr_t)e->function[which] << 32 | e->data[which]) : e;
+    curl_easy_setopt(e->host, (CURLoption)callback_options[which].data, context);
+}
+
 static void set_callback(struct easy *e, int which)
 {
     static void *const functions[CALLBACKS] = {
         [WRITE] = (void *)on_write, [READ] = (void *)on_read, [HEADER] = (void *)on_header, [PROGRESS] = (void *)on_progress,
         [DEBUG] = (void *)on_debug, [IOCTL] = (void *)on_ioctl, [SOCKOPT] = (void *)on_sockopt,
         [OPENSOCKET] = (void *)on_opensocket, [SEEK] = (void *)on_seek,
+        [XFERINFO] = (void *)on_xferinfo, [CLOSESOCKET] = (void *)on_closesocket,
     };
     int always = which == WRITE || which == READ || which == HEADER;
     curl_easy_setopt(e->host, (CURLoption)callback_options[which].function, always || e->function[which] ? functions[which] : NULL);
     if (which == OPENSOCKET && s32_network_disabled()) curl_easy_setopt(e->host, CURLOPT_OPENSOCKETFUNCTION, open_loopback);
-    curl_easy_setopt(e->host, (CURLoption)callback_options[which].data, e);
+    set_callback_data(e, which);
 }
 
 static void set_up(struct easy *e)
 {
     curl_easy_setopt(e->host, CURLOPT_PRIVATE, e);
-    for (int k = 0; k < CALLBACKS; ++k) set_callback(e, k);
+    for (int k = 0; k < CALLBACKS; ++k) {
+        if (k == WRITE || k == READ || k == HEADER || k == OPENSOCKET) set_callback(e, k);
+        else set_callback_data(e, k);
+    }
 }
 
 static struct easy *easy_of_host(CURL *host)
@@ -313,11 +340,14 @@ BRIDGE(b_easy_pause)
 
 static int set_known_pointer(struct easy *e, int option, uint32_t value, CURLcode *result)
 {
+    int known = 0;
     for (int k = 0; k < CALLBACKS; ++k) {
         if (option != callback_options[k].data) continue;
         e->data[k] = value;
-        return 1;
+        if (k == CLOSESOCKET) set_callback_data(e, k);
+        known = 1;
     }
+    if (known) return 1;
     for (size_t k = 0; k < sizeof(list_options) / sizeof(list_options[0]); ++k) {
         if (option != list_options[k]) continue;
         struct curl_slist *list = list_in(value);
@@ -640,6 +670,8 @@ BRIDGE(b_multi_socket_all) { MULTI(c); R32(c, (uint32_t)curl_multi_socket_all(m-
 BRIDGE(b_multi_socket_action) { MULTI(c); R32(c, (uint32_t)curl_multi_socket_action(m->host, (int)A(c, 1), (int)A(c, 2), AP(c, 3))); }
 BRIDGE(b_multi_assign) { MULTI(c); R32(c, (uint32_t)curl_multi_assign(m->host, (int)A(c, 1), (void *)(uintptr_t)A(c, 2))); }
 
+BRIDGE(b_multi_wait) { MULTI(c); R32(c, (uint32_t)curl_multi_wait(m->host, AP(c, 1), A(c, 2), (int)A(c, 3), AP(c, 4))); }
+
 BRIDGE(b_multi_timeout)
 {
     MULTI(c);
@@ -859,6 +891,7 @@ static const struct bridge_def defs[] = {
     BFN("_curl_multi_socket_action", b_multi_socket_action),
     BFN("_curl_multi_assign", b_multi_assign),
     BFN("_curl_multi_timeout", b_multi_timeout),
+    BFN("_curl_multi_wait", b_multi_wait),
     BFN("_curl_multi_info_read", b_multi_info_read),
     BFN("_curl_multi_setopt", b_multi_setopt),
     BFN("_curl_multi_strerror", b_multi_strerror),

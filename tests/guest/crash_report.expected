@@ -1,0 +1,8 @@
+guest crash:
+fault address=00700044
+this thread runs _reads_nothing
+it was started from _starts_a_thread
+main thread: _pthread_join
+    #0 _starts_a_thread
+some code 1
+ended by a signal 1

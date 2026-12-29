@@ -50,7 +50,11 @@ void launch_log_to_file(const char *title, int helper)
     snprintf(path, sizeof(path), "%s/%s.log", directory, title);
     struct stat out;
     int read_by_another = helper && fstat(1, &out) == 0 && !S_ISCHR(out.st_mode);
-    if (freopen(path, "a", stderr) && !read_by_another) dup2(2, 1);
+    if (!freopen(path, "a", stderr)) return;
+    setvbuf(stderr, NULL, _IONBF, 0);
+    if (read_by_another) return;
+    dup2(2, 1);
+    setvbuf(stdout, NULL, _IOLBF, 0);
 }
 
 void launch_default_record(const char *title)

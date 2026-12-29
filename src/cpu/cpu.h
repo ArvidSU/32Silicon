@@ -53,6 +53,10 @@ struct gthread {
     int sig_sleep;
     int sched_policy;
     int sched_priority;
+    int main;
+    uint32_t start_function; /* what pthread_create was given, and who called it */
+    uint32_t start_argument;
+    uint32_t start_caller;
 };
 
 int cpu_init(enum cpu_kind kind);
@@ -98,6 +102,9 @@ extern int s32_fault_handlers;
 void interp_bridge_return(uint32_t eip);
 /* Leaves the innermost host calls and goes on with s in the innermost run of guest code. */
 __attribute__((noreturn)) void cpu_resume(const struct cpu_state *s);
+
+/* Does work for a leaf bridge that may call guest code, which leaf bridges are not set up for. */
+uint32_t cpu_leaf_work(uint32_t (*work)(void *), void *opaque);
 
 void cpu_report_current(const char *what);
 uint64_t cpu_call(uint32_t function, const uint32_t *args, unsigned count);

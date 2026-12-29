@@ -197,6 +197,37 @@ int launch_script_prepared(const char *bundle)
     return prepared;
 }
 
+static int release_in(CFDictionaryRef info, CFStringRef key, const char *before)
+{
+    CFTypeRef value = info && CFGetTypeID(info) == CFDictionaryGetTypeID() ? CFDictionaryGetValue(info, key) : NULL;
+    char text[64];
+    size_t skip = strlen(before);
+    if (!value || CFGetTypeID(value) != CFStringGetTypeID() ||
+        !CFStringGetCString(value, text, sizeof(text), kCFStringEncodingUTF8) || strncmp(text, before, skip))
+        return 0;
+    int minor = atoi(text + skip);
+    return minor < 15 ? minor : 0;
+}
+
+/* N of the Mac OS X 10.N that a bundle asks for at least, and of the SDK it was made with */
+void launch_bundle_releases(const char *bundle, int *least, int *sdk)
+{
+    static const char *const places[] = {"/Contents/SharedSupport/32Silicon/Original", ""};
+    for (size_t k = 0; k < sizeof(places) / sizeof(places[0]); ++k) {
+        char path[PATH_MAX];
+        snprintf(path, sizeof(path), "%s%s", bundle, places[k]);
+        CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), true);
+        CFDictionaryRef info = url ? CFBundleCopyInfoDictionaryInDirectory(url) : NULL;
+        if (url) CFRelease(url);
+        if (!info) continue;
+        if (!*least) *least = release_in(CFDictionaryGetValue(info, CFSTR("LSMinimumSystemVersionByArchitecture")), CFSTR("i386"), "10.");
+        if (!*least) *least = release_in(info, CFSTR("S32MinimumSystemVersion"), "10.");
+        if (!*least) *least = release_in(info, CFSTR("LSMinimumSystemVersion"), "10.");
+        if (!*sdk) *sdk = release_in(info, CFSTR("DTSDKName"), "macosx10.");
+        CFRelease(info);
+    }
+}
+
 void launch_bundle_info(const char *bundle, char *identifier, size_t identifier_size, char *version, size_t version_size)
 {
     CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)bundle, (CFIndex)strlen(bundle), true);

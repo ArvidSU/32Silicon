@@ -4100,6 +4100,35 @@ __attribute__((noreturn)) static void interp_resume(struct gthread *g, const str
     interp_jump(&t->cpu, LEVEL_RESUME);
 }
 
+static uint32_t interp_leaf_work(struct gthread *g, uint32_t (*work)(void *), void *opaque)
+{
+    struct ithread *t = ithread_for(g);
+    struct icpu *c = &t->cpu;
+    uint32_t sp = g->sp, esp = c->r[R_ESP];
+    if (sp == esp) return work(opaque);
+    uint64_t gen = t->gen;
+#if defined(__aarch64__)
+    uint64_t fpcr;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr));
+#endif
+    s32_host_fpcr();
+    g->sp = esp;
+    uint32_t value = work(opaque);
+    g->sp = sp;
+    if (t->gen != gen) {
+        struct cpu_state s;
+        state_get(c, &s);
+        s.regs[R_EAX] = value;
+        s.regs[R_ESP] = esp + 4;
+        s.eip = mr32(esp);
+        interp_resume(g, &s);
+    }
+#if defined(__aarch64__)
+    if (fpcr) __asm__ volatile("msr fpcr, %0" : : "r"(fpcr));
+#endif
+    return value;
+}
+
 static int host_access_writes(void *context)
 {
     const ucontext_t *uc = context;
@@ -4555,4 +4584,5 @@ const struct cpu_backend interp_backend = {
     .fpu = interp_fpu,
     .thread_state = interp_thread_state,
     .resume = interp_resume,
+    .leaf_work = interp_leaf_work,
 };

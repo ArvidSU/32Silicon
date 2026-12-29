@@ -231,6 +231,7 @@ struct BundleInfo {
     }
 
     static func allowOnThisMac(_ plist: inout [String: Any]) {
+        if plist["S32MinimumSystemVersion"] == nil { plist["S32MinimumSystemVersion"] = plist["LSMinimumSystemVersion"] }
         plist["LSMinimumSystemVersion"] = "10.15"
         for key in ["LSArchitecturePriority", "LSRequiresNativeExecution", "LSPrefersPPC", "LSPrefersCarbon"] {
             plist.removeValue(forKey: key)

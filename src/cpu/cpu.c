@@ -6,6 +6,7 @@
 #include "../loader/loader.h"
 #include "../log.h"
 
+#include <mach/mach.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -117,6 +118,7 @@ static struct gthread *attach_with_stack(uint32_t stack_size)
     if (backend->thread_init(t) != 0) s32_fatal("could not set up guest thread state");
     pthread_setspecific(thread_key, t);
     t->host_thread = (uintptr_t)pthread_self();
+    t->main = pthread_main_np();
     s32_signals_thread_added(t);
     return t;
 }
@@ -197,6 +199,11 @@ void cpu_resume(const struct cpu_state *s)
     backend->resume(t, s);
 }
 
+uint32_t cpu_leaf_work(uint32_t (*work)(void *), void *opaque)
+{
+    return backend->leaf_work ? backend->leaf_work(gthread_attach(), work, opaque) : work(opaque);
+}
+
 void cpu_flush_code(uint32_t address, uint32_t size)
 {
     if (backend && backend->flush) backend->flush(address, size);
@@ -225,13 +232,109 @@ static void describe(char *out, size_t size, uint32_t address)
     }
 }
 
+static void print_code(uint32_t address, uint32_t before, uint32_t after)
+{
+    struct gimage *image = loader_image_at(address);
+    if (!image) return;
+    uint32_t from = address - image->low < before ? image->low : address - before;
+    if (!gmem_is_mapped(from, address + after - from)) return;
+    const uint8_t *p = g2code(from);
+    for (uint32_t k = 0; k < address + after - from; ++k) {
+        if (!(k % 32)) fprintf(stderr, "%s    %08x ", k ? "\n" : "", from + k);
+        fprintf(stderr, "%s%02x", k % 4 ? "" : " ", p[k]);
+    }
+    fprintf(stderr, "\n");
+}
+
+enum { MOST_FRAMES = 32, MOST_THREADS = 16 };
+struct walk {
+    uint32_t eip, count, frames[MOST_FRAMES];
+    int main;
+};
+struct walks {
+    struct gthread *not_this;
+    unsigned count;
+    struct walk thread[MOST_THREADS];
+};
+
+static unsigned walk_frames(uint32_t frame, uint32_t out[MOST_FRAMES])
+{
+    unsigned n = 0;
+    while (n < MOST_FRAMES && frame && gmem_is_mapped(frame, 8)) {
+        uint32_t next = gr32(frame);
+        out[n++] = gr32(frame + 4);
+        if (next <= frame) break;
+        frame = next;
+    }
+    return n;
+}
+
+/* Nothing in here may take a lock that the stopped thread could hold. */
+static void walk_thread(struct gthread *t, void *context)
+{
+    struct walks *w = context;
+    if (t == w->not_this || w->count == MOST_THREADS || !t->host_thread) return;
+    struct walk *out = &w->thread[w->count];
+    mach_port_t port = pthread_mach_thread_np((pthread_t)t->host_thread);
+    uint32_t regs[16];
+    if (thread_suspend(port) != KERN_SUCCESS) return;
+    int known = cpu_thread_state(t, regs, NULL) == 0;
+    if (known) {
+        out->eip = regs[10];
+        if (regs[10] >= STUB_BASE && regs[10] < STUB_END && gmem_is_mapped(regs[7], 4)) {
+            out->frames[0] = gr32(regs[7]);
+            uint32_t rest[MOST_FRAMES];
+            out->count = 1 + walk_frames(regs[6], rest);
+            if (out->count > MOST_FRAMES) out->count = MOST_FRAMES;
+            memcpy(out->frames + 1, rest, (out->count - 1) * 4);
+        } else {
+            out->count = walk_frames(regs[6], out->frames);
+        }
+    }
+    thread_resume(port);
+    out->main = t->main;
+    if (known) ++w->count;
+}
+
+static void report_threads(void)
+{
+    char where[512];
+    struct gthread *t = self;
+    if (t && t->start_function) {
+        describe(where, sizeof(where), t->start_function);
+        fprintf(stderr, "  this thread runs %08x %s with %08x\n", t->start_function, where, t->start_argument);
+        print_code(t->start_function, 0, 96);
+        describe(where, sizeof(where), t->start_caller);
+        fprintf(stderr, "  it was started from %08x %s\n", t->start_caller, where);
+        print_code(t->start_caller, 128, 64);
+    }
+    struct walks *w = calloc(1, sizeof(*w));
+    if (!w) return;
+    w->not_this = t;
+    s32_signals_with_thread(0, walk_thread, w);
+    for (unsigned k = 0; k < w->count; ++k) {
+        describe(where, sizeof(where), w->thread[k].eip);
+        fprintf(stderr, "  %s: %08x %s\n", w->thread[k].main ? "main thread" : "another thread", w->thread[k].eip, where);
+        for (unsigned n = 0; n < w->thread[k].count; ++n) {
+            describe(where, sizeof(where), w->thread[k].frames[n]);
+            fprintf(stderr, "    #%-2u %08x %s\n", n, w->thread[k].frames[n], where);
+        }
+    }
+    free(w);
+}
+
 static void report_state(const char *title, const char *what, uint32_t eip, const uint32_t regs[8],
                          uint32_t eflags, uint32_t fault_address);
 
 void cpu_report_crash(const char *what, uint32_t eip, const uint32_t regs[8],
                       uint32_t eflags, uint32_t fault_address)
 {
+    static int told;
     report_state("guest crash", what, eip, regs, eflags, fault_address);
+    if (__atomic_exchange_n(&told, 1, __ATOMIC_SEQ_CST)) return;
+    print_code(eip, 64, 32);
+    if (!loader_image_at(eip) && gmem_is_mapped(regs[4], 4)) print_code(gr32(regs[4]), 64, 32);
+    report_threads();
 }
 
 void cpu_report_sample(const char *what, uint32_t eip, const uint32_t regs[8], uint32_t eflags)
@@ -257,14 +360,11 @@ static void report_state(const char *title, const char *what, uint32_t eip, cons
         describe(where, sizeof(where), ret);
         fprintf(stderr, "  [esp]=%08x %s\n", ret, where);
     }
-    uint32_t frame = regs[5];
-    for (int depth = 0; depth < 32 && frame && gmem_is_mapped(frame, 8); ++depth) {
-        uint32_t ret = gr32(frame + 4);
-        describe(where, sizeof(where), ret);
-        fprintf(stderr, "  #%-2d %08x %s\n", depth, ret, where);
-        uint32_t next = gr32(frame);
-        if (next <= frame) break;
-        frame = next;
+    uint32_t frames[MOST_FRAMES];
+    unsigned count = walk_frames(regs[5], frames);
+    for (unsigned k = 0; k < count; ++k) {
+        describe(where, sizeof(where), frames[k]);
+        fprintf(stderr, "  #%-2u %08x %s\n", k, frames[k], where);
     }
     if (eip < 0x1000) bridge_print_not_found(stderr);
     fprintf(stderr, "  backend: %s\n", cpu_name());
