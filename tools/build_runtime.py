@@ -28,7 +28,7 @@ record = Record(os.path.join(OUT, 'made.json'))
 
 TARGET = ['-target', 'i386-apple-macos10.7']
 COMMON = ['-O2', '-fexceptions', '-femit-dwarf-unwind=always', '-D_FORTIFY_SOURCE=0',
-          '-DNDEBUG', '-fno-stack-protector', '-Wno-everything']
+          '-DNDEBUG', '-fno-stack-protector', '-Wno-everything', '-ffile-prefix-map=%s/=' % ROOT]
 
 
 def sdk():
