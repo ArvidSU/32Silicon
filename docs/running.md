@@ -101,7 +101,7 @@ When the guest app's executable is a script, the runtime runs the script itself;
 
 An export also copies the files beside an app that its program names, or that its `.strings` files name as a folder, such as a game's `data` folder, unless the app lies in a shared folder like Applications or Downloads. An exported app runs through a link in `~/Library/Application Support/32Silicon/Apps`, and its file functions show it that link, so that its path holds no other `.app`. An exported or patched app opened without arguments gets a `-psn_…` argument, as Mac OS X up to 10.8 gave it; `S32_OPENED_FROM_FINDER=0` leaves it out and `1` forces it.
 
-Guest i386 libraries are looked up in `Contents/SharedSupport/32Silicon/Runtime`, and the log goes to `~/Library/Logs/32Silicon/NAME.log` unless stderr is a terminal or `S32_NO_LOG_FILE` is set.
+Guest i386 libraries are looked up in `Contents/SharedSupport/32Silicon/Runtime`, and the log goes to `~/Library/Logs/32Silicon/NAME.log` unless stderr is a terminal or `S32_NO_LOG_FILE` is set. The log names the program, the time and the macOS version at the start, files the program may not change, and how it ended.
 
 ## Sorenson Video and QDesign Music
 
