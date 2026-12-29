@@ -270,9 +270,53 @@ static void replacement_update(id self, SEL _cmd)
     if (view) attach_headless(self, view);
 }
 
+static IMP original_set_fullscreen, original_set_offscreen;
+
+static void leave_view(id self)
+{
+    watch_view(self, nil);
+    objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &headless_view, nil, OBJC_ASSOCIATION_ASSIGN);
+}
+
+static struct cgl_ctx *record_of(NSOpenGLContext *context)
+{
+    CGLContextObj host = [context CGLContextObj];
+    s32_cgl_guest_context(host);
+    return s32_cgl_from_host(host);
+}
+
+static void leave_fullscreen(id self)
+{
+    struct cgl_ctx *ctx = s32_cgl_from_host([(NSOpenGLContext *)self CGLContextObj]);
+    if (ctx && s32_cgl_is_fullscreen(ctx)) s32_cgl_detach(ctx);
+}
+
+static void replacement_set_fullscreen(id self, SEL _cmd)
+{
+    (void)_cmd;
+    s32_gl_changed();
+    struct cgl_ctx *ctx = record_of(self);
+    if (!ctx) return;
+    leave_view(self);
+    s32_cgl_attach_fullscreen(ctx);
+}
+
+static void replacement_set_offscreen(id self, SEL _cmd, void *base, GLsizei width, GLsizei height, GLint rowbytes)
+{
+    (void)_cmd;
+    s32_gl_changed();
+    struct cgl_ctx *ctx = record_of(self);
+    if (!ctx || !base || !h_in_guest(base) || width <= 0 || height <= 0 || rowbytes < width * 2) return;
+    leave_view(self);
+    s32_cgl_attach_buffer(ctx, width, height, rowbytes, h2g(base));
+}
+
 static void replacement_set_view(id self, SEL _cmd, NSView *view)
 {
     s32_gl_changed();
+    leave_fullscreen(self);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
@@ -323,6 +367,7 @@ static void replacement_make_current(id self, SEL _cmd)
 static void replacement_clear_drawable(id self, SEL _cmd)
 {
     s32_gl_changed();
+    leave_fullscreen(self);
     objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
@@ -385,6 +430,8 @@ __attribute__((constructor)) static void install_nsopengl_hooks(void)
     swap_method(cls, @selector(initWithCGLContextObj:), (IMP)replacement_init_cgl, &original_init_cgl);
     swap_method(cls, @selector(flushBuffer), (IMP)replacement_flush, &original_flush);
     swap_method(cls, @selector(setView:), (IMP)replacement_set_view, &original_set_view);
+    swap_method(cls, @selector(setFullScreen), (IMP)replacement_set_fullscreen, &original_set_fullscreen);
+    swap_method(cls, @selector(setOffScreen:width:height:rowbytes:), (IMP)replacement_set_offscreen, &original_set_offscreen);
     swap_method(cls, @selector(makeCurrentContext), (IMP)replacement_make_current, &original_make_current);
     swap_method(cls, @selector(clearDrawable), (IMP)replacement_clear_drawable, &original_clear_drawable);
     swap_method(cls, @selector(view), (IMP)replacement_view, &original_view);

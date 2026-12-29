@@ -15,6 +15,7 @@ void carbon_menu_script(const char *path);
 int carbon_menu_script_command(uint32_t command);
 int carbon_menu_bar_hit(double h, double v);
 
+int s32_cocoa_loop;
 static const char *script;
 static double script_start;
 static NSPoint pointer;
@@ -436,7 +437,7 @@ void s32_input_post_mouse(uint32_t kind, uint32_t button, uint32_t modifiers, ui
     if (dx) s32_hid_feed(kHIDPage_GenericDesktop, kHIDUsage_GD_X, (int32_t)dx);
     if (dy) s32_hid_feed(kHIDPage_GenericDesktop, kHIDUsage_GD_Y, (int32_t)dy);
     NSWindow *window = window_under_pointer();
-    if (window && !carbon_target(window)) {
+    if (window ? !carbon_target(window) : (s32_cocoa_loop || [NSApp isRunning]) && s32_cgl_fullscreen_contexts()) {
         static const NSEventType types[3][4] = {
             {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp, NSEventTypeMouseMoved, NSEventTypeLeftMouseDragged},
             {NSEventTypeRightMouseDown, NSEventTypeRightMouseUp, NSEventTypeMouseMoved, NSEventTypeRightMouseDragged},

@@ -223,6 +223,8 @@ static const struct special specials[] = {
     {"standardUserDefaults", SP_REPLACE, 0, -1, "s32_standardUserDefaults"},
     {"initWithAttributes:", SP_REPLACE, 0, -1, "s32_guestInitWithAttributes:"},
     {"mouseLocation", SP_REPLACE, 0, -1, "s32_guestMouseLocation"},
+    {"locationInWindow", SP_REPLACE, 0, -1, "s32_guestLocationInWindow"},
+    {"window", SP_REPLACE, 0, -1, "s32_guestEventWindow"},
     {"isActive", SP_REPLACE, 0, -1, "s32_guestIsActive"},
     {"graphicsContextWithWindow:", SP_REPLACE, 0, -1, "s32_guestGraphicsContextWithWindow:"},
     {"graphicsContext", SP_REPLACE, 0, -1, "s32_guestGraphicsContext"},
@@ -1984,6 +1986,7 @@ static int handle_special(struct gcall *c, struct plan *p, id target, Class star
         return pointer_return(c, p, target, start, sel, args, hidden, stret);
     case SP_NEXT_EVENT: {
         if (stret || p->nargs != 4 || target != NSApp) return 0;
+        s32_cocoa_loop = 1;
         static id distant_past;
         if (!distant_past) distant_past = [[NSDate distantPast] retain];
         id until = objc_from_guest(gr32(args + p->args[p->special_arg].goff));

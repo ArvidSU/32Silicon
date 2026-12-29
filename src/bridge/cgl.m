@@ -977,6 +977,15 @@ int s32_cgl_is_fullscreen_window(NSWindow *window)
     return [window isKindOfClass:[S32FullScreenWindow class]];
 }
 
+int s32_cgl_fullscreen_contexts(void)
+{
+    int count = 0;
+    pthread_mutex_lock(&lock);
+    for (struct cgl_ctx *ctx = contexts; ctx; ctx = ctx->next) count += ctx->fullscreen;
+    pthread_mutex_unlock(&lock);
+    return count;
+}
+
 /* A view this file put in a window to show a context's drawing */
 int s32_cgl_is_surface_view(NSView *view)
 {
@@ -1086,6 +1095,8 @@ void s32_cgl_detach(struct cgl_ctx *ctx)
     view_release(ctx);
     ctx->kind = DRAWABLE_NONE;
 }
+
+int s32_cgl_is_fullscreen(const struct cgl_ctx *ctx) { return ctx->fullscreen; }
 
 void s32_gl_drawable_cleared(CGLContextObj host)
 {

@@ -141,6 +141,7 @@ void s32_event_peek_found(const void *event);
 void s32_input_script_take_delta(int32_t *dx, int32_t *dy);
 void s32_input_warp(double h, double v);
 int s32_input_scripted(void);
+extern int s32_cocoa_loop; /* the program takes its events from NSApp */
 void s32_input_hold_point(double h, double v);
 void carbon_live_mouse(double *h, double *v);
 void carbon_live_mouse_moved(void);

@@ -141,17 +141,36 @@ void carbon_screen_to_global(NSPoint p, double *h, double *v)
     *v = w->guest[0] + local.y;
 }
 
-@implementation NSEvent (S32Guest)
-+ (NSPoint)s32_guestMouseLocation
+static NSPoint guest_screen_point(NSPoint host)
 {
-    s32_settle_pointer();
-    NSPoint host = [NSEvent mouseLocation];
     if (!s32_display_mode_switched()) return host;
     double h, v;
     carbon_screen_to_global(host, &h, &v);
     uint32_t width = 0, height = 0;
     s32_display_mode(&width, &height, NULL);
     return NSMakePoint(h, (double)height - v);
+}
+
+@implementation NSEvent (S32Guest)
++ (NSPoint)s32_guestMouseLocation
+{
+    s32_settle_pointer();
+    return guest_screen_point([NSEvent mouseLocation]);
+}
+
+/* A full screen context has no window on a real Mac, and its events are at a point of the screen. */
+- (NSWindow *)s32_guestEventWindow
+{
+    NSWindow *window = [self window];
+    return window && s32_cgl_is_fullscreen_window(window) ? nil : window;
+}
+
+- (NSPoint)s32_guestLocationInWindow
+{
+    NSPoint point = [self locationInWindow];
+    NSWindow *window = [self window];
+    if (window ? !s32_cgl_is_fullscreen_window(window) : !s32_cgl_fullscreen_contexts() || [self type] > NSEventTypeMouseExited) return point;
+    return guest_screen_point(window ? [window convertPointToScreen:point] : point);
 }
 @end
 
