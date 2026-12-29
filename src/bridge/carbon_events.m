@@ -1880,6 +1880,12 @@ static void present_from_main(void)
     });
 }
 
+static void present(void)
+{
+    if (this_evloop() == &main_events) carbon_present_dirty();
+    else present_from_main();
+}
+
 /* Every thread has an event loop and a queue. Windows, menus and input belong to the main one. */
 static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
@@ -1932,8 +1938,7 @@ static void dispatch_and_release(uint32_t event)
 {
     carbon_send(event, ensure_dispatcher(), 0);
     carbon_event_release(event);
-    if (this_evloop() == &main_events) carbon_present_dirty();
-    else present_from_main();
+    present();
 }
 
 BRIDGE(b_ReceiveNextEvent)
@@ -2789,7 +2794,7 @@ static int classic_take(uint16_t mask, uint8_t record[16], int remove)
         if (!queue_take(l, event)) continue;
         carbon_input_note_event(event);
         int32_t status = carbon_send(event, ensure_dispatcher(), 0);
-        carbon_present_dirty();
+        present();
         if (status != eventNotHandledErr) {
             carbon_event_release(event);
             k = 0;
@@ -2832,7 +2837,7 @@ static int wait_next_event(uint16_t mask, uint8_t record[16], double sleep, uint
         double remaining = deadline - now_seconds();
         idle_menus();
         if (remaining <= 0) break;
-        carbon_present_dirty();
+        present();
         pump_one(remaining);
     }
     carbon_classic_null(record);
@@ -3218,7 +3223,7 @@ int carbon_track_next(int assume_pressed, double timeout, int keep_up, int watch
             out->modifiers = input.modifiers;
             return out->kind;
         }
-        carbon_present_dirty();
+        present();
         pump_one(remaining < 0.05 ? remaining : 0.05);
     }
 }
