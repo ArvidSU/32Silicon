@@ -121,6 +121,7 @@ struct ithread {
     uint64_t fx_tmp;
     struct fx_entry { uint8_t top, empty; uint16_t cw; } fx_seen;
     int jit_rz;                 /* translated x87 code may leave FPCR rounding toward zero */
+    uint8_t flags_kept;
     struct jmap *fx_chain;
     uint32_t jit_on;
     uint32_t jit_stale;
@@ -3576,6 +3577,8 @@ static int jstats_on;
 #define JSTAT_EV(k) do { if (__builtin_expect(jstats_on, 0)) __atomic_fetch_add(&jstats_ev[k], 1, __ATOMIC_RELAXED); } while (0)
 #endif
 
+static int fault_taken; /* a guest handler for a fault has run */
+
 static void arena_reset(struct ithread *t)
 {
 #if S32_JIT
@@ -4052,6 +4055,11 @@ void interp_arrive(struct icpu *c, int why)
             _exit(c->exc == EXC_PF ? 139 : 132);
         }
         state_set(c, &s);
+        __atomic_store_n(&fault_taken, 1, __ATOMIC_RELEASE);
+        if (!t->flags_kept) {
+            t->flags_kept = 1;
+            arena_reset(t);
+        }
     } else if (why == LEVEL_RETURN) {
         c->eip = EXIT_STUB;
     }

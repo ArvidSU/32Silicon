@@ -514,7 +514,7 @@ struct jctx {
     int lz_cur;
     int lz_emit;
     int lz_redo;
-    int flags_seen;                    /* a guest fault handler may look at flags the program never reads */
+    int flags_seen;                    /* a guest fault handler has run: it may look at flags the program never reads */
     uint16_t lout;
     uint8_t lz_skip[BLOCK_INSNS + 1];
     uint8_t ld_plain[BLOCK_INSNS + 1]; /* loads that need no acquire: see j_dep_plan */
@@ -6019,6 +6019,11 @@ static void *jit_compile(struct ithread *t, struct block *b)
         arena_reset(t);
         return (void *)(uintptr_t)JIT_RETRY;
     }
+    if (!t->flags_kept && __atomic_load_n(&fault_taken, __ATOMIC_ACQUIRE)) {
+        t->flags_kept = 1;
+        arena_reset(t);
+        return (void *)(uintptr_t)JIT_RETRY;
+    }
     size_t code_need = 384 * (size_t)n + 512 * (size_t)fx_uops + 2560 + 16 * (size_t)b->nsnap + 8 * JIT_MAX_LITS;
     size_t data_need = 2 * sizeof(struct uop) * (size_t)n + 16 * (size_t)n + sizeof(struct jmap) +
                        sizeof(((struct jmap *)0)->e[0]) * ((size_t)n + 8) + 320 +
@@ -6051,7 +6056,7 @@ static void *jit_compile(struct ithread *t, struct block *b)
     j->look_gen = __atomic_load_n(&jwp_gen, __ATOMIC_ACQUIRE);
     j->look_lo = b->start;
     j->look_hi = b->start + b->len - 1;
-    j->flags_seen = s32_fault_handlers;
+    j->flags_seen = t->flags_kept;
     unsigned arriving = t->jit_patch ? (unsigned)((uintptr_t)t->jit_patch >> JIT_SITE_FULL) : 0;
     int poly = wp && fx_uops && !fx_ask && (b->jfx & JFX_POLY);
     uint32_t *miss = NULL;

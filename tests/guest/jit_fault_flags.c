@@ -8,7 +8,8 @@
 /* The flags a fault handler sees when the program itself never reads them: the block after the access overwrites them.
    Each body also exists with a pushf before the access, which gives the right answer, and starts with every flag set
    the other way. The code fills whole pages of its
-   own, so that it counts as constant and the translator looks at the next block. */
+   own, so that it counts as constant and the translator looks at the next block. The program's first fault comes where
+   it still reads the flags itself: those are right from the start, the others from the second fault on. */
 
 uint32_t in[4], truth, stale, word;
 static uint32_t page, seen, faults;
@@ -23,6 +24,7 @@ static uint32_t page, seen, faults;
             " .align 4, 0x90\n_" #name "_truth:" HEAD before "\n pushfl\n popl _truth\n" LOAD after TAIL);
 
 __asm__(".text\n .space 0x4000, 0x90\n");
+BODY(first, "shll $3, %eax", " pushfl\n popl %ebx\n")
 BODY(shl_, "shll $3, %eax", "")
 BODY(shr_, "shrl $5, %eax", "")
 BODY(sar_, "sarl $31, %eax", "")
@@ -89,7 +91,7 @@ int main(void)
     sigaction(SIGBUS, &action, NULL);
     page = (uint32_t)mmap(NULL, 0x4000, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
 #define RUN(name) run(#name, name, name##_truth);
-    RUN(shl_) RUN(shr_) RUN(sar_) RUN(shl_cl) RUN(shl_byte) RUN(shl_memory) RUN(shld_) RUN(imul_) RUN(mul_) RUN(divided)
+    RUN(first) RUN(shl_) RUN(shr_) RUN(sar_) RUN(shl_cl) RUN(shl_byte) RUN(shl_memory) RUN(shld_) RUN(imul_) RUN(mul_) RUN(divided)
     RUN(add_) RUN(sub_) RUN(and_) RUN(cmp_) RUN(cmp_byte) RUN(inc_) RUN(neg_) RUN(copied) RUN(test_shr) RUN(cmp_mul)
     RUN(pushed)
     return 0;

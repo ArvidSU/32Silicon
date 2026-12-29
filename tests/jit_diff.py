@@ -1558,6 +1558,7 @@ class CopyGen(Gen):
 PRELUDE = r'''
 #include <pthread.h>
 #include <signal.h>
+#include <sys/mman.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1697,13 +1698,24 @@ def program(seed, cases, length, runs, stack, copies):
     parts.append('static void (*const jd_cases[])(void) = {%s};' % ', '.join('jd_case%d' % k for k in range(cases + stack + copies)))
     parts.append(r'''
 static void *idle(void *p) { return p; }
-static void jd_on_fault(int sig) { _exit(sig); }
+static char *jd_page;
+static void jd_on_fault(int sig)
+{
+    if (!jd_page) _exit(sig);
+    mprotect(jd_page, 4096, PROT_READ);
+    jd_page = NULL;
+}
 
 int main(int argc, char **argv)
 {
     unsigned second = (unsigned)atoi(argv[1]);
     const char *handler = getenv("JIT_DIFF_HANDLER");
-    if (handler && *handler == '1') signal(SIGSEGV, jd_on_fault);
+    if (handler && *handler == '1') {
+        signal(SIGSEGV, jd_on_fault);
+        signal(SIGBUS, jd_on_fault);
+        jd_page = mmap(NULL, 4096, PROT_NONE, MAP_ANON | MAP_PRIVATE, -1, 0);
+        (void)*(volatile char *)jd_page;
+    }
     for (unsigned k = 0; k < sizeof(jd_cases) / sizeof(jd_cases[0]); ++k) {
         for (unsigned run = 0; run < %d; ++run) {
             pthread_t thread;
