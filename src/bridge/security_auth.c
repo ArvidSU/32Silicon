@@ -1,8 +1,10 @@
 #include "security.h"
 #include "handles.h"
+#include "../log.h"
 
 #include <Security/Authorization.h>
 #include <Security/AuthorizationDB.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -79,9 +81,17 @@ static int may_prompt(AuthorizationFlags flags, const AuthorizationItemSet *righ
            (flags & (kAuthorizationFlagExtendRights | kAuthorizationFlagPreAuthorize)) && rights && rights->count;
 }
 
+static void refused(const char *what)
+{
+    static atomic_int told;
+    if (!atomic_exchange(&told, 1)) s32_warn("the program %s, which 32Silicon refuses", what);
+}
+
 static OSStatus unprompted(OSStatus status, int prompt)
 {
-    return prompt && status == errAuthorizationInteractionNotAllowed ? errAuthorizationDenied : status;
+    if (!prompt || status != errAuthorizationInteractionNotAllowed) return status;
+    refused("asked for an administrator password");
+    return errAuthorizationDenied;
 }
 
 BRIDGE(b_AuthorizationCreate)
@@ -177,6 +187,12 @@ BRIDGE(b_AuthorizationCreateFromExternalForm)
     R32(c, (uint32_t)status);
 }
 
+BRIDGE(b_AuthorizationExecuteWithPrivileges)
+{
+    refused("wanted to run a tool with administrator rights");
+    R32(c, (uint32_t)errAuthorizationDenied);
+}
+
 BRIDGE(b_AuthorizationDenied) { R32(c, (uint32_t)errAuthorizationDenied); }
 
 static const struct bridge_def defs[] = {
@@ -186,7 +202,7 @@ static const struct bridge_def defs[] = {
     BFN("_AuthorizationFreeItemSet", b_AuthorizationFreeItemSet),
     BFN("_AuthorizationMakeExternalForm", b_AuthorizationMakeExternalForm),
     BFN("_AuthorizationCreateFromExternalForm", b_AuthorizationCreateFromExternalForm),
-    BFN("_AuthorizationExecuteWithPrivileges", b_AuthorizationDenied),
+    BFN("_AuthorizationExecuteWithPrivileges", b_AuthorizationExecuteWithPrivileges),
     BFN("_AuthorizationRightSet", b_AuthorizationDenied),
     BFN("_AuthorizationRightRemove", b_AuthorizationDenied),
 };
