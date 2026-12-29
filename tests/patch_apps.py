@@ -448,6 +448,8 @@ def check_shell(shop):
         logged = ''.join(log.read_text() for log in logs)
         if not set(SHELL_EXPECTED.splitlines()) <= set(logged.splitlines()):
             raise SystemExit(f'{name} app with helpers logged\n{logged}')
+        if ': started ' not in logged or '32silicon: ended (exit 0) after ' not in logged:
+            raise SystemExit(f'{name} app logged no start or end\n{logged}')
         for log in logs:
             log.unlink()
         print(f'{name} app with helpers passed')

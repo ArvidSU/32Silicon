@@ -1,6 +1,7 @@
 #ifndef S32_RECORD_H
 #define S32_RECORD_H
 
+extern int s32_record_in_log; /* the log gets a line as the program starts and one as it ends */
 void s32_record_start(const char *program, const char *bundle);
 void s32_record_missing(const char *name);
 void s32_record_frame(void);

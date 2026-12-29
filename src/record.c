@@ -13,7 +13,9 @@
 #include <sys/resource.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/sysctl.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 enum { MAX_MISSING = 256, MAX_ALERTS = 8, TEXT = 512, MAX_SAMPLES = 1800 };
@@ -51,6 +53,7 @@ static struct {
     char fatal[TEXT];
     char exit_how[32];
     int exit_status;
+    pid_t pid;
     struct {
         float t, cpu, pcpu;
         unsigned long frames;
@@ -172,6 +175,26 @@ static void *refresh(void *unused)
     return NULL;
 }
 
+int s32_record_in_log;
+
+static void log_line(const char *text)
+{
+    if (s32_record_in_log && r.pid == getpid() && write(2, text, strlen(text)) < 0) s32_record_in_log = 0;
+}
+
+static void log_start(void)
+{
+    char line[512], system[32] = "", date[32] = "";
+    size_t size = sizeof(system);
+    time_t when = time(NULL);
+    struct tm local;
+    sysctlbyname("kern.osproductversion", system, &size, NULL, 0);
+    if (localtime_r(&when, &local)) strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", &local);
+    snprintf(line, sizeof(line), "32silicon: %s: started %s%s%s on macOS %s\n", date, r.identifier[0] ? r.identifier : "a program",
+             r.version[0] ? " " : "", r.version, system);
+    log_line(line);
+}
+
 void s32_record_start(const char *program, const char *bundle)
 {
     const char *path = getenv("S32_RECORD");
@@ -186,6 +209,8 @@ void s32_record_start(const char *program, const char *bundle)
     copy(r.bundle, sizeof(r.bundle), bundle);
     if (bundle && *bundle) s32_host_open()->bundle_info(bundle, r.identifier, sizeof(r.identifier), r.version, sizeof(r.version));
     r.started = now();
+    r.pid = getpid();
+    log_start();
     r.first_frame = r.first_frame_cpu = r.first_window = -1;
     r.first_frame_memory.resident = r.memory_30s.resident = -1;
     r.active = 1;
@@ -259,6 +284,10 @@ void s32_record_exit(const char *how, int status)
     if (!r.active || r.exit_how[0]) return;
     copy(r.exit_how, sizeof(r.exit_how), how);
     r.exit_status = status;
+    char line[256];
+    snprintf(line, sizeof(line), "32silicon: ended (%s %d) after %.1f s with %u windows and %lu frames\n", how, status,
+             now() - r.started, r.windows, r.frames);
+    log_line(line);
 }
 
 static void put_string(FILE *f, const char *text)
