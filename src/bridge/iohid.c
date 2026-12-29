@@ -12,7 +12,6 @@
 #include <IOKit/hid/IOHIDManager.h>
 #include <objc/runtime.h>
 #include <mach/mach_time.h>
-#include <pthread.h>
 #include <stdlib.h>
 
 enum { HID_BYTES_COPY = 0x48494442u };
@@ -35,21 +34,11 @@ static const void *object(struct gcall *c, unsigned i)
     return A(c, i) ? s32_cf_from_guest(A(c, i)) : NULL;
 }
 
-#define PAD(i) pad_of(object(c, i))
-#define PAD_ELEMENT(i) pad_element_of(object(c, i))
+#define PAD(i) pad_device(object(c, i))
+#define PAD_CLIENT(i) pad_device_client(object(c, i))
+#define PAD_ELEMENT(i) pad_element(object(c, i))
+#define PAD_VALUE_ARG(i) pad_value(object(c, i))
 #define PAD_QUEUE_ARG(i) pad_queue_of(object(c, i))
-
-static const void *pad_value(struct gcall *c, unsigned i)
-{
-    const void *v = object(c, i);
-    return pad_is_value(v) ? v : NULL;
-}
-
-static struct pad_client *client_of(const void *owner, enum pad_client_kind kind)
-{
-    pads_start();
-    return pads_client(owner, kind, 1);
-}
 
 static CFIndex index_arg(struct gcall *c, unsigned i)
 {
@@ -267,7 +256,7 @@ BRIDGE(b_IOHIDManagerOpen)
 {
     IOHIDManagerRef m = MANAGER(0);
     uint64_t state = m ? open_state(m) : 0;
-    if (m) pads_client_open(client_of(m, PAD_MANAGER), 1);
+    if (m) pads_client_open(pads_manager(m), 1);
     if (!m) R32(c, (uint32_t)kIOReturnBadArgument);
     else if (iokit_refuses_devices()) {
         set_open_state(m, ((uint32_t)state & OPEN_MATCHED) | OPEN_UNOPENED, 0);
@@ -282,9 +271,10 @@ BRIDGE(b_IOHIDManagerClose)
 {
     IOHIDManagerRef m = MANAGER(0);
     uint64_t state = m ? open_state(m) : 0;
-    if (m) pads_client_open(client_of(m, PAD_MANAGER), 0);
+    if (m) pads_client_open(pads_manager(m), 0);
     if (state & (OPEN_UNOPENED | OPEN_PENDING)) {
         set_open_state(m, (uint32_t)state & OPEN_MATCHED, 0);
+        IOHIDManagerClose(m, A(c, 1));
         R32(c, (uint32_t)kIOReturnSuccess);
         return;
     }
@@ -339,7 +329,7 @@ BRIDGE(b_IOHIDManagerCopyDevices)
         return;
     }
     finish_open(m);
-    struct pad_client *client = client_of(m, PAD_MANAGER);
+    struct pad_client *client = pads_manager(m);
     CFSetRef host = IOHIDManagerCopyDevices(m);
     RGIVE(c, pads_copy_devices(client, host));
     if (host) CFRelease(host);
@@ -352,7 +342,7 @@ BRIDGE(b_IOHIDManagerSetDeviceMatching)
     const void *match = object(c, 1);
     IOHIDManagerSetDeviceMatching(m, match);
     CFArrayRef list = match ? CFArrayCreate(NULL, &match, 1, &kCFTypeArrayCallBacks) : NULL;
-    pads_client_match(client_of(m, PAD_MANAGER), list);
+    pads_client_match(pads_manager(m), list);
     if (list) CFRelease(list);
     matched(m);
 }
@@ -363,7 +353,7 @@ BRIDGE(b_IOHIDManagerSetDeviceMatchingMultiple)
     if (!m) return;
     CFArrayRef list = cf_array_of_objects(object(c, 1));
     IOHIDManagerSetDeviceMatchingMultiple(m, list);
-    pads_client_match(client_of(m, PAD_MANAGER), list);
+    pads_client_match(pads_manager(m), list);
     if (list) CFRelease(list);
     matched(m);
 }
@@ -375,7 +365,7 @@ BRIDGE(b_IOHIDManagerSetInputValueMatching)
     const void *match = object(c, 1);
     IOHIDManagerSetInputValueMatching(m, match);
     CFArrayRef list = match ? CFArrayCreate(NULL, &match, 1, &kCFTypeArrayCallBacks) : NULL;
-    pads_client_match_values(client_of(m, PAD_MANAGER), list);
+    pads_client_match_values(pads_manager(m), list);
     if (list) CFRelease(list);
 }
 
@@ -385,31 +375,8 @@ BRIDGE(b_IOHIDManagerSetInputValueMatchingMultiple)
     if (!m) return;
     CFArrayRef list = cf_array_of_objects(object(c, 1));
     IOHIDManagerSetInputValueMatchingMultiple(m, list);
-    pads_client_match_values(client_of(m, PAD_MANAGER), list);
+    pads_client_match_values(pads_manager(m), list);
     if (list) CFRelease(list);
-}
-
-struct value_listener {
-    IOHIDManagerRef manager;
-    struct iokit_target *target;
-    CFRunLoopRef loop;
-    CFStringRef mode;
-    struct value_listener *next;
-};
-
-static pthread_mutex_t listeners_lock = PTHREAD_MUTEX_INITIALIZER;
-static struct value_listener *listeners;
-
-static struct value_listener *listener_for(IOHIDManagerRef m)
-{
-    for (struct value_listener *l = listeners; l; l = l->next) {
-        if (l->manager == m) return l;
-    }
-    struct value_listener *l = calloc(1, sizeof(*l));
-    l->manager = (IOHIDManagerRef)CFRetain(m);
-    l->next = listeners;
-    listeners = l;
-    return l;
 }
 
 static IOHIDElementRef keyboard_element(IOHIDManagerRef m, uint32_t usage)
@@ -440,26 +407,21 @@ static IOHIDElementRef keyboard_element(IOHIDManagerRef m, uint32_t usage)
 
 int s32_iohid_key(uint32_t usage, int down)
 {
-    int delivered = 0;
-    pthread_mutex_lock(&listeners_lock);
-    for (struct value_listener *l = listeners; l; l = l->next) {
-        if (!l->target || !l->loop) continue;
-        IOHIDElementRef element = keyboard_element(l->manager, usage);
-        if (!element) continue;
+    __block int delivered = 0;
+    pads_each_listener(^(IOHIDManagerRef manager, struct iokit_target *target, CFRunLoopRef loop, CFStringRef mode) {
+        IOHIDElementRef element = keyboard_element(manager, usage);
+        if (!element) return;
         IOHIDValueRef value = IOHIDValueCreateWithIntegerValue(NULL, element, mach_absolute_time(), down ? 1 : 0);
         CFRelease(element);
-        struct iokit_target *target = l->target;
-        IOHIDManagerRef manager = l->manager;
         CFRetain(manager);
-        CFRunLoopPerformBlock(l->loop, l->mode, ^{
+        CFRunLoopPerformBlock(loop, mode, ^{
             hid_value_callback(target, kIOReturnSuccess, (void *)manager, value);
             CFRelease(value);
             CFRelease(manager);
         });
-        CFRunLoopWakeUp(l->loop);
+        CFRunLoopWakeUp(loop);
         ++delivered;
-    }
-    pthread_mutex_unlock(&listeners_lock);
+    });
     return delivered;
 }
 
@@ -471,12 +433,7 @@ BRIDGE(b_IOHIDManagerScheduleWithRunLoop)
     if (m) finish_open(m);
     if (m && loop && mode) {
         IOHIDManagerScheduleWithRunLoop(m, loop, mode);
-        pads_client_schedule(client_of(m, PAD_MANAGER), loop, mode, 1);
-        pthread_mutex_lock(&listeners_lock);
-        struct value_listener *l = listener_for(m);
-        l->loop = loop;
-        l->mode = mode;
-        pthread_mutex_unlock(&listeners_lock);
+        pads_client_schedule(pads_manager(m), loop, mode, 1);
     }
 }
 
@@ -487,7 +444,7 @@ BRIDGE(b_IOHIDManagerUnscheduleFromRunLoop)
     CFStringRef mode = object(c, 2);
     if (m && loop && mode) {
         IOHIDManagerUnscheduleFromRunLoop(m, loop, mode);
-        pads_client_schedule(client_of(m, PAD_MANAGER), loop, mode, 0);
+        pads_client_schedule(pads_manager(m), loop, mode, 0);
     }
 }
 
@@ -496,7 +453,7 @@ BRIDGE(b_IOHIDManagerRegisterDeviceMatchingCallback)
     IOHIDManagerRef m = MANAGER(0);
     struct iokit_target *t = target_arg(c, 1);
     if (m) IOHIDManagerRegisterDeviceMatchingCallback(m, CALLBACK_OR_NULL(t, manager_device_callback), t);
-    if (m) pads_client_callback(client_of(m, PAD_MANAGER), PAD_FOUND, t);
+    if (m) pads_client_callback(pads_manager(m), PAD_FOUND, t);
 }
 
 BRIDGE(b_IOHIDManagerRegisterDeviceRemovalCallback)
@@ -504,7 +461,7 @@ BRIDGE(b_IOHIDManagerRegisterDeviceRemovalCallback)
     IOHIDManagerRef m = MANAGER(0);
     struct iokit_target *t = target_arg(c, 1);
     if (m) IOHIDManagerRegisterDeviceRemovalCallback(m, CALLBACK_OR_NULL(t, manager_device_callback), t);
-    if (m) pads_client_callback(client_of(m, PAD_MANAGER), PAD_LOST, t);
+    if (m) pads_client_callback(pads_manager(m), PAD_LOST, t);
 }
 
 BRIDGE(b_IOHIDManagerRegisterInputValueCallback)
@@ -512,12 +469,7 @@ BRIDGE(b_IOHIDManagerRegisterInputValueCallback)
     IOHIDManagerRef m = MANAGER(0);
     struct iokit_target *t = target_arg(c, 1);
     if (m) IOHIDManagerRegisterInputValueCallback(m, CALLBACK_OR_NULL(t, manager_value_callback), t);
-    if (m) pads_client_callback(client_of(m, PAD_MANAGER), PAD_VALUE, t);
-    if (m) {
-        pthread_mutex_lock(&listeners_lock);
-        listener_for(m)->target = t;
-        pthread_mutex_unlock(&listeners_lock);
-    }
+    if (m) pads_client_callback(pads_manager(m), PAD_VALUE, t);
 }
 
 BRIDGE(b_IOHIDManagerRegisterInputReportCallback)
@@ -525,7 +477,7 @@ BRIDGE(b_IOHIDManagerRegisterInputReportCallback)
     IOHIDManagerRef m = MANAGER(0);
     struct iokit_target *t = target_arg(c, 1);
     if (m) IOHIDManagerRegisterInputReportCallback(m, CALLBACK_OR_NULL(t, manager_report_callback), t);
-    if (m) pads_client_callback(client_of(m, PAD_MANAGER), PAD_REPORT, t);
+    if (m) pads_client_callback(pads_manager(m), PAD_REPORT, t);
 }
 
 BRIDGE(b_IOHIDDeviceCreate)
@@ -550,7 +502,7 @@ BRIDGE(b_IOHIDDeviceGetService)
 BRIDGE(b_IOHIDDeviceOpen)
 {
     if (PAD(0)) {
-        pads_client_open(client_of(object(c, 0), PAD_DEVICE), 1);
+        pads_client_open(PAD_CLIENT(0), 1);
         R32(c, (uint32_t)kIOReturnSuccess);
         return;
     }
@@ -563,7 +515,7 @@ BRIDGE(b_IOHIDDeviceOpen)
 BRIDGE(b_IOHIDDeviceClose)
 {
     if (PAD(0)) {
-        pads_client_open(client_of(object(c, 0), PAD_DEVICE), 0);
+        pads_client_open(PAD_CLIENT(0), 0);
         R32(c, (uint32_t)kIOReturnSuccess);
         return;
     }
@@ -622,7 +574,7 @@ BRIDGE(b_IOHIDDeviceScheduleWithRunLoop)
     CFRunLoopRef loop = (CFRunLoopRef)object(c, 1);
     CFStringRef mode = object(c, 2);
     if (d && loop && mode) IOHIDDeviceScheduleWithRunLoop(d, loop, mode);
-    else if (PAD(0) && loop && mode) pads_client_schedule(client_of(object(c, 0), PAD_DEVICE), loop, mode, 1);
+    else if (PAD(0) && loop && mode) pads_client_schedule(PAD_CLIENT(0), loop, mode, 1);
 }
 
 BRIDGE(b_IOHIDDeviceUnscheduleFromRunLoop)
@@ -631,7 +583,7 @@ BRIDGE(b_IOHIDDeviceUnscheduleFromRunLoop)
     CFRunLoopRef loop = (CFRunLoopRef)object(c, 1);
     CFStringRef mode = object(c, 2);
     if (d && loop && mode) IOHIDDeviceUnscheduleFromRunLoop(d, loop, mode);
-    else if (PAD(0) && loop && mode) pads_client_schedule(client_of(object(c, 0), PAD_DEVICE), loop, mode, 0);
+    else if (PAD(0) && loop && mode) pads_client_schedule(PAD_CLIENT(0), loop, mode, 0);
 }
 
 BRIDGE(b_IOHIDDeviceRegisterRemovalCallback)
@@ -639,7 +591,7 @@ BRIDGE(b_IOHIDDeviceRegisterRemovalCallback)
     IOHIDDeviceRef d = DEVICE(0);
     struct iokit_target *t = target_arg(c, 1);
     if (d) IOHIDDeviceRegisterRemovalCallback(d, CALLBACK_OR_NULL(t, hid_callback), t);
-    else if (PAD(0)) pads_client_callback(client_of(object(c, 0), PAD_DEVICE), PAD_LOST, t);
+    else if (PAD(0)) pads_client_callback(PAD_CLIENT(0), PAD_LOST, t);
 }
 
 BRIDGE(b_IOHIDDeviceRegisterInputValueCallback)
@@ -647,7 +599,7 @@ BRIDGE(b_IOHIDDeviceRegisterInputValueCallback)
     IOHIDDeviceRef d = DEVICE(0);
     struct iokit_target *t = target_arg(c, 1);
     if (d) IOHIDDeviceRegisterInputValueCallback(d, CALLBACK_OR_NULL(t, hid_value_callback), t);
-    else if (PAD(0)) pads_client_callback(client_of(object(c, 0), PAD_DEVICE), PAD_VALUE, t);
+    else if (PAD(0)) pads_client_callback(PAD_CLIENT(0), PAD_VALUE, t);
 }
 
 BRIDGE(b_IOHIDDeviceRegisterInputReportCallback)
@@ -656,8 +608,8 @@ BRIDGE(b_IOHIDDeviceRegisterInputReportCallback)
     struct iokit_target *t = target_arg(c, 3);
     if (d) IOHIDDeviceRegisterInputReportCallback(d, AP(c, 1), index_arg(c, 2), CALLBACK_OR_NULL(t, hid_report_callback), t);
     else if (PAD(0)) {
-        pads_client_buffer(client_of(object(c, 0), PAD_DEVICE), A(c, 1), index_arg(c, 2));
-        pads_client_callback(client_of(object(c, 0), PAD_DEVICE), PAD_REPORT, t);
+        pads_client_buffer(PAD_CLIENT(0), A(c, 1), index_arg(c, 2));
+        pads_client_callback(PAD_CLIENT(0), PAD_REPORT, t);
     }
 }
 
@@ -668,7 +620,7 @@ BRIDGE(b_IOHIDDeviceSetInputValueMatching)
     if (d) IOHIDDeviceSetInputValueMatching(d, match);
     else if (PAD(0)) {
         CFArrayRef list = match ? CFArrayCreate(NULL, &match, 1, &kCFTypeArrayCallBacks) : NULL;
-        pads_client_match_values(client_of(object(c, 0), PAD_DEVICE), list);
+        pads_client_match_values(PAD_CLIENT(0), list);
         if (list) CFRelease(list);
     }
 }
@@ -679,7 +631,7 @@ BRIDGE(b_IOHIDDeviceSetInputValueMatchingMultiple)
     if (!d && !PAD(0)) return;
     CFArrayRef list = cf_array_of_objects(object(c, 1));
     if (d) IOHIDDeviceSetInputValueMatchingMultiple(d, list);
-    else pads_client_match_values(client_of(object(c, 0), PAD_DEVICE), list);
+    else pads_client_match_values(PAD_CLIENT(0), list);
     if (list) CFRelease(list);
 }
 
@@ -736,8 +688,7 @@ BRIDGE(b_IOHIDDeviceSetValueMultipleWithCallback)
 
 static void get_pad_value(struct gcall *c)
 {
-    struct pad_element *e = PAD_ELEMENT(1);
-    const void *value = e && e->pad == PAD(0) && A(c, 2) ? pad_current_value(e) : NULL;
+    const void *value = PAD_ELEMENT(1) && A(c, 2) ? pad_current_value(PAD(0), PAD_ELEMENT(1)) : NULL;
     if (value) gw32(A(c, 2), cf_out(value));
     R32(c, (uint32_t)(value ? kIOReturnSuccess : kIOReturnBadArgument));
 }
@@ -917,7 +868,7 @@ BRIDGE(b_IOHIDDeviceGetReportWithCallback)
     BRIDGE(name)                                                                                                       \
     {                                                                                                                  \
         IOHIDElementRef e = ELEMENT(0);                                                                                \
-        struct pad_element *p = e ? NULL : PAD_ELEMENT(0);                                                             \
+        const struct pad_element *p = e ? NULL : pad_element_info(PAD_ELEMENT(0));                                     \
         R32(c, e ? (uint32_t)call(e) : p ? (uint32_t)(of_pad) : 0);                                                    \
     }
 
@@ -925,7 +876,7 @@ BRIDGE(b_IOHIDDeviceGetReportWithCallback)
     BRIDGE(name)                                                                                                       \
     {                                                                                                                  \
         IOHIDElementRef e = ELEMENT(0);                                                                                \
-        struct pad_element *p = e ? NULL : PAD_ELEMENT(0);                                                             \
+        const struct pad_element *p = e ? NULL : pad_element_info(PAD_ELEMENT(0));                                     \
         RBOOL(c, e ? call(e) : p ? (of_pad) : 0);                                                                      \
     }
 
@@ -933,7 +884,7 @@ BRIDGE(b_IOHIDDeviceGetReportWithCallback)
     BRIDGE(name)                                                                                                       \
     {                                                                                                                  \
         IOHIDElementRef e = ELEMENT(0);                                                                                \
-        struct pad_element *p = e ? NULL : PAD_ELEMENT(0);                                                             \
+        const void *p = e ? NULL : PAD_ELEMENT(0);                                                                     \
         RCF(c, e ? call(e) : p ? (of_pad) : NULL);                                                                     \
     }
 
@@ -959,7 +910,7 @@ ELEMENT_BOOL(b_IOHIDElementIsNonLinear, IOHIDElementIsNonLinear, p->flags >> 4 &
 ELEMENT_BOOL(b_IOHIDElementHasPreferredState, IOHIDElementHasPreferredState, !(p->flags >> 5 & 1))
 ELEMENT_BOOL(b_IOHIDElementHasNullState, IOHIDElementHasNullState, p->flags >> 6 & 1)
 ELEMENT_OBJECT(b_IOHIDElementGetName, IOHIDElementGetName, NULL)
-ELEMENT_OBJECT(b_IOHIDElementGetDevice, IOHIDElementGetDevice, pad_object(p->pad))
+ELEMENT_OBJECT(b_IOHIDElementGetDevice, IOHIDElementGetDevice, pad_element_device(p))
 ELEMENT_OBJECT(b_IOHIDElementGetParent, IOHIDElementGetParent, pad_element_parent(p))
 ELEMENT_OBJECT(b_IOHIDElementGetChildren, IOHIDElementGetChildren, pad_element_children(p))
 
@@ -989,9 +940,9 @@ BRIDGE(b_IOHIDElementDetach)
 
 BRIDGE(b_IOHIDElementGetProperty)
 {
-    struct pad_element *p = PAD_ELEMENT(0);
+    const void *p = PAD_ELEMENT(0);
     if (p) {
-        RCF(c, A(c, 1) && p->properties ? CFDictionaryGetValue(p->properties, object(c, 1)) : NULL);
+        RCF(c, A(c, 1) ? pad_element_property(p, object(c, 1)) : NULL);
         return;
     }
     IOHIDElementRef e = ELEMENT(0);
@@ -1001,11 +952,10 @@ BRIDGE(b_IOHIDElementGetProperty)
 
 BRIDGE(b_IOHIDElementSetProperty)
 {
-    struct pad_element *p = PAD_ELEMENT(0);
+    const void *p = PAD_ELEMENT(0);
     if (p) {
         int ok = object(c, 1) && object(c, 2);
-        if (ok && !p->properties) p->properties = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-        if (ok) CFDictionarySetValue(p->properties, object(c, 1), object(c, 2));
+        if (ok) pad_element_set_property(p, object(c, 1), object(c, 2));
         RBOOL(c, ok);
         return;
     }
@@ -1056,41 +1006,41 @@ BRIDGE(b_IOHIDValueCreateWithBytesNoCopy)
 BRIDGE(b_IOHIDValueGetElement)
 {
     IOHIDValueRef v = VALUE(0);
-    const void *p = v ? NULL : pad_value(c, 0);
-    RCF(c, v ? (const void *)IOHIDValueGetElement(v) : p ? pad_value_element(p)->object : NULL);
+    const void *p = v ? NULL : PAD_VALUE_ARG(0);
+    RCF(c, v ? (const void *)IOHIDValueGetElement(v) : p ? pad_value_element(p) : NULL);
 }
 
 BRIDGE(b_IOHIDValueGetTimeStamp)
 {
     IOHIDValueRef v = VALUE(0);
-    const void *p = v ? NULL : pad_value(c, 0);
+    const void *p = v ? NULL : PAD_VALUE_ARG(0);
     R64(c, v ? s32_time_to_guest(IOHIDValueGetTimeStamp(v)) : p ? s32_time_to_guest(pad_value_time(p)) : 0);
 }
 
 BRIDGE(b_IOHIDValueGetLength)
 {
     IOHIDValueRef v = VALUE(0);
-    const void *p = v ? NULL : pad_value(c, 0);
+    const void *p = v ? NULL : PAD_VALUE_ARG(0);
     R32(c, v ? (uint32_t)IOHIDValueGetLength(v) : p ? (uint32_t)CFDataGetLength(pad_value_bytes(p)) : 0);
 }
 
 BRIDGE(b_IOHIDValueGetIntegerValue)
 {
     IOHIDValueRef v = VALUE(0);
-    const void *p = v ? NULL : pad_value(c, 0);
+    const void *p = v ? NULL : PAD_VALUE_ARG(0);
     R32(c, v ? (uint32_t)IOHIDValueGetIntegerValue(v) : p ? (uint32_t)pad_value_integer(p) : 0);
 }
 
 BRIDGE(b_IOHIDValueGetScaledValue)
 {
     IOHIDValueRef v = VALUE(0);
-    const void *p = v ? NULL : pad_value(c, 0);
+    const void *p = v ? NULL : PAD_VALUE_ARG(0);
     RD(c, v ? IOHIDValueGetScaledValue(v, A(c, 1)) : p ? pad_value_scaled(p, A(c, 1)) : 0.0);
 }
 
 BRIDGE(b_IOHIDValueGetBytePtr)
 {
-    const void *p = pad_value(c, 0);
+    const void *p = PAD_VALUE_ARG(0);
     if (p) {
         CFDataRef data = pad_value_bytes(p);
         R32(c, cf_guest_copy(p, HID_BYTES_COPY, CFDataGetBytePtr(data), (uint32_t)CFDataGetLength(data)));
@@ -1124,7 +1074,7 @@ BRIDGE(b_IOHIDQueueGetDevice)
 {
     struct pad_client *p = PAD_QUEUE_ARG(0);
     if (p) {
-        RCF(c, pad_object(pad_queue_pad(p)));
+        RCF(c, pad_queue_device(p));
         return;
     }
     IOHIDQueueRef q = QUEUE(0);

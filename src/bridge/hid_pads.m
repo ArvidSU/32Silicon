@@ -38,13 +38,11 @@ enum { UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, START = 0x10, BACK = 0x20, LS = 0x
 enum family { FAMILY_OTHER, FAMILY_XBOX, FAMILY_SONY };
 
 struct pad {
-    const void *object;
-    int gone, translated, opened;
-    NSMutableDictionary *properties;
+    int gone, translated;
+    NSDictionary *properties;
     struct layout layout;
     int32_t *values;
     uint64_t *times;
-    NSObject **shown;
     uint8_t last[LONGEST_REPORT];
     CFIndex last_length;
     enum family family;
@@ -56,42 +54,73 @@ struct pad {
     struct pad_state pressed;
 };
 
+/* What a program has registered with a manager, with a device or with a queue. As in IOKit, two managers have different devices for
+   the same pad, a manager gets values and reports through its devices, and closing it takes them off the run loop too. */
 struct pad_client {
     struct pad_client *next;
     enum pad_client_kind kind;
     const void *owner;
     struct pad *pad;
+    struct pad_client *of; /* the manager of a device, the device of a queue */
+    NSMutableArray *devices;
     CFArrayRef match, match_values;
-    int matching, open;
-    uint64_t told;
+    int matching, open, first, found, gone, left, lost;
     struct iokit_target *targets[PAD_CALLBACKS];
     NSMutableArray *values, *reports;
     CFRunLoopSourceRef source;
-    CFMutableArrayRef loops;
+    CFRunLoopRef loop;
+    CFStringRef mode;
+    int busy;
     uint32_t buffer;
     CFIndex buffer_size, depth;
     uint8_t wanted[MOST_ELEMENTS];
 };
 
-static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 static pthread_cond_t arrived = PTHREAD_COND_INITIALIZER;
 static struct pad *pads[MOST_PADS];
 static int pad_count;
 static struct pad_client *clients;
+int pads_managers;
 
-@interface S32PadDevice : NSObject { @public struct pad *pad; } @end
-@interface S32PadElement : NSObject { @public struct pad_element *element; } @end
-@interface S32PadValue : NSObject { @public struct pad_element *element; uint64_t time; NSData *bytes; } @end
-@interface S32PadReport : NSObject { @public struct pad *pad; NSData *bytes; } @end
-@interface S32PadQueue : NSObject { @public struct pad_client *client; } @end
+static void free_client(struct pad_client *c);
 
-@implementation S32PadDevice @end
-@implementation S32PadElement @end
-@implementation S32PadValue
-- (void)dealloc { [bytes release]; [super dealloc]; }
+@interface S32PadDevice : NSObject { @public struct pad *pad; struct pad_client *client; NSMutableDictionary *properties; NSObject **elements, **shown; } @end
+@interface S32PadElement : NSObject { @public struct pad_element *element; S32PadDevice *device; NSMutableDictionary *properties; } @end
+@interface S32PadValue : NSObject { @public S32PadElement *element; uint64_t time; NSData *bytes; } @end
+@interface S32PadQueue : NSObject { @public struct pad_client *client; S32PadDevice *device; } @end
+
+@implementation S32PadDevice
+- (void)dealloc
+{
+    free_client(client);
+    for (int k = 0; k < pad->layout.count; ++k) {
+        ((S32PadElement *)elements[k])->device = nil;
+        [elements[k] release];
+        [shown[k] release];
+    }
+    free(elements);
+    free(shown);
+    [properties release];
+    [super dealloc];
+}
 @end
-@implementation S32PadReport
-- (void)dealloc { [bytes release]; [super dealloc]; }
+
+@implementation S32PadElement
+- (void)dealloc { [properties release]; [super dealloc]; }
+@end
+
+@implementation S32PadValue
+- (void)dealloc { [element release]; [bytes release]; [super dealloc]; }
+@end
+
+@implementation S32PadQueue
+- (void)dealloc
+{
+    free_client(client);
+    [device release];
+    [super dealloc];
+}
 @end
 
 static id pad_kind(const void *object, Class kind)
@@ -99,19 +128,11 @@ static id pad_kind(const void *object, Class kind)
     return object && !cf_is_tagged(object) && [(id)object isKindOfClass:kind] ? (id)object : nil;
 }
 
-struct pad *pad_of(const void *object)
-{
-    S32PadDevice *d = pad_kind(object, [S32PadDevice class]);
-    return d ? d->pad : NULL;
-}
-
-struct pad_element *pad_element_of(const void *object)
-{
-    S32PadElement *e = pad_kind(object, [S32PadElement class]);
-    return e ? e->element : NULL;
-}
-
-int pad_is_value(const void *object) { return pad_kind(object, [S32PadValue class]) != nil; }
+const void *pad_device(const void *object) { return pad_kind(object, [S32PadDevice class]); }
+const void *pad_element(const void *object) { return pad_kind(object, [S32PadElement class]); }
+const void *pad_value(const void *object) { return pad_kind(object, [S32PadValue class]); }
+const struct pad_element *pad_element_info(const void *element) { return element ? ((S32PadElement *)element)->element : NULL; }
+struct pad_client *pad_device_client(const void *device) { return ((S32PadDevice *)device)->client; }
 
 struct pad_client *pad_queue_of(const void *object)
 {
@@ -121,7 +142,7 @@ struct pad_client *pad_queue_of(const void *object)
 
 uint32_t pad_type_id(const void *object)
 {
-    if (!pad_count || !object || cf_is_tagged(object)) return 0;
+    if (!__atomic_load_n(&pad_count, __ATOMIC_RELAXED) || !object || cf_is_tagged(object)) return 0;
     Class kind = object_getClass((id)object);
     if (kind == [S32PadDevice class]) return (uint32_t)IOHIDDeviceGetTypeID();
     if (kind == [S32PadElement class]) return (uint32_t)IOHIDElementGetTypeID();
@@ -275,28 +296,17 @@ static NSNumber *number(CFTypeRef value)
     return value && CFGetTypeID(value) == CFNumberGetTypeID() ? (NSNumber *)value : nil;
 }
 
-static void make_objects(struct pad *p)
+static NSDictionary *complete(NSDictionary *identity, const struct layout *l)
 {
-    struct layout *l = &p->layout;
-    p->values = calloc((size_t)l->count, sizeof(*p->values));
-    p->times = calloc((size_t)l->count, sizeof(*p->times));
-    p->shown = calloc((size_t)l->count, sizeof(*p->shown));
-    for (int k = 0; k < l->count; ++k) {
-        S32PadElement *e = [[S32PadElement alloc] init];
-        e->element = &l->elements[k];
-        l->elements[k].object = e;
-        l->elements[k].pad = p;
-    }
-    S32PadDevice *d = [[S32PadDevice alloc] init];
-    d->pad = p;
-    p->object = d;
+    NSMutableDictionary *all = [identity mutableCopy];
     const struct pad_element *top = &l->elements[0];
-    p->properties[@kIOHIDPrimaryUsagePageKey] = @(top->page);
-    p->properties[@kIOHIDPrimaryUsageKey] = @(top->usage);
-    p->properties[@kIOHIDDeviceUsagePairsKey] = @[ @{ @kIOHIDDeviceUsagePageKey : @(top->page), @kIOHIDDeviceUsageKey : @(top->usage) } ];
-    p->properties[@kIOHIDMaxInputReportSizeKey] = @(l->longest[0]);
-    p->properties[@kIOHIDMaxOutputReportSizeKey] = @(l->longest[1]);
-    p->properties[@kIOHIDMaxFeatureReportSizeKey] = @(l->longest[2]);
+    all[@kIOHIDPrimaryUsagePageKey] = @(top->page);
+    all[@kIOHIDPrimaryUsageKey] = @(top->usage);
+    all[@kIOHIDDeviceUsagePairsKey] = @[ @{ @kIOHIDDeviceUsagePageKey : @(top->page), @kIOHIDDeviceUsageKey : @(top->usage) } ];
+    all[@kIOHIDMaxInputReportSizeKey] = @(l->longest[0]);
+    all[@kIOHIDMaxOutputReportSizeKey] = @(l->longest[1]);
+    all[@kIOHIDMaxFeatureReportSizeKey] = @(l->longest[2]);
+    return all;
 }
 
 static const uint8_t wired_360[] = {
@@ -344,18 +354,21 @@ static struct pad *new_pad(const uint8_t *descriptor, size_t length, NSDictionar
         read_layout(&p->source, descriptor, length);
         read_layout(&p->layout, wired_360, sizeof(wired_360));
         uint32_t location = [identity[@kIOHIDLocationIDKey] unsignedIntValue];
-        p->properties = [@{
+        identity = @{
             @kIOHIDTransportKey : @"USB", @kIOHIDVendorIDKey : @0x045e, @kIOHIDProductIDKey : @0x028e,
             @kIOHIDManufacturerKey : @"\u00a9Microsoft Corporation", @kIOHIDProductKey : @"Controller",
             @kIOHIDCountryCodeKey : @0, @kIOHIDLocationIDKey : @(location ? location : 0x53320000u + (uint32_t)pad_count),
             @kIOHIDReportDescriptorKey : [NSData dataWithBytes:wired_360 length:sizeof(wired_360)],
-        } mutableCopy];
+        };
     } else {
         read_layout(&p->layout, descriptor, length);
-        p->properties = [identity mutableCopy];
-        p->properties[@kIOHIDReportDescriptorKey] = [NSData dataWithBytes:descriptor length:length];
+        NSMutableDictionary *with = [NSMutableDictionary dictionaryWithDictionary:identity];
+        with[@kIOHIDReportDescriptorKey] = [NSData dataWithBytes:descriptor length:length];
+        identity = with;
     }
-    make_objects(p);
+    p->properties = complete(identity, &p->layout);
+    p->values = calloc((size_t)p->layout.count, sizeof(*p->values));
+    p->times = calloc((size_t)p->layout.count, sizeof(*p->times));
     return p;
 }
 
@@ -464,7 +477,7 @@ static int number_differs(NSDictionary *match, NSString *key, uint32_t value)
     return n && [n unsignedIntValue] != value;
 }
 
-static int device_matches(struct pad *p, NSDictionary *match)
+static int device_matches(const struct pad *p, NSDictionary *match)
 {
     static NSString *const same[] = {@kIOHIDTransportKey, @kIOHIDVendorIDKey, @kIOHIDProductIDKey, @kIOHIDVersionNumberKey,
                                      @kIOHIDManufacturerKey, @kIOHIDProductKey, @kIOHIDSerialNumberKey, @kIOHIDLocationIDKey,
@@ -508,10 +521,148 @@ static int element_matches(const struct pad_element *e, NSDictionary *m)
     return !(low && e->usage < [low unsignedIntValue]) && !(high && e->usage > [high unsignedIntValue]);
 }
 
-static int client_has(struct pad_client *c, struct pad *p)
+static struct pad_client *new_client(enum pad_client_kind kind, const void *owner, struct pad *p)
 {
-    if (c->kind != PAD_MANAGER) return c->pad == p;
-    if (!c->matching) return 0;
+    struct pad_client *c = calloc(1, sizeof(*c));
+    if (!c) s32_fatal("out of memory for a game pad");
+    c->kind = kind;
+    c->owner = owner;
+    c->pad = p;
+    c->devices = [[NSMutableArray alloc] init];
+    c->values = [[NSMutableArray alloc] init];
+    c->reports = [[NSMutableArray alloc] init];
+    c->next = clients;
+    clients = c;
+    return c;
+}
+
+static void signal_client(struct pad_client *c)
+{
+    if (!c || !c->source) return;
+    CFRunLoopSourceSignal(c->source);
+    CFRunLoopWakeUp(c->loop);
+}
+
+static void drop_source(struct pad_client *c)
+{
+    if (c->source) {
+        CFRunLoopSourceInvalidate(c->source);
+        CFRelease(c->source);
+        CFRelease(c->loop);
+        CFRelease(c->mode);
+    }
+    c->source = NULL;
+    c->loop = NULL;
+    c->mode = NULL;
+    if (c->kind != PAD_DEVICE) return;
+    [c->values removeAllObjects];
+    [c->reports removeAllObjects];
+}
+
+static void client_perform(void *info);
+
+static void add_source(struct pad_client *c, CFRunLoopRef loop, CFStringRef mode)
+{
+    if (c->source && c->loop != loop) drop_source(c);
+    if (!c->source) {
+        CFRunLoopSourceContext context = {.info = c, .perform = client_perform};
+        c->source = CFRunLoopSourceCreate(NULL, c->kind != PAD_MANAGER, &context);
+        c->loop = (CFRunLoopRef)CFRetain(loop);
+    }
+    CFRunLoopAddSource(loop, c->source, mode);
+    CFRetain(mode);
+    if (c->mode) CFRelease(c->mode);
+    c->mode = mode;
+    signal_client(c);
+}
+
+static void set_open(struct pad_client *c, int open)
+{
+    c->open = open;
+    if (open) return;
+    [c->values removeAllObjects];
+    [c->reports removeAllObjects];
+}
+
+static void unschedule(struct pad_client *c)
+{
+    for (S32PadDevice *d in c->devices) drop_source(d->client);
+    drop_source(c);
+}
+
+static void free_client(struct pad_client *c)
+{
+    pthread_mutex_lock(&lock);
+    struct pad_client **at = &clients;
+    while (*at != c) at = &(*at)->next;
+    *at = c->next;
+    if (c->source) unschedule(c);
+    for (S32PadDevice *d in c->devices) {
+        if (c->open) set_open(d->client, 0);
+        d->client->of = NULL;
+    }
+    pthread_mutex_unlock(&lock);
+    [c->devices release];
+    [c->values release];
+    [c->reports release];
+    if (c->match) CFRelease(c->match);
+    if (c->match_values) CFRelease(c->match_values);
+    free(c);
+}
+
+/* The program has let go of the manager when only the client still holds it. As with IOKit's, one that is scheduled lives until it
+   has reported the devices it began with. */
+static const void *end_if_released(struct pad_client *m)
+{
+    if (!m || m->kind != PAD_MANAGER || m->busy || CFGetRetainCount(m->owner) > 1) return NULL;
+    for (S32PadDevice *d in m->source ? m->devices : nil) {
+        if (d->client->first && !d->client->found && !d->client->gone) return NULL;
+    }
+    const void *manager = m->owner;
+    free_client(m);
+    __atomic_sub_fetch(&pads_managers, 1, __ATOMIC_RELAXED);
+    return manager;
+}
+
+static void let_go(const void *manager)
+{
+    if (!manager) return;
+    objc_removeAssociatedObjects((id)manager);
+    CFRelease(manager);
+}
+
+static struct pad_client *client_at(const void *at)
+{
+    struct pad_client *c = clients;
+    while (c && c != at) c = c->next;
+    return c;
+}
+
+static struct pad_client *client_owned_by(const void *owner)
+{
+    struct pad_client *c = clients;
+    while (c && c->owner != owner) c = c->next;
+    return c;
+}
+
+void pads_manager_released(const void *manager)
+{
+    pthread_mutex_lock(&lock);
+    const void *ended = end_if_released(client_owned_by(manager));
+    pthread_mutex_unlock(&lock);
+    let_go(ended);
+}
+
+static void replace_array(CFArrayRef *slot, CFArrayRef with)
+{
+    CFArrayRef old = *slot;
+    *slot = with ? CFArrayCreateCopy(NULL, with) : NULL;
+    if (old) CFRelease(old);
+}
+
+static int manager_wants(const struct pad_client *c, const struct pad *p)
+{
+    if (!c->matching || p->gone) return 0;
     if (!c->match) return 1;
     for (NSDictionary *d in (NSArray *)c->match) {
         if (device_matches(p, d)) return 1;
@@ -519,7 +670,35 @@ static int client_has(struct pad_client *c, struct pad *p)
     return 0;
 }
 
-static int client_wants(struct pad_client *c, const struct pad_element *e)
+static void add_device(struct pad_client *m, struct pad *p)
+{
+    if (!manager_wants(m, p)) return;
+    for (S32PadDevice *d in m->devices) {
+        if (d->pad == p && !d->client->gone) return;
+    }
+    S32PadDevice *d = [[S32PadDevice alloc] init];
+    size_t count = (size_t)p->layout.count;
+    d->pad = p;
+    d->properties = [p->properties mutableCopy];
+    d->elements = calloc(count, sizeof(*d->elements));
+    d->shown = calloc(count, sizeof(*d->shown));
+    for (size_t k = 0; k < count; ++k) {
+        S32PadElement *e = [[S32PadElement alloc] init];
+        e->element = &p->layout.elements[k];
+        e->device = d;
+        d->elements[k] = e;
+    }
+    d->client = new_client(PAD_DEVICE, d, p);
+    d->client->of = m;
+    d->client->open = m->open;
+    replace_array(&d->client->match_values, m->match_values);
+    if (m->source) add_source(d->client, m->loop, m->mode);
+    [m->devices addObject:d];
+    [d release];
+    signal_client(m);
+}
+
+static int client_wants(const struct pad_client *c, const struct pad_element *e)
 {
     if (c->kind == PAD_QUEUE) return c->wanted[e->cookie - 1];
     if (!c->match_values) return 1;
@@ -529,24 +708,11 @@ static int client_wants(struct pad_client *c, const struct pad_element *e)
     return 0;
 }
 
-static void signal_client(struct pad_client *c)
+static int listens(const struct pad_client *c, const struct pad *p, enum pad_callback kind)
 {
-    if (!c->source) {
-        for (struct pad_client *m = clients; c->kind == PAD_DEVICE && m; m = m->next) {
-            if (m->kind == PAD_MANAGER && m->source && client_has(m, c->pad)) signal_client(m);
-        }
-        return;
-    }
-    CFRunLoopSourceSignal(c->source);
-    for (CFIndex k = 0; k < CFArrayGetCount(c->loops); ++k) CFRunLoopWakeUp((CFRunLoopRef)CFArrayGetValueAtIndex(c->loops, k));
-}
-
-static int pad_open(struct pad *p)
-{
-    for (struct pad_client *c = clients; c && !p->opened; c = c->next) {
-        if (c->kind == PAD_MANAGER && c->open && client_has(c, p)) return 1;
-    }
-    return p->opened;
+    if (c->kind == PAD_MANAGER || c->pad != p || !c->open) return 0;
+    if (c->kind == PAD_QUEUE) return kind == PAD_VALUE && c->of->open && !c->of->gone;
+    return c->source && !c->gone && (c->targets[kind] || (c->of && c->of->targets[kind]));
 }
 
 static void push_value(struct pad_client *c, S32PadValue *v)
@@ -556,16 +722,18 @@ static void push_value(struct pad_client *c, S32PadValue *v)
         return;
     }
     if ([c->values count] >= MOST_EVENTS) {
-        NSUInteger k = [c->values indexOfObjectPassingTest:^BOOL(S32PadValue *old, NSUInteger i, BOOL *stop) { return old->element == v->element; }];
+        NSUInteger k = [c->values indexOfObjectPassingTest:^BOOL(S32PadValue *old, NSUInteger i, BOOL *stop) {
+            return old->element == v->element;
+        }];
         [c->values removeObjectAtIndex:k == NSNotFound ? 0 : k];
     }
     [c->values addObject:v];
 }
 
-static S32PadValue *new_value(struct pad_element *e, uint64_t time, const uint8_t *bytes, size_t length)
+static S32PadValue *new_value(NSObject *element, uint64_t time, const uint8_t *bytes, size_t length)
 {
     S32PadValue *v = [[S32PadValue alloc] init];
-    v->element = e;
+    v->element = (S32PadElement *)[element retain];
     v->time = time;
     v->bytes = [[NSData alloc] initWithBytes:bytes length:length];
     return v;
@@ -577,13 +745,10 @@ static void report_came(struct pad *p, const uint8_t *report, CFIndex length)
 {
     if (length <= 0 || length > LONGEST_REPORT) return;
     uint64_t now = mach_absolute_time();
-    S32PadReport *r = [[S32PadReport alloc] init];
-    r->pad = p;
-    r->bytes = [[NSData alloc] initWithBytes:report length:(NSUInteger)length];
+    NSData *r = [[NSData alloc] initWithBytes:report length:(NSUInteger)length];
     pthread_mutex_lock(&lock);
-    int open = pad_open(p);
-    for (struct pad_client *c = clients; c && open; c = c->next) {
-        if (!c->targets[PAD_REPORT] || !client_has(c, p)) continue;
+    for (struct pad_client *c = clients; c; c = c->next) {
+        if (!listens(c, p, PAD_REPORT)) continue;
         if ([c->reports count] >= MOST_REPORTS) [c->reports removeObjectAtIndex:0];
         [c->reports addObject:r];
         signal_client(c);
@@ -595,13 +760,14 @@ static void report_came(struct pad *p, const uint8_t *report, CFIndex length)
         if (v == p->values[k]) continue;
         p->values[k] = v;
         p->times[k] = now;
-        S32PadValue *value = new_value(e, now, (const uint8_t *)&v, element_length(e));
-        for (struct pad_client *c = clients; c && open; c = c->next) {
-            if (!(c->kind == PAD_QUEUE ? c->open : c->targets[PAD_VALUE] != NULL) || !client_has(c, p) || !client_wants(c, e)) continue;
+        for (struct pad_client *c = clients; c; c = c->next) {
+            if (!listens(c, p, PAD_VALUE) || !client_wants(c, e)) continue;
+            S32PadDevice *d = (S32PadDevice *)(c->kind == PAD_QUEUE ? c->of : c)->owner;
+            S32PadValue *value = new_value(d->elements[k], now, (const uint8_t *)&v, element_length(e));
             push_value(c, value);
+            [value release];
             signal_client(c);
         }
-        [value release];
     }
     memcpy(p->last, report, (size_t)length);
     p->last_length = length;
@@ -633,7 +799,11 @@ static void connect_pad(struct pad *p, int connected)
     memset(&p->state, 0, sizeof(p->state));
     memset(p->values, 0, (size_t)p->layout.count * sizeof(*p->values));
     for (struct pad_client *c = clients; c; c = c->next) {
-        if (client_has(c, p)) signal_client(c);
+        if (connected && c->kind == PAD_MANAGER) add_device(c, p);
+        if (connected || c->kind != PAD_DEVICE || c->pad != p || c->gone) continue;
+        c->gone = 1;
+        signal_client(c);
+        signal_client(c->of);
     }
     pthread_mutex_unlock(&lock);
 }
@@ -642,141 +812,182 @@ static void add_pad(struct pad *p)
 {
     pthread_mutex_lock(&lock);
     if (pad_count < MOST_PADS) {
-        pads[pad_count++] = p;
+        pads[pad_count] = p;
+        __atomic_store_n(&pad_count, pad_count + 1, __ATOMIC_RELAXED);
     }
     pthread_mutex_unlock(&lock);
     connect_pad(p, 1);
 }
 
-static struct pad *next_notice(struct pad_client *c, int gone)
+/* A manager lets go of a device that went away once everybody has been told. */
+static void forget(struct pad_client *c)
 {
-    for (int k = 0; k < pad_count; ++k) {
-        uint64_t bit = UINT64_C(1) << k;
-        if (!client_has(c, pads[k]) || pads[k]->gone != gone || ((c->told & bit) != 0) != gone) continue;
-        c->told ^= bit;
-        return pads[k];
+    pthread_mutex_lock(&lock);
+    S32PadDevice *d = nil;
+    if (c->of && c->gone && c->left && (c->lost || !c->source)) {
+        d = [(S32PadDevice *)c->owner retain];
+        [c->of->devices removeObjectIdenticalTo:d];
+        c->of = NULL;
     }
-    return NULL;
+    pthread_mutex_unlock(&lock);
+    [d release];
 }
 
-static void drain(struct pad_client *c)
+static void manager_perform(struct pad_client *c, CFRunLoopSourceRef source)
 {
-    struct pad *p;
-    for (int gone = 0; gone < 2; ++gone) {
-        for (;;) {
-            pthread_mutex_lock(&lock);
-            p = next_notice(c, gone);
-            struct iokit_target *t = c->targets[gone ? PAD_LOST : PAD_FOUND];
-            pthread_mutex_unlock(&lock);
-            if (!p) break;
-            if (t) pads_call(t, gone ? PAD_LOST : PAD_FOUND, c->owner, c->kind == PAD_MANAGER ? p->object : NULL);
+    for (;;) {
+        S32PadDevice *d = nil;
+        pthread_mutex_lock(&lock);
+        for (S32PadDevice *each in c->source == source ? c->devices : nil) {
+            if (each->client->gone ? each->client->left : each->client->found) continue;
+            d = [each retain];
+            break;
         }
-        if (gone) break;
-        for (;;) {
-            pthread_mutex_lock(&lock);
-            S32PadReport *r = [c->reports count] ? [c->reports[0] retain] : nil;
-            if (r) [c->reports removeObjectAtIndex:0];
-            struct iokit_target *t = c->targets[PAD_REPORT];
-            uint32_t buffer = c->buffer;
-            CFIndex size = c->buffer_size;
-            pthread_mutex_unlock(&lock);
-            if (!r) break;
-            if (t) pads_call_report(t, r->pad->object, r->pad->layout.numbered ? *(const uint8_t *)[r->bytes bytes] : 0, buffer, size,
-                                    [r->bytes bytes], (CFIndex)[r->bytes length]);
-            [r release];
-        }
-        if (c->kind == PAD_QUEUE) {
-            pthread_mutex_lock(&lock);
-            struct iokit_target *t = [c->values count] ? c->targets[PAD_AVAILABLE] : NULL;
-            pthread_mutex_unlock(&lock);
-            if (t) pads_call(t, PAD_AVAILABLE, c->owner, NULL);
-            continue;
-        }
-        for (;;) {
-            pthread_mutex_lock(&lock);
-            S32PadValue *v = [c->values count] ? [c->values[0] retain] : nil;
-            if (v) [c->values removeObjectAtIndex:0];
-            struct iokit_target *t = c->targets[PAD_VALUE];
-            pthread_mutex_unlock(&lock);
-            if (!v) break;
-            if (t) pads_call(t, PAD_VALUE, v->element->pad->object, v);
-            [v release];
-        }
+        int gone = d && d->client->gone, told = d && d->client->found;
+        if (gone) d->client->left = 1;
+        else if (d) d->client->found = 1;
+        struct iokit_target *t = c->targets[gone ? PAD_LOST : PAD_FOUND];
+        pthread_mutex_unlock(&lock);
+        if (!d) break;
+        if (t && gone == told) pads_call(t, gone ? PAD_LOST : PAD_FOUND, c->owner, d);
+        forget(d->client);
+        [d release];
     }
+}
+
+static id take(NSMutableArray *from)
+{
+    id first = [from count] ? [from[0] retain] : nil;
+    if (first) [from removeObjectAtIndex:0];
+    return first;
+}
+
+/* The program may have closed or unscheduled the device in its callback. */
+static struct iokit_target *target_now(struct pad_client *c, CFRunLoopSourceRef source, enum pad_callback kind)
+{
+    pthread_mutex_lock(&lock);
+    struct iokit_target *t = c->source == source && c->open ? c->targets[kind] : NULL;
+    pthread_mutex_unlock(&lock);
+    return t;
+}
+
+static void call_device(struct pad_client *c, struct iokit_target *t, NSData *r, S32PadValue *v, uint32_t buffer, CFIndex size)
+{
+    if (r) pads_call_report(t, c->owner, c->pad->layout.numbered ? *(const uint8_t *)[r bytes] : 0, buffer, size, [r bytes], (CFIndex)[r length]);
+    else pads_call(t, v ? PAD_VALUE : PAD_LOST, c->owner, v);
+}
+
+static void device_perform(struct pad_client *c, CFRunLoopSourceRef source)
+{
+    pthread_mutex_lock(&lock);
+    NSUInteger most = [c->reports count] + [c->values count] + 1;
+    pthread_mutex_unlock(&lock);
+    for (NSUInteger n = 0;; ++n) {
+        pthread_mutex_lock(&lock);
+        int there = c->source == source;
+        if (there && n == most) signal_client(c);
+        NSData *r = there && n < most ? take(c->reports) : nil;
+        S32PadValue *v = there && n < most && !r ? take(c->values) : nil;
+        int lost = there && n < most && !r && !v && c->gone && !c->lost;
+        if (lost) c->lost = 1;
+        enum pad_callback kind = r ? PAD_REPORT : v ? PAD_VALUE : PAD_LOST;
+        struct iokit_target *managers = c->of && !lost ? c->of->targets[kind] : NULL, *t = c->targets[kind];
+        uint32_t buffer = c->buffer;
+        CFIndex size = c->buffer_size;
+        pthread_mutex_unlock(&lock);
+        if (!r && !v && !lost) break;
+        if (managers) {
+            call_device(c, managers, r, v, 0, 0);
+            t = target_now(c, source, kind);
+        }
+        if (t) call_device(c, t, r, v, buffer, size);
+        [r release];
+        [v release];
+    }
+    forget(c);
+}
+
+static void queue_perform(struct pad_client *c, CFRunLoopSourceRef source)
+{
+    pthread_mutex_lock(&lock);
+    struct iokit_target *t = c->source == source && [c->values count] ? c->targets[PAD_AVAILABLE] : NULL;
+    pthread_mutex_unlock(&lock);
+    if (t) pads_call(t, PAD_AVAILABLE, c->owner, NULL);
 }
 
 static void client_perform(void *info)
 {
-    struct pad_client *c = info;
-    id owner = [(id)c->owner retain];
-    drain(c);
-    for (int k = 0; c->kind == PAD_MANAGER && k < pad_count; ++k) {
-        struct pad_client *d = pads_client(pads[k]->object, PAD_DEVICE, 0);
-        if (d && !d->source && client_has(c, d->pad)) drain(d);
-    }
+    pthread_mutex_lock(&lock);
+    struct pad_client *c = client_at(info);
+    const void *ended = c ? end_if_released(c->kind == PAD_MANAGER ? c : c->of) : NULL;
+    c = client_at(info);
+    CFRunLoopSourceRef source = c && c->source ? (CFRunLoopSourceRef)CFRetain(c->source) : NULL;
+    id owner = source && c->kind != PAD_MANAGER ? [(id)c->owner retain] : nil;
+    if (source) ++c->busy;
+    pthread_mutex_unlock(&lock);
+    let_go(ended);
+    if (!source) return;
+    if (c->kind == PAD_MANAGER) manager_perform(c, source);
+    else if (c->kind == PAD_DEVICE) device_perform(c, source);
+    else queue_perform(c, source);
+    CFRelease(source);
+    pthread_mutex_lock(&lock);
+    --c->busy;
+    ended = end_if_released(c);
+    pthread_mutex_unlock(&lock);
+    let_go(ended);
     [owner release];
 }
 
-struct pad_client *pads_client(const void *owner, enum pad_client_kind kind, int create)
+struct pad_client *pads_manager(IOHIDManagerRef manager)
 {
+    pads_start();
     pthread_mutex_lock(&lock);
-    struct pad_client *c = clients;
-    while (c && c->owner != owner) c = c->next;
-    if (!c && create && (c = calloc(1, sizeof(*c)))) {
-        c->kind = kind;
-        c->owner = kind == PAD_MANAGER ? CFRetain(owner) : owner;
-        c->pad = pad_of(owner);
-        c->values = [[NSMutableArray alloc] init];
-        c->reports = [[NSMutableArray alloc] init];
-        c->loops = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
-        c->next = clients;
-        clients = c;
+    struct pad_client *c = client_owned_by(manager);
+    if (!c) {
+        c = new_client(PAD_MANAGER, CFRetain(manager), NULL);
+        __atomic_add_fetch(&pads_managers, 1, __ATOMIC_RELAXED);
     }
     pthread_mutex_unlock(&lock);
     return c;
 }
 
-@implementation S32PadQueue
-- (void)dealloc
+void pads_each_listener(void (^each)(IOHIDManagerRef manager, struct iokit_target *target, CFRunLoopRef loop, CFStringRef mode))
 {
+    NSMutableArray *calls = [[NSMutableArray alloc] init];
     pthread_mutex_lock(&lock);
-    struct pad_client **at = &clients;
-    while (*at && *at != client) at = &(*at)->next;
-    if (*at) *at = client->next;
-    pthread_mutex_unlock(&lock);
-    if (client->source) {
-        CFRunLoopSourceInvalidate(client->source);
-        CFRelease(client->source);
+    for (struct pad_client *c = clients; c; c = c->next) {
+        if (c->kind != PAD_MANAGER || !c->source || !c->targets[PAD_VALUE]) continue;
+        id manager = (id)c->owner, loop = (id)c->loop, mode = (id)c->mode;
+        struct iokit_target *t = c->targets[PAD_VALUE];
+        void (^call)(void) = [^{ each((IOHIDManagerRef)manager, t, (CFRunLoopRef)loop, (CFStringRef)mode); } copy];
+        [calls addObject:call];
+        [call release];
     }
-    [client->values release];
-    [client->reports release];
-    CFRelease(client->loops);
-    free(client);
-    [super dealloc];
-}
-@end
-
-static void replace_array(CFArrayRef *slot, CFArrayRef with)
-{
-    CFArrayRef old = *slot;
-    *slot = with ? CFArrayCreateCopy(NULL, with) : NULL;
-    if (old) CFRelease(old);
+    pthread_mutex_unlock(&lock);
+    for (void (^call)(void) in calls) call();
+    [calls release];
 }
 
 void pads_client_match(struct pad_client *c, CFArrayRef dictionaries)
 {
     pthread_mutex_lock(&lock);
+    NSMutableArray *old = c->devices;
+    for (S32PadDevice *d in old) d->client->of = NULL;
+    c->devices = [[NSMutableArray alloc] init];
     replace_array(&c->match, dictionaries);
     c->matching = 1;
-    c->told = 0;
-    signal_client(c);
+    for (int k = 0; k < pad_count; ++k) add_device(c, pads[k]);
+    for (S32PadDevice *d in c->devices) d->client->first = 1;
     pthread_mutex_unlock(&lock);
+    [old release];
 }
 
 void pads_client_match_values(struct pad_client *c, CFArrayRef dictionaries)
 {
     pthread_mutex_lock(&lock);
     replace_array(&c->match_values, dictionaries);
+    for (S32PadDevice *d in c->devices) replace_array(&d->client->match_values, dictionaries);
     pthread_mutex_unlock(&lock);
 }
 
@@ -798,29 +1009,22 @@ void pads_client_buffer(struct pad_client *c, uint32_t buffer, CFIndex size)
 void pads_client_open(struct pad_client *c, int open)
 {
     pthread_mutex_lock(&lock);
-    c->open = open;
-    if (c->kind == PAD_DEVICE) c->pad->opened = open;
-    if (!open) {
-        [c->values removeAllObjects];
-        [c->reports removeAllObjects];
+    if (c->kind == PAD_MANAGER && !open && c->source) unschedule(c);
+    if (c->open != open) {
+        for (S32PadDevice *d in c->devices) set_open(d->client, open);
     }
+    set_open(c, open);
     pthread_mutex_unlock(&lock);
 }
 
 void pads_client_schedule(struct pad_client *c, CFRunLoopRef loop, CFStringRef mode, int on)
 {
     pthread_mutex_lock(&lock);
-    if (!c->source) {
-        CFRunLoopSourceContext context = {.info = c, .perform = client_perform};
-        c->source = CFRunLoopSourceCreate(NULL, 0, &context);
-    }
-    CFIndex at = CFArrayGetFirstIndexOfValue(c->loops, CFRangeMake(0, CFArrayGetCount(c->loops)), loop);
     if (on) {
-        CFRunLoopAddSource(loop, c->source, mode);
-        if (at < 0) CFArrayAppendValue(c->loops, loop);
-        signal_client(c);
-    } else {
-        CFRunLoopRemoveSource(loop, c->source, mode);
+        add_source(c, loop, mode);
+        for (S32PadDevice *d in c->devices) add_source(d->client, loop, mode);
+    } else if (c->source && (c->kind != PAD_MANAGER || (CFEqual(c->loop, loop) && CFEqual(c->mode, mode)))) {
+        unschedule(c);
     }
     pthread_mutex_unlock(&lock);
 }
@@ -832,8 +1036,8 @@ CFSetRef pads_copy_devices(struct pad_client *c, CFSetRef host)
         if (!pads_replace((IOHIDDeviceRef)d)) [all addObject:d];
     }
     pthread_mutex_lock(&lock);
-    for (int k = 0; c && k < pad_count; ++k) {
-        if (!pads[k]->gone && client_has(c, pads[k])) [all addObject:(id)pads[k]->object];
+    for (S32PadDevice *d in c->devices) {
+        if (!d->client->gone) [all addObject:d];
     }
     pthread_mutex_unlock(&lock);
     if ([all count]) return (CFSetRef)all;
@@ -843,26 +1047,42 @@ CFSetRef pads_copy_devices(struct pad_client *c, CFSetRef host)
 
 /* Devices, elements and values */
 
-const void *pad_object(struct pad *p) { return p->object; }
-CFTypeRef pad_property(struct pad *p, CFStringRef key) { return (CFTypeRef)p->properties[(NSString *)key]; }
-void pad_set_property(struct pad *p, CFStringRef key, CFTypeRef value) { p->properties[(NSString *)key] = (id)value; }
+static struct pad *pad_behind(const void *device) { return ((S32PadDevice *)device)->pad; }
 
-int pad_conforms(struct pad *p, uint32_t page, uint32_t usage)
+CFTypeRef pad_property(const void *device, CFStringRef key)
 {
-    return p->layout.elements[0].page == page && p->layout.elements[0].usage == usage;
+    pthread_mutex_lock(&lock);
+    CFTypeRef value = (CFTypeRef)((S32PadDevice *)device)->properties[(NSString *)key];
+    pthread_mutex_unlock(&lock);
+    return value;
 }
 
-CFArrayRef pad_copy_elements(struct pad *p, CFDictionaryRef matching)
+void pad_set_property(const void *device, CFStringRef key, CFTypeRef value)
 {
+    pthread_mutex_lock(&lock);
+    ((S32PadDevice *)device)->properties[(NSString *)key] = (id)value;
+    pthread_mutex_unlock(&lock);
+}
+
+int pad_conforms(const void *device, uint32_t page, uint32_t usage)
+{
+    const struct pad_element *top = &pad_behind(device)->layout.elements[0];
+    return top->page == page && top->usage == usage;
+}
+
+CFArrayRef pad_copy_elements(const void *device, CFDictionaryRef matching)
+{
+    S32PadDevice *d = (S32PadDevice *)device;
     NSMutableArray *found = [[NSMutableArray alloc] init];
-    for (int k = 0; k < p->layout.count; ++k) {
-        if (!matching || element_matches(&p->layout.elements[k], (NSDictionary *)matching)) [found addObject:(id)p->layout.elements[k].object];
+    for (int k = 0; k < d->pad->layout.count; ++k) {
+        if (!matching || element_matches(&d->pad->layout.elements[k], (NSDictionary *)matching)) [found addObject:d->elements[k]];
     }
     return (CFArrayRef)found;
 }
 
-IOReturn pad_get_report(struct pad *p, uint32_t type, uint32_t report, uint8_t *bytes, CFIndex *length)
+IOReturn pad_get_report(const void *device, uint32_t type, uint32_t report, uint8_t *bytes, CFIndex *length)
 {
+    struct pad *p = pad_behind(device);
     IOReturn r = kIOReturnUnsupported;
     pthread_mutex_lock(&lock);
     if (type == kIOHIDReportTypeInput && p->last_length && (p->layout.numbered ? p->last[0] : 0) == report) {
@@ -875,15 +1095,17 @@ IOReturn pad_get_report(struct pad *p, uint32_t type, uint32_t report, uint8_t *
 }
 
 /* Stays valid until the element has another value, as IOKit's does. */
-const void *pad_current_value(struct pad_element *e)
+const void *pad_current_value(const void *device, const void *element)
 {
-    if (e->type > kIOHIDElementTypeInput_ScanCodes || e->size * e->count > 32) return NULL;
+    S32PadDevice *d = (S32PadDevice *)device;
+    const struct pad_element *e = pad_element_info(element);
+    if (((S32PadElement *)element)->device != d || e->type > kIOHIDElementTypeInput_ScanCodes || e->size * e->count > 32) return NULL;
     pthread_mutex_lock(&lock);
     int k = (int)e->cookie - 1;
-    S32PadValue *old = (S32PadValue *)e->pad->shown[k], *now = old;
-    if (!old || old->time != e->pad->times[k] || pad_value_integer(old) != e->pad->values[k]) {
-        now = new_value(e, e->pad->times[k], (const uint8_t *)&e->pad->values[k], element_length(e));
-        e->pad->shown[k] = now;
+    S32PadValue *old = (S32PadValue *)d->shown[k], *now = old;
+    if (!old || old->time != d->pad->times[k] || pad_value_integer(old) != d->pad->values[k]) {
+        now = new_value(d->elements[k], d->pad->times[k], (const uint8_t *)&d->pad->values[k], element_length(e));
+        d->shown[k] = now;
     } else {
         old = nil;
     }
@@ -892,56 +1114,72 @@ const void *pad_current_value(struct pad_element *e)
     return now;
 }
 
-const void *pad_element_parent(struct pad_element *e) { return e->parent < 0 ? NULL : e->pad->layout.elements[e->parent].object; }
+const void *pad_element_device(const void *element) { return ((S32PadElement *)element)->device; }
 
-CFArrayRef pad_element_children(struct pad_element *e)
+const void *pad_element_parent(const void *element)
 {
-    if (e->type != kIOHIDElementTypeCollection) return NULL;
+    S32PadElement *e = (S32PadElement *)element;
+    return e->device && e->element->parent >= 0 ? e->device->elements[e->element->parent] : NULL;
+}
+
+CFArrayRef pad_element_children(const void *element)
+{
+    S32PadElement *e = (S32PadElement *)element;
+    if (!e->device || e->element->type != kIOHIDElementTypeCollection) return NULL;
     static char key;
-    NSMutableArray *children = objc_getAssociatedObject((id)e->object, &key);
+    NSMutableArray *children = objc_getAssociatedObject(e, &key);
     if (children) return (CFArrayRef)children;
     children = [NSMutableArray array];
-    for (int k = 0; k < e->pad->layout.count; ++k) {
-        if (e->pad->layout.elements[k].parent == (int)e->cookie - 1) [children addObject:(id)e->pad->layout.elements[k].object];
+    const struct layout *l = &e->device->pad->layout;
+    for (int k = 0; k < l->count; ++k) {
+        if (l->elements[k].parent == (int)e->element->cookie - 1) [children addObject:e->device->elements[k]];
     }
-    objc_setAssociatedObject((id)e->object, &key, children, OBJC_ASSOCIATION_RETAIN);
+    objc_setAssociatedObject(e, &key, children, OBJC_ASSOCIATION_RETAIN);
     return (CFArrayRef)children;
 }
 
-const void *pad_value_create(struct pad_element *e, uint64_t time, const uint8_t *bytes, CFIndex length)
+CFTypeRef pad_element_property(const void *element, CFStringRef key) { return (CFTypeRef)((S32PadElement *)element)->properties[(NSString *)key]; }
+
+void pad_element_set_property(const void *element, CFStringRef key, CFTypeRef value)
 {
-    return new_value(e, time, bytes, (size_t)length);
+    S32PadElement *e = (S32PadElement *)element;
+    if (!e->properties) e->properties = [[NSMutableDictionary alloc] init];
+    e->properties[(NSString *)key] = (id)value;
 }
 
-const void *pad_value_create_integer(struct pad_element *e, uint64_t time, int32_t integer)
+const void *pad_value_create(const void *element, uint64_t time, const uint8_t *bytes, CFIndex length)
 {
-    size_t length = element_length(e);
-    return new_value(e, time, (const uint8_t *)&integer, length < 4 ? length : 4);
+    return new_value((NSObject *)element, time, bytes, (size_t)length);
 }
 
-struct pad_element *pad_value_element(const void *value) { return ((S32PadValue *)value)->element; }
+const void *pad_value_create_integer(const void *element, uint64_t time, int32_t integer)
+{
+    size_t length = element_length(pad_element_info(element));
+    return new_value((NSObject *)element, time, (const uint8_t *)&integer, length < 4 ? length : 4);
+}
+
+const void *pad_value_element(const void *value) { return ((S32PadValue *)value)->element; }
 uint64_t pad_value_time(const void *value) { return ((S32PadValue *)value)->time; }
 CFDataRef pad_value_bytes(const void *value) { return (CFDataRef)((S32PadValue *)value)->bytes; }
 
 int32_t pad_value_integer(const void *value)
 {
     S32PadValue *v = (S32PadValue *)value;
+    const struct pad_element *e = v->element->element;
     uint32_t bits = 0;
     [v->bytes getBytes:&bits length:MIN([v->bytes length], sizeof(bits))];
-    if (v->element->size < 32 && v->element->count == 1) bits &= (1u << v->element->size) - 1;
-    return integer_of(v->element, bits);
+    if (e->size < 32 && e->count == 1) bits &= (1u << e->size) - 1;
+    return integer_of(e, bits);
 }
 
-static double calibration(struct pad_element *e, CFStringRef key)
-{
-    NSNumber *n = e->properties ? number(CFDictionaryGetValue(e->properties, key)) : nil;
-    return [n doubleValue];
-}
+static double calibration(S32PadElement *e, CFStringRef key) { return [number(pad_element_property(e, key)) doubleValue]; }
 
 double pad_value_scaled(const void *value, uint32_t scale)
 {
-    struct pad_element *e = pad_value_element(value);
-    double v = pad_value_integer(value), low = e->logical_min, high = e->logical_max, to_low = e->physical_min, to_high = e->physical_max;
+    S32PadElement *e = ((S32PadValue *)value)->element;
+    const struct pad_element *info = e->element;
+    double v = pad_value_integer(value), low = info->logical_min, high = info->logical_max;
+    double to_low = info->physical_min, to_high = info->physical_max;
     double step = 0;
     if (scale == kIOHIDValueScaleTypeCalibrated && e->properties) {
         double from = calibration(e, CFSTR(kIOHIDElementCalibrationMinKey)), to = calibration(e, CFSTR(kIOHIDElementCalibrationMaxKey));
@@ -971,16 +1209,19 @@ double pad_value_scaled(const void *value, uint32_t scale)
 
 /* Queues */
 
-const void *pad_queue_create(struct pad *p, CFIndex depth)
+const void *pad_queue_create(const void *device, CFIndex depth)
 {
     S32PadQueue *q = [[S32PadQueue alloc] init];
-    q->client = pads_client(q, PAD_QUEUE, 1);
-    q->client->pad = p;
+    q->device = [(S32PadDevice *)device retain];
+    pthread_mutex_lock(&lock);
+    q->client = new_client(PAD_QUEUE, q, q->device->pad);
+    q->client->of = q->device->client;
     q->client->depth = depth;
+    pthread_mutex_unlock(&lock);
     return q;
 }
 
-struct pad *pad_queue_pad(struct pad_client *q) { return q->pad; }
+const void *pad_queue_device(struct pad_client *q) { return q->of->owner; }
 
 CFIndex pad_queue_depth(struct pad_client *q, CFIndex set)
 {
@@ -991,23 +1232,35 @@ CFIndex pad_queue_depth(struct pad_client *q, CFIndex set)
     return depth;
 }
 
-void pad_queue_element(struct pad_client *q, struct pad_element *e, int add)
+static int of_pad(struct pad_client *q, const void *element)
 {
-    if (e->pad != q->pad) return;
+    S32PadDevice *d = ((S32PadElement *)element)->device;
+    return d && d->pad == q->pad;
+}
+
+void pad_queue_element(struct pad_client *q, const void *element, int add)
+{
+    if (!of_pad(q, element)) return;
     pthread_mutex_lock(&lock);
-    q->wanted[e->cookie - 1] = (uint8_t)add;
+    q->wanted[pad_element_info(element)->cookie - 1] = (uint8_t)add;
     pthread_mutex_unlock(&lock);
 }
 
-int pad_queue_contains(struct pad_client *q, struct pad_element *e) { return e->pad == q->pad && q->wanted[e->cookie - 1]; }
+int pad_queue_contains(struct pad_client *q, const void *element)
+{
+    return of_pad(q, element) && q->wanted[pad_element_info(element)->cookie - 1];
+}
 
 const void *pad_queue_copy_next(struct pad_client *q, double timeout)
 {
-    struct timespec limit = {(time_t)timeout, (long)(fmod(timeout, 1) * 1e9)};
     pthread_mutex_lock(&lock);
-    if (timeout > 0 && ![q->values count]) pthread_cond_timedwait_relative_np(&arrived, &lock, &limit);
-    S32PadValue *v = [q->values count] ? [q->values[0] retain] : nil;
-    if (v) [q->values removeObjectAtIndex:0];
+    double end = CFAbsoluteTimeGetCurrent() + timeout, left = timeout;
+    while (left > 0 && ![q->values count]) {
+        struct timespec limit = {(time_t)fmin(left, 1e6), (long)(fmod(left, 1) * 1e9)};
+        pthread_cond_timedwait_relative_np(&arrived, &lock, &limit);
+        left = end - CFAbsoluteTimeGetCurrent();
+    }
+    S32PadValue *v = take(q->values);
     pthread_mutex_unlock(&lock);
     return v;
 }
@@ -1077,7 +1330,10 @@ static void add_test_pads(const char *names)
 
 static struct pad *test_pad_at(uint32_t index)
 {
-    return index < (uint32_t)pad_count && pads[index]->test ? pads[index] : NULL;
+    pthread_mutex_lock(&lock);
+    struct pad *p = index < (uint32_t)pad_count && pads[index]->test ? pads[index] : NULL;
+    pthread_mutex_unlock(&lock);
+    return p;
 }
 
 int pads_test_report(uint32_t index, const uint8_t *bytes, CFIndex length)
@@ -1249,8 +1505,10 @@ static void host_found(void *context, IOReturn result, void *sender, IOHIDDevice
 
 static void host_lost(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
 {
-    for (int k = 0; k < pad_count; ++k) {
-        if (pads[k]->host == d) connect_pad(pads[k], 0);
+    @autoreleasepool {
+        for (int k = 0; k < pad_count; ++k) {
+            if (pads[k]->host == d) connect_pad(pads[k], 0);
+        }
     }
 }
 

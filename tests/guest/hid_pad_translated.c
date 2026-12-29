@@ -37,11 +37,8 @@ static int which(IOHIDDeviceRef d)
 static void device_found(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
 {
     char text[128] = "";
-    if (which(d) >= 0) {
-        printf("pad %d is back\n", which(d));
-        return;
-    }
-    devices[found++] = d;
+    if (which(d) >= 0) printf("the same device again\n");
+    devices[found++] = (IOHIDDeviceRef)CFRetain(d);
     CFStringRef name = IOHIDDeviceGetProperty(d, CFSTR(kIOHIDProductKey)), maker = IOHIDDeviceGetProperty(d, CFSTR(kIOHIDManufacturerKey));
     printf("found: device %d, sender %d, %04x:%04x, version %d, usage %d:%d\n", CFGetTypeID(d) == IOHIDDeviceGetTypeID(),
            sender == context, property(d, CFSTR(kIOHIDVendorIDKey)), property(d, CFSTR(kIOHIDProductIDKey)),
@@ -199,8 +196,12 @@ int main(void)
     printf("%d pad left\n", (int)CFSetGetCount(set));
     s32_iohid_test_connect(0, 1);
     run();
+    IOHIDManagerRegisterInputValueCallback(m, value_came, m);
+    seen = 0;
+    send("back as another device: A", 0, "010080008000800080000000000001000000");
+    printf("calls for the device that went away %d\n", seen);
     IOHIDManagerClose(m, 0);
-    send("closed", 0, "010080008000800080000000000001000000");
+    send("closed", 0, "010080008000800080000000000000000000");
     printf("%d reports\n", reports);
     return 0;
 }

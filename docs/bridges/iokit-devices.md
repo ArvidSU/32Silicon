@@ -60,8 +60,10 @@ Programs of that time know game pads by vendor and product, from tables that end
 - Every other device goes to the program as it is.
 - The host's device is left out of the program's managers while the translated pad is there. The I/O Registry still shows it, `IOHIDDeviceGetService` returns 0 for the translated pad, and output reports, values set by the program and transactions are refused (`kIOReturnUnsupported`), so there is no rumble.
 - The runtime opens the pad itself and reads its raw reports on a separate thread, using the pad's report descriptor. Sony's pads change to a longer report over Bluetooth once a host asks for it (`0x31`, or `0x11` for the DualShock 4). The descriptor calls that vendor data, so its layout is written out in `decode_full`.
-- Values wait in a queue of each manager, device or `IOHIDQueue` until its run loop runs. A program that does not look for long loses steps in between, never the last state of a button.
+- As in IOKit, each manager has different `IOHIDDevice` objects for the same pad, and a pad that comes back is a new one. Closing or unscheduling a manager takes it and its devices off the run loop, also a device that the program scheduled itself, so no callback comes afterwards. Values go only to devices that are open. A manager ends when the program releases it, after it has reported the pads it began with.
+- Values wait in a queue of each device or `IOHIDQueue` until its run loop runs. A program that does not look for long loses steps in between, never the last state of a button.
 - Buttons without a counterpart, such as Share and the touchpad, do nothing.
+- A program that knows a newer pad itself, as some versions of SDL 2 do, sees the Xbox 360 controller too.
 - `S32_PADS=real` turns all of this off. In a headless run no connected pad is opened or translated.
 
 No pad was connected when this was written: the layouts come from published descriptors, and the tests use pads made of them (`S32_TEST_PADS`).
@@ -115,7 +117,7 @@ Outputs are left unchanged and the host is not called.
 
 ## Tests
 
-`tests/guest/iokit_hid.c`, `hid_pad_translated.c`, `hid_pad_real.c`, `iokit_ff.c`, `iokit_connect.c` and `iokit_surface.c`. Forwarded results come from the same calls made natively (the non-i386 parts of `iokit_connect.c` and `iokit_surface.c` compile and run natively unchanged). No test opens a device, mounts, or changes a setting: HID managers match no device, IOKit connections are `MACH_PORT_NULL`, and FF calls use a NULL device or no service.
+`tests/guest/iokit_hid.c`, `hid_pad_translated.c`, `hid_pad_closed.c`, `hid_pad_real.c`, `iokit_ff.c`, `iokit_connect.c` and `iokit_surface.c`. Forwarded results come from the same calls made natively (the non-i386 parts of `iokit_connect.c` and `iokit_surface.c` compile and run natively unchanged). No test opens a device, mounts, or changes a setting: HID managers match no device, IOKit connections are `MACH_PORT_NULL`, and FF calls use a NULL device or no service.
 
 Runtime-private test entry points call the trampolines with host-made arguments, or stand in for a device, since no host call reaches them without one:
 

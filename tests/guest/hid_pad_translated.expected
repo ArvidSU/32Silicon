@@ -113,6 +113,10 @@ report asked for: 0, 20 bytes, buttons 20
 report sent: e00002c7
 lost pad 0
 1 pad left
-pad 0 is back
+found: device 1, sender 1, 045e:028e, version -1, usage 1:5
+  ©Microsoft Corporation - Controller, 20-byte reports
+back as another device: A
+  pad 2 9:1 = 1
+calls for the device that went away 0
 closed
 1 reports
