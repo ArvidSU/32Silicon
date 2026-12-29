@@ -43,5 +43,12 @@ int main(void)
 
     IconFamilyHandle zeros = (IconFamilyHandle)NewHandleClear(8);
     put("eight zeros", zeros, kThumbnail8BitMask, mask);
+    zeros = (IconFamilyHandle)NewHandleClear(16);
+    put("sixteen zeros", zeros, kThumbnail8BitMask, mask);
+    put("other bytes", (IconFamilyHandle)filled(16, 0x61), kThumbnail8BitMask, mask);
+
+    family = (IconFamilyHandle)NewHandle(0);
+    SetIconFamilyData(family, 'zzzz', mask);
+    printf("nothing put in: %d bytes\n", (int)GetHandleSize((Handle)family));
     return 0;
 }

@@ -1649,25 +1649,18 @@ static int32_t family_write(uint32_t family, const uint8_t *bytes, uint32_t n)
 
 static int32_t family_set(uint32_t family, uint32_t type, const uint8_t *data, uint32_t n)
 {
+    static const uint8_t begun[8] = {'i', 'c', 'n', 's', 0, 0, 0, 8};
     uint8_t *p;
-    uint32_t total;
+    uint32_t total, size;
     int32_t err = family_read(family, &p, &total);
-    if (err) return err;
-    uint32_t size;
-    uint8_t *next = icon_family_put(p, total, type, data, n, &size);
+    if (err == memFullErr) return err;
+    /* programs begin a family with NewHandle(0) */
+    uint8_t *next = icon_family_put(err ? begun : p, err ? sizeof(begun) : total, type, data, n, &size);
     free(p);
     if (!next) return memFullErr;
     err = family_write(family, next, size);
     free(next);
     return err;
-}
-
-/* Programs begin a family with NewHandle(0) */
-static void family_begin(uint32_t family)
-{
-    static const uint8_t none[8], begun[8] = {'i', 'c', 'n', 's', 0, 0, 0, 8};
-    uint32_t n = gr32(family) ? s32_handle_size(family) : 0;
-    if (!n || (n <= 8 && !memcmp(g2h(gr32(family)), none, n))) family_write(family, begun, sizeof(begun));
 }
 
 BRIDGE(b_SetIconFamilyData)
@@ -1677,15 +1670,7 @@ BRIDGE(b_SetIconFamilyData)
         R32(c, (uint32_t)paramErr);
         return;
     }
-    family_begin(family);
-    uint8_t *p;
-    uint32_t total;
-    int32_t err = family_read(family, &p, &total);
-    free(p);
-    if (err) {
-        R32(c, (uint32_t)err);
-        return;
-    }
+    int32_t err;
     uint32_t n = s32_handle_size(h);
     uint8_t *data = malloc(n ? n : 1);
     if (!data) {
