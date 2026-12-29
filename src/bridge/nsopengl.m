@@ -331,7 +331,7 @@ static void replacement_set_full_screen(id self, SEL _cmd)
     objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
     objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
     objc_setAssociatedObject(self, &headless_view, nil, OBJC_ASSOCIATION_ASSIGN);
-    s32_cgl_attach_fullscreen(s32_cgl_from_host(host));
+    s32_cgl_attach_fullscreen(s32_cgl_from_host(host), self);
 }
 
 static id replacement_view(id self, SEL _cmd)
@@ -355,9 +355,9 @@ static void replacement_clear_drawable(id self, SEL _cmd)
     if (adopting) return;
     s32_gl_changed();
     objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
-    s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], nil);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
+        s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], nil);
         watch_view(self, nil);
         objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
         s32_cgl_metal_view([(NSOpenGLContext *)self CGLContextObj], nil, 0);

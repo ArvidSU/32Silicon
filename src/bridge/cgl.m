@@ -19,7 +19,9 @@
 #include "../log.h"
 
 struct cwindow *carbon_window_for_ns(NSWindow *ns);
+id objc_loadWeakRetained(id *location);
 
+#include <objc/runtime.h>
 #include <pthread.h>
 #include <stdlib.h>
 
@@ -206,7 +208,8 @@ struct cgl_ctx {
     NSOpenGLContext *ns;
     S32GLView *view;
     int view_live;
-    int borrowed; /* ns is the program's object, which clears its drawable when the program lets go of it */
+    int borrowed; /* ns is the program's object, not kept: its full screen ends when the program lets go of it */
+    id program;   /* that object, weak */
     NSWindow *window;
     void *user;
     void *mgl;
@@ -841,11 +844,23 @@ int s32_cgl_is_metal(CGLContextObj host)
 }
 #endif
 
+static void forget_gone(struct cgl_ctx *ctx)
+{
+    if (!ctx->borrowed) return;
+    id there = objc_loadWeakRetained(&ctx->program);
+    if (!there) {
+        ctx->ns = nil;
+        ctx->borrowed = 0;
+    }
+    [there release];
+}
+
 static void view_release(struct cgl_ctx *ctx)
 {
 #ifdef S32_MGL
     metal_release(ctx);
 #endif
+    forget_gone(ctx);
     if (!ctx->ns && !ctx->view && !ctx->window) return;
     NSOpenGLContext *ns = ctx->ns;
     S32GLView *view = ctx->view;
@@ -853,6 +868,7 @@ static void view_release(struct cgl_ctx *ctx)
     int borrowed = ctx->borrowed;
     ctx->ns = nil;
     ctx->borrowed = 0;
+    objc_storeWeak(&ctx->program, nil);
     ctx->view = nil;
     ctx->view_live = 0;
     ctx->window = nil;
@@ -924,11 +940,8 @@ static void place_view(struct cgl_ctx *ctx, NSView *parent, NSRect frame, int fi
 #endif
     vdf_release(ctx);
     ctx->kind = DRAWABLE_VIEW;
-    if (!ctx->ns) {
-        ctx->ns = [[NSOpenGLContext alloc] initWithCGLContextObj:ctx->host];
-        ctx->borrowed = handle_existing(ctx->ns) != 0;
-        if (ctx->borrowed) [ctx->ns release];
-    }
+    forget_gone(ctx);
+    if (!ctx->ns) ctx->ns = [[NSOpenGLContext alloc] initWithCGLContextObj:ctx->host];
     if (!ctx->view) {
         ctx->view = [[S32GLView alloc] initWithFrame:frame];
         [ctx->view setWantsBestResolutionOpenGLSurface:NO];
@@ -1065,7 +1078,7 @@ static void display_changed(void *unused)
     pthread_mutex_unlock(&lock);
 }
 
-void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx)
+void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx, void *program)
 {
     static int observing;
     if (!observing) {
@@ -1075,6 +1088,12 @@ void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx)
     leave_fullscreen(ctx);
     ctx->fullscreen = 1;
     ctx->vdf.offscreen_base = 0;
+    forget_gone(ctx);
+    if (program && !ctx->ns && !ctx->mgl && !s32_headless()) {
+        ctx->ns = program;
+        ctx->borrowed = 1;
+        objc_storeWeak(&ctx->program, program);
+    }
     layout_fullscreen(ctx);
 }
 
@@ -1126,6 +1145,7 @@ void s32_gl_note_perspective(void)
 
 void s32_cgl_update(struct cgl_ctx *ctx)
 {
+    forget_gone(ctx);
     if (ctx->kind == DRAWABLE_VIEW && ctx->ns) {
         NSOpenGLContext *ns = ctx->ns;
         run_on_main(^{ [ns update]; });
@@ -2163,7 +2183,7 @@ BRIDGE(b_CGLUpdateContext)
 BRIDGE(b_CGLSetFullScreen)
 {
     WITH_CONTEXT(ctx);
-    s32_cgl_attach_fullscreen(ctx);
+    s32_cgl_attach_fullscreen(ctx, NULL);
     R32(c, kCGLNoError);
 }
 
