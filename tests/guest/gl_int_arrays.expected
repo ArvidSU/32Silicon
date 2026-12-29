@@ -1,0 +1,20 @@
+memory positions: ff8040 ff8040 error 0
+memory positions by index: ff8040 ff8040 error 0
+memory colors: ff0080 ff0080 error 0
+memory colors by index: ff0080 ff0080 error 0
+memory texture: ff0000 00ffff error 0
+memory texture by index: ff0000 00ffff error 0
+memory normals: d6d6d6 d6d6d6 error 0
+memory normals by index: d6d6d6 d6d6d6 error 0
+memory in a list: ffffff ffffff error 0
+buffer positions: ff8040 ff8040 error 0
+buffer positions by index: ff8040 ff8040 error 0
+buffer colors: ff0080 ff0080 error 0
+buffer colors by index: ff0080 ff0080 error 0
+buffer texture: ff0000 00ffff error 0
+buffer texture by index: ff0000 00ffff error 0
+buffer normals: d6d6d6 d6d6d6 error 0
+buffer normals by index: d6d6d6 d6d6d6 error 0
+buffer in a list: ffffff ffffff error 0
+shader: 800040 800040 error 0
+shader by index: 800040 800040 error 0

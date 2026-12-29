@@ -197,6 +197,12 @@ struct mgl_attrib {
     GLuint divisor;
 };
 
+/* numbers of a type that Metal does not read into a shader's floats */
+static inline int mgl_attrib_turned(const struct mgl_attrib *a)
+{
+    return a->type == GL_DOUBLE || (!a->integer && (a->type == GL_INT || a->type == GL_UNSIGNED_INT));
+}
+
 struct mgl_vao {
     uint32_t name;
     struct mgl_attrib attribs[MGL_ATTRIBS];
