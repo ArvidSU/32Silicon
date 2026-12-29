@@ -31,6 +31,8 @@ struct SteamGame: Identifiable {
     var popSiliconCopy: URL { app.appendingPathExtension("popsilicon") }
     var hasPopSiliconCopy: Bool { FileManager.default.fileExists(atPath: popSiliconCopy.path) }
 
+    var canRestore: Bool { state == .patched && (hasBackup || hasPopSiliconCopy) }
+
     var canPatch: Bool {
         switch state {
         case .ready, .popSilicon: return true

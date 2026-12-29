@@ -187,6 +187,7 @@ final class SteamModel: ObservableObject {
     @Published var selected: Set<String> = []
     @Published var scanning = false
     @Published var busy: String?
+    @Published var restorable: [SteamGame] = []
     @Published var notes: [String: String] = [:]
     @Published var failures: [String: String] = [:]
     @Published var steamInstalled = SteamLibrary.isInstalled
@@ -198,9 +199,11 @@ final class SteamModel: ObservableObject {
         scanning = true
         DispatchQueue.global(qos: .userInitiated).async {
             let games = SteamLibrary.scan()
+            let restorable = games.filter { $0.canRestore }
             DispatchQueue.main.async {
                 self.steamInstalled = SteamLibrary.isInstalled
                 self.games = games
+                self.restorable = restorable
                 self.selected = self.selected.intersection(games.filter { $0.canPatch }.map { $0.id })
                 self.scanning = false
             }
@@ -214,13 +217,33 @@ final class SteamModel: ObservableObject {
                 })
     }
 
-    func patchSelected() {
-        let queue = patchable.filter { selected.contains($0.id) }
+    func patchSelected() { patch(patchable.filter { selected.contains($0.id) }) }
+
+    func patchAll() { patch(patchable) }
+
+    private func patch(_ queue: [SteamGame]) {
         guard !queue.isEmpty, busy == nil else { return }
-        run(queue)
+        run(queue, result: "Patched") { try SteamPatcher.patch($0, progress: $1) }
     }
 
-    private func run(_ queue: [SteamGame]) {
+    func restoreAll() {
+        let queue = restorable
+        guard !queue.isEmpty, busy == nil else { return }
+        guard queue.count > 1 else { return restore(queue[0]) }
+        let alert = NSAlert()
+        alert.messageText = "Put back the originals of all \(queue.count) patched games?"
+        alert.informativeText = "The 32Silicon versions move to the Trash and Steam's original copies go back in place."
+        if queue.contains(where: { $0.hasPopSiliconCopy }) {
+            alert.informativeText += " Games that you switched from PopSilicon go back to PopSilicon."
+        }
+        alert.addButton(withTitle: "Restore All")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        run(queue, result: "Original restored") { game, _ in try SteamPatcher.restore(game) }
+    }
+
+    private func run(_ queue: [SteamGame], result: String,
+                     _ work: @escaping (SteamGame, @escaping (String) -> Void) throws -> Void) {
         guard let game = queue.first else {
             busy = nil
             rescan()
@@ -232,17 +255,17 @@ final class SteamModel: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async {
             var failure: String?
             do {
-                try SteamPatcher.patch(game) { message in
+                try work(game) { message in
                     DispatchQueue.main.async { self.notes[game.id] = message }
                 }
             } catch {
                 failure = error.localizedDescription
             }
             DispatchQueue.main.async {
-                self.notes[game.id] = failure == nil ? "Patched" : nil
+                self.notes[game.id] = failure == nil ? result : nil
                 self.failures[game.id] = failure
                 self.selected.remove(game.id)
-                self.run(Array(queue.dropFirst()))
+                self.run(Array(queue.dropFirst()), result: result, work)
             }
         }
     }

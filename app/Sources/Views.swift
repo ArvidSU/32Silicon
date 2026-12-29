@@ -281,6 +281,10 @@ struct SteamView: View {
                 Button("Rescan") { model.rescan() }
                     .disabled(model.scanning || model.busy != nil)
                 Spacer()
+                Button("Restore All") { model.restoreAll() }
+                    .disabled(model.restorable.isEmpty || model.scanning || model.busy != nil)
+                Button("Patch All") { model.patchAll() }
+                    .disabled(model.patchable.isEmpty || model.scanning || model.busy != nil)
                 Button(model.selectedCount == 1 ? "Patch 1 Game" : "Patch \(model.selectedCount) Games") {
                     model.patchSelected()
                 }
@@ -344,7 +348,7 @@ struct GameRow: View {
             Spacer()
             if model.busy == game.id {
                 CompatSpinner()
-            } else if game.state == .patched && (game.hasBackup || game.hasPopSiliconCopy) {
+            } else if game.canRestore {
                 Button("Restore") { model.restore(game) }
                     .disabled(model.busy != nil)
             }
