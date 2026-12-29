@@ -98,6 +98,7 @@ struct evloop {
     int count, capacity;
     int quit, depth, unused;
     int app_loops, app_quit;
+    int wait_level, stopped_level, event_wait;
     CFRunLoopRef run_loop;
     CFRunLoopSourceRef wake;
     struct evloop *next;
@@ -256,10 +257,16 @@ static void end_evloop(void *opaque);
 static pthread_key_t evloop_key;
 static void make_evloop_key(void) { pthread_key_create(&evloop_key, end_evloop); }
 
-static struct evloop *this_evloop(void)
+static struct evloop *known_evloop(void)
 {
     if (thread_events) return thread_events;
-    if (pthread_main_np() || s32_cooperative_thread()) return &main_events;
+    return pthread_main_np() || s32_cooperative_thread() ? &main_events : NULL;
+}
+
+static struct evloop *this_evloop(void)
+{
+    struct evloop *known = known_evloop();
+    if (known) return known;
     static pthread_once_t once = PTHREAD_ONCE_INIT;
     pthread_once(&once, make_evloop_key);
     pthread_mutex_lock(&events_lock);
@@ -273,6 +280,7 @@ static struct evloop *this_evloop(void)
         main_events.next = l;
     }
     l->unused = l->quit = l->depth = l->app_loops = 0;
+    l->wait_level = l->stopped_level = l->event_wait = 0;
     l->run_loop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
     CFRunLoopSourceContext context = {.perform = nothing_to_do};
     l->wake = CFRunLoopSourceCreate(NULL, 0, &context);
@@ -1886,6 +1894,46 @@ static void present(void)
     else present_from_main();
 }
 
+/* On macOS CFRunLoopStop also ends a wait for an event, and only the innermost one. AppKit's wait does not notice it.
+   A run loop that the program runs inside a wait is a level too, and takes its stops itself. */
+int carbon_loop_enter(int for_event)
+{
+    struct evloop *l = for_event ? this_evloop() : known_evloop();
+    if (!l) return -1;
+    int outer = __atomic_exchange_n(&l->event_wait, for_event, __ATOMIC_SEQ_CST);
+    int level = __atomic_add_fetch(&l->wait_level, 1, __ATOMIC_SEQ_CST);
+    __atomic_compare_exchange_n(&l->stopped_level, &level, 0, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    return outer;
+}
+
+void carbon_loop_leave(int outer)
+{
+    if (outer < 0) return;
+    struct evloop *l = known_evloop();
+    int level = __atomic_sub_fetch(&l->wait_level, 1, __ATOMIC_SEQ_CST);
+    __atomic_store_n(&l->event_wait, outer, __ATOMIC_SEQ_CST);
+    if (outer && __atomic_load_n(&l->stopped_level, __ATOMIC_SEQ_CST) == level) evloop_wake(l); /* this one may have taken the wakeup */
+}
+
+void carbon_loop_stop(CFRunLoopRef loop)
+{
+    pthread_mutex_lock(&events_lock);
+    struct evloop *l = &main_events;
+    if (loop != CFRunLoopGetMain()) {
+        for (l = l->next; l && (l->unused || l->run_loop != loop);) l = l->next;
+    }
+    int stops = l && __atomic_load_n(&l->event_wait, __ATOMIC_SEQ_CST);
+    if (stops) __atomic_store_n(&l->stopped_level, __atomic_load_n(&l->wait_level, __ATOMIC_SEQ_CST), __ATOMIC_SEQ_CST);
+    pthread_mutex_unlock(&events_lock);
+    if (stops) evloop_wake(l);
+}
+
+static int wait_stopped(struct evloop *l)
+{
+    int level = __atomic_load_n(&l->wait_level, __ATOMIC_SEQ_CST);
+    return __atomic_compare_exchange_n(&l->stopped_level, &level, 0, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+
 /* Every thread has an event loop and a queue. Windows, menus and input belong to the main one. */
 static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
@@ -1893,14 +1941,14 @@ static int32_t receive_here(struct evloop *l, uint32_t count, uint32_t list, dou
     present_from_main();
     for (int waited = 0;; waited = 1) {
         if ((*out = find_matching(l, count, list, pull))) return noErr;
-        if (l->quit || (quit && *quit)) return eventLoopQuitErr;
+        if (l->quit || (quit && *quit) || wait_stopped(l)) return eventLoopQuitErr;
         double remaining = deadline - now_seconds();
         if (remaining <= 0 && waited) return eventLoopTimedOutErr;
         evloop_wait(l, remaining);
     }
 }
 
-static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
+static int32_t wait_for_event(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
 {
     struct evloop *l = this_evloop();
     if (l != &main_events) return receive_here(l, count, list, timeout, pull, out, quit);
@@ -1913,7 +1961,7 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
             *out = event;
             return noErr;
         }
-        if (l->quit || (quit && *quit)) return eventLoopQuitErr;
+        if (l->quit || (quit && *quit) || wait_stopped(l)) return eventLoopQuitErr;
         double remaining = deadline - now_seconds();
         if (remaining <= 0) {
             carbon_present_dirty();
@@ -1932,6 +1980,14 @@ static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, 
         carbon_present_dirty();
         pump_one(isinf(remaining) ? -1 : remaining);
     }
+}
+
+static int32_t receive(uint32_t count, uint32_t list, double timeout, int pull, uint32_t *out, const int *quit)
+{
+    int outer = carbon_loop_enter(1);
+    int32_t status = wait_for_event(count, list, timeout, pull, out, quit);
+    carbon_loop_leave(outer);
+    return status;
 }
 
 static void dispatch_and_release(uint32_t event)
@@ -1978,10 +2034,11 @@ BRIDGE(b_RunCurrentEventLoop)
 {
     struct evloop *l = this_evloop();
     double deadline = now_seconds() + (AD(c, 0) < 0 ? 1e9 : AD(c, 0));
+    int stopped = 0, outer = carbon_loop_enter(1);
     l->quit = 0;
     ensure_dispatcher();
     if (l != &main_events) present_from_main();
-    while (!l->quit) {
+    while (!l->quit && !(stopped = wait_stopped(l))) {
         double remaining = deadline - now_seconds();
         if (l != &main_events) {
             evloop_wait(l, remaining);
@@ -1993,7 +2050,8 @@ BRIDGE(b_RunCurrentEventLoop)
         pump_one(remaining > 0 ? remaining : 0);
         if (remaining <= 0) break;
     }
-    int quit = l->quit;
+    carbon_loop_leave(outer);
+    int quit = l->quit || stopped;
     l->quit = 0;
     R32(c, quit ? (uint32_t)eventLoopQuitErr : (uint32_t)eventLoopTimedOutErr);
 }
