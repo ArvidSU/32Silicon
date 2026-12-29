@@ -18,6 +18,8 @@
 #include "window_surface.h"
 #include "../log.h"
 
+struct cwindow *carbon_window_for_ns(NSWindow *ns);
+
 #include <pthread.h>
 #include <stdlib.h>
 
@@ -1027,7 +1029,9 @@ static void layout_fullscreen(struct cgl_ctx *ctx)
             [window setAcceptsMouseMovedEvents:YES];
             ctx->window = window;
         }
-        [ctx->window makeKeyAndOrderFront:nil];
+        NSWindow *key = [NSApp keyWindow];
+        if (key && key != ctx->window && !carbon_window_for_ns(key)) [ctx->window orderFront:nil];
+        else [ctx->window makeKeyAndOrderFront:nil];
         NSView *content = [ctx->window contentView];
         GLint size[2] = {(GLint)w, (GLint)h};
         CGLSetParameter(ctx->host, kCGLCPSurfaceBackingSize, size);
@@ -1085,6 +1089,12 @@ void s32_cgl_detach(struct cgl_ctx *ctx)
     vdf_release(ctx);
     view_release(ctx);
     ctx->kind = DRAWABLE_NONE;
+}
+
+void s32_cgl_leave_fullscreen(CGLContextObj host, NSView *view)
+{
+    struct cgl_ctx *ctx = clearing_own_view || s32_cgl_is_surface_view(view) ? NULL : s32_cgl_from_host(host);
+    if (ctx && (ctx->fullscreen || ctx->window)) s32_cgl_detach(ctx);
 }
 
 void s32_gl_drawable_cleared(CGLContextObj host)

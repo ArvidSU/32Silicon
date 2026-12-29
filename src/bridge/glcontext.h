@@ -83,6 +83,7 @@ CGLError s32_cgl_make_current(struct cgl_ctx *ctx);
 void s32_cgl_attach_view(struct cgl_ctx *ctx, NSView *parent, const int *rect);
 void s32_cgl_attach_offscreen(struct cgl_ctx *ctx, int width, int height);
 void s32_cgl_attach_fullscreen(struct cgl_ctx *ctx);
+void s32_cgl_leave_fullscreen(CGLContextObj host, NSView *view);
 void s32_cgl_attach_buffer(struct cgl_ctx *ctx, int width, int height, int rowbytes, uint32_t base);
 void s32_cgl_detach(struct cgl_ctx *ctx);
 void s32_cgl_update(struct cgl_ctx *ctx);

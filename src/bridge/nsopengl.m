@@ -78,6 +78,7 @@ static id replacement_init_cgl(id self, SEL _cmd, void *cgl)
 
 static void (*original_flush)(id, SEL);
 static void (*original_set_view)(id, SEL, NSView *);
+static void (*original_set_full_screen)(id, SEL);
 static void (*original_make_current)(id, SEL);
 static void (*original_clear_drawable)(id, SEL);
 static id (*original_view)(id, SEL);
@@ -273,6 +274,7 @@ static void replacement_update(id self, SEL _cmd)
 static void replacement_set_view(id self, SEL _cmd, NSView *view)
 {
     s32_gl_changed();
+    s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], view);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         objc_setAssociatedObject(self, &attached_view, view, OBJC_ASSOCIATION_ASSIGN);
@@ -304,6 +306,19 @@ static void replacement_set_view(id self, SEL _cmd, NSView *view)
     tell_view(self, view);
 }
 
+static void replacement_set_full_screen(id self, SEL _cmd)
+{
+    (void)_cmd;
+    CGLContextObj host = [(NSOpenGLContext *)self CGLContextObj];
+    if (!host || !s32_cgl_guest_context(host)) return;
+    s32_gl_changed();
+    watch_view(self, nil);
+    objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &attached_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    objc_setAssociatedObject(self, &headless_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    s32_cgl_attach_fullscreen(s32_cgl_from_host(host));
+}
+
 static id replacement_view(id self, SEL _cmd)
 {
     if (s32_headless() || is_metal(self)) return objc_getAssociatedObject(self, &attached_view);
@@ -324,6 +339,7 @@ static void replacement_clear_drawable(id self, SEL _cmd)
 {
     s32_gl_changed();
     objc_setAssociatedObject(self, &told_view, nil, OBJC_ASSOCIATION_ASSIGN);
+    s32_cgl_leave_fullscreen([(NSOpenGLContext *)self CGLContextObj], nil);
 #ifdef S32_MGL
     if (!s32_headless() && is_metal(self)) {
         watch_view(self, nil);
@@ -385,6 +401,7 @@ __attribute__((constructor)) static void install_nsopengl_hooks(void)
     swap_method(cls, @selector(initWithCGLContextObj:), (IMP)replacement_init_cgl, &original_init_cgl);
     swap_method(cls, @selector(flushBuffer), (IMP)replacement_flush, &original_flush);
     swap_method(cls, @selector(setView:), (IMP)replacement_set_view, &original_set_view);
+    swap_method(cls, @selector(setFullScreen), (IMP)replacement_set_full_screen, &original_set_full_screen);
     swap_method(cls, @selector(makeCurrentContext), (IMP)replacement_make_current, &original_make_current);
     swap_method(cls, @selector(clearDrawable), (IMP)replacement_clear_drawable, &original_clear_drawable);
     swap_method(cls, @selector(view), (IMP)replacement_view, &original_view);
