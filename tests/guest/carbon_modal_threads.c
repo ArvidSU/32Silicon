@@ -12,7 +12,7 @@ enum { kOurs = 'S32t', kDone = 1, kPress = 2 };
 static WindowRef window, outer;
 static ControlRef text;
 static EventLoopRef volatile thread_loop;
-static volatile int polls, busy = 1;
+static volatile int polls, busy = 1, failures;
 
 static double processor_time(void)
 {
@@ -58,7 +58,8 @@ static WindowRef notice(void)
 
 static void quit_modal(EventLoopTimerRef timer, void *user)
 {
-    printf("quit from the main thread %d %d\n", pthread_main_np(), (int)QuitAppModalLoopForWindow(user));
+    printf("quit from the main thread %d\n", pthread_main_np());
+    failures += QuitAppModalLoopForWindow(user) != noErr;
 }
 
 static void dispose(EventLoopTimerRef timer, void *user)
@@ -139,6 +140,7 @@ int main(void)
     outer = notice();
     later(0.05, inner, NULL);
     printf("outer loop ended %d\n", (int)RunAppModalLoopForWindow(outer));
+    printf("quits that failed %d\n", failures);
 
     pthread_create(&thread, NULL, run_application, NULL);
     while (!thread_loop) usleep(1000);

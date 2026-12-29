@@ -2111,13 +2111,21 @@ BRIDGE(b_GetCurrentEventQueue)
     R32(c, this_evloop()->queue_ref);
 }
 
-static CFRunLoopRef run_loop_for(uint32_t ref)
+static CFRunLoopRef copy_run_loop(uint32_t ref)
 {
+    pthread_mutex_lock(&events_lock);
     struct evloop *l = evloop_for(ref);
-    return l->run_loop ? l->run_loop : CFRunLoopGetMain();
+    CFRunLoopRef loop = (CFRunLoopRef)CFRetain(l->run_loop ? l->run_loop : CFRunLoopGetMain());
+    pthread_mutex_unlock(&events_lock);
+    return loop;
 }
 
-BRIDGE(b_GetCFRunLoopFromEventLoop) { R32(c, s32_cf_to_guest(run_loop_for(A(c, 0)))); }
+BRIDGE(b_GetCFRunLoopFromEventLoop)
+{
+    CFRunLoopRef loop = copy_run_loop(A(c, 0));
+    R32(c, s32_cf_to_guest(loop));
+    CFRelease(loop);
+}
 
 BRIDGE(b_GetApplicationEventTarget) { R32(c, carbon_application_target()); }
 BRIDGE(b_GetEventDispatcherTarget) { R32(c, ensure_dispatcher()); }
@@ -3293,7 +3301,9 @@ static void install_timer(struct gcall *c, uint32_t loop, double delay, double i
     t->ref = handle_for_opaque(t);
     CFRunLoopTimerContext context = {0, t, NULL, NULL, NULL};
     t->timer = CFRunLoopTimerCreate(NULL, fire_date(delay), interval > 0 ? interval : 1e10, 0, 0, timer_fired, &context);
-    CFRunLoopAddTimer(idle ? CFRunLoopGetMain() : run_loop_for(loop), t->timer, kCFRunLoopCommonModes);
+    CFRunLoopRef on = copy_run_loop(idle ? 0 : loop);
+    CFRunLoopAddTimer(on, t->timer, kCFRunLoopCommonModes);
+    CFRelease(on);
     s32_debug("carbon: %stimer %08x every %gs after %gs calls 0x%08x", idle ? "idle " : "", t->ref, interval, delay, proc);
     if (out) gw32(out, t->ref);
     R32(c, noErr);
