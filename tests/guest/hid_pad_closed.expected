@@ -1,0 +1,32 @@
+found when scheduled 1, unscheduled 0, unscheduled from another mode 1, close says e00002cd, closed 0, released 1
+released, then the pad goes and comes
+  released: found 0, lost 0, values 0, the device's lost 0, values 0
+  closed before: found 0, lost 0, values 0, the device's lost 0, values 0
+device left to the manager, open
+  A pressed and let go: found 1, lost 0, values 2, the device's lost 0, values 2
+  pad off and on: found 1, lost 1, values 0, the device's lost 1, values 0
+  A, then closed: found 0, lost 0, values 0, the device's lost 0, values 0
+  closed: A, off and on, A: found 0, lost 0, values 0, the device's lost 0, values 0
+  released: off and on: found 0, lost 0, values 0, the device's lost 0, values 0
+device scheduled in another mode, open
+  A pressed and let go: found 1, lost 0, values 2, the device's lost 0, values 2
+  pad off and on: found 1, lost 1, values 0, the device's lost 1, values 0
+  A, then closed: found 0, lost 0, values 0, the device's lost 0, values 0
+  closed: A, off and on, A: found 0, lost 0, values 0, the device's lost 0, values 0
+  released: off and on: found 0, lost 0, values 0, the device's lost 0, values 0
+two managers
+  the same device 0
+  first, open: found 1, lost 0, values 2, the device's lost 0, values 2
+  second, not open: found 1, lost 0, values 0, the device's lost 0, values 0
+  first, closed: found 0, lost 0, values 0, the device's lost 0, values 0
+  second, open: found 0, lost 0, values 2, the device's lost 0, values 2
+  first, off and on: found 0, lost 0, values 0, the device's lost 0, values 0
+  second, off and on: found 1, lost 1, values 0, the device's lost 1, values 0
+the second unscheduled and scheduled again
+  unscheduled: found 0, lost 0, values 0, the device's lost 0, values 0
+  scheduled: found 0, lost 0, values 2, the device's lost 0, values 2
+  only its device unscheduled: found 0, lost 0, values 0, the device's lost 0, values 0
+closed in its matching callback
+  then A, off and on: found 1, lost 0, values 0, the device's lost 0, values 0
+a manager that only lists its devices
+  300 times: 300 devices

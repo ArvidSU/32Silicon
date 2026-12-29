@@ -1,4 +1,5 @@
 #include "cf.h"
+#include "hid_pads.h"
 #include "fixedmap.h"
 #include "rlock.h"
 #include "../loader/loader.h"
@@ -668,6 +669,7 @@ BRIDGE(b_CFRelease)
     if (cf_is_immortal(host)) return;
     if (!handle_is_opaque(A(c, 0))) {
         CFRelease(host);
+        if (__atomic_load_n(&pads_managers, __ATOMIC_RELAXED)) pads_manager_released(host);
         return;
     }
     const struct handle_class *cls = handle_class_of(A(c, 0));
