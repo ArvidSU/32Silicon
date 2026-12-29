@@ -459,7 +459,13 @@ static int registered(struct gthread *t)
 
 static void run_here(int sig)
 {
-    run_handler(gthread_attach_sized(512 * 1024), sig);
+    struct gthread *t = gthread_attach_sized(512 * 1024);
+    sigset_t all;
+    sigfillset(&all);
+    t->sig_mask = 0;
+    run_handler(t, sig);
+    pthread_sigmask(SIG_BLOCK, &all, NULL);
+    t->sig_mask = host_mask_now();
 }
 
 static void route(int sig)
