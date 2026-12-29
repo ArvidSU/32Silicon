@@ -43,6 +43,8 @@ struct pad {
     NSMutableDictionary *properties;
     struct layout layout;
     int32_t *values;
+    uint64_t *times;
+    NSObject **shown;
     uint8_t last[LONGEST_REPORT];
     CFIndex last_length;
     enum family family;
@@ -277,6 +279,8 @@ static void make_objects(struct pad *p)
 {
     struct layout *l = &p->layout;
     p->values = calloc((size_t)l->count, sizeof(*p->values));
+    p->times = calloc((size_t)l->count, sizeof(*p->times));
+    p->shown = calloc((size_t)l->count, sizeof(*p->shown));
     for (int k = 0; k < l->count; ++k) {
         S32PadElement *e = [[S32PadElement alloc] init];
         e->element = &l->elements[k];
@@ -590,6 +594,7 @@ static void report_came(struct pad *p, const uint8_t *report, CFIndex length)
         int32_t v = field_value(&p->layout, e, report);
         if (v == p->values[k]) continue;
         p->values[k] = v;
+        p->times[k] = now;
         S32PadValue *value = new_value(e, now, (const uint8_t *)&v, element_length(e));
         for (struct pad_client *c = clients; c && open; c = c->next) {
             if (!(c->kind == PAD_QUEUE ? c->open : c->targets[PAD_VALUE] != NULL) || !client_has(c, p) || !client_wants(c, e)) continue;
@@ -869,13 +874,22 @@ IOReturn pad_get_report(struct pad *p, uint32_t type, uint32_t report, uint8_t *
     return r;
 }
 
-const void *pad_copy_value(struct pad_element *e)
+/* Stays valid until the element has another value, as IOKit's does. */
+const void *pad_current_value(struct pad_element *e)
 {
     if (e->type > kIOHIDElementTypeInput_ScanCodes || e->size * e->count > 32) return NULL;
     pthread_mutex_lock(&lock);
-    int32_t v = e->pad->values[e->cookie - 1];
+    int k = (int)e->cookie - 1;
+    S32PadValue *old = (S32PadValue *)e->pad->shown[k], *now = old;
+    if (!old || old->time != e->pad->times[k] || pad_value_integer(old) != e->pad->values[k]) {
+        now = new_value(e, e->pad->times[k], (const uint8_t *)&e->pad->values[k], element_length(e));
+        e->pad->shown[k] = now;
+    } else {
+        old = nil;
+    }
     pthread_mutex_unlock(&lock);
-    return new_value(e, mach_absolute_time(), (const uint8_t *)&v, element_length(e));
+    [old release];
+    return now;
 }
 
 const void *pad_element_parent(struct pad_element *e) { return e->parent < 0 ? NULL : e->pad->layout.elements[e->parent].object; }
@@ -1191,10 +1205,12 @@ static enum family host_family(IOHIDDeviceRef d)
 
 static void host_report(void *context, IOReturn result, void *sender, IOHIDReportType type, uint32_t report, uint8_t *bytes, CFIndex length)
 {
-    if (result == kIOReturnSuccess && type == kIOHIDReportTypeInput) raw_report(context, bytes, length);
+    @autoreleasepool {
+        if (result == kIOReturnSuccess && type == kIOHIDReportTypeInput) raw_report(context, bytes, length);
+    }
 }
 
-static void host_found(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
+static void show_host_pad(IOHIDDeviceRef d)
 {
     enum family family = host_family(d);
     if (!family) return;
@@ -1222,6 +1238,13 @@ static void host_found(void *context, IOReturn result, void *sender, IOHIDDevice
     else add_pad(p);
     s32_warn("hid: the game pad %04x:%04x is shown to the program as a wired Xbox 360 controller (S32_PADS=real shows it as it is)",
              host_number(d, kIOHIDVendorIDKey), host_number(d, kIOHIDProductIDKey));
+}
+
+static void host_found(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
+{
+    @autoreleasepool {
+        show_host_pad(d);
+    }
 }
 
 static void host_lost(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
@@ -1254,7 +1277,7 @@ static void find_pads(void)
             @{ @kIOHIDDeviceUsagePageKey : @(kHIDPage_GenericDesktop), @kIOHIDDeviceUsageKey : @(kHIDUsage_GD_GamePad), @kIOHIDVendorIDKey : @0x054c },
         ]);
         NSSet *now = (NSSet *)IOHIDManagerCopyDevices(manager);
-        for (id d in now) host_found(NULL, kIOReturnSuccess, manager, (IOHIDDeviceRef)d);
+        for (id d in now) show_host_pad((IOHIDDeviceRef)d);
         [now release];
         pthread_t thread;
         if (!pthread_create(&thread, NULL, host_pads, manager)) pthread_detach(thread);

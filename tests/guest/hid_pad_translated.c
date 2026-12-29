@@ -65,6 +65,15 @@ static void value_came(void *context, IOReturn result, void *sender, IOHIDValueR
            (unsigned)IOHIDElementGetUsagePage(e), (unsigned)IOHIDElementGetUsage(e), (int)IOHIDValueGetIntegerValue(v));
 }
 
+static int last_a, last_x, kept;
+static void keep_last(void *context, IOReturn result, void *sender, IOHIDValueRef v)
+{
+    IOHIDElementRef e = IOHIDValueGetElement(v);
+    ++kept;
+    if (IOHIDElementGetUsagePage(e) == kHIDPage_Button) last_a = (int)IOHIDValueGetIntegerValue(v);
+    else last_x = (int)IOHIDValueGetIntegerValue(v);
+}
+
 static void device_value(void *context, IOReturn result, void *sender, IOHIDValueRef v) { ++*(int *)context; }
 
 static uint8_t buffer[20];
@@ -148,6 +157,20 @@ int main(void)
     IOHIDElementSetProperty(x, CFSTR(kIOHIDElementCalibrationMaxKey), number(100));
     printf("scaled %.0f, calibrated %.0f\n", IOHIDValueGetScaledValue(v, kIOHIDValueScaleTypePhysical),
            IOHIDValueGetScaledValue(v, kIOHIDValueScaleTypeCalibrated));
+
+    IOHIDValueRef again = NULL;
+    uint64_t when = IOHIDValueGetTimeStamp(v);
+    for (int k = 0; k < 100000; ++k) IOHIDDeviceGetValue(d, x, &again);
+    printf("polled: value %d, same time %d\n", (int)IOHIDValueGetIntegerValue(again), when && IOHIDValueGetTimeStamp(again) == when);
+
+    IOHIDManagerRegisterInputValueCallback(m, keep_last, NULL);
+    for (int k = 0; k <= 3000; ++k) {
+        uint8_t bytes[17] = {1, (uint8_t)(k * 20), (uint8_t)(k * 20 >> 8), 0, 0x80, 0, 0x80, 0, 0x80, 0, 0, 0, 0, 0, (uint8_t)(k & 1), 0, 0};
+        s32_iohid_test_report(0, bytes, sizeof(bytes));
+    }
+    run();
+    printf("after 3001 reports at once: A %d, X %d, some steps %d\n", last_a, last_x, kept > 100 && kept <= 1024);
+    send("held A, stick right", 0, "01ffff0080008000800000000000010000");
 
     IOHIDManagerRegisterInputValueCallback(m, NULL, NULL);
     IOHIDDeviceRegisterInputValueCallback(d, device_value, &seen);

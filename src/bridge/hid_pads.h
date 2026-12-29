@@ -47,7 +47,7 @@ void pad_set_property(struct pad *pad, CFStringRef key, CFTypeRef value);
 int pad_conforms(struct pad *pad, uint32_t page, uint32_t usage);
 CFArrayRef pad_copy_elements(struct pad *pad, CFDictionaryRef matching);
 IOReturn pad_get_report(struct pad *pad, uint32_t type, uint32_t report, uint8_t *bytes, CFIndex *length);
-const void *pad_copy_value(struct pad_element *element);
+const void *pad_current_value(struct pad_element *element);
 const void *pad_element_parent(struct pad_element *element);
 CFArrayRef pad_element_children(struct pad_element *element);
 

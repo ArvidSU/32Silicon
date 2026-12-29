@@ -101,6 +101,9 @@ held A, stick right
   pad 0 1:30 = 32767
 asked: 0, A 1, 0, X 32767, length 2, value 1
 scaled 32767, calibrated 100
+polled: value 32767, same time 1
+after 3001 reports at once: A 0, X 27232, some steps 1
+held A, stick right
 queue of the pad 1, has A 1, X 0
 A let go, B pressed
   report 0 of 20 bytes, in the program's buffer 1, starts 00 14

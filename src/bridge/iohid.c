@@ -737,8 +737,8 @@ BRIDGE(b_IOHIDDeviceSetValueMultipleWithCallback)
 static void get_pad_value(struct gcall *c)
 {
     struct pad_element *e = PAD_ELEMENT(1);
-    const void *value = e && e->pad == PAD(0) && A(c, 2) ? pad_copy_value(e) : NULL;
-    if (value) gw32(A(c, 2), cf_out(CFAutorelease(value)));
+    const void *value = e && e->pad == PAD(0) && A(c, 2) ? pad_current_value(e) : NULL;
+    if (value) gw32(A(c, 2), cf_out(value));
     R32(c, (uint32_t)(value ? kIOReturnSuccess : kIOReturnBadArgument));
 }
 
