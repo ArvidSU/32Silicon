@@ -567,6 +567,16 @@ int s32_is_locked(const struct stat *st)
 static const char *const FILE_INFO = "442222", *const FILE_XINFO = "2222224";
 static const char *const FOLDER_INFO = "22222222", *const FOLDER_XINFO = "224224";
 
+enum {
+    kFSCatInfoPermissions = 0x400,
+    kFSCatInfoUserPrivs = 0x20000,
+    kFSCatInfoUserAccess = 0x80000,
+    kioACUserNoSeeFolderMask = 1,
+    kioACUserNoSeeFilesMask = 2,
+    kioACUserNoMakeChangesMask = 4,
+    kioACUserNotOwnerMask = 0x80,
+};
+
 static void fill_catalog(uint32_t info, uint32_t which, const char *path, const struct stat *st)
 {
     if (!info) return;
@@ -592,6 +602,13 @@ static void fill_catalog(uint32_t info, uint32_t which, const char *path, const 
     memcpy(p + 56, ids, 8);
     uint16_t mode = (uint16_t)st->st_mode;
     memcpy(p + 66, &mode, 2);
+    if (which & (kFSCatInfoUserPrivs | kFSCatInfoUserAccess)) {
+        int can = (access(path, R_OK) ? 0 : 4) | (access(path, W_OK) ? 0 : 2) | (access(path, X_OK) ? 0 : 1);
+        if (which & kFSCatInfoUserPrivs)
+            p[13] = (uint8_t)((can & 4 ? 0 : kioACUserNoSeeFolderMask | kioACUserNoSeeFilesMask) |
+                              (can & 2 ? 0 : kioACUserNoMakeChangesMask) | (st->st_uid == geteuid() ? 0 : kioACUserNotOwnerMask));
+        if (which & kFSCatInfoUserAccess) p[65] = (uint8_t)can;
+    }
     if (which & 0x1800) {
         uint8_t finder[32];
         s32_finder_info_read(path, finder);
@@ -657,6 +674,11 @@ static void apply_catalog(const char *path, uint32_t which, uint32_t info)
         if (which & 0x0800) s32_swap_fields(finder, p + 72, directory ? FOLDER_INFO : FILE_INFO);
         if (which & 0x1000) s32_swap_fields(finder + 16, p + 88, directory ? FOLDER_XINFO : FILE_XINFO);
         s32_finder_info_write(path, finder);
+    }
+    if (which & kFSCatInfoPermissions) {
+        uint16_t mode;
+        memcpy(&mode, p + 66, 2);
+        chmod(path, mode & ALLPERMS);
     }
     s32_set_dates(path, (which & 0x20 ? 1 : 0) | (which & 0x40 ? 2 : 0), s32_utc_load(p + 16), s32_utc_load(p + 24));
     if (which & 0x0002) {
