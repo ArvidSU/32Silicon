@@ -875,7 +875,7 @@ void atsu_draw_in_port(uint32_t port, CTLineRef line, const struct placement *p,
     free(buffer);
 }
 
-static uint32_t draw_glyphs(uint32_t array, double ox, double oy);
+static uint32_t draw_glyphs(uint32_t array, const struct placement *p, double ox, double oy);
 
 BRIDGE(b_ATSUDrawText)
 {
@@ -905,13 +905,13 @@ BRIDGE(b_ATSUDrawText)
     }
     double x, y;
     atsu_pen_origin(A(c, 3), A(c, 4), &x, &y);
-    uint32_t own = count ? atsu_changed_glyphs(A(c, 0), start, count) : 0;
+    struct placement p;
+    uint32_t own = count ? atsu_changed_glyphs(A(c, 0), start, count, &p) : 0;
     if (own) {
-        R32(c, draw_glyphs(own, x, y));
+        R32(c, draw_glyphs(own, &p, x, y));
         gfree(own);
         return;
     }
-    struct placement p;
     CTLineRef line = count ? atsu_make_piece(l, start, count, color, &p) : NULL;
     if (line) {
         if (g) atsu_draw_in_context(g, line, &p, x, y);
@@ -967,6 +967,30 @@ BRIDGE(b_ATSUGetUnjustifiedBounds)
     R32(c, noErr);
 }
 
+static float guest_float(uint32_t at)
+{
+    float v;
+    uint32_t w = gr32(at);
+    memcpy(&v, &w, 4);
+    return v;
+}
+
+static CGRect glyphs_box(uint32_t array)
+{
+    CGRect box = CGRectNull;
+    for (uint32_t k = 0, count = gr32(array + 4); k < count; ++k) {
+        uint32_t entry = array + 8 + 28 * k;
+        CGGlyph glyph = gr16(entry);
+        struct look look;
+        atsu_style_look(gr32(entry + 12), &look);
+        if (!look.font) continue;
+        CGRect r = CTFontGetBoundingRectsForGlyphs(look.font, kCTFontOrientationHorizontal, &glyph, NULL, 1);
+        CFRelease(look.font);
+        if (!CGRectIsEmpty(r)) box = CGRectUnion(box, CGRectOffset(r, guest_float(entry + 20), -guest_float(entry + 16)));
+    }
+    return CGRectIsNull(box) ? CGRectZero : box;
+}
+
 BRIDGE(b_ATSUMeasureTextImage)
 {
     static const CGFloat black[4] = {0, 0, 0, 1};
@@ -979,7 +1003,10 @@ BRIDGE(b_ATSUMeasureTextImage)
         R32(c, (uint32_t)(err ? err : paramErr));
         return;
     }
-    CGRect box = atsu_image_box(line, &p, 0);
+    uint32_t own = count ? atsu_changed_glyphs(A(c, 0), start, count, &p) : 0;
+    CGRect box = own ? CGRectApplyAffineTransform(CGRectOffset(glyphs_box(own), p.flush, 0), CGAffineTransformMakeRotation(p.angle))
+                     : atsu_image_box(line, &p, 0);
+    gfree(own);
     double x = atsu_fixed_value(A(c, 3)), y = atsu_fixed_value(A(c, 4));
     if (A(c, 5)) {
         int16_t r[4] = {0, 0, 0, 0};
@@ -1337,7 +1364,8 @@ BRIDGE(b_ATSUPasteFromHandle)
     R32(c, noErr);
 }
 
-static uint32_t draw_glyphs(uint32_t array, double ox, double oy)
+/* p: where a layout has them in its line; NULL for glyphs a program placed, whose y is the destination's */
+static uint32_t draw_glyphs(uint32_t array, const struct placement *p, double ox, double oy)
 {
     struct layout *l = array ? atsu_layout_of(gr32(array)) : NULL;
     if (!l) return (uint32_t)kATSUInvalidTextLayoutErr;
@@ -1371,11 +1399,7 @@ static uint32_t draw_glyphs(uint32_t array, double ox, double oy)
         uint32_t entry = array + 8 + 28 * k;
         CGGlyph glyph = gr16(entry);
         uint32_t style = gr32(entry + 12);
-        float dy, ix;
-        uint32_t w = gr32(entry + 16);
-        memcpy(&dy, &w, 4);
-        w = gr32(entry + 20);
-        memcpy(&ix, &w, 4);
+        float dy = guest_float(entry + 16), ix = guest_float(entry + 20);
         struct look look;
         atsu_style_look(style, &look);
         if (!look.font) continue;
@@ -1383,7 +1407,9 @@ static uint32_t draw_glyphs(uint32_t array, double ox, double oy)
         if (look.colored) memcpy(rgba, look.rgba, sizeof(rgba));
         CGContextSaveGState(target);
         CGContextSetRGBFillColor(target, rgba[0], rgba[1], rgba[2], rgba[3]);
-        CGPoint at = g ? CGPointMake(ox + ix, oy + dy) : CGPointMake(ox + ix - left, (top + height) - (oy + dy));
+        CGContextTranslateCTM(target, g ? ox : ox - left, g ? oy : top + height - oy);
+        if (p) CGContextRotateCTM(target, p->angle);
+        CGPoint at = CGPointMake(p ? p->flush + ix : ix, g && !p ? dy : -dy);
         CTFontDrawGlyphs(look.font, &glyph, &at, 1, target);
         CGContextRestoreGState(target);
         CFRelease(look.font);
@@ -1396,7 +1422,7 @@ static uint32_t draw_glyphs(uint32_t array, double ox, double oy)
     return noErr;
 }
 
-BRIDGE(b_ATSUDrawGlyphInfo) { R32(c, draw_glyphs(A(c, 0), AF(c, 1), AF(c, 2))); }
+BRIDGE(b_ATSUDrawGlyphInfo) { R32(c, draw_glyphs(A(c, 0), NULL, AF(c, 1), AF(c, 2))); }
 
 BRIDGE(b_ATSUSetFontFallbacks)
 {

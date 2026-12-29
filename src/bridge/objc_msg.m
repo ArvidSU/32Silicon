@@ -2945,6 +2945,11 @@ static uintptr_t shadow_int_imp(id self, SEL _cmd, uintptr_t a0, uintptr_t a1, u
     call_guest_method(p, m, gself, args, &out);
     uintptr_t result = (uintptr_t)host_code_word(p->hret_code, &out);
     if (_cmd == @selector(window:willUseFullScreenPresentationOptions:)) result = s32_unlocked_presentation(result);
+    if (!result && _cmd == @selector(makeBackingLayer)) {
+        /* AppKit stops the program at nil, which Unity 5 answers when it draws with OpenGL */
+        IMP imp = [self isKindOfClass:[NSView class]] ? objc_native_imp(self, _cmd) : NULL;
+        if (imp) result = ((uintptr_t(*)(id, SEL))imp)(self, _cmd);
+    }
     return result;
 }
 

@@ -1,0 +1,7 @@
+first: 0, called back 1, glyphs 10, box filled
+as wide as its image 1
+again: 0, called back 0, glyphs 10, box filled
+cache cleared: 0, called back 1, glyphs 10, box filled
+other text: 0, called back 1, glyphs 4, box filled
+positions doubled: 0, called back 1, glyphs 10, box filled
+image wider by the added space 1

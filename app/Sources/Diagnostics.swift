@@ -20,6 +20,7 @@ enum Diagnostics {
 
     static var logs: URL { home.appendingPathComponent("Library/Logs/32Silicon") }
     static var crashReports: URL { home.appendingPathComponent("Library/Logs/DiagnosticReports") }
+    static var unityLogs: URL { home.appendingPathComponent("Library/Logs/Unity") }
 
     static func collect() -> [DiagnosticItem] {
         var items = [DiagnosticItem(path: "About.txt", source: nil, generated: about())]
@@ -28,6 +29,10 @@ enum Diagnostics {
         let logFiles = recent(in: logs, limit: maxRecords) { $0.hasSuffix(".log") }
         items += logFiles.map { DiagnosticItem(path: "Logs/\($0.lastPathComponent)", source: $0, generated: nil) }
         let bundles = records.compactMap { recordText($0, "bundle") }
+        // every Unity player writes all but its first lines here, so it must be a recorded one that wrote last
+        items += recent(in: unityLogs, limit: 1) { $0 == "Player.log" }
+            .filter { log in records.contains { isUnity(recordText($0, "bundle")) && ran($0, when: log) } }
+            .map { DiagnosticItem(path: "Logs/Unity Player.log", source: $0, generated: nil) }
         let identifiers = Set(records.compactMap { recordText($0, "identifier") })
         let reports = recent(in: crashReports, limit: .max) { $0.hasSuffix(".ips") || $0.hasSuffix(".crash") }
             .filter { isOurs($0, bundles: bundles, identifiers: identifiers) }
@@ -95,6 +100,24 @@ enum Diagnostics {
         """
     }
 
+    private static func isUnity(_ bundle: String?) -> Bool {
+        guard let bundle else { return false }
+        return ["Contents/Data/Managed", "Contents/Resources/Data/Managed"].contains {
+            FileManager.default.fileExists(atPath: (bundle as NSString).appendingPathComponent($0))
+        }
+    }
+
+    /// Whether the recorded program was running when the file was last written. It writes its record again every five seconds.
+    private static func ran(_ record: URL, when file: URL) -> Bool {
+        guard let duration = recordValue(record, "duration") as? Double,
+              let end = modified(record), let written = modified(file) else { return false }
+        return written >= end.addingTimeInterval(-duration - 5) && written <= end.addingTimeInterval(10)
+    }
+
+    private static func modified(_ file: URL) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+    }
+
     private static func sysctl(_ name: String) -> String? {
         var size = 0
         guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
@@ -128,10 +151,13 @@ enum Diagnostics {
         return Data(end[end.index(after: newline)...])
     }
 
+    private static func recordValue(_ record: URL, _ key: String) -> Any? {
+        guard let data = try? Data(contentsOf: record) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?[key]
+    }
+
     private static func recordText(_ record: URL, _ key: String) -> String? {
-        guard let data = try? Data(contentsOf: record),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let text = json[key] as? String, !text.isEmpty else { return nil }
+        guard let text = recordValue(record, key) as? String, !text.isEmpty else { return nil }
         return text
     }
 

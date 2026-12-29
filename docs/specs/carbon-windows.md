@@ -58,7 +58,7 @@ The class comments and attribute-bit comments of MacWindows.h fix where each cla
   - close box: document, floating, utility, movable modal;
   - zoom box (both zoom bits): document, floating, utility, movable modal;
   - collapse box: document, floating, utility (floating and utility only through `ChangeWindowAttributes` after creation);
-  - resizable: document, movable modal, floating, utility, sheet;
+  - resizable: document, movable modal, floating, utility, sheet, and drawer (MacWindows.h on drawers: "if you want the drawer to be resizable"; Qt 4 makes every drawer so);
   - side title bar: floating, utility;
   - toolbar button, unified title and toolbar: document;
   - textured (metal): document, floating; no title bar: document, floating, utility; textured square corners, no textured content separator: the textured classes;

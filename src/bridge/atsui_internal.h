@@ -165,7 +165,7 @@ const struct attributes *atsu_line_controls(const struct layout *l, uint32_t sta
 void atsu_free_style_extras(struct style *s);
 void atsu_free_layout_extras(struct layout *l);
 void atsu_forget_laid(struct layout *l);
-uint32_t atsu_changed_glyphs(uint32_t handle, uint32_t start, uint32_t count);
+uint32_t atsu_changed_glyphs(uint32_t handle, uint32_t start, uint32_t count, struct placement *p);
 CTFontRef atsu_apply_font_settings(const struct style *s, CTFontRef font);
 void atsu_fallback_cascade(uint32_t object, CFMutableDictionaryRef attributes);
 

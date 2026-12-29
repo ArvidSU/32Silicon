@@ -1,0 +1,17 @@
+all: 0 0, waited 0, left 0 0
+main thread: 0 0, waited 0, left 0 0
+any thread: 0 0, waited 0, left 0 0
+counted, then all: 0 0, waited 0, left 0 0
+counted, then main thread: 0 48, waited 0, left 0 0
+all, then counted: 0 0, waited 0, left 1 0
+destroyed: 0 0, waited 37, left 0 0
+all: 0 0, waited 0, left 0 0
+main thread: 0 0, waited 0, left 0 0
+any thread: 0 0, waited 0, left 0 0
+counted, then all: 0 0, waited 0, left 0 0
+counted, then main thread: 0 48, waited 0, left 0 0
+all, then counted: 0 0, waited 0, left 1 0
+destroyed: 0 0, waited 37, left 0 0
+many: 4000 of 4000, left 0
+critical region: 0, left 0
+times: 18 18 49, with a signal 18 sent 0, 49 sent 1, to none 15

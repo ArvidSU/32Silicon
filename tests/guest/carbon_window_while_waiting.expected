@@ -1,0 +1,6 @@
+mach semaphore: result 0, thread done 1, window made 0, 400 x 240
+mach semaphore, timed: result 0, thread done 1, window made 0, 400 x 240
+mp semaphore: result 0, thread done 1, window made 0, 400 x 240
+mp semaphore, timed: result 0, thread done 1, window made 0, 400 x 240
+left over: mach 1, mp 1
+of 6000 signals: mach 6000, mp 6000, left over: mach 0, mp 0

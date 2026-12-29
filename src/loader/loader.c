@@ -1138,12 +1138,14 @@ static int is_python_2_3(const char *name)
     return !strcmp(name, "/System/Library/Frameworks/Python.framework/Versions/2.3/Python") || !strcmp(name, "/usr/lib/libpython2.3.dylib");
 }
 
-/* A program's own copy goes before these; the short names meant 0.9.8 from Mac OS X 10.6 on. */
+/* A program's own copy goes before these; the short names meant 0.9.8 from Mac OS X 10.6 on, and 0.9 is 10.2's 0.9.6. */
 static const char *system_openssl(const char *name)
 {
     const char *base = strncmp(name, "/usr/lib/", 9) ? "" : name + 9;
     if (!strcmp(base, "libcrypto.dylib")) return "libcrypto.0.9.8.dylib";
     if (!strcmp(base, "libssl.dylib")) return "libssl.0.9.8.dylib";
+    if (!strcmp(base, "libcrypto.0.9.dylib")) return "libcrypto.0.9.7.dylib";
+    if (!strcmp(base, "libssl.0.9.dylib")) return "libssl.0.9.7.dylib";
     return !strncmp(base, "libcrypto.0.9.", 14) || !strncmp(base, "libssl.0.9.", 11) ? base : NULL;
 }
 
