@@ -108,7 +108,8 @@ Each has its strengths:
 |---|---|---|
 | **32Silicon** | Original Mac programs, many of them, no Rosetta | A function that is missing or behaves differently can break a program |
 | **Rosetta wrapper**, such as [PopSilicon](https://github.com/JacksonDam/PopSilicon) | Runs the game’s code exactly as an Intel Mac would | Needs Rosetta; each game needs work of its own |
-| **[mac32](https://github.com/vakesz/mac32)** | Counter-Strike, Half-Life and other games by Valve, with a ready-made setup for Counter-Strike 1.6 | Needs Rosetta; Counter-Strike: Source and Team Fortress 2 need files copied by hand |
+| **[mac32](https://github.com/Shagulka/mac32)** by Boris Khesin | Original Mac programs of many kinds, such as Portal 2, Counter-Strike 1.6 and Telltale's games; other projects build on it | Needs Rosetta; some programs only work partly so far |
+| **[Valve32](https://github.com/vakesz/Valve32-MacOS)** by Gabor Pinkova, based on mac32 | Counter-Strike, Half-Life, Portal and other games by Valve, installed and started from one app | Needs Rosetta; only for Valve's games |
 | **Game-specific launcher**, such as [DiRT 3 Launcher](https://github.com/PipeKnight/dirt3-apple-silicon-launcher) | Extras for that game, such as modern controllers | Needs Rosetta; one game |
 | **Recompilation**, such as [bioshock-infinite-recomp](https://github.com/bmbowdish/bioshock-infinite-recomp) and [portal2-recomp](https://github.com/yoshisuga/portal2-recomp) | Native code, can go to other devices such as the iPhone | This approach needs the user to reobtain recomps for each game and recomps are not always well optimised despite being native code |
 | **Rewrite**, such as [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) | Native, open to changes, runs almost anywhere | Some rewrites may not have full parity with the original game |
