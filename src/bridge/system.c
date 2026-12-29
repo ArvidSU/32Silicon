@@ -177,10 +177,15 @@ static void init_stack_guard(uint32_t address)
     gw32(address, value);
 }
 
+BRIDGE(b_dyld_nop);
+
 static void init_zero(uint32_t address)
 {
     gw32(address, 0);
 }
+
+/* old start files call these two without a look at whether they are empty */
+static void init_nothing(uint32_t address) { gw32(address, bridge_callback(b_dyld_nop, "nothing to set up")); }
 
 static void init_argc(uint32_t address) { gw32(address, loader_process.argc); }
 static void init_argv(uint32_t address) { gw32(address, loader_process.argv); }
@@ -2515,8 +2520,8 @@ static const struct bridge_def defs[] = {
     BFN("___stack_chk_fail", b_stack_chk_fail),
     BDATA("___stack_chk_guard", 4, init_stack_guard),
     BDATA("_mach_task_self_", 4, init_task_self),
-    BDATA("_mach_init_routine", 4, init_zero),
-    BDATA("__cthread_init_routine", 4, init_zero),
+    BDATA("_mach_init_routine", 4, init_nothing),
+    BDATA("__cthread_init_routine", 4, init_nothing),
     BDATA("_errno", 4, init_zero),
     BDATA("_NXArgc", 4, init_argc),
     BDATA("_NXArgv", 4, init_argv),

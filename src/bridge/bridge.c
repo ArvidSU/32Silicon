@@ -437,6 +437,27 @@ static int provides(const char *name)
     return s32_host_open()->is_string_constant(name);
 }
 
+/* what the program looked for and may do without, for the report when it calls an empty pointer after all */
+static struct { char name[64]; } not_found[24];
+static unsigned not_found_count;
+
+void bridge_not_found(const char *name)
+{
+    unsigned count = __atomic_load_n(&not_found_count, __ATOMIC_ACQUIRE);
+    for (unsigned k = 0; k < count && k < 24; ++k)
+        if (!strncmp(not_found[k].name, name, sizeof(not_found[k].name) - 1)) return;
+    unsigned at = __atomic_fetch_add(&not_found_count, 1, __ATOMIC_ACQ_REL);
+    if (at < 24) snprintf(not_found[at].name, sizeof(not_found[at].name), "%s", name);
+    else __atomic_store_n(&not_found_count, 24, __ATOMIC_RELEASE);
+}
+
+void bridge_print_not_found(FILE *to)
+{
+    unsigned count = __atomic_load_n(&not_found_count, __ATOMIC_ACQUIRE);
+    for (unsigned k = 0; k < count && k < 24; ++k) fprintf(to, "%s%s", k ? " " : "  looked for and not found: ", not_found[k].name);
+    if (count) fprintf(to, "\n");
+}
+
 static uint32_t resolve(const char *name, const char *library, int weak, int called)
 {
     if (check_fn) {
@@ -466,6 +487,7 @@ static uint32_t resolve(const char *name, const char *library, int weak, int cal
             e->address = constant;
         } else if (weak) {
             pthread_mutex_unlock(&lock);
+            bridge_not_found(name);
             return 0;
         } else {
             e = insert(name, NULL);

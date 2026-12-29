@@ -266,6 +266,7 @@ BRIDGE(b_dlsym)
     } else {
         known = 0;
     }
+    if (!address) bridge_not_found(symbol);
     if (!known) snprintf(problem, sizeof(problem), "invalid handle passed to dlsym()");
     else if (!address && handle >= G_MAIN_ONLY)
         snprintf(problem, sizeof(problem), "dlsym(%s, %s): symbol not found",

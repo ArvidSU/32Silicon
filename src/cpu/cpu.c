@@ -264,5 +264,6 @@ static void report_state(const char *title, const char *what, uint32_t eip, cons
         if (next <= frame) break;
         frame = next;
     }
+    if (eip < 0x1000) bridge_print_not_found(stderr);
     fprintf(stderr, "  backend: %s\n", cpu_name());
 }

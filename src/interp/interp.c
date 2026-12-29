@@ -3644,7 +3644,7 @@ static __attribute__((noinline)) struct block *block_build(struct ithread *t, ui
     unsigned n = 0;
     int ended = 0;
 
-    if (gmem_enforced && gmem_page_prot(start) <= 0) {
+    if ((gmem_enforced || start < GMEM_PAGE) && gmem_page_prot(start) <= 0) {
         c->exc_addr = start;
         interp_raise(c, EXC_PF, PF_FETCH);
     }
@@ -3839,7 +3839,8 @@ static void report_exception(struct ithread *t)
         snprintf(what, sizeof(what), "%s 0x%x (raw system calls are not supported)",
                  exception_name(c->exc), c->exc_info);
     } else {
-        snprintf(what, sizeof(what), "%s", exception_name(c->exc));
+        snprintf(what, sizeof(what), "%s%s", exception_name(c->exc),
+                 c->exc == EXC_PF && c->insn_eip < GMEM_PAGE ? " (call of an empty function pointer)" : "");
     }
     cpu_report_crash(what, c->insn_eip, c->r, interp_flags(c),
                      c->exc == EXC_PF ? c->exc_addr : 0);

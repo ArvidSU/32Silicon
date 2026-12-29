@@ -94,6 +94,8 @@ uint32_t bridge_resolve_call(const char *name, const char *library, int weak, in
 void bridge_need_host(void);
 uint32_t bridge_fail_soft(const char *name);
 uint32_t bridge_lookup(const char *name);
+void bridge_not_found(const char *name);
+void bridge_print_not_found(FILE *to);
 bridge_fn bridge_function(const char *name);
 uint32_t bridge_callback(bridge_fn fn, const char *label);
 const char *bridge_name(uint32_t id);
