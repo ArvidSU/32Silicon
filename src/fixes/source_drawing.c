@@ -14,8 +14,8 @@
 #include "../loader/loader.h"
 #include "../log.h"
 
-/* Left 4 Dead, bin/materialsystem.dylib and bin/shaderapidx9.dylib, and Portal 2, bin/osx32/materialsystem.dylib and
-   bin/osx32/libtogl.dylib.
+/* Left 4 Dead, bin/materialsystem.dylib, bin/shaderapidx9.dylib and bin/launcher.dylib, and Portal 2,
+   bin/osx32/materialsystem.dylib, bin/osx32/libtogl.dylib and bin/osx32/launcher.dylib.
 
    On Windows these games draw on a thread of their own while the main thread prepares the next frame. The Mac versions
    have all of that code, but CMaterialSystem::AllowThreading always says no. The reason is that the main thread still makes
@@ -24,23 +24,26 @@
 
    The fix adds it: while a frame is drawn, each call of Direct3D that uses the device has it to itself. The drawing
    thread marks the calls it is in, which is nearly free, and another thread's call waits for the end of the current
-   one and holds up the next. With that in place AllowThreading does what it does on Windows. */
+   one and holds up the next. A call that began before the frame ends before the drawing starts. The launcher's window
+   functions, which clear and show the window themselves, count as such calls. With that in place AllowThreading does what
+   it does on Windows. */
 
-enum { MAX_CALLS = 96, MAX_ARGS = 12, PAGE = 0x1000, CODE_PAGES = 4, THREADED = 2 };
+enum { MAX_CALLS = 96, MAX_ARGS = 12, PAGE = 0x1000, CODE_PAGES = 8, ENTRY_SIZE = 256, THREADED = 2 };
 
 struct call {
     uint32_t bridge, original;
 };
 
 /* what the code made here shares with the code below; on a page without code */
-enum { DRAWING = 0, INSIDE = 4, WANTED = 8, RETURN = 12, JOB_RETURN = 16 };
+enum { DRAWING = 0, INSIDE = 4, WANTED = 8, RETURN = 12, JOB_RETURN = 16, EARLY = 20, EARLY_RETURN = 24 };
 
 static struct call calls[MAX_CALLS];
 static unsigned call_count;
-static uint32_t data, code, code_end, give_way;
+static uint32_t data, code, code_end, give_way, wait_early;
 static uint32_t allow_field, mode_field;
 static int refuses, ready;
 static struct gimage *device; /* the library that stands in for Direct3D */
+static struct gimage *launcher;
 static pthread_mutex_t others = PTHREAD_MUTEX_INITIALIZER;
 static __thread unsigned depth;
 
@@ -67,6 +70,21 @@ static inline void relax(void)
 #endif
 }
 
+static void wait_until_clear(uint32_t field)
+{
+    for (unsigned turns = 0; atomic_load(shared(field)); ++turns) {
+        if (turns < 2000) relax();
+        else usleep(50);
+    }
+}
+
+/* A frame is about to be drawn, and a call that began before is not over. */
+BRIDGE(b_wait_early)
+{
+    (void)c;
+    wait_until_clear(EARLY);
+}
+
 /* Another thread calls Direct3D while a frame is drawn. */
 BRIDGE(b_other_thread)
 {
@@ -77,10 +95,7 @@ BRIDGE(b_other_thread)
     if (!depth++) {
         pthread_mutex_lock(&others);
         atomic_store(shared(WANTED), 1);
-        for (unsigned turns = 0; atomic_load(shared(INSIDE)); ++turns) {
-            if (turns < 2000) relax();
-            else usleep(50);
-        }
+        wait_until_clear(INSIDE);
     }
     uint32_t result = (uint32_t)cpu_call(original, args, MAX_ARGS);
     if (!--depth) {
@@ -127,6 +142,15 @@ static void put_compare(uint32_t field)
     put("", 1);
 }
 
+/* A short jump forward, to where land() is called. */
+static uint32_t put_forward(uint8_t opcode)
+{
+    put((const uint8_t[]){opcode, 0}, 2);
+    return code_end;
+}
+
+static void land(uint32_t from) { gw8(from - 1, (uint8_t)(code_end - from)); }
+
 static void put_clear(uint32_t field)
 {
     static const uint32_t zero;
@@ -162,13 +186,28 @@ static uint32_t copy_start(uint32_t function, uint32_t length)
 static int wrap_call(uint32_t function, const char *name)
 {
     uint32_t length = prologue(function);
-    if (!length || call_count == MAX_CALLS || code_end + 128 > code + CODE_PAGES * PAGE) return -1;
+    if (!length || call_count == MAX_CALLS || code_end + ENTRY_SIZE > code + CODE_PAGES * PAGE) return -1;
     struct call *call = &calls[call_count++];
     call->original = copy_start(function, length);
     call->bridge = bridge_callback(b_other_thread, name);
     uint32_t entry = code_end;
     put_compare(DRAWING);
-    put_branch("\x0f\x84", 2, call->original);
+    uint32_t busy = put_forward(0x75);
+    put_compare(EARLY);
+    put_branch("\x0f\x85", 2, call->original);
+    put_field("\x8f\x05", 2, EARLY_RETURN);
+    put("\xb8\x01\0\0\0", 5); /* movl $1, %eax */
+    put_field("\x87\x05", 2, EARLY);
+    put_compare(DRAWING);
+    uint32_t late = put_forward(0x75);
+    put_branch("\xe8", 1, call->original);
+    put_clear(EARLY);
+    put_field("\xff\x35", 2, EARLY_RETURN);
+    put("\xc3", 1);
+    land(late);
+    put_clear(EARLY);
+    put_field("\xff\x35", 2, EARLY_RETURN);
+    land(busy);
     put("\x65\xa1\0\0\0\0", 6); /* movl %gs:0, %eax */
     put_field("\x3b\x05", 2, DRAWING);
     put_branch("\x0f\x85", 2, call->bridge);
@@ -194,7 +233,10 @@ static int wrap_job(uint32_t function)
     uint32_t original = copy_start(function, length), entry = code_end;
     put_field("\x8f\x05", 2, JOB_RETURN);
     put("\x65\xa1\0\0\0\0", 6);
-    put_field("\xa3", 1, DRAWING);
+    put_field("\x87\x05", 2, DRAWING);
+    put_compare(EARLY);
+    put("\x74\x05", 2); /* je over the call */
+    put_branch("\xe8", 1, wait_early);
     put_branch("\xe8", 1, original);
     put_clear(DRAWING);
     put_field("\xff\x35", 2, JOB_RETURN);
@@ -230,13 +272,20 @@ static int uses_device(const char *name)
     return 1;
 }
 
-static void apply_device(struct gimage *image)
+static int wrap_window(const char *name)
 {
-    device = image;
-    if (!refuses || ready || !image->symtab) return;
+    uint32_t function = loader_local_symbol(launcher, name);
+    return function ? wrap_call(function, name) : -1;
+}
+
+static void start(void)
+{
+    struct gimage *image = device;
+    if (!refuses || ready || !image || !launcher || !image->symtab) return;
     const struct nlist *symbols = (const void *)(image->file + image->symtab->symoff);
     const char *names = (const char *)image->file + image->symtab->stroff;
-    int failed = 0;
+    int failed = wrap_window("__ZN9CCocoaMgr10SizeWindowEii") || wrap_window("__ZN9CCocoaMgr20InternalCreateWindowEPKcbP7_NSRect");
+    if (failed) s32_debug("game fix: can't wrap the launcher's window functions");
     for (uint32_t k = 0; k < image->symtab->nsyms; ++k) {
         const char *name = names + symbols[k].n_un.n_strx;
         if ((symbols[k].n_type & N_STAB) || (symbols[k].n_type & N_TYPE) != N_SECT || !uses_device(name)) continue;
@@ -247,11 +296,22 @@ static void apply_device(struct gimage *image)
         s32_debug("game fix: can't wrap %s", name);
         failed = 1;
     }
-    if (!call_count) return;
     cpu_flush_code(code, CODE_PAGES * PAGE);
     ready = !failed && call_count > 40;
     refuses = ready;
     s32_debug(ready ? "game fix: the Source engine draws on its own thread" : "game fix: the drawing thread stays off");
+}
+
+static void apply_device(struct gimage *image)
+{
+    device = image;
+    start();
+}
+
+static void apply_launcher(struct gimage *image)
+{
+    launcher = image;
+    start();
 }
 
 static void apply_system(struct gimage *image)
@@ -269,11 +329,13 @@ static void apply_system(struct gimage *image)
     allow_field = gr32(allow + 8);
     mode_field = gr32(mode + 14);
     give_way = bridge_callback(b_give_way, "Source engine fix: let another thread use the device");
+    wait_early = bridge_callback(b_wait_early, "Source engine fix: wait for a call that began before the frame");
     refuses = wrap_job(job) == 0 &&
               fixes_jump(allow, bridge_callback(b_allow_threading, "Source engine fix: may a thread draw?")) == 0;
-    if (device) apply_device(device);
+    start();
 }
 
 const struct game_fix fix_source_drawing_system = {"Left 4 Dead and Portal 2 (drawing thread)", "materialsystem.dylib", apply_system};
 const struct game_fix fix_source_drawing_device = {"Left 4 Dead (drawing thread)", "shaderapidx9.dylib", apply_device};
 const struct game_fix fix_source_drawing_togl = {"Portal 2 (drawing thread)", "libtogl.dylib", apply_device};
+const struct game_fix fix_source_drawing_launcher = {"Left 4 Dead and Portal 2 (drawing thread)", "launcher.dylib", apply_launcher};
