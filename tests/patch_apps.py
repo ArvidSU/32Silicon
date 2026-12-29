@@ -455,6 +455,44 @@ def check_shell(shop):
         print(f'{name} app with helpers passed')
 
 
+CLOSES = r'''#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+int main(void)
+{
+    char path[2048];
+    close(2);
+    snprintf(path, sizeof(path), "%s/saved", getenv("HOME"));
+    int fd = open(path, O_CREAT | O_TRUNC | O_WRONLY, 0644);
+    snprintf(path, sizeof(path), "%s/shut/first", getenv("HOME"));
+    int refused = open(path, O_CREAT | O_WRONLY, 0644);
+    snprintf(path, sizeof(path), "%s/shut/second", getenv("HOME"));
+    printf("%d %d %d %d\n", fd, refused, creat(path, 0644), (int)write(fd, "SAVE", 4));
+    return 0;
+}
+'''
+
+
+def check_log(shop):
+    """The log's descriptor may become a file of the program's."""
+    app = shop.app('Closes', shop.build('closes', CLOSES)).parent
+    shop.run(TOOL, '--patch', app)
+    shut = shop.root / 'shut'
+    shut.mkdir(mode=0o555)
+    del shop.env['S32_NO_LOG_FILE']
+    shop.run(app / 'Contents/MacOS/Game')
+    shop.env['S32_NO_LOG_FILE'] = '1'
+    saved, log = (shop.root / 'saved').read_text(), shop.root / 'Library/Logs/32Silicon/Closes.log'
+    logged = log.read_text()
+    if saved != 'SAVE':
+        raise SystemExit(f'the program saved\n{saved}')
+    if any(text not in logged for text in (': started ', '2 -1 -1 4\n', f'change {shut}/first: ', f'change {shut}/second: ', ': ended (exit 0) after ')):
+        raise SystemExit(f'the log of a program that closes its descriptor\n{logged}')
+    log.unlink()
+    print('log of a program that closes its descriptor passed')
+
+
 STARTER = r'''#include <libgen.h>
 #include <spawn.h>
 #include <stdio.h>
@@ -569,7 +607,7 @@ def check_python(shop):
 
 
 def main():
-    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python]
+    checks = [check_loose, check_script, check_older_build, check_starter, check_shell, check_log, check_signed, check_started_by_another, check_full_header, check_frameworks, check_python]
     names = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix='patch apps ') as work:
         shop = Workshop(os.path.realpath(work))

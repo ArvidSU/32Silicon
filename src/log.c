@@ -2,10 +2,14 @@
 #include "record.h"
 
 #include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 int s32_verbose;
 char s32_last_error[512];
@@ -17,11 +21,35 @@ void s32_log_init(void)
     if (text && text[0] && !s32_verbose) s32_verbose = 1;
 }
 
+static char log_path[PATH_MAX];
+static struct stat log_file;
+
+void s32_log_opened(const char *path)
+{
+    if (fstat(2, &log_file) == 0) snprintf(log_path, sizeof(log_path), "%s", path);
+}
+
+int s32_log_in_file(void) { return log_path[0] != 0; }
+
+/* A program may close descriptor 2 and get the number again for a file of its own. */
+void s32_log_write(const char *text)
+{
+    int saved = errno, fd = 2;
+    struct stat now;
+    int moved = log_path[0] && (fstat(2, &now) != 0 || now.st_dev != log_file.st_dev || now.st_ino != log_file.st_ino);
+    if (moved) fd = open(log_path, O_WRONLY | O_APPEND | O_CLOEXEC);
+    ssize_t written = fd < 0 ? 0 : write(fd, text, strlen(text));
+    (void)written;
+    if (moved && fd >= 0) close(fd);
+    errno = saved;
+}
+
 static void emit(const char *prefix, const char *format, va_list arguments)
 {
-    char line[2048];
-    vsnprintf(line, sizeof(line), format, arguments);
-    fprintf(stderr, "32silicon: %s%s\n", prefix, line);
+    char text[2048], line[2112];
+    vsnprintf(text, sizeof(text), format, arguments);
+    snprintf(line, sizeof(line), "32silicon: %s%s\n", prefix, text);
+    s32_log_write(line);
 }
 
 void s32_debug(const char *format, ...)

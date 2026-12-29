@@ -1,5 +1,6 @@
 #include "record.h"
 #include "host.h"
+#include "log.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -175,11 +176,9 @@ static void *refresh(void *unused)
     return NULL;
 }
 
-int s32_record_in_log;
-
 static void log_line(const char *text)
 {
-    if (s32_record_in_log && r.pid == getpid() && write(2, text, strlen(text)) < 0) s32_record_in_log = 0;
+    if (s32_log_in_file() && r.pid == getpid()) s32_log_write(text);
 }
 
 static void log_start(void)

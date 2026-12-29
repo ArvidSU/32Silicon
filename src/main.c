@@ -51,7 +51,7 @@ void launch_log_to_file(const char *title, int helper)
     int read_by_another = helper && fstat(1, &out) == 0 && !S_ISCHR(out.st_mode);
     FILE *log = freopen(path, "a", stderr);
     if (log && !read_by_another) dup2(2, 1);
-    s32_record_in_log = log != NULL;
+    if (log) s32_log_opened(path);
 }
 
 void launch_default_record(const char *title)
