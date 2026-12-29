@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++, OpenSSL 0.9.7 and 0.9.8, Python 2.3,
-and the start program for Team Fortress 2.
+"""Build the guest runtime: i386 libgcc_s/libunwind, libc++abi, libc++, libstdc++, OpenSSL 0.9.7 and 0.9.8, Python 2.3
+and 2.7, and the start program for Team Fortress 2.
 
 The sources are Apple's, LLVM's, OpenSSL's and Python's open-source releases (fetched into vendor/ by
 tools/fetch_runtime_sources.py). Each library is compiled with clang for
 i386-apple-macos10.7 and linked by tools/i386ld.py into build/runtime/i386/ if anything in it changed,
 where the loader picks them up in place of the system libraries of the same
-name. Python's standard library goes beside them as python23.zip.
+name. Python's standard libraries go beside them as python23.zip and python27.zip.
 """
 import argparse
 import glob
@@ -66,43 +66,107 @@ PYTHON_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-DPy_BUILD_COR
                 '-I' + os.path.join(ROOT, 'runtime', 'python')]
 
 
-def python_sources(folders):
-    return [os.path.join(PYTHON, folder, name + '.c') for folder, names in folders.items() for name in names.split()]
+PYTHON27 = os.path.join(VENDOR, 'Python-2.7')
+PYTHON27_CORE = {
+    'Parser': 'acceler bitset firstsets grammar grammar1 listnode metagrammar myreadline node parser parsetok pgen tokenizer',
+    'Objects': 'abstract boolobject bufferobject bytearrayobject bytes_methods capsule cellobject classobject cobject '
+               'codeobject complexobject descrobject dictobject enumobject exceptions fileobject floatobject frameobject '
+               'funcobject genobject intobject iterobject listobject longobject memoryobject methodobject moduleobject '
+               'object obmalloc rangeobject setobject sliceobject stringobject structseq tupleobject typeobject '
+               'unicodectype unicodeobject weakrefobject',
+    'Python': 'Python-ast _warnings asdl ast bltinmodule ceval codecs compile dtoa dynload_next errors formatter_string '
+              'formatter_unicode frozen frozenmain future getargs getcompiler getcopyright getopt getplatform getversion '
+              'graminit import importdl mactoolboxglue marshal modsupport mysnprintf mystrtoul peephole pyarena pyctype '
+              'pyfpe pymath pystate pystrcmp pystrtod pythonrun random structmember symtable sysmodule thread traceback',
+    'Modules': '_codecsmodule _sre _weakref errnomodule gcmodule getbuildinfo main posixmodule pwdmodule signalmodule '
+               'symtablemodule threadmodule xxsubtype zipimport',
+}
+PYTHON27_MODULES = {
+    'Modules': '_bisectmodule _collectionsmodule _csv _elementtree _functoolsmodule _heapqmodule _hotshot _json '
+               '_localemodule _lsprof _math _randommodule _struct arraymodule audioop binascii bz2module cPickle '
+               'cStringIO cmathmodule cryptmodule datetimemodule dlmodule fcntlmodule future_builtins grpmodule imageop '
+               'itertoolsmodule mathmodule md5 md5module mmapmodule operator parsermodule pyexpat resource rotatingtree '
+               'selectmodule sha256module sha512module shamodule socketmodule stropmodule syslogmodule termios '
+               'timemodule unicodedata zlibmodule',
+    'Modules/_io': '_iomodule bufferedio bytesio fileio iobase stringio textio',
+    'Modules/expat': 'xmlparse xmlrole xmltok',
+    'Mac/Modules': 'MacOS _scproxy gestaltmodule',
+}
+PYTHON27_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-DPy_BUILD_CORE', '-DPLATFORM="darwin"',
+                  '-DDATE="Apr 20 2020"', '-DTIME="00:00:00"', '-DHAVE_EXPAT_CONFIG_H=1', '-DXML_POOR_ENTROPY=1',
+                  '-DUSE_PYEXPAT_CAPI', '-I' + os.path.join(ROOT, 'runtime', 'python27')]
+PYTHON27_CONFIG = {
+    'PYTHONFRAMEWORK': 'Python', 'PYTHONFRAMEWORKDIR': 'Python.framework', 'PYTHONFRAMEWORKPREFIX': '/System/Library/Frameworks',
+    'VERSION': '2.7', 'MACOSX_DEPLOYMENT_TARGET': '10.7', 'SO': '.so', 'Py_ENABLE_SHARED': 0, 'CFLAGS': '', 'LDFLAGS': '',
+}
+
+
+def python_sources(folders, top=PYTHON):
+    return [os.path.join(top, folder, name + '.c') for folder, names in folders.items() for name in names.split()]
 
 
 def python_library(folder):
     """The standard library, without tests, IDLE, Tk, bsddb, curses, the parts for other systems, a Windows installer and
     the two modules whose licence is not an open one."""
-    top = os.path.join(PYTHON, 'Lib')
-    left_out = re.compile(r'(bsddb|curses|lib-old|lib-tk|idlelib|tests?|site-packages|plat-.*|bdist_wininst\.py|profile\.py|pstats\.py)$')
-    files = [(os.path.join(top, 'plat-darwin', 'IN.py'), 'IN.py'), (os.path.join(top, 'plat-mac', 'plistlib.py'), 'plistlib.py')]
+    left_out = r'(bsddb|curses|lib-old|lib-tk|idlelib|tests?|site-packages|plat-.*|bdist_wininst\.py|profile\.py|pstats\.py)$'
+    python_archive(folder, 'python23.zip', os.path.join(PYTHON, 'Lib'), left_out, (2005, 2, 8, 0, 0, 0),
+                   {'IN.py': 'plat-darwin/IN.py', 'plistlib.py': 'plat-mac/plistlib.py'}, {})
+
+
+def python27_library(folder):
+    """The same without ctypes, ensurepip, lib2to3, msilib and sqlite3; _sysconfigdata holds what sysconfig asks for at the start."""
+    left_out = (r'(bsddb|ctypes|curses|lib-tk|idlelib|lib2to3|ensurepip|sqlite3|msilib|pydoc_data|tests?|site-packages|plat-.*|'
+                r'bdist_wininst\.py|cProfile\.py|profile\.py|pstats\.py)$')
+    python_archive(folder, 'python27.zip', os.path.join(PYTHON27, 'Lib'), left_out, (2020, 4, 20, 0, 0, 0),
+                   {'IN.py': 'plat-darwin/IN.py'}, {'_sysconfigdata.py': 'build_time_vars = %r\n' % PYTHON27_CONFIG})
+
+
+def python_archive(folder, archive_name, top, left_out, date, more, written):
+    left_out = re.compile(left_out)
+    files = [(os.path.join(top, path), name) for name, path in more.items()]
     for path, folders, names in os.walk(top):
         folders[:] = [f for f in folders if not left_out.match(f)]
         files += [(os.path.join(path, name), os.path.relpath(os.path.join(path, name), top))
                   for name in names if name.endswith('.py') and not left_out.match(name)]
-    with zipfile.ZipFile(os.path.join(folder, 'python23.zip'), 'w', zipfile.ZIP_DEFLATED) as archive:
+    files += [(None, name) for name in written]
+    with zipfile.ZipFile(os.path.join(folder, archive_name), 'w', zipfile.ZIP_DEFLATED) as archive:
         for path, name in sorted(files, key=lambda f: f[1]):
-            info = zipfile.ZipInfo(name, (2005, 2, 8, 0, 0, 0))
+            info = zipfile.ZipInfo(name, date)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
+            if path is None:
+                archive.writestr(info, written[name])
+                continue
             with open(path, 'rb') as f:
                 archive.writestr(info, f.read())
-    print('  python23.zip (%d files)' % len(files))
+    print('  %s (%d files)' % (archive_name, len(files)))
 
 
-def python_licence(folder):
+def python_licence(folder, name, top, sources, more):
     notices = []
-    for source in python_sources(PYTHON_CORE) + python_sources(PYTHON_MODULES):
+    for source in sources:
         with open(source, encoding='latin-1') as f:
             comments = re.findall(r'/\*.*?\*/', f.read(), re.S)
-        notices += ['%s:\n\n%s\n' % (os.path.relpath(source, PYTHON), c) for c in comments
+        notices += ['%s:\n\n%s\n' % (os.path.relpath(source, top), c) for c in comments
                     if re.search('copyright .*[0-9]{4}|copyright .c. corp|permission is', c, re.I)]
     texts = []
-    for path in (os.path.join(PYTHON, 'LICENSE'), os.path.join(ROOT, 'runtime', 'python', 'expat-licence.txt')):
+    for path in [os.path.join(top, 'LICENSE')] + more:
         with open(path, encoding='latin-1') as f:
             texts.append(f.read())
-    with open(os.path.join(folder, 'Python2.3-licence.txt'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(folder, name + '-licence.txt'), 'w', encoding='utf-8') as f:
         f.write(('\n' + '-' * 78 + '\n\n').join(texts + notices))
+
+
+def python23_extras(folder):
+    python_library(folder)
+    python_licence(folder, 'Python2.3', PYTHON, python_sources(PYTHON_CORE) + python_sources(PYTHON_MODULES),
+                   [os.path.join(ROOT, 'runtime', 'python', 'expat-licence.txt')])
+
+
+def python27_extras(folder):
+    python27_library(folder)
+    python_licence(folder, 'Python2.7', PYTHON27, python_sources(PYTHON27_CORE, PYTHON27) + python_sources(PYTHON27_MODULES, PYTHON27),
+                   [os.path.join(ROOT, 'runtime', 'python', 'expat-licence.txt')])
 
 
 OPENSSL_VERSIONS = {'0.9.7': [], '0.9.8': ['-DOPENSSL_NO_HW', '-DL_ENDIAN']}
@@ -246,6 +310,18 @@ def libraries():
                                      for folder in ('', 'Include', 'Modules', 'Modules/expat', 'Mac/Include')],
             'cxxflags': [],
             'links': [],
+            'extras': ('python23.zip', python23_extras),
+        },
+        {
+            'name': 'Python2.7',
+            'install': '/System/Library/Frameworks/Python.framework/Versions/2.7/Python',
+            'sources': python_sources(PYTHON27_CORE, PYTHON27) + sorted(glob.glob(os.path.join(ROOT, 'runtime', 'python27', '*.c'))),
+            'hidden': python_sources(PYTHON27_MODULES, PYTHON27),
+            'flags': PYTHON27_FLAGS + ['-I' + os.path.join(PYTHON27, folder)
+                                       for folder in ('', 'Include', 'Modules', 'Modules/expat', 'Mac/Include')],
+            'cxxflags': [],
+            'links': [],
+            'extras': ('python27.zip', python27_extras),
         },
     ]
 
@@ -281,7 +357,7 @@ def main():
     parser.add_argument('-v', '--verbose', action='store_true')
     parser.add_argument('only', nargs='*')
     options = parser.parse_args()
-    if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python', 'OpenSSL-0.9.7', 'OpenSSL-0.9.8')):
+    if not all(os.path.isdir(os.path.join(VENDOR, name)) for name in ('libstdcxx', 'Python', 'Python-2.7', 'OpenSSL-0.9.7', 'OpenSSL-0.9.8')):
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fetch_runtime_sources.py')], check=True)
     record.verbose = options.verbose
     sysroot = os.path.realpath(sdk())
@@ -296,9 +372,8 @@ def main():
             objects.setdefault(job[0]['name'], []).append(obj)
         for library in chosen:
             new = link(library, objects[library['name']])
-            if library['name'] == 'Python2.3' and (new or not os.path.exists(os.path.join(folder, 'python23.zip'))):
-                python_library(folder)
-                python_licence(folder)
+            if 'extras' in library and (new or not os.path.exists(os.path.join(folder, library['extras'][0]))):
+                library['extras'][1](folder)
             if library['name'].startswith('libcrypto') and (new or not os.path.exists(os.path.join(folder, 'OpenSSL-licence.txt'))):
                 openssl_licence(folder)
     finally:

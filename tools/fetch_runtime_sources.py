@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch the open-source projects that make up the guest runtime: Apple's and LLVM's C++ libraries, OpenSSL 0.9.7 and
-0.9.8, and Python 2.3.
+0.9.8, and Python 2.3 and 2.7.
 
 They are built for i386 by tools/build_runtime.py and loaded as guest code in
 place of the system's libstdc++, libc++, libc++abi, libgcc_s/libunwind, libcrypto,
@@ -31,6 +31,8 @@ ARCHIVES = [
      'f1d9f3ed1b85a82ecf80d0e2d389e1fda3fca9a4dba0bf07adbf231e1a5e2fd6'),
     ('Python', 'https://www.python.org/ftp/python/2.3.5/Python-2.3.5.tgz',
      '7c122deff7700f04fb9daa5b5b3a885b19a73da05c2a264403666817c7631977'),
+    ('Python-2.7', 'https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tgz',
+     'da3080e3b488f648a3d7a4560ddee895284c3380b11d6de75edb986526b9a814'),
 ]
 
 

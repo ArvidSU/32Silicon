@@ -5,7 +5,11 @@
 #include <mach-o/dyld.h>
 #include <sys/stat.h>
 
-#define FRAMEWORK "/System/Library/Frameworks/Python.framework/Versions/2.3"
+#define TEXT(x) #x
+#define NUMBER(x) TEXT(x)
+#define VERSION NUMBER(PY_MAJOR_VERSION) "." NUMBER(PY_MINOR_VERSION)
+#define ARCHIVE "python" NUMBER(PY_MAJOR_VERSION) NUMBER(PY_MINOR_VERSION) ".zip"
+#define FRAMEWORK "/System/Library/Frameworks/Python.framework/Versions/" VERSION
 
 static char prefix[MAXPATHLEN + 1];
 static char exec_prefix[MAXPATHLEN + 1];
@@ -51,15 +55,15 @@ static void find_paths(void)
     snprintf(exec_prefix, sizeof(exec_prefix), "%s", colon ? colon + 1 : prefix);
     if (dladdr((void *)Py_GetPath, &info) && info.dli_fname) {
         const char *slash = strrchr(info.dli_fname, '/');
-        snprintf(archive, sizeof(archive), "%.*spython23.zip", slash ? (int)(slash - info.dli_fname + 1) : 0, info.dli_fname);
+        snprintf(archive, sizeof(archive), "%.*s" ARCHIVE, slash ? (int)(slash - info.dli_fname + 1) : 0, info.dli_fname);
     }
     size_t size = (first ? strlen(first) : 0) + strlen(archive) + 4 * sizeof(prefix) + 128;
     search_path = malloc(size);
     if (!search_path) Py_FatalError("no memory for the module search path");
     int used = snprintf(search_path, size, "%s%s", first ? first : "", first ? ":" : "");
-    if (home) used += snprintf(search_path + used, size - used, "%s/lib/python23.zip:", prefix);
+    if (home) used += snprintf(search_path + used, size - used, "%s/lib/" ARCHIVE ":", prefix);
     else used += snprintf(search_path + used, size - used, "%s:", archive);
-    used += snprintf(search_path + used, size - used, "%s/lib/python2.3:%s/lib/python2.3/lib-dynload", prefix, exec_prefix);
+    used += snprintf(search_path + used, size - used, "%s/lib/python" VERSION ":%s/lib/python" VERSION "/lib-dynload", prefix, exec_prefix);
     if (home) snprintf(search_path + used, size - used, ":%s", archive);
 }
 
