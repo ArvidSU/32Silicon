@@ -243,12 +243,27 @@ static void set_open_state(IOHIDManagerRef manager, uint32_t flags, IOOptionBits
     CFRelease(n);
 }
 
+/* A program that seizes a pad would also take it from the runtime, which reads it for the program. */
+static IOReturn open_manager(IOHIDManagerRef manager, IOOptionBits options)
+{
+    CFSetRef devices = options & kIOHIDOptionsTypeSeizeDevice ? IOHIDManagerCopyDevices(manager) : NULL;
+    CFIndex n = devices ? CFSetGetCount(devices) : 0;
+    const void **list = calloc((size_t)n + 1, sizeof(*list));
+    if (devices) CFSetGetValues(devices, list);
+    for (CFIndex k = 0; k < n; ++k) {
+        if (pads_replace((IOHIDDeviceRef)list[k])) options &= ~(IOOptionBits)kIOHIDOptionsTypeSeizeDevice;
+    }
+    free(list);
+    if (devices) CFRelease(devices);
+    return IOHIDManagerOpen(manager, options);
+}
+
 static void finish_open(IOHIDManagerRef manager)
 {
     uint64_t state = open_state(manager);
     if (!(state & OPEN_PENDING)) return;
     set_open_state(manager, (uint32_t)state & OPEN_MATCHED, 0);
-    IOReturn result = IOHIDManagerOpen(manager, (IOOptionBits)(state >> 32));
+    IOReturn result = open_manager(manager, (IOOptionBits)(state >> 32));
     if (result != kIOReturnSuccess) s32_debug("iohid: deferred IOHIDManagerOpen returned 0x%08x", (unsigned)result);
 }
 
@@ -264,7 +279,7 @@ BRIDGE(b_IOHIDManagerOpen)
     } else if (!(state & OPEN_MATCHED)) {
         set_open_state(m, OPEN_PENDING, A(c, 1));
         R32(c, (uint32_t)kIOReturnSuccess);
-    } else R32(c, (uint32_t)IOHIDManagerOpen(m, A(c, 1)));
+    } else R32(c, (uint32_t)open_manager(m, A(c, 1)));
 }
 
 BRIDGE(b_IOHIDManagerClose)

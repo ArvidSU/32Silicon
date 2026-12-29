@@ -64,6 +64,8 @@ Programs of that time know game pads by vendor and product, from tables that end
 - Values wait in a queue of each device or `IOHIDQueue` until its run loop runs. A program that does not look for long loses steps in between, never the last state of a button.
 - Buttons without a counterpart, such as Share and the touchpad, do nothing.
 - A program that knows a newer pad itself, as some versions of SDL 2 do, sees the Xbox 360 controller too.
+- A program that asks to seize its devices gets them without that while one of them is a translated pad, because the runtime could no longer read the pad.
+- If macOS does not let the runtime open the pad, for example because another program has seized it, the log says so.
 - `S32_PADS=real` turns all of this off. In a headless run no connected pad is opened or translated.
 
 No pad was connected when this was written: the layouts come from published descriptors, and the tests use pads made of them (`S32_TEST_PADS`).

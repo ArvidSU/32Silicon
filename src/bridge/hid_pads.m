@@ -1496,9 +1496,15 @@ static void show_host_pad(IOHIDDeviceRef d)
              host_number(d, kIOHIDVendorIDKey), host_number(d, kIOHIDProductIDKey));
 }
 
+static void not_opened(IOReturn result)
+{
+    s32_warn("hid: macOS did not let the runtime open a game pad (0x%08x): its buttons will do nothing. Another program may hold it", (unsigned)result);
+}
+
 static void host_found(void *context, IOReturn result, void *sender, IOHIDDeviceRef d)
 {
     @autoreleasepool {
+        if (result != kIOReturnSuccess && host_family(d)) not_opened(result);
         show_host_pad(d);
     }
 }
@@ -1518,7 +1524,8 @@ static void *host_pads(void *manager)
     IOHIDManagerRegisterDeviceMatchingCallback(manager, host_found, NULL);
     IOHIDManagerRegisterDeviceRemovalCallback(manager, host_lost, NULL);
     IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
-    IOHIDManagerOpen(manager, kIOHIDOptionsTypeNone);
+    IOReturn result = IOHIDManagerOpen(manager, kIOHIDOptionsTypeNone);
+    if (result != kIOReturnSuccess && pad_count) not_opened(result);
     for (;;) CFRunLoopRunInMode(kCFRunLoopDefaultMode, 1e9, false);
     return NULL;
 }
