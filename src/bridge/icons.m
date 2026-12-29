@@ -1662,6 +1662,14 @@ static int32_t family_set(uint32_t family, uint32_t type, const uint8_t *data, u
     return err;
 }
 
+/* Programs begin a family with NewHandle(0) */
+static void family_begin(uint32_t family)
+{
+    static const uint8_t none[8], begun[8] = {'i', 'c', 'n', 's', 0, 0, 0, 8};
+    uint32_t n = gr32(family) ? s32_handle_size(family) : 0;
+    if (!n || (n <= 8 && !memcmp(g2h(gr32(family)), none, n))) family_write(family, begun, sizeof(begun));
+}
+
 BRIDGE(b_SetIconFamilyData)
 {
     uint32_t family = A(c, 0), type = A(c, 1), h = A(c, 2);
@@ -1669,6 +1677,7 @@ BRIDGE(b_SetIconFamilyData)
         R32(c, (uint32_t)paramErr);
         return;
     }
+    family_begin(family);
     uint8_t *p;
     uint32_t total;
     int32_t err = family_read(family, &p, &total);

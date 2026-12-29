@@ -73,7 +73,7 @@ An icon family (`IconFamilyHandle`) is a guest Memory Manager handle holding `'i
 
 - **Reading.** Elements are read from offset 8 while a whole element fits inside both `resourceSize` and the handle; an element smaller than 8 bytes ends the list. A family whose first four bytes are not `'icns'`, or whose `resourceSize` is below 8 or above the handle's size, is malformed: calls taking it return `paramErr` (a decision).
 - **32-bit elements** (`'il32'`, `'is32'`, `'ih32'`, `'it32'`) may be packed in families ("The data will be compressed if needed"); the packing is not described by the sources. The runtime packs and unpacks them through the host: it builds a host family with the host's `NewHandle` holding the one element and calls the host's `SetIconFamilyData` (to pack raw data) or `GetIconFamilyData` (to unpack), then copies the bytes. Unpacked data is raw 4-byte pixels; the unused A byte is returned as 0xFF, a decision matching the host. An element whose data is already the raw size is taken as raw.
-- **Writing.** `SetIconFamilyData` replaces an element of the same type in place (later elements move) or appends one at the end, and updates `resourceSize` and the handle size.
+- **Writing.** `SetIconFamilyData` replaces an element of the same type in place (later elements move) or appends one at the end, and updates `resourceSize` and the handle size. An empty handle, or one of zeros, becomes a family first, as on macOS 27: Qt 4 begins its icons with `NewHandle(0)`.
 
 ### Icon suites and caches
 
