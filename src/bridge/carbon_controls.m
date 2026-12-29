@@ -321,7 +321,7 @@ struct hiobject *ctl_root_control(struct cwindow *w, int make)
     if (!w) return NULL;
     if (carbon_window_is_compositing(w)) return w->content_view;
     if (w->root_control || !make || !w->content_view) return w->root_control;
-    CGRect all = CGRectMake(-32767, -32767, 65534, 65534);
+    CGRect all = CGRectMake(-32768, -32768, 65535, 65535);
     struct hiobject *root = ctl_new(&ctl_kind_user_pane, &all, 1);
     struct cview *cv = root->family;
     cv->role = ROLE_ROOT_CONTROL;
